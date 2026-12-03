@@ -3,10 +3,10 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const DECOMPTE_MS = 3000;       // « 3, 2, 1 » avant l'extrait : le temps que l'audio charge chez tout le monde
-const ECOUTE_SECONDES = 25;     // temps pour trouver (l'extrait Deezer dure 30 s : la fin joue pendant la révélation)
-const REVELATION_SECONDES = 7;
+const ECOUTE_SECONDES = 15;     // temps pour trouver (l'extrait Deezer dure 30 s : il continue pendant la révélation)
+const REVELATION_SECONDES = 5;
 const MARGE_MS = 1500;          // tolérance réseau pour une réponse envoyée juste avant la fin
-const GRACE_MS = 1000;          // on attend 1 s après la fin affichée avant de passer à la suite
+const GRACE_MS = 200;           // petite marge après la fin affichée avant de passer à la suite
 const MAX_JOUEURS = 12;
 const MANCHES_POSSIBLES = [5, 10, 15];
 const THEMES = ["rap-fr", "rap-us", "hits", "melange"];
@@ -181,24 +181,58 @@ function correspond(essai: string, cible: string) {
   if (es === cs) return true;
   const tolerance = cs.length <= 4 ? 0 : cs.length <= 6 ? 1 : cs.length <= 12 ? 2 : 3;
   if (distance(es, cs) <= tolerance) return true;
-  // Réponse contenue dans l'essai, mais pas au milieu d'une liste de noms tapée au hasard.
-  if (cs.length >= 2 && e.split(" ").length <= c.split(" ").length + 3 && ` ${e} `.includes(` ${c} `)) return true;
+  // Réponse cachée dans un essai plus long (« ninho lettre a un femme ») : on compare chaque groupe de mots
+  // de la taille de la réponse, fautes comprises. Pas au milieu d'une liste de noms tapée au hasard.
+  const mots = e.split(" "), n = c.split(" ").length;
+  if (mots.length > n + 4) return false;
+  for (let taille = Math.max(1, n - 1); taille <= n + 1; taille++) {
+    for (let i = 0; i + taille <= mots.length; i++) {
+      const groupe = mots.slice(i, i + taille).join("");
+      if (groupe === cs || distance(groupe, cs) <= tolerance) return true;
+    }
+  }
   const sansArticle = (s: string) => s.replace(/^(the|le|la|les|l) /, "");
   return sansArticle(e) === sansArticle(c) && sansArticle(c).length >= 3;
 }
 
+// Mots trop courants pour valoir le nom d'un artiste à eux seuls.
+const MOTS_COURANTS = new Set(["young", "black", "green", "little", "mister", "metro", "king", "lord", "gang", "crew",
+  "boys", "girl", "baby", "the", "dogg", "cent", "james", "kid", "chief", "lil", "block", "mafia", "rime", "dans", "avec"]);
+
 function verifier(essai: string, piste: Piste) {
-  // Pour l'artiste : le nom complet ou chaque membre d'un duo (« Djadja & Dinaz » → « Djadja »).
+  // Pour l'artiste : le nom complet, chaque membre d'un duo (« Djadja & Dinaz » → « Djadja »)
+  // et le mot distinctif d'un nom (« Oxmo Puccino » → « Oxmo », « Kendrick Lamar » → « Kendrick »).
   const noms = new Set<string>();
   for (const n of piste.artistes) {
     noms.add(n);
-    for (const morceau of n.split(/\s*(?:&|,|\bx\b|\bet\b|\band\b)\s*/i)) if (morceau.trim().length >= 4) noms.add(morceau.trim());
+    for (const morceau of n.split(/\s*(?:&|,|\bx\b|\bet\b|\band\b)\s*/i)) {
+      if (morceau.trim().length >= 4) noms.add(morceau.trim());
+      const mots = normaliser(morceau).split(" ");
+      if (mots.length > 1) for (const m of mots) if (m.length >= 4 && !MOTS_COURANTS.has(m)) noms.add(m);
+    }
   }
   const titre = nettoyerTitre(piste.titre);
+  const titreOk = correspond(essai, titre) || correspond(essai, piste.titre);
+  // « oxmo le jour ou tu partira » : une fois le titre reconnu, on cherche l'artiste dans les mots restants.
+  const reste = titreOk ? sansGroupe(essai, titre) : essai;
   return {
-    artiste: [...noms].some((n) => correspond(essai, n)),
-    titre: correspond(essai, titre) || correspond(essai, piste.titre),
+    artiste: [...noms].some((n) => correspond(essai, n) || (reste !== essai && correspond(reste, n))),
+    titre: titreOk,
   };
+}
+
+// Retire de l'essai le groupe de mots qui ressemble le plus à la cible.
+function sansGroupe(essai: string, cible: string) {
+  const mots = normaliser(essai).split(" "), c = normaliser(cible), cs = c.replace(/ /g, ""), n = c.split(" ").length;
+  let meilleur: [number, number, number] | null = null;
+  for (let taille = Math.max(1, n - 1); taille <= n + 1; taille++) {
+    for (let i = 0; i + taille <= mots.length; i++) {
+      const d = distance(mots.slice(i, i + taille).join(""), cs);
+      if (!meilleur || d < meilleur[0]) meilleur = [d, i, taille];
+    }
+  }
+  if (!meilleur || meilleur[0] > 3) return essai;
+  return [...mots.slice(0, meilleur[1]), ...mots.slice(meilleur[1] + meilleur[2])].join(" ");
 }
 
 // ---------------------------------------------------------------- Lecture / écriture
@@ -387,7 +421,8 @@ async function traiter(action: string, corps: any, moi: Joueur) {
           const trouve = { ...x.trouve, [moi.id]: { a: null, t: null, pts: 0, ...(x.trouve[moi.id] ?? {}), passe: true } };
           const suite = { ...x, trouve };
           if (toutTrouve(suite)) return { trouve, ...revelation(suite, pistes) };
-          return { trouve, dernier_evenement: `${moi.pseudo} passe.` };
+          const pour = x.joueurs.filter((j: Joueur) => { const t = trouve[j.id]; return t?.passe || (t?.a != null && t?.t != null); }).length;
+          return { trouve, dernier_evenement: `${moi.pseudo} veut passer (${pour}/${x.joueurs.length}).` };
         }),
       };
     }

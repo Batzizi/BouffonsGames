@@ -1,6 +1,6 @@
 // Blind Test : affichage, son et actions. Les morceaux, les réponses et les points sont gérés par la fonction serveur "blind-test".
 (function () {
-  const ECOUTE_MS = 25000, REVELATION_MS = 7000;
+  const ECOUTE_MS = 15000, REVELATION_MS = 5000;
   const THEMES = { "rap-fr": "Rap FR", "rap-us": "Rap US", hits: "Hits", melange: "Mélange" };
 
   const $ = (s) => document.querySelector(s);
@@ -82,10 +82,13 @@
   const lecteur = new Audio();
   lecteur.preload = "auto";
   let sonBloque = false;
-  try { lecteur.volume = Number(localStorage.getItem("bg_volume") ?? 0.8); } catch { lecteur.volume = 0.8; }
-  $("#volume").value = lecteur.volume;
+  let volume = 0.8;      // volume choisi par le joueur (le volume réel baisse pendant le fondu de fin)
+  try { volume = Number(localStorage.getItem("bg_volume") ?? 0.8); } catch {}
+  lecteur.volume = volume;
+  $("#volume").value = volume;
   $("#volume").addEventListener("input", (e) => {
-    lecteur.volume = Number(e.target.value);
+    volume = Number(e.target.value);
+    lecteur.volume = volume;
     try { localStorage.setItem("bg_volume", e.target.value); } catch {}
   });
 
@@ -108,6 +111,10 @@
       lecteur.src = p.extrait;
       lecteur.load();
     }
+    // La musique continue pendant la révélation et s'éteint en fondu sur la dernière seconde.
+    const resteRevelation = p.statut === "revelation" ? new Date(p.fin_phase).getTime() - maintenant() : Infinity;
+    if (resteRevelation <= 0) { if (!lecteur.paused) lecteur.pause(); return; }
+    lecteur.volume = volume * Math.max(0, Math.min(1, resteRevelation / 1000));
     const depuis = (maintenant() - new Date(p.debut).getTime()) / 1000;
     if (depuis < 0 || lecteur.ended || sonBloque) return;
     if (lecteur.paused) jouerDepuis(depuis);
@@ -183,7 +190,13 @@
     const champ = $("#champ-reponse");
     const etaitBloque = champ.disabled;
     champ.disabled = !peutJouer;
-    $("#passer").disabled = !peutJouer;
+    // « Passer » : il faut que tout le monde soit d'accord (ceux qui ont déjà tout trouvé comptent comme d'accord).
+    const n = p.joueurs.length;
+    const pour = p.statut === "manche" ? p.joueurs.filter((j) => { const t = p.trouve?.[j.id]; return t?.passe || (t?.a != null && t?.t != null); }).length : 0;
+    const boutonPasser = $("#passer");
+    boutonPasser.disabled = !(p.statut === "manche" && !avantDebut && !mien.passe && !(aArtiste && aTitre));
+    boutonPasser.textContent = n === 1 ? "Passer" : mien.passe ? `Voté ${pour}/${n}` : pour ? `Passer ${pour}/${n}` : "Passer";
+    boutonPasser.classList.toggle("vote-en-cours", n > 1 && pour > 0 && !mien.passe);
     champ.placeholder = revele ? "Prochain morceau dans un instant…" : mien.passe ? "Tu as passé ce morceau" :
       fini ? "Bien joué ! Attends les autres…" : avantDebut ? "Prépare-toi…" : "Artiste ou titre…";
     if (peutJouer && etaitBloque) { champ.value = ""; champ.classList.remove("bon", "rate"); setTimeout(() => champ.focus(), 30); }
@@ -267,9 +280,14 @@
     $("#phase").textContent = p.statut === "revelation" ? (p.manche < p.nb_manches ? "Morceau suivant…" : "Résultats…")
       : avantDebut ? "Écoute bien…" : "Trouve l'artiste et le titre !";
 
-    if (t > fin + 800 && tempsEnvoye !== p.version) {
-      tempsEnvoye = p.version;
-      appel("temps", { id: p.id }).then((r) => recevoir(r.partie)).catch(() => setTimeout(() => { tempsEnvoye = null; }, 2000));
+    // Temps écoulé : on demande la suite au serveur. S'il répond que c'est trop tôt (horloges un peu décalées)
+    // ou si la demande échoue, on redemande une seconde plus tard, jusqu'à ce que la partie avance.
+    if (t > fin + 400 && tempsEnvoye !== p.version) {
+      const version = p.version;
+      tempsEnvoye = version;
+      appel("temps", { id: p.id })
+        .then((r) => { recevoir(r.partie); if (!r.partie || r.partie.version === version) setTimeout(() => { if (tempsEnvoye === version) tempsEnvoye = null; }, 1000); })
+        .catch(() => setTimeout(() => { if (tempsEnvoye === version) tempsEnvoye = null; }, 1000));
     }
   }, 100);
 
