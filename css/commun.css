@@ -15,7 +15,7 @@ header { view-transition-name: entete; }
   --accent: #2E6BFF;     /* petite touche de couleur, utilisée avec parcimonie */
   --rayon: 24px;
   --marge: max(40px, calc((100vw - 1280px) / 2));
-  --fond-chaud: #F7F6F2; /* blanc cassé de l'accueil */
+  --fond-chaud: #F3F0EA; /* blanc cassé de l'accueil */
   --police-titre: "Bricolage Grotesque Variable", "Inter Variable", -apple-system, "Helvetica Neue", Arial, sans-serif;
   --police: "Inter Variable", "Inter", -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
 }

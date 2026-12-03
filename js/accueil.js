@@ -1,90 +1,84 @@
-// Accueil : bloc « Ta bande » (amis en ligne, demandes reçues, parties en cours).
+// Accueil : bandeau des amis à droite (en ligne, dans quel jeu, ou vu il y a combien de temps).
 // À charger après compte.js et amis.js.
 (function () {
-  const zone = document.getElementById("bande");
-  const resume = document.getElementById("bande-resume");
+  const zone = document.getElementById("bandeau-amis");
   if (!zone) return;
 
-  const JEUX = {          // valeur de la colonne "jeu" → page et nom
-    rap: { page: "roland-gamos", nom: "Roland Gamos" },
-    cinema: { page: "casting", nom: "Casting" },
-    films: { page: "casting", nom: "Casting · Films" },
-    undercover: { page: "undercover", nom: "Undercover" },
-  };
+  const NOM_JEU = { rap: "Roland Gamos", cinema: "Casting", films: "Casting", undercover: "Undercover" };
   const COULEURS = ["#FF6A2B", "#E5484D", "#8E4EC6", "#2E6BFF", "#12A594", "#D9822B", "#0A0A0A"];
+  const PARTIE_ACTIVE_MS = 10 * 60 * 1000;   // une partie qui a bougé dans les 10 dernières minutes
 
   const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const couleur = (p) => { let h = 0; for (const c of String(p)) h = (h * 31 + c.codePointAt(0)) >>> 0; return COULEURS[h % COULEURS.length]; };
-  const avatar = (p, enLigne) =>
-    `<span class="avatar${enLigne ? " en-ligne" : ""}" style="--c:${couleur(p)}">${echapper((p || "?")[0].toUpperCase())}</span>`;
+  const avatar = (p, statut) =>
+    `<span class="avatar" style="--c:${couleur(p)}">${echapper((p || "?")[0].toUpperCase())}${statut ? '<i class="statut"></i>' : ""}</span>`;
+
+  function vuIlYa(date) {
+    if (!date) return "Hors ligne";
+    const min = Math.floor((Date.now() - new Date(date).getTime()) / 60000);
+    if (min < 60) return `Vu il y a ${Math.max(min, 1)} min`;
+    const h = Math.floor(min / 60);
+    if (h < 24) return `Vu il y a ${h} h`;
+    const j = Math.floor(h / 24);
+    return j < 7 ? `Vu il y a ${j} j` : "Hors ligne";
+  }
+
+  const iconeAjouter = '<svg width="17" height="17" viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="5" r="2.8" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 14c.5-2.8 2.5-4.3 5-4.3 1 0 1.9.2 2.6.7M12.5 9v5M10 11.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 
   // ---------------------------------------------------------------- Affichage
 
   function rendreInvite() {
-    resume.textContent = "";
     zone.innerHTML =
-      `<div class="panneau invite">
-        <div class="pile">${["Mo", "Lé", "Sa", "Yo"].map((p) => avatar(p)).join("")}</div>
-        <div class="texte"><strong>Retrouve tes potes ici</strong>
-          <span class="sous">Choisis un pseudo pour voir qui est en ligne, recevoir des invitations et reprendre tes parties.</span></div>
-        <button type="button" class="bouton noir" id="bande-pseudo">Choisir mon pseudo</button>
-      </div>`;
-    document.getElementById("bande-pseudo").addEventListener("click", () => BG.ouvrirPseudo());
+      `<div class="ba-titre"><h2>Amis</h2></div>
+       <p class="ba-vide">Choisis un pseudo pour voir tes amis en ligne et les inviter en un clic.</p>
+       <button type="button" class="ba-bouton" id="ba-pseudo">Choisir mon pseudo</button>`;
+    document.getElementById("ba-pseudo").addEventListener("click", () => BG.ouvrirPseudo());
   }
 
-  function rendre({ amis, recues, parties }) {
-    const enLigne = amis.filter((a) => a.enLigne).length;
-    resume.textContent = amis.length ? `${amis.length} ami${amis.length > 1 ? "s" : ""} · ${enLigne} en ligne` : "";
+  function ligne(a) {
+    const classe = a.jeu ? "en-jeu" : a.enLigne ? "en-ligne" : "absent";
+    const statut = a.jeu ? `Joue à ${NOM_JEU[a.jeu] || a.jeu}` : a.enLigne ? "En ligne" : vuIlYa(a.vu_le);
+    return `<div class="ba-ami ${classe}">${avatar(a.pseudo, a.enLigne)}
+      <span class="qui"><strong>${echapper(a.pseudo)}</strong><small>${echapper(statut)}</small></span></div>`;
+  }
 
-    const blocAmis = amis.length
-      ? `<div class="amis-liste">${amis.slice(0, 10).map((a) =>
-          `<span class="ami-puce${a.enLigne ? "" : " absent"}">${avatar(a.pseudo, a.enLigne)}${echapper(a.pseudo)}</span>`).join("")}
-          ${amis.length > 10 ? `<span class="ami-puce absent">+${amis.length - 10}</span>` : ""}</div>`
-      : `<p class="vide">Tu n'as pas encore d'amis sur le site. <a href="./amis/">Cherche-les par pseudo</a> pour les inviter en un clic.</p>`;
-    const blocDemandes = recues.length
-      ? `<a class="alerte" href="./amis/"><span class="pastille-nb">${recues.length}</span>
-          ${recues.length > 1 ? "demandes d'ami en attente" : `${echapper(recues[0].pseudo)} veut être ton ami`} →</a>`
+  function rendre({ amis, recues }) {
+    const presents = amis.filter((a) => a.enLigne).sort((a, b) => (!!b.jeu - !!a.jeu) || a.pseudo.localeCompare(b.pseudo));
+    const absents = amis.filter((a) => !a.enLigne)
+      .sort((a, b) => new Date(b.vu_le || 0) - new Date(a.vu_le || 0));
+
+    const demandes = recues.length
+      ? `<a class="ba-demandes" href="./amis/"><span class="pastille-nb">${recues.length}</span>
+          ${recues.length > 1 ? "demandes d'ami" : `${echapper(recues[0].pseudo)} t'ajoute`} →</a>`
       : "";
 
-    const blocParties = parties.length
-      ? parties.map((p) => {
-          const jeu = JEUX[p.jeu] || JEUX.rap;
-          const salon = p.statut === "salon";
-          return `<a class="partie" href="./jeux/${jeu.page}/?code=${encodeURIComponent(p.code)}">
-            <span class="vignette" data-jeu="${jeu.page}"></span>
-            <span class="quoi"><strong>${echapper(jeu.nom)}</strong>
-              <small>Code ${echapper(p.code)} · ${p.joueurs.length} joueur${p.joueurs.length > 1 ? "s" : ""}</small></span>
-            <span class="etat${salon ? " salon" : ""}">${salon ? "En attente" : "En cours"}</span>
-            <span class="reprendre">Reprendre</span></a>`;
-        }).join("")
-      : `<p class="vide">Aucune partie en cours. <a href="#jeux">Lance un jeu</a> et envoie le lien à ta bande.</p>`;
+    const liste = amis.length
+      ? (presents.length ? `<div class="ba-section">En ligne — ${presents.length}</div>${presents.map(ligne).join("")}` : "") +
+        (absents.length ? `<div class="ba-section">Hors ligne — ${absents.length}</div>${absents.map(ligne).join("")}` : "")
+      : `<p class="ba-vide">Pas encore d'amis ici. <a href="./amis/">Ajoute-les par pseudo</a>.</p>`;
 
     zone.innerHTML =
-      `<div class="panneau">
-        <div class="panneau-titre"><h3>Tes amis</h3>${amis.length ? `<span class="compteur"><i></i>${enLigne} en ligne</span>` : ""}</div>
-        ${blocAmis}${blocDemandes}
-        <div class="panneau-pied"><a href="./amis/">Gérer mes amis →</a></div>
-      </div>
-      <div class="panneau">
-        <div class="panneau-titre"><h3>Tes parties en cours</h3></div>
-        ${blocParties}
-      </div>`;
+      `<div class="ba-titre"><h2>Amis</h2>
+         <span class="ba-titre-droite">${amis.length ? `<span class="compteur"><i></i>${presents.length}</span>` : ""}
+         <a class="ba-ajouter" href="./amis/" title="Ajouter un ami" aria-label="Ajouter un ami">${iconeAjouter}</a></span></div>
+       ${demandes}${liste}
+       ${amis.length ? '<a class="ba-pied" href="./amis/">Gérer mes amis →</a>' : ""}`;
   }
 
   // ---------------------------------------------------------------- Données
 
-  async function mesParties(moi) {
-    const depuis = new Date(Date.now() - 6 * 3600 * 1000).toISOString();
-    const avecMoi = JSON.stringify([{ id: moi.id }]);
-    const requete = (table, colonnes) => BG.sb.from(table).select(colonnes)
-      .neq("statut", "finie").gte("maj_le", depuis).filter("joueurs", "cs", avecMoi)
-      .order("maj_le", { ascending: false }).limit(4);
+  // Pour chaque ami en ligne : le jeu de la partie (non finie, active récemment) où il se trouve.
+  async function jeuxDesAmis() {
+    const depuis = new Date(Date.now() - PARTIE_ACTIVE_MS).toISOString();
     const [chaine, uc] = await Promise.all([
-      requete("rg_parties", "code, jeu, statut, joueurs, maj_le"),
-      requete("uc_parties", "code, statut, joueurs, maj_le"),
+      BG.sb.from("rg_parties").select("jeu, joueurs, maj_le").neq("statut", "finie").gte("maj_le", depuis),
+      BG.sb.from("uc_parties").select("joueurs, maj_le").neq("statut", "finie").gte("maj_le", depuis),
     ]);
-    return [...(chaine.data || []), ...(uc.data || []).map((p) => ({ ...p, jeu: "undercover" }))]
-      .sort((a, b) => new Date(b.maj_le) - new Date(a.maj_le)).slice(0, 4);
+    const parties = [...(chaine.data || []), ...(uc.data || []).map((p) => ({ ...p, jeu: "undercover" }))]
+      .sort((a, b) => new Date(a.maj_le) - new Date(b.maj_le));   // la plus récente gagne
+    const ou = {};
+    for (const p of parties) for (const j of p.joueurs || []) if (j?.id) ou[j.id] = p.jeu;
+    return ou;
   }
 
   let enCours = false;
@@ -93,8 +87,9 @@
     if (!BG.amis?.lister || enCours) return;
     enCours = true;
     try {
-      const [{ amis, recues }, parties] = await Promise.all([BG.amis.lister(), mesParties(BG.joueur)]);
-      rendre({ amis, recues, parties });
+      const [{ amis, recues }, ou] = await Promise.all([BG.amis.lister(), jeuxDesAmis().catch(() => ({}))]);
+      amis.forEach((a) => { a.jeu = a.enLigne ? ou[a.id] || null : null; });
+      rendre({ amis, recues });
     } catch (e) {
       // Serveur injoignable : on garde l'affichage précédent.
     } finally { enCours = false; }
@@ -106,5 +101,5 @@
   document.addEventListener("bg:amis-pret", charger);
   document.addEventListener("bg:amis", charger);
   BG.pret.then(charger);
-  setInterval(() => { if (!document.hidden) charger(); }, 60 * 1000);
+  setInterval(() => { if (!document.hidden) charger(); }, 30 * 1000);
 })();

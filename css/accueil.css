@@ -1,124 +1,45 @@
-/* ================= Page d'accueil ================= */
+/* ================= Page d'accueil : les jeux + bandeau des amis ================= */
 
-/* Fond blanc cassé chaud, avec des lueurs colorées très douces derrière le haut de page */
-body.accueil { background: var(--fond-chaud); position: relative; }
+/* Fond blanc cassé chaud avec des lueurs colorées bien visibles, fixes au défilement */
+body.accueil { background: var(--fond-chaud); }
 body.accueil::before {
-  content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 760px; pointer-events: none;
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(520px 340px at 12% 18%, rgba(255,122,47,.16), transparent 70%),
-    radial-gradient(520px 380px at 58% 6%, rgba(142,78,198,.12), transparent 70%),
-    radial-gradient(480px 360px at 92% 40%, rgba(46,107,255,.10), transparent 70%);
+    radial-gradient(46vw 40vw at 6% 10%, rgba(255,106,43,.38), transparent 68%),
+    radial-gradient(40vw 36vw at 52% -6%, rgba(142,78,198,.28), transparent 70%),
+    radial-gradient(44vw 40vw at 100% 48%, rgba(46,107,255,.26), transparent 70%),
+    radial-gradient(42vw 34vw at 30% 104%, rgba(229,72,77,.22), transparent 70%);
 }
-body.accueil header { background: rgba(247,246,242,.78); }
+body.accueil header { background: rgba(243,240,234,.72); border-bottom-color: rgba(0,0,0,.07); }
+body.accueil footer { border-top-color: rgba(0,0,0,.07); }
 
-/* ---------- Boutons ---------- */
-.bouton {
-  display: inline-flex; align-items: center; gap: 8px;
-  font-size: 15px; font-weight: 600; padding: 13px 22px; border-radius: 999px;
-  transition: transform .25s cubic-bezier(.2,.8,.2,1), background .2s, box-shadow .25s;
-}
-.bouton.noir { background: var(--noir); color: #fff; box-shadow: 0 12px 24px -14px rgba(0,0,0,.6); }
-.bouton.noir:hover { background: #2a2a2a; transform: translateY(-1px); }
-.bouton.blanc { background: #fff; color: var(--noir); border: 1px solid var(--gris-trait); }
-.bouton.blanc:hover { transform: translateY(-1px); box-shadow: 0 10px 20px -14px rgba(0,0,0,.3); }
-
-/* ---------- Haut de page ---------- */
-.une {
-  display: grid; grid-template-columns: 1fr 1.05fr; gap: 56px; align-items: center;
-  padding: 64px var(--marge) 32px;
-}
-.surtitre {
-  display: inline-flex; align-items: center; gap: 8px;
-  font-size: 13px; font-weight: 550; color: #48484D;
-  background: rgba(255,255,255,.75); border: 1px solid var(--gris-trait);
-  padding: 6px 13px; border-radius: 999px;
-}
-.surtitre i { width: 7px; height: 7px; border-radius: 50%; background: #3DDC84; box-shadow: 0 0 0 3px rgba(61,220,132,.2); }
-.une h1 {
-  font-family: var(--police-titre);
-  font-size: clamp(44px, 5.4vw, 74px); font-weight: 750;
-  letter-spacing: -0.045em; line-height: .98;
-  margin: 22px 0 20px;
-}
-.une h1 em {
-  font-style: normal; position: relative; white-space: nowrap;
-  background: linear-gradient(100deg, #FF6A2B, #E5484D 45%, #8E4EC6);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.une h1 em::after {         /* petit coup de marqueur sous « quoi » */
-  content: ""; position: absolute; left: 2%; right: 2%; bottom: .02em; height: .1em; border-radius: 999px;
-  background: linear-gradient(100deg, #FF6A2B, #E5484D 45%, #8E4EC6); opacity: .25;
-}
-.une-texte p { font-size: 17px; line-height: 1.55; color: #5C5C62; max-width: 470px; }
-.une-boutons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 30px; }
-
-/* Grande carte du jeu à la une */
-.carte-une {
-  position: relative; overflow: hidden; isolation: isolate;
-  aspect-ratio: 5 / 4; border-radius: 32px; padding: 26px;
-  display: flex; flex-direction: column; justify-content: space-between;
-  background: var(--noir); color: #fff;
-  box-shadow: 0 40px 80px -40px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.04);
-  transition: transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s;
-}
-.carte-une::after {
-  content: ""; position: absolute; inset: 0; z-index: -1;
-  background:
-    linear-gradient(to top, rgba(10,10,10,.96) 0%, rgba(10,10,10,.7) 30%, rgba(10,10,10,0) 60%),
-    var(--illu, none) center / cover no-repeat;
-  transition: transform .8s cubic-bezier(.2,.8,.2,1);
-}
-.carte-une:hover { transform: translateY(-4px); box-shadow: 0 50px 90px -40px rgba(0,0,0,.6); }
-.carte-une:hover::after { transform: scale(1.04); }
-.etiquette-une {
-  align-self: flex-start; font-size: 12px; font-weight: 600; letter-spacing: .02em;
-  padding: 6px 12px; border-radius: 999px;
-  background: rgba(255,255,255,.14); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-}
-.carte-une-bas { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
-.carte-une .nom { font-family: var(--police-titre); font-size: clamp(32px, 3.2vw, 44px); font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
-.carte-une .resume { font-size: 15px; line-height: 1.5; color: rgba(255,255,255,.7); margin: 10px 0 14px; max-width: 400px; }
-.jouer {
-  flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px;
-  background: #fff; color: var(--noir); font-size: 15px; font-weight: 650;
-  padding: 12px 20px; border-radius: 999px; transition: gap .25s;
-}
-.carte-une:hover .jouer { gap: 12px; }
-
-/* Pastilles d'infos (joueurs, rythme) */
-.infos { display: flex; gap: 6px; flex-wrap: wrap; }
-.info {
-  display: inline-flex; align-items: center; gap: 5px;
-  font-size: 12px; font-weight: 550; padding: 5px 10px; border-radius: 999px;
-  background: rgba(255,255,255,.13); color: rgba(255,255,255,.88);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+/* ---------- Mise en page : jeux à gauche, amis à droite ---------- */
+.accueil-corps {
+  display: grid; grid-template-columns: minmax(0, 1fr) 272px; gap: 24px; align-items: start;
+  padding: 32px var(--marge) 56px;
 }
 
-/* ---------- Blocs de section ---------- */
-.bloc { padding: 48px var(--marge) 0; scroll-margin-top: 72px; }
-.bloc:last-of-type { padding-bottom: 96px; }
-.bloc-titre { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
-.bloc-titre h2 { font-family: var(--police-titre); font-size: 30px; font-weight: 700; letter-spacing: -0.035em; }
-.bloc-titre span { font-size: 14px; color: var(--gris-texte); }
-
-/* ---------- Grille des jeux ---------- */
-.jeux { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+/* ---------- Grille des 4 jeux (2 × 2) ---------- */
+.jeux { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
 
 .carte {
   position: relative; overflow: hidden;
-  aspect-ratio: 4 / 3; border-radius: var(--rayon); padding: 22px;
+  aspect-ratio: 16 / 10; border-radius: 28px; padding: 26px;
   display: flex; flex-direction: column; justify-content: space-between;
   transition: transform .4s cubic-bezier(.2,.8,.2,1), box-shadow .4s;
 }
-.carte .nom { font-family: var(--police-titre); font-size: 27px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; }
-.carte .detail { font-size: 14px; margin-top: 6px; }
+.carte .nom { font-family: var(--police-titre); font-size: clamp(28px, 2.7vw, 40px); font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
+.carte .detail { font-size: 15px; margin-top: 8px; }
 
-.carte.dispo { background: var(--noir); color: #fff; cursor: pointer; isolation: isolate; }
+.carte.dispo {
+  background: var(--noir); color: #fff; cursor: pointer; isolation: isolate;
+  box-shadow: 0 30px 60px -36px rgba(0,0,0,.6);
+}
 .carte.dispo > * { position: relative; }
-.carte.dispo .detail { color: rgba(255,255,255,.6); }
+.carte.dispo .detail { color: rgba(255,255,255,.65); }
 .carte.dispo .fleche {
-  position: absolute; right: 22px; bottom: 22px;
-  width: 40px; height: 40px; border-radius: 50%;
+  position: absolute; right: 26px; bottom: 26px;
+  width: 48px; height: 48px; border-radius: 50%;
   background: #fff; color: var(--noir);
   display: grid; place-items: center; transition: transform .3s;
 }
@@ -126,126 +47,119 @@ body.accueil header { background: rgba(247,246,242,.78); }
 .carte.dispo::after {
   content: ""; position: absolute; inset: 0; z-index: -1;
   background:
-    linear-gradient(to top, rgba(10,10,10,.95) 0%, rgba(10,10,10,.6) 32%, rgba(10,10,10,0) 62%),
+    linear-gradient(to top, rgba(10,10,10,.94) 0%, rgba(10,10,10,.55) 30%, rgba(10,10,10,0) 58%),
     var(--illu, none) center / cover no-repeat;
   transition: transform .6s cubic-bezier(.2,.8,.2,1);
 }
-.carte.dispo:hover { transform: translateY(-4px) scale(1.01); box-shadow: 0 24px 48px -20px rgba(0,0,0,.4); }
-.carte.dispo:hover::after { transform: scale(1.05); }
+.carte.dispo:hover { transform: translateY(-4px); box-shadow: 0 36px 64px -30px rgba(0,0,0,.6); }
+.carte.dispo:hover::after { transform: scale(1.04); }
 .carte.dispo:hover .fleche { transform: translateX(3px); }
 
 [data-jeu="roland-gamos"] { --illu: url(../img/jeux/roland-gamos.svg); }
 [data-jeu="casting"]      { --illu: url(../img/jeux/casting.svg); }
 [data-jeu="undercover"]   { --illu: url(../img/jeux/undercover.svg); }
 
-/* Carte « bientôt » : une seule, en teaser */
+/* Nombre de joueurs */
+.infos { display: flex; gap: 6px; }
+.info {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 550; padding: 6px 12px; border-radius: 999px;
+  background: rgba(255,255,255,.14); color: #fff;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+
+/* Jeu n°4 : teaser */
 .carte.teaser {
   background:
-    repeating-linear-gradient(135deg, rgba(0,0,0,.025) 0 10px, transparent 10px 20px),
-    rgba(255,255,255,.6);
-  border: 1.5px dashed #D2D2D7; color: var(--noir);
+    repeating-linear-gradient(135deg, rgba(0,0,0,.03) 0 12px, transparent 12px 24px),
+    rgba(255,255,255,.55);
+  border: 1.5px dashed rgba(0,0,0,.16); color: var(--noir);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
 }
 .carte.teaser .etiquette { background: #fff; color: var(--gris-texte); border: 1px solid var(--gris-trait); }
 .carte.teaser .mystere {
-  position: absolute; right: 18px; top: 50%; transform: translateY(-58%) rotate(8deg);
-  font-family: var(--police-titre); font-size: 150px; font-weight: 800; line-height: 1;
+  position: absolute; right: 30px; top: 50%; transform: translateY(-55%) rotate(8deg);
+  font-family: var(--police-titre); font-size: 210px; font-weight: 800; line-height: 1;
   background: linear-gradient(140deg, #FF6A2B, #E5484D 50%, #8E4EC6);
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  opacity: .22; filter: blur(.5px); transition: opacity .4s, transform .5s cubic-bezier(.2,.8,.2,1);
+  opacity: .28; transition: opacity .4s, transform .5s cubic-bezier(.2,.8,.2,1);
 }
-.carte.teaser:hover .mystere { opacity: .4; transform: translateY(-58%) rotate(0deg) scale(1.05); }
-.carte.teaser .nom { color: #9A9AA0; }
-.carte.teaser .detail { color: #A6A6AB; max-width: 75%; }
+.carte.teaser:hover .mystere { opacity: .45; transform: translateY(-55%) rotate(0deg) scale(1.04); }
+.carte.teaser .nom { color: #8E8E93; }
+.carte.teaser .detail { color: #9A9AA0; }
 
-/* ---------- Ta bande ---------- */
-.bande { display: grid; grid-template-columns: 1fr 1.25fr; gap: 20px; }
-.panneau {
-  background: rgba(255,255,255,.85); border: 1px solid var(--gris-trait); border-radius: var(--rayon);
-  padding: 22px 22px 18px; min-height: 196px; display: flex; flex-direction: column;
+/* ---------- Bandeau des amis ---------- */
+.bandeau-amis {
+  position: sticky; top: 85px;
+  max-height: calc(100vh - 110px); overflow-y: auto; overscroll-behavior: contain;
+  background: rgba(255,255,255,.62); border: 1px solid rgba(255,255,255,.8);
+  backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border-radius: 24px; padding: 18px 10px 12px;
+  box-shadow: 0 20px 40px -30px rgba(0,0,0,.25);
+  scrollbar-width: thin;
 }
-.panneau-titre { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-.panneau-titre h3 { font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
-.panneau-titre a, .panneau-pied a { font-size: 13px; font-weight: 600; color: var(--gris-texte); transition: color .2s; }
-.panneau-titre a:hover, .panneau-pied a:hover { color: var(--noir); }
-.panneau-pied { margin-top: auto; padding-top: 12px; }
-.compteur { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--gris-texte); font-weight: 500; }
-.compteur i { width: 7px; height: 7px; border-radius: 50%; background: #3DDC84; }
+.bandeau-amis:empty { visibility: hidden; }
+.ba-titre { display: flex; align-items: center; justify-content: space-between; padding: 0 8px 10px; }
+.ba-titre h2 { font-family: var(--police-titre); font-size: 19px; font-weight: 700; letter-spacing: -0.03em; }
+.ba-titre .compteur { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 550; color: var(--gris-texte); }
+.ba-titre .compteur i { width: 7px; height: 7px; border-radius: 50%; background: #3DDC84; }
+.ba-ajouter {
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  color: var(--gris-texte); transition: background .2s, color .2s;
+}
+.ba-ajouter:hover { background: rgba(0,0,0,.06); color: var(--noir); }
+.ba-titre-droite { display: flex; align-items: center; gap: 4px; }
+
+.ba-demandes {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 6px; padding: 9px 10px; border-radius: 14px;
+  font-size: 13px; font-weight: 600; background: #FFF1EB; color: #B4451A; transition: background .2s;
+}
+.ba-demandes:hover { background: #FFE6DA; }
+.ba-demandes .pastille-nb { margin: 0; }
+.ba-section { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .07em; color: #A1A1A6; padding: 12px 10px 4px; }
+
+.ba-ami { display: flex; align-items: center; gap: 11px; padding: 7px 8px; border-radius: 14px; transition: background .2s; }
+.ba-ami:hover { background: rgba(0,0,0,.04); }
+.ba-ami .qui { min-width: 0; flex: 1; }
+.ba-ami strong { display: block; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ba-ami small { display: block; font-size: 12px; color: var(--gris-texte); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ba-ami.en-jeu small { color: #7A3FB0; font-weight: 550; }
+.ba-ami.en-ligne small { color: #2F9E5B; }
+.ba-ami.absent strong { color: #6E6E73; }
+.ba-ami.absent .avatar { filter: grayscale(.6); opacity: .6; }
 
 .avatar {
   position: relative; flex-shrink: 0;
-  width: 34px; height: 34px; border-radius: 50%;
+  width: 36px; height: 36px; border-radius: 50%;
   background: var(--c, var(--noir)); color: #fff;
-  display: grid; place-items: center; font-size: 13px; font-weight: 700;
+  display: grid; place-items: center; font-size: 14px; font-weight: 700;
 }
-.avatar.en-ligne::after {
-  content: ""; position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; border-radius: 50%;
-  background: #3DDC84; border: 2px solid #fff;
+.avatar .statut {
+  position: absolute; right: -2px; bottom: -2px; width: 12px; height: 12px; border-radius: 50%;
+  border: 2.5px solid #fff; background: #3DDC84;
 }
-.amis-liste { display: flex; flex-wrap: wrap; gap: 8px; }
-.ami-puce {
-  display: inline-flex; align-items: center; gap: 9px; padding: 4px 14px 4px 4px; border-radius: 999px;
-  background: var(--gris-clair); font-size: 14px; font-weight: 550;
-}
-.ami-puce.absent { color: var(--gris-texte); }
-.ami-puce.absent .avatar { opacity: .55; }
-.alerte {
-  display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 10px 12px; border-radius: 14px;
-  background: #FFF1EB; color: #B4451A; font-size: 13px; font-weight: 600;
-}
-.alerte .pastille-nb { margin: 0; }
+.ba-ami.en-jeu .avatar .statut { background: #8E4EC6; }
 
-.partie {
-  display: flex; align-items: center; gap: 14px; padding: 8px; margin: 0 -8px;
-  border-radius: 16px; transition: background .2s;
+.ba-vide { font-size: 13px; line-height: 1.5; color: var(--gris-texte); padding: 4px 10px 8px; }
+.ba-vide a { color: var(--noir); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.ba-bouton {
+  display: block; width: calc(100% - 16px); margin: 10px 8px 4px; font: inherit; font-size: 14px; font-weight: 600;
+  padding: 11px; border: 0; border-radius: 999px; background: var(--noir); color: #fff; cursor: pointer; text-align: center;
 }
-.partie:hover { background: var(--gris-clair); }
-.partie .vignette {
-  width: 56px; height: 42px; border-radius: 10px; flex-shrink: 0;
-  background: var(--illu) center / cover, var(--noir);
-}
-.partie .quoi { flex: 1; min-width: 0; }
-.partie strong { display: block; font-size: 15px; font-weight: 650; }
-.partie small { font-size: 13px; color: var(--gris-texte); }
-.partie .etat { font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: 999px; background: #E9F9EF; color: #2F9E5B; }
-.partie .etat.salon { background: #EEF3FF; color: var(--accent); }
-.partie .reprendre { font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px; background: var(--noir); color: #fff; }
-
-.vide { font-size: 14px; line-height: 1.5; color: var(--gris-texte); }
-.vide a { color: var(--noir); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
-
-/* Visiteur sans pseudo */
-.panneau.invite {
-  grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; gap: 24px;
-  min-height: 0; padding: 26px 28px;
-}
-.panneau.invite .pile { display: flex; }
-.panneau.invite .pile .avatar { width: 40px; height: 40px; border: 3px solid #fff; margin-left: -10px; font-size: 14px; }
-.panneau.invite .pile .avatar:first-child { margin-left: 0; }
-.panneau.invite .texte { flex: 1; }
-.panneau.invite strong { display: block; font-size: 17px; font-weight: 650; letter-spacing: -0.01em; }
-.panneau.invite span.sous { font-size: 14px; color: var(--gris-texte); }
-.panneau.invite button { font: inherit; border: 0; cursor: pointer; }
+.ba-bouton:hover { background: #2a2a2a; }
+.ba-pied { display: block; font-size: 13px; font-weight: 600; color: var(--gris-texte); padding: 10px 10px 2px; transition: color .2s; }
+.ba-pied:hover { color: var(--noir); }
 
 /* ---------- Écrans plus petits ---------- */
 @media (max-width: 1100px) {
-  .une { grid-template-columns: 1fr; gap: 36px; padding-top: 48px; }
-  .carte-une { aspect-ratio: 16 / 10; }
-  .jeux { grid-template-columns: repeat(2, 1fr); }
+  .accueil-corps { grid-template-columns: 1fr; }
+  .bandeau-amis { position: static; max-height: none; }
 }
-@media (max-width: 760px) {
-  .bande { grid-template-columns: 1fr; }
-  .panneau.invite { flex-direction: column; align-items: flex-start; }
-}
-@media (max-width: 640px) {
-  .une { padding: 32px 20px 8px; }
-  .une h1 { margin: 18px 0 14px; }
-  .une-texte p { font-size: 16px; }
-  .carte-une { aspect-ratio: 4 / 5; border-radius: 26px; padding: 20px; }
-  .carte-une-bas { flex-direction: column; align-items: stretch; }
-  .jouer { justify-content: center; }
-  .bloc { padding: 40px 20px 0; }
-  .bloc:last-of-type { padding-bottom: 64px; }
-  .bloc-titre { flex-direction: column; gap: 2px; }
-  .bloc-titre h2 { font-size: 26px; }
+@media (max-width: 700px) {
+  .accueil-corps { padding: 20px 16px 48px; gap: 16px; }
   .jeux { grid-template-columns: 1fr; gap: 14px; }
+  .carte { border-radius: 24px; padding: 20px; aspect-ratio: 16 / 11; }
+  .carte.dispo .fleche { right: 20px; bottom: 20px; width: 42px; height: 42px; }
+  .carte.teaser { aspect-ratio: auto; min-height: 150px; }
+  .carte.teaser .mystere { font-size: 140px; }
 }
