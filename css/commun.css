@@ -1,3 +1,11 @@
+/* Pas de décalage quand une page a une barre de défilement et l'autre non */
+html { scrollbar-gutter: stable; }
+
+/* Passage d'une page à l'autre en fondu, l'en-tête reste en place */
+@view-transition { navigation: auto; }
+header { view-transition-name: entete; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
+
 :root {
   --fond: #FFFFFF;
   --gris-clair: #F5F5F7;
@@ -48,6 +56,11 @@ nav a {
   transition: background .2s, color .2s;
 }
 nav a:hover { background: var(--gris-clair); color: var(--noir); }
+nav a[aria-current="page"] { color: var(--noir); }
+nav .bientot-lien { cursor: default; }
+nav .bientot-lien:hover { background: none; color: var(--gris-texte); }
+/* Largeur réservée pour le bouton / le pseudo : le menu ne bouge pas quand l'un remplace l'autre */
+nav .connexion, .badge { min-width: 110px; justify-content: center; text-align: center; }
 nav .connexion { background: var(--noir); color: #fff; margin-left: 8px; padding: 8px 18px; }
 nav .connexion:hover { background: #2a2a2a; color: #fff; }
 /* ---------- Compte ---------- */

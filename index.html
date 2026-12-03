@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bouffons Games</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
 <link rel="stylesheet" href="css/commun.css">
 <style>
@@ -77,13 +78,20 @@
 <header>
   <a href="./" class="logo"><span class="pastille">B</span>Bouffons Games</a>
   <nav>
-    <a href="#">Jeux</a>
-    <a href="#">Classement</a>
-    <a href="amis/" data-nav="amis">Amis</a>
+    <a href="./" aria-current="page">Jeux</a>
+    <a href="#" class="bientot-lien" title="Bientôt disponible" aria-disabled="true">Classement</a>
+    <a href="./amis/" data-nav="amis">Amis</a>
     <a href="#" class="connexion" id="bouton-connexion">Connexion</a>
     <span class="badge" id="badge-joueur"><span class="initiale"></span><span class="pseudo"></span></span>
   </nav>
 </header>
+<script>
+  // Pseudo déjà connu : affiché avant tout le reste, pour que l'en-tête ne bouge pas.
+  try { const j = JSON.parse(localStorage.getItem("bg_joueur") || "null"); if (j && j.pseudo) {
+    document.body.classList.add("connecte");
+    document.querySelector("#badge-joueur .initiale").textContent = j.pseudo[0].toUpperCase();
+    document.querySelector("#badge-joueur .pseudo").textContent = j.pseudo; } } catch (e) {}
+</script>
 
 <main class="jeux">
   <a href="jeux/roland-gamos/" class="carte dispo" data-jeu="roland-gamos">

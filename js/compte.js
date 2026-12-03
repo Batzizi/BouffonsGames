@@ -17,6 +17,7 @@
 
   function afficherJoueur(joueur) {
     window.BG.joueur = joueur;
+    try { joueur ? localStorage.setItem("bg_joueur", JSON.stringify(joueur)) : localStorage.removeItem("bg_joueur"); } catch {}
     document.body.classList.toggle("connecte", !!joueur);
     if (joueur) {
       badge.querySelector(".initiale").textContent = joueur.pseudo[0].toUpperCase();
@@ -65,6 +66,15 @@
     return joueur;
   }
 
+  // Pseudo déjà connu sur cet ordinateur : on l'affiche tout de suite, la vérification suit.
+  try {
+    const enCache = JSON.parse(localStorage.getItem("bg_joueur") || "null");
+    if (enCache?.pseudo) {
+      badge.querySelector(".initiale").textContent = enCache.pseudo[0].toUpperCase();
+      badge.querySelector(".pseudo").textContent = enCache.pseudo;
+    }
+  } catch {}
+
   boutonConnexion.addEventListener("click", (e) => { e.preventDefault(); ouvrir(); });
   fenetre.addEventListener("click", (e) => { if (e.target === fenetre) fermer(); });
   $("#fermer-pseudo").addEventListener("click", fermer);
@@ -93,6 +103,7 @@
     });
   });
 
+  document.querySelectorAll(".bientot-lien").forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
   window.BG.pret = chargerJoueur();
   window.BG.ouvrirPseudo = ouvrir;
 })();
