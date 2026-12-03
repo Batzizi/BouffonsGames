@@ -9,36 +9,84 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5/index.css">
 <link rel="stylesheet" href="../css/commun.css">
 <style>
+  /* Même ambiance que l'accueil : fond chaud et lueurs colorées */
+  body.page-classement { background: var(--fond-chaud); position: relative; }
+  body.page-classement::before {
+    content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 640px; pointer-events: none;
+    background:
+      radial-gradient(520px 340px at 10% 14%, rgba(245,197,66,.18), transparent 70%),
+      radial-gradient(520px 380px at 58% 4%, rgba(142,78,198,.10), transparent 70%),
+      radial-gradient(480px 360px at 92% 30%, rgba(255,106,43,.10), transparent 70%);
+  }
+  body.page-classement header { background: rgba(247,246,242,.78); }
+
   .page { flex: 1; padding: 48px var(--marge) 80px; }
-  .page h1 { font-family: var(--police-titre); font-size: clamp(32px, 4vw, 44px); font-weight: 700; letter-spacing: -0.035em; }
-  .page .sous { color: var(--gris-texte); font-size: 15px; margin: 8px 0 28px; }
+  .page h1 { font-family: var(--police-titre); font-size: clamp(34px, 4.4vw, 52px); font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
+  .page h1 span { background: linear-gradient(100deg, #E0A21B, #F5C542 40%, #B8862B); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .page .sous { color: var(--gris-texte); font-size: 15px; margin: 10px 0 30px; }
   .colonnes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
-  .tableau { background: var(--gris-clair); border-radius: 24px; padding: 22px; }
-  .tableau h2 { font-family: var(--police-titre); display: flex; align-items: center; justify-content: space-between; font-size: 20px; font-weight: 700;
-    letter-spacing: -0.02em; margin: 2px 4px 16px; }
-  .tableau h2 a { font-size: 13px; font-weight: 600; color: var(--gris-texte); }
-  .tableau h2 a:hover { color: var(--noir); }
-  .ligne { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 16px; padding: 10px 14px 10px 10px; margin-bottom: 8px;
-    border: 1px solid transparent; }
-  .ligne.moi { border-color: var(--noir); }
-  .rang { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700;
-    background: var(--gris-clair); color: var(--gris-texte); flex-shrink: 0; }
-  .rang.r1 { background: var(--noir); color: #fff; }
-  .rang.r2 { background: #3A3A3C; color: #fff; }
-  .rang.r3 { background: #8E8E93; color: #fff; }
-  .nom { flex: 1; min-width: 0; font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .nom small { display: block; font-weight: 400; font-size: 12px; color: var(--gris-texte); }
-  .score { text-align: right; font-size: 22px; font-weight: 750; letter-spacing: -0.03em; line-height: 1; }
-  .score small { display: block; font-size: 11px; font-weight: 500; color: var(--gris-texte); letter-spacing: 0; margin-top: 3px; }
-  .vide { font-size: 14px; color: var(--gris-texte); background: #fff; border-radius: 16px; padding: 14px; }
-  .mon-rang { font-size: 13px; color: var(--gris-texte); margin: 12px 4px 0; }
-  .mon-rang strong { color: var(--noir); }
-  .chargement .ligne { opacity: .4; }
-  @media (max-width: 960px) { .colonnes { grid-template-columns: 1fr; max-width: 520px; } }
-  @media (max-width: 640px) { .page { padding: 28px 16px 56px; } }
+
+  /* Carte d'un jeu : illustration de l'accueil en bannière, liste sur fond noir */
+  .tableau { position: relative; overflow: hidden; isolation: isolate; background: #0D0D0F; color: #fff;
+    border-radius: var(--rayon); padding-bottom: 18px; box-shadow: 0 30px 60px -36px rgba(0,0,0,.55); }
+  .tableau[data-jeu="roland-gamos"] { --illu: url(../img/jeux/roland-gamos.svg); }
+  .tableau[data-jeu="casting"]      { --illu: url(../img/jeux/casting.svg); }
+  .tableau[data-jeu="undercover"]   { --illu: url(../img/jeux/undercover.svg); }
+  .banniere { position: relative; height: 200px; padding: 22px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+  .banniere::before { content: ""; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(to top, #0D0D0F 0%, rgba(13,13,15,.7) 30%, rgba(13,13,15,0) 70%), var(--illu) center / cover no-repeat;
+    transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+  .tableau:hover .banniere::before { transform: scale(1.04); }
+  .banniere h2 { font-family: var(--police-titre); font-size: 30px; font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
+  .banniere .detail { display: block; font-size: 13px; color: rgba(255,255,255,.6); margin-top: 6px; }
+  .banniere .jouer { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--noir); display: grid; place-items: center; transition: transform .3s; }
+  .banniere .jouer:hover { transform: translateX(3px); }
+
+  .lignes { padding: 4px 16px 0; }
+  .ligne { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; padding: 11px 14px 11px 11px; margin-bottom: 8px;
+    border-radius: 16px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.07); }
+  .rang { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 750; flex-shrink: 0;
+    background: rgba(255,255,255,.1); color: rgba(255,255,255,.75); }
+  .nom { flex: 1; min-width: 0; font-weight: 650; font-size: 15px; }
+  .nom .pseudo { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+  .nom .pseudo b { font-weight: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nom small { display: block; font-weight: 400; font-size: 12px; color: rgba(255,255,255,.5); margin-top: 1px; }
+  .toi { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 2px 6px; border-radius: 999px;
+    background: rgba(255,255,255,.14); color: #fff; -webkit-text-fill-color: #fff; }
+  .score { text-align: right; font-family: var(--police-titre); font-size: 26px; font-weight: 750; letter-spacing: -0.03em; line-height: 1; }
+  .score small { display: block; font-family: Inter Variable, sans-serif; font-size: 11px; font-weight: 500; color: rgba(255,255,255,.5); letter-spacing: 0; margin-top: 3px; }
+
+  /* Podium : or, argent, bronze */
+  .ligne.p1 { --metal: linear-gradient(135deg, #FFF1B8 0%, #F5C542 38%, #D99A1E 70%, #FFE27A 100%); --teinte: 245,197,66; }
+  .ligne.p2 { --metal: linear-gradient(135deg, #FFFFFF 0%, #D6DAE0 40%, #8D939B 72%, #EEF0F3 100%); --teinte: 214,218,224; }
+  .ligne.p3 { --metal: linear-gradient(135deg, #FFD7B0 0%, #D9894A 40%, #9A5524 72%, #F0B07A 100%); --teinte: 217,137,74; }
+  .ligne.p1, .ligne.p2, .ligne.p3 {
+    background: linear-gradient(100deg, rgba(var(--teinte),.20), rgba(var(--teinte),.03) 65%);
+    border-color: rgba(var(--teinte),.45); }
+  .ligne.p1 { padding-top: 14px; padding-bottom: 14px; box-shadow: 0 0 0 1px rgba(245,197,66,.15), 0 12px 32px -12px rgba(245,197,66,.45); }
+  .ligne.p1 .rang, .ligne.p2 .rang, .ligne.p3 .rang { background: var(--metal); color: #1A1306; box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 4px 12px -4px rgba(var(--teinte),.7); }
+  .ligne.p1 .rang { width: 36px; height: 36px; font-size: 15px; }
+  .ligne.p1 .pseudo b, .ligne.p2 .pseudo b, .ligne.p3 .pseudo b, .ligne.p1 .score, .ligne.p2 .score, .ligne.p3 .score {
+    background: var(--metal); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .ligne.p1 .pseudo { font-size: 17px; }
+  .ligne.p1 .score { font-size: 30px; }
+  .ligne .score small { -webkit-text-fill-color: rgba(255,255,255,.55); }
+  .couronne { flex-shrink: 0; color: #F5C542; filter: drop-shadow(0 0 6px rgba(245,197,66,.6)); }
+  /* Reflet qui passe sur la ligne du premier */
+  .ligne.p1::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(255,236,170,.22), transparent); animation: reflet 4.5s ease-in-out infinite; }
+  @keyframes reflet { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+  @media (prefers-reduced-motion: reduce) { .ligne.p1::after { animation: none; display: none; } }
+
+  .vide { font-size: 14px; color: rgba(255,255,255,.6); background: rgba(255,255,255,.05); border-radius: 16px; padding: 14px; margin-bottom: 8px; }
+  .mon-rang { font-size: 13px; color: rgba(255,255,255,.6); margin: 6px 20px 0; }
+  .mon-rang:empty { display: none; }
+  .mon-rang strong { color: #fff; }
+  @media (max-width: 1080px) { .colonnes { grid-template-columns: 1fr; max-width: 560px; } }
+  @media (max-width: 640px) { .page { padding: 28px 16px 56px; } .banniere { height: 170px; } }
 </style>
 </head>
-<body>
+<body class="page-classement">
 
 <header>
   <a href="../" class="logo"><span class="pastille">B</span>Bouffons Games</a>
@@ -59,12 +107,12 @@
 </script>
 
 <main class="page">
-  <h1>Classement</h1>
+  <h1>Le <span>Classement</span></h1>
   <p class="sous">Les joueurs qui ont gagné le plus de parties, jeu par jeu.</p>
   <div class="colonnes">
-    <section class="tableau" data-jeu="roland-gamos"><h2>Roland Gamos <a href="../jeux/roland-gamos/">Jouer →</a></h2><div class="lignes"></div><div class="mon-rang"></div></section>
-    <section class="tableau" data-jeu="casting"><h2>Casting <a href="../jeux/casting/">Jouer →</a></h2><div class="lignes"></div><div class="mon-rang"></div></section>
-    <section class="tableau" data-jeu="undercover"><h2>Undercover <a href="../jeux/undercover/">Jouer →</a></h2><div class="lignes"></div><div class="mon-rang"></div></section>
+    <section class="tableau" data-jeu="roland-gamos"><div class="banniere"><div><h2>Roland Gamos</h2><span class="detail">Culture rap · Duel de feats</span></div><a class="jouer" href="../jeux/roland-gamos/" aria-label="Jouer à Roland Gamos"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="lignes"></div><div class="mon-rang"></div></section>
+    <section class="tableau" data-jeu="casting"><div class="banniere"><div><h2>Casting</h2><span class="detail">Cinéma · Duel d'acteurs</span></div><a class="jouer" href="../jeux/casting/" aria-label="Jouer à Casting"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="lignes"></div><div class="mon-rang"></div></section>
+    <section class="tableau" data-jeu="undercover"><div class="banniere"><div><h2>Undercover</h2><span class="detail">Bluff · Trouve l'imposteur</span></div><a class="jouer" href="../jeux/undercover/" aria-label="Jouer à Undercover"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="lignes"></div><div class="mon-rang"></div></section>
   </div>
 </main>
 
@@ -89,6 +137,7 @@
   // Top 5 de chaque jeu, mis à jour toutes les 30 secondes.
   (function () {
     const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const couronne = '<svg class="couronne" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 11H5L3 7z"/><rect x="5" y="19.5" width="14" height="2" rx="1"/></svg>';
     const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 
     async function remplir(section) {
@@ -98,8 +147,8 @@
       if (error) { lignes.innerHTML = `<p class="vide">Classement indisponible pour l'instant.</p>`; return; }
       const moiId = BG.joueur?.id;
       lignes.innerHTML = (data || []).map((l) =>
-        `<div class="ligne${l.joueur_id === moiId ? " moi" : ""}"><span class="rang r${l.rang}">${l.rang}</span>` +
-        `<span class="nom">${echapper(l.pseudo)}<small>${pluriel(l.parties, "partie")} jouée${l.parties > 1 ? "s" : ""}</small></span>` +
+        `<div class="ligne${l.rang <= 3 ? " p" + l.rang : ""}"><span class="rang">${l.rang}</span>` +
+        `<span class="nom"><span class="pseudo">${l.rang === 1 ? couronne : ""}<b>${echapper(l.pseudo)}</b>${l.joueur_id === moiId ? '<span class="toi">toi</span>' : ""}</span><small>${pluriel(l.parties, "partie")} jouée${l.parties > 1 ? "s" : ""}</small></span>` +
         `<span class="score">${l.victoires}<small>${l.victoires > 1 ? "victoires" : "victoire"}</small></span></div>`).join("")
         || `<p class="vide">Personne n'a encore gagné. À toi de jouer !</p>`;
 
