@@ -21,7 +21,7 @@ const admin = createClient(
   { auth: { persistSession: false } },
 );
 
-type Maillon = { id: string; nom: string; image: string; detail?: string };
+type Maillon = { id: string; nom: string; image: string; detail?: string; popularite?: number };
 type Joueur = { id: string; pseudo: string; elimine: boolean };
 type Verdict = { ok: boolean; source?: string; oeuvres?: string[]; panne?: boolean };
 type Jeu = {
@@ -74,16 +74,18 @@ async function memoriser(jeu: string, a: Maillon, b: Maillon, source: string, oe
 
 async function garderElements(jeu: string, elements: Maillon[]) {
   if (!elements.length) return;
+  // La popularité n'est envoyée que si on la connaît (sinon on garde celle déjà en base).
+  const avecPopularite = elements.every((e) => typeof e.popularite === "number");
   await admin.from("chaine_elements").upsert(elements.map((e) => ({
     jeu, id: e.id, nom: e.nom, nom_norm: normaliser(e.nom), image: e.image ?? "", detail: e.detail ?? "",
-    maj_le: new Date().toISOString(),
+    maj_le: new Date().toISOString(), ...(avecPopularite ? { popularite: e.popularite } : {}),
   })), { onConflict: "jeu,id" });
 }
 
 async function chercherDansLaBase(jeu: string, q: string): Promise<Maillon[]> {
   const n = normaliser(q);
   if (n.length < 2) return [];
-  const { data } = await admin.rpc("chercher_elements", { p_jeu: jeu, p_q: n, p_limite: 6 });
+  const { data } = await admin.rpc("rechercher_noms", { p_jeu: jeu, p_q: n, p_limite: 6 });
   return (data ?? []).map((e: any) => ({ id: e.id, nom: e.nom, image: e.image, detail: e.detail }));
 }
 
@@ -103,6 +105,7 @@ async function deezer(chemin: string) {
 const versRappeur = (a: any): Maillon => ({
   id: String(a.id), nom: String(a.name), image: a.picture_medium || a.picture || "",
   detail: `${Number(a.nb_fan || 0).toLocaleString("fr-FR")} fans`,
+  popularite: Number(a.nb_fan || 0),
 });
 
 function titreCite(titre: string, nom: string) {

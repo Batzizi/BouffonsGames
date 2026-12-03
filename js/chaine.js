@@ -209,6 +209,19 @@
   let choix = -1;
   let attente = null;
   let derniereRecherche = 0;
+  let attenteExterne = null;
+  const cacheBase = new Map();
+  const normaliser = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  async function chercherDansLaBase(q) {
+    const jeu = partie?.jeu ?? mode;
+    const cle = jeu + ":" + normaliser(q);
+    if (cacheBase.has(cle)) return cacheBase.get(cle);
+    const { data, error } = await BG.sb.rpc("rechercher_noms", { p_jeu: jeu, p_q: normaliser(q), p_limite: 7 });
+    if (error) throw error;
+    const liste = (data || []).map((e) => ({ id: e.id, nom: e.nom, image: e.image, detail: e.detail }));
+    cacheBase.set(cle, liste);
+    return liste;
+  }
   let envoiEnCours = false;
 
   function fermerSuggestions() { $("#suggestions").classList.remove("visible"); suggestions = []; choix = -1; }
@@ -226,22 +239,29 @@
     clearTimeout(attente);
     const q = e.target.value.trim();
     if (q.length < 2) return fermerSuggestions();
-    // Deux recherches en parallèle : notre base (instantanée) puis la source externe (plus lente).
-    // On affiche la première dès qu'elle arrive, et on complète avec la seconde.
+    // 1) Notre base, interrogée directement (tolère les fautes, classe par précision puis popularité) : quasi instantané.
+    // 2) Un peu plus tard, la source externe (Deezer / Wikidata) complète avec ce que la base ne connaît pas encore.
+    const numero = ++derniereRecherche;
+    const fusionner = (liste) => {
+      if (numero !== derniereRecherche || $("#champ-artiste").disabled) return;
+      const vus = new Set(suggestions.map((a) => String(a.id)));
+      const avant = suggestions.length;
+      suggestions = [...suggestions, ...liste.filter((a) => !vus.has(String(a.id)))].slice(0, 7);
+      if (avant === 0 && suggestions.length) choix = 0;
+      afficherSuggestions();
+    };
     attente = setTimeout(() => {
-      const numero = ++derniereRecherche;
-      const fusionner = (liste) => {
-        if (numero !== derniereRecherche || $("#champ-artiste").disabled) return;
-        const vus = new Set(suggestions.map((a) => String(a.id)));
-        const avant = suggestions.length;
-        suggestions = [...suggestions, ...liste.filter((a) => !vus.has(String(a.id)))].slice(0, 7);
-        if (avant === 0 && suggestions.length) choix = 0;
-        afficherSuggestions();
-      };
-      suggestions = []; choix = -1;
-      appel("chercher", { q, source: "base" }).then((r) => fusionner(r.resultats || []), () => {});
+      chercherDansLaBase(q).then((liste) => {
+        if (numero !== derniereRecherche) return;
+        suggestions = []; choix = -1;   // on remplace la liste précédente d'un coup (pas de clignotement)
+        fusionner(liste);
+      }, () => {});
+    }, 60);
+    clearTimeout(attenteExterne);
+    attenteExterne = setTimeout(() => {
+      if (numero !== derniereRecherche) return;
       appel("chercher", { q }).then((r) => fusionner(r.resultats || []), () => {});
-    }, 180);
+    }, 450);
   });
 
   $("#champ-artiste").addEventListener("keydown", (e) => {
