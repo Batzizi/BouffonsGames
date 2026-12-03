@@ -239,7 +239,64 @@ const CINEMA: Jeu = {
   aucunLien: (a, b) => `Aucun film commun trouvé entre ${a.nom} et ${b.nom} : à vous de voter !`,
 };
 
-const JEUX: Record<string, Jeu> = { rap: RAP, cinema: CINEMA };
+
+// ---------------------------------------------------------------- Films (Wikidata) : chaîne de films reliés par un acteur commun
+
+const distribution = (e: any) => new Set<string>(valeurs(e, "P161").map((v: any) => v?.id).filter(Boolean));
+
+// Une œuvre avec une distribution (film, série, téléfilm…), pas une personne.
+function versFilm(e: any): Maillon | null {
+  if (!e || valeurs(e, "P31").some((v: any) => v?.id === "Q5")) return null;
+  if (!distribution(e).size) return null;
+  const affiche = valeurs(e, "P18")[0];
+  return {
+    id: e.id,
+    nom: libelle(e) || e.id,
+    image: affiche ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(affiche)}?width=300` : "",
+    detail: e.descriptions?.fr?.value || e.descriptions?.en?.value || "",
+  };
+}
+
+async function chercherFilms(q: string) {
+  const r = await lireJson(WIKIDATA + `action=wbsearchentities&search=${encodeURIComponent(q)}&language=fr&uselang=fr&type=item&limit=15`);
+  const ids: string[] = (r.search ?? []).map((x: any) => x.id);
+  const details = await entites(ids);
+  return ids.map((id) => versFilm(details[id])).filter((x): x is Maillon => !!x).slice(0, 6);
+}
+
+// Tous les acteurs présents dans les deux films.
+async function verifierActeurCommun(a: Maillon, b: Maillon): Promise<Verdict> {
+  try {
+    const e = await entites([a.id, b.id], "claims");
+    const castA = distribution(e[a.id]);
+    const communs = [...distribution(e[b.id])].filter((id) => castA.has(id)).slice(0, 50);
+    if (!communs.length) return { ok: false };
+    const noms = await entites(communs, "labels");
+    const acteurs = communs.map((id) => libelle(noms[id])).filter(Boolean);
+    return { ok: true, source: "wikidata", oeuvres: [...new Set<string>(acteurs)] };
+  } catch {
+    return { ok: false, panne: true };
+  }
+}
+
+const FILMS: Jeu = {
+  departs: [
+    "Inception", "Titanic", "Intouchables", "Le Dîner de cons", "Avengers: Endgame", "Pulp Fiction",
+    "Le Parrain", "Astérix et Obélix : Mission Cléopâtre", "Les Visiteurs", "Interstellar", "Forrest Gump",
+    "Oppenheimer", "La Haine", "Bienvenue chez les Ch'tis", "Gladiator", "Matrix", "Barbie", "Le Loup de Wall Street",
+  ],
+  chercher: chercherFilms,
+  resoudre: async (id) => {
+    if (!/^Q\d+$/.test(id)) refuser("Choisis un film dans la liste.");
+    const film = versFilm((await entites([id]))[id]);
+    if (!film) refuser("Ce n'est pas un film.");
+    return film!;
+  },
+  verifier: verifierActeurCommun,
+  aucunLien: (a, b) => `Aucun acteur commun trouvé entre ${a.nom} et ${b.nom} : à vous de voter !`,
+};
+
+const JEUX: Record<string, Jeu> = { rap: RAP, cinema: CINEMA, films: FILMS };
 const jeuDe = (partie: any) => JEUX[partie.jeu] ?? RAP;
 
 // ---------------------------------------------------------------- Parties
@@ -357,7 +414,8 @@ async function traiter(action: string, corps: any, moi: Joueur) {
       const code = String(corps.code ?? "").trim().toUpperCase();
       const { data: partie } = await admin.from("rg_parties").select("*").eq("code", code).maybeSingle();
       if (!partie) refuser("Aucune partie avec ce code.");
-      if (corps.jeu && partie.jeu !== corps.jeu) refuser("Ce code est celui d'un autre jeu.");
+      const jeuxPage: string[] = Array.isArray(corps.jeux) ? corps.jeux : corps.jeu ? [corps.jeu] : [];
+      if (jeuxPage.length && !jeuxPage.includes(partie.jeu)) refuser("Ce code est celui d'un autre jeu.");
       if (partie.joueurs.some((j: Joueur) => j.id === moi.id)) return { partie };
       if (partie.statut !== "salon") refuser("La partie a déjà commencé.");
       if (partie.joueurs.length >= MAX_JOUEURS) refuser("La partie est pleine.");

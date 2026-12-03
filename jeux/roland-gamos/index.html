@@ -26,7 +26,7 @@
     <div class="panneau centre">
       <div class="etiquette noire"><i></i>Culture rap</div>
       <h1>Roland Gamos</h1>
-      <p class="sous-titre">Cite un rappeur qui a fait un feat avec le précédent. Pas de répétition, 30 secondes par tour. Le dernier debout gagne.</p>
+      <p class="sous-titre" id="regle">Cite un rappeur qui a fait un feat avec le précédent. Pas de répétition, 30 secondes par tour. Le dernier debout gagne.</p>
       <button class="bouton plein grand" id="creer">Créer une partie</button>
       <div class="ou"><span>ou rejoins avec un code</span></div>
       <form class="rejoindre" id="form-rejoindre" autocomplete="off">
@@ -41,6 +41,7 @@
   <section class="vue" id="vue-salon">
     <div class="panneau centre">
       <div class="etiquette">Code de la partie</div>
+      <div class="mode-salon" id="salon-mode"></div>
       <div class="code" id="salon-code"></div>
       <button class="bouton leger petit" id="copier-lien">Copier le lien d'invitation</button>
       <div class="liste-joueurs" id="salon-joueurs"></div>
@@ -58,7 +59,7 @@
         <div class="carte-artiste">
           <img id="artiste-image" alt="">
           <div>
-            <div class="petit-titre">Artiste actuel</div>
+            <div class="petit-titre" id="titre-actuel">Artiste actuel</div>
             <div class="artiste-nom" id="artiste-nom"></div>
             <div class="artiste-exemple" id="artiste-exemple"></div>
           </div>
@@ -76,7 +77,7 @@
         </div>
 
         <div class="zone-vote" id="zone-vote">
-          <div class="petit-titre">Feat douteux</div>
+          <div class="petit-titre" id="titre-vote">Feat douteux</div>
           <div class="vote-question" id="vote-question"></div>
           <div class="vote-boutons" id="vote-boutons">
             <button class="bouton plein" data-vote="1">Valide</button>

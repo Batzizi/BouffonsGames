@@ -38,6 +38,13 @@
   text-transform: uppercase; padding: 12px; border-radius: 999px; border: 1px solid var(--gris-trait); background: #fff; outline: none; }
 .rejoindre input:focus { border-color: var(--noir); }
 
+/* Choix du mode (Acteurs / Films) */
+.choix-mode { display: flex; width: 100%; background: #E8E8ED; border-radius: 999px; padding: 4px; margin-bottom: 14px; }
+.choix-mode button { flex: 1; font: inherit; font-size: 14px; font-weight: 600; color: var(--gris-texte); background: none;
+  border: 0; border-radius: 999px; padding: 10px; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; }
+.choix-mode button.actif { background: #fff; color: var(--noir); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.mode-salon { font-size: 13px; font-weight: 600; color: var(--gris-texte); margin-top: 10px; min-height: 18px; }
+
 /* ---------- Salon ---------- */
 .code { font-size: 64px; font-weight: 750; letter-spacing: .18em; margin: 14px 0 12px 0.18em; }
 .liste-joueurs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 28px 0 18px; }

@@ -3,6 +3,10 @@
 // Les règles sont appliquées par la fonction serveur "chaine" ; la page affiche l'état reçu en temps réel.
 (function () {
   const CFG = window.CHAINE;
+  // Une page peut proposer plusieurs modes (ex. Casting : acteurs ou films) via CFG.modes.
+  let mode = CFG.jeu;
+  const cfg = () => ({ ...CFG, ...(CFG.modes?.[partie?.jeu ?? mode] ?? {}) });
+  const jeuxDeLaPage = CFG.modes ? Object.keys(CFG.modes) : [CFG.jeu];
   const TOUR_SECONDES = 30;
   const VOTE_SECONDES = 20;
 
@@ -24,7 +28,7 @@
 
   async function appel(action, donnees = {}) {
     if (!moi) { BG.ouvrirPseudo(); throw new Error("Choisis d'abord ton pseudo."); }
-    const { data, error } = await BG.sb.functions.invoke("chaine", { body: { action, jeu: CFG.jeu, ...donnees } });
+    const { data, error } = await BG.sb.functions.invoke("chaine", { body: { action, jeu: partie?.jeu ?? mode, jeux: jeuxDeLaPage, ...donnees } });
     if (error) throw new Error("Connexion au serveur impossible. Réessaie.");
     if (data?.erreur) throw new Error(data.erreur);
     return data;
@@ -95,6 +99,8 @@
     montrer("salon");
     const hote = partie.hote === moi.id;
     $("#salon-code").textContent = partie.code;
+    const etiquetteMode = $("#salon-mode");
+    if (etiquetteMode) etiquetteMode.textContent = cfg().nomMode ? `Mode ${cfg().nomMode}` : "";
     $("#salon-joueurs").innerHTML = partie.joueurs.map((j) => puce(j, { hote: j.id === partie.hote })).join("");
     const n = partie.joueurs.length;
     $("#salon-info").textContent = n < 2
@@ -111,12 +117,14 @@
     const vote = partie.vote;
     const aMoi = !vote && joueur?.id === moi.id;
     const depart = !dernier;   // chaîne vide : le joueur choisit librement par qui on commence
+    if (cfg().titreActuel) $("#titre-actuel").textContent = cfg().titreActuel;
+    if (cfg().titreVote) $("#titre-vote").textContent = cfg().titreVote;
 
     if (depart) {
       poserImage($("#artiste-image"), "");
       $("#artiste-nom").textContent = aMoi ? "À toi de lancer" : `${joueur?.pseudo ?? "…"} choisit`;
-      $("#artiste-exemple").textContent = aMoi ? `Choisis n'importe quel ${CFG.motDepart} pour commencer la chaîne.`
-        : `Il choisit le premier ${CFG.motDepart} de la chaîne.`;
+      $("#artiste-exemple").textContent = aMoi ? `Choisis n'importe quel ${cfg().motDepart} pour commencer la chaîne.`
+        : `Il choisit le premier ${cfg().motDepart} de la chaîne.`;
     } else {
 
     poserImage($("#artiste-image"), dernier.artiste.image);
@@ -140,7 +148,7 @@
       const cle = partie.id + ":" + partie.version;
       if (tourVu !== cle) { tourVu = cle; champ.focus(); $("#erreur-jeu").textContent = ""; }
     }
-    champ.placeholder = !aMoi ? "Attends ton tour…" : depart ? `N'importe quel ${CFG.motDepart}…` : CFG.placeholder(dernier.artiste.nom);
+    champ.placeholder = !aMoi ? "Attends ton tour…" : depart ? `N'importe quel ${cfg().motDepart}…` : cfg().placeholder(dernier.artiste.nom);
 
     const zoneVote = $("#zone-vote");
     zoneVote.classList.toggle("visible", !!vote);
@@ -150,7 +158,7 @@
       const nbVotes = Object.keys(vote.votes || {}).length;
       const peutVoter = votants.some((j) => j.id === moi.id) && !(moi.id in (vote.votes || {}));
       $("#vote-question").innerHTML = `${echapper(dernier.artiste.nom)} × ${echapper(vote.artiste.nom)}<br>` +
-        `<span class="vote-detail">proposé par ${echapper(vote.pseudo)} · ${echapper(CFG.sourceVide)}</span>`;
+        `<span class="vote-detail">proposé par ${echapper(vote.pseudo)} · ${echapper(cfg().sourceVide)}</span>`;
       $("#vote-boutons").style.display = peutVoter ? "" : "none";
       $("#vote-info").textContent = vote.par === moi.id ? `Les autres votent… (${nbVotes}/${votants.length})`
         : peutVoter ? `Ça existe vraiment ? (${nbVotes}/${votants.length} votes)` : `Vote enregistré (${nbVotes}/${votants.length})`;
@@ -169,7 +177,7 @@
     const gagnant = partie.joueurs.find((j) => j.id === partie.gagnant);
     $("#fin-titre").textContent = !gagnant ? "Partie terminée" : gagnant.id === moi.id ? "Tu as gagné !" : `${gagnant.pseudo} gagne !`;
     const feats = Math.max(0, partie.chaine.length - 1);
-    $("#fin-detail").textContent = `${CFG.bilan(feats)} ${partie.dernier_evenement || ""}`;
+    $("#fin-detail").textContent = `${cfg().bilan(feats)} ${partie.dernier_evenement || ""}`;
     const hote = partie.hote === moi.id;
     $("#rejouer").style.display = hote ? "" : "none";
     $("#erreur-fin").textContent = hote ? "" : "L'hôte peut relancer une manche.";
@@ -285,6 +293,15 @@
       finally { b.disabled = false; if (partie?.statut === "salon") renduSalon(); }
     });
   }
+
+  // Choix du mode avant de créer la partie (pages à plusieurs modes).
+  function choisirMode(m) {
+    mode = m;
+    document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("actif", b.dataset.mode === m));
+    if (cfg().regle) $("#regle").textContent = cfg().regle;
+  }
+  document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => choisirMode(b.dataset.mode)));
+  if (CFG.modes) choisirMode(mode);
 
   bouton("#creer", "#erreur-accueil", async () => suivre((await appel("creer")).partie));
 
