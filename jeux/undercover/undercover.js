@@ -1,0 +1,299 @@
+// Undercover : affichage et actions. Les règles et les mots secrets sont gérés par la fonction serveur "undercover".
+(function () {
+  const DUREES = { indices: 40, vote: 60, devine: 30 };
+  const NOMS_ROLE = { civil: "Civil", undercover: "Undercover", mrwhite: "Mr White" };
+
+  const $ = (s) => document.querySelector(s);
+  const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const initiale = (p) => echapper((p || "?")[0].toUpperCase());
+
+  let moi = null, partie = null, canal = null, sondage = null;
+  let monMot = null;          // { mot, mr_white } pour la distribution en cours
+  let motNumero = null;       // numéro de lancement pour lequel on a lu le mot
+  let tempsEnvoye = null;
+  let monVote = {};           // { manche: cibleId }
+
+  // ------------------------------------------------------------ Serveur
+
+  async function appel(action, donnees = {}) {
+    if (!moi) { BG.ouvrirPseudo(); throw new Error("Choisis d'abord ton pseudo."); }
+    const { data, error } = await BG.sb.functions.invoke("undercover", { body: { action, ...donnees } });
+    if (error) throw new Error("Connexion au serveur impossible. Réessaie.");
+    if (data?.erreur) throw new Error(data.erreur);
+    return data;
+  }
+
+  function recevoir(nouvelle) {
+    if (!nouvelle) return;
+    if (partie && nouvelle.id === partie.id && nouvelle.version < partie.version) return;
+    partie = nouvelle;
+    rendu();
+    lireMonMot();
+  }
+
+  // Chacun ne peut lire que son propre mot (règle de sécurité côté base).
+  async function lireMonMot() {
+    if (!partie || partie.statut === "salon" || motNumero === partie.numero) return;
+    const numero = partie.numero;
+    const { data } = await BG.sb.from("uc_mots").select("mot, mr_white, manche_distrib").eq("partie_id", partie.id).maybeSingle();
+    if (data && data.manche_distrib === numero) { monMot = data; motNumero = numero; $("#carte-mot").classList.add("cache"); rendu(); }
+  }
+
+  function suivre(p) {
+    arreterSuivi();
+    recevoir(p);
+    history.replaceState(null, "", "?code=" + p.code);
+    canal = BG.sb.channel("uc-" + p.id)
+      .on("postgres_changes", { event: "*", schema: "public", table: "uc_parties", filter: "id=eq." + p.id }, (e) => {
+        if (e.eventType === "DELETE") return quitterVue();
+        recevoir(e.new);
+      })
+      .subscribe();
+    sondage = setInterval(async () => {
+      if (!partie) return;
+      const { data } = await BG.sb.from("uc_parties").select("*").eq("id", partie.id).maybeSingle();
+      if (data) recevoir(data); else quitterVue();
+    }, 4000);
+  }
+
+  function arreterSuivi() {
+    if (canal) BG.sb.removeChannel(canal);
+    if (sondage) clearInterval(sondage);
+    canal = sondage = null;
+  }
+
+  function quitterVue() {
+    arreterSuivi();
+    partie = null; monMot = null; motNumero = null;
+    history.replaceState(null, "", location.pathname);
+    montrer("accueil");
+  }
+
+  // ------------------------------------------------------------ Affichage
+
+  const montrer = (nom) => document.querySelectorAll(".vue").forEach((v) => v.classList.toggle("active", v.id === "vue-" + nom));
+
+  function puce(j, o = {}) {
+    const c = ["puce-joueur"];
+    if (o.sonTour) c.push("son-tour");
+    if (j.elimine) c.push("elimine");
+    return `<div class="${c.join(" ")}"><span class="initiale">${initiale(j.pseudo)}</span>${echapper(j.pseudo)}` +
+      (o.hote ? `<span class="hote">hôte</span>` : "") +
+      (o.aVote ? `<span class="vote-fait">a voté</span>` : "") +
+      (j.role ? `<span class="role ${j.role}">${NOMS_ROLE[j.role]}</span>` : j.id === moi.id ? `<span class="moi">toi</span>` : "") +
+      `</div>`;
+  }
+
+  function rendu() {
+    if (!partie) return montrer("accueil");
+    if (!partie.joueurs.some((j) => j.id === moi.id)) return quitterVue();
+    if (partie.statut === "salon") return renduSalon();
+    if (partie.statut === "finie") return renduFin();
+    renduJeu();
+  }
+
+  function renduSalon() {
+    montrer("salon");
+    const hote = partie.hote === moi.id;
+    const r = partie.reglages;
+    $("#salon-code").textContent = partie.code;
+    $("#salon-joueurs").innerHTML = partie.joueurs.map((j) => puce(j, { hote: j.id === partie.hote })).join("");
+    document.querySelectorAll("[data-uc]").forEach((b) => { b.classList.toggle("actif", Number(b.dataset.uc) === r.undercovers); b.disabled = !hote; });
+    document.querySelectorAll("[data-mw]").forEach((b) => { b.classList.toggle("actif", (b.dataset.mw === "1") === !!r.mrWhite); b.disabled = !hote; });
+    const n = partie.joueurs.length;
+    const imposteurs = r.undercovers + (r.mrWhite ? 1 : 0);
+    const ok = n >= 3 && n - imposteurs >= 2 && n - imposteurs > imposteurs;
+    $("#salon-info").textContent = n < 3 ? "Il faut au moins 3 joueurs. Envoie le code à tes potes."
+      : !ok ? "Trop d'imposteurs pour ce nombre de joueurs : baisse les réglages."
+      : hote ? `${n} joueurs : ${n - imposteurs} civils et ${imposteurs} imposteur${imposteurs > 1 ? "s" : ""}.` : "En attente que l'hôte lance la partie…";
+    $("#lancer").style.display = hote ? "" : "none";
+    $("#lancer").disabled = !ok;
+  }
+
+  function renduJeu() {
+    montrer("jeu");
+    const p = partie;
+    const moiJ = p.joueurs.find((j) => j.id === moi.id);
+    const vivant = moiJ && !moiJ.elimine;
+    const courant = p.joueurs[p.tour];
+
+    // Mon mot
+    if (monMot) {
+      $("#mot-titre").textContent = monMot.mr_white ? "Tu es Mr White" : "Ton mot secret";
+      $("#mot").textContent = monMot.mr_white ? "Aucun mot" : monMot.mot;
+      $("#mot-aide").textContent = monMot.mr_white ? "Écoute les indices et fonds-toi dans la masse." : "Appuie pour afficher / cacher";
+    }
+
+    // Phase
+    const phase = $("#phase");
+    phase.className = "";
+    if (p.statut === "indices") {
+      const aMoi = courant?.id === moi.id;
+      phase.textContent = aMoi ? "À toi de donner un indice !" : `${courant?.pseudo} donne son indice…`;
+      if (aMoi) phase.className = "a-toi";
+    } else if (p.statut === "vote") {
+      phase.textContent = `Manche ${p.manche} · vote`;
+    } else if (p.statut === "devine") {
+      phase.textContent = courant?.id === moi.id ? "Devine le mot des civils !" : `${courant?.pseudo} tente de deviner le mot…`;
+    }
+
+    // Indice
+    const zoneIndice = $("#zone-indice");
+    const doitParler = p.statut === "indices" && courant?.id === moi.id;
+    if (doitParler && !zoneIndice.classList.contains("visible")) { $("#champ-indice").value = ""; setTimeout(() => $("#champ-indice").focus(), 50); }
+    zoneIndice.classList.toggle("visible", doitParler);
+
+    // Vote
+    const enVote = p.statut === "vote";
+    $("#zone-vote").classList.toggle("visible", enVote);
+    if (enVote) {
+      const choix = monVote[p.manche];
+      const dejaVote = p.ont_vote.includes(moi.id);
+      $("#cibles").innerHTML = p.joueurs.filter((j) => !j.elimine && j.id !== moi.id).map((j) =>
+        `<button class="cible${choix === j.id ? " choisie" : ""}" data-cible="${j.id}" ${!vivant || dejaVote ? "disabled" : ""}>` +
+        `<span class="initiale">${initiale(j.pseudo)}</span>${echapper(j.pseudo)}</button>`).join("");
+      const vivants = p.joueurs.filter((j) => !j.elimine).length;
+      $("#vote-info").textContent = !vivant ? `Tu es éliminé : tu regardes les autres voter (${p.ont_vote.length}/${vivants}).`
+        : dejaVote ? `Vote enregistré. ${p.ont_vote.length}/${vivants} ont voté.` : `Choisis qui éliminer. ${p.ont_vote.length}/${vivants} ont voté.`;
+    }
+
+    // Devinette Mr White
+    const zoneDevine = $("#zone-devine");
+    const doitDeviner = p.statut === "devine" && courant?.id === moi.id;
+    if (doitDeviner && !zoneDevine.classList.contains("visible")) setTimeout(() => $("#champ-devine").focus(), 50);
+    zoneDevine.classList.toggle("visible", doitDeviner);
+
+    $("#evenement").textContent = p.dernier_evenement || "";
+
+    $("#jeu-joueurs").innerHTML = p.joueurs.map((j, i) => puce(j, {
+      sonTour: (p.statut === "indices" || p.statut === "devine") && i === p.tour,
+      aVote: enVote && p.ont_vote.includes(j.id),
+    })).join("");
+
+    // Indices, manche la plus récente en haut
+    const parManche = {};
+    for (const ind of p.indices) (parManche[ind.manche] ??= []).push(ind);
+    $("#indices").innerHTML = Object.keys(parManche).sort((a, b) => b - a).map((m) =>
+      `<div class="manche">Manche ${m}</div>` + parManche[m].map((i) =>
+        `<div class="indice"><span class="qui">${echapper(i.pseudo)}</span><span class="texte">${echapper(i.texte)}</span></div>`).join("")
+    ).join("") || `<div class="indice"><span class="qui">Pas encore d'indice</span></div>`;
+  }
+
+  function renduFin() {
+    montrer("fin");
+    const p = partie;
+    const r = p.revelation || { roles: {} };
+    const monRole = r.roles[moi.id];
+    const gagne = p.vainqueur === "civils" ? monRole === "civil"
+      : p.vainqueur === "imposteurs" ? monRole !== "civil" : monRole === "mrwhite";
+    $("#fin-titre").textContent = gagne ? "Tu as gagné !" : "Perdu !";
+    $("#fin-detail").textContent = p.dernier_evenement || "";
+    $("#mots-fin").innerHTML = `<div><span>Mot des civils</span><strong>${echapper(r.mot_civil)}</strong></div>` +
+      `<div><span>Mot de l'Undercover</span><strong>${echapper(r.mot_undercover)}</strong></div>`;
+    $("#fin-roles").innerHTML = p.joueurs.map((j) => puce(j)).join("");
+    const hote = p.hote === moi.id;
+    $("#rejouer").style.display = hote ? "" : "none";
+    $("#erreur-fin").textContent = hote ? "" : "L'hôte peut relancer une partie.";
+    $("#erreur-fin").style.color = hote ? "" : "var(--gris-texte)";
+  }
+
+  // ------------------------------------------------------------ Minuteur
+
+  setInterval(() => {
+    if (!partie || !DUREES[partie.statut] || !partie.fin_phase) return;
+    const total = DUREES[partie.statut] * 1000;
+    const restant = new Date(partie.fin_phase).getTime() - Date.now();
+    $("#barre").style.transform = `scaleX(${Math.max(0, Math.min(1, restant / total))})`;
+    $("#barre").classList.toggle("urgent", restant < 5000);
+    $("#secondes").textContent = Math.max(0, Math.ceil(restant / 1000)) + " s";
+    if (restant < -800 && tempsEnvoye !== partie.version) {
+      tempsEnvoye = partie.version;
+      appel("temps", { id: partie.id }).then((r) => recevoir(r.partie)).catch(() => setTimeout(() => { tempsEnvoye = null; }, 2000));
+    }
+  }, 200);
+
+  // ------------------------------------------------------------ Actions
+
+  function erreurJeu(message) { $("#erreur-jeu").textContent = message || ""; }
+
+  $("#carte-mot").addEventListener("click", () => $("#carte-mot").classList.toggle("cache"));
+
+  $("#zone-indice").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const champ = $("#champ-indice");
+    if (!champ.value.trim()) return;
+    champ.disabled = true; erreurJeu("");
+    try { recevoir((await appel("indice", { id: partie.id, texte: champ.value })).partie); champ.value = ""; }
+    catch (err) { erreurJeu(err.message); }
+    finally { champ.disabled = false; }
+  });
+
+  $("#cibles").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-cible]");
+    if (!b || b.disabled) return;
+    const manche = partie.manche;
+    monVote[manche] = b.dataset.cible;
+    document.querySelectorAll(".cible").forEach((x) => { x.disabled = true; x.classList.toggle("choisie", x === b); });
+    erreurJeu("");
+    try { recevoir((await appel("voter", { id: partie.id, cible: b.dataset.cible })).partie); }
+    catch (err) { delete monVote[manche]; erreurJeu(err.message); rendu(); }
+  });
+
+  $("#zone-devine").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const champ = $("#champ-devine");
+    if (!champ.value.trim()) return;
+    champ.disabled = true; erreurJeu("");
+    try { recevoir((await appel("deviner", { id: partie.id, mot: champ.value })).partie); champ.value = ""; }
+    catch (err) { erreurJeu(err.message); }
+    finally { champ.disabled = false; }
+  });
+
+  function bouton(sel, zoneErreur, action) {
+    $(sel).addEventListener("click", async (e) => {
+      e.preventDefault();
+      const b = e.currentTarget; b.disabled = true; $(zoneErreur).textContent = "";
+      try { await action(); } catch (err) { $(zoneErreur).textContent = err.message; }
+      finally { b.disabled = false; if (partie?.statut === "salon") renduSalon(); }
+    });
+  }
+  bouton("#creer", "#erreur-accueil", async () => suivre((await appel("creer")).partie));
+  bouton("#lancer", "#erreur-salon", async () => recevoir((await appel("lancer", { id: partie.id })).partie));
+  bouton("#quitter", "#erreur-salon", async () => { await appel("quitter", { id: partie.id }); quitterVue(); });
+  bouton("#rejouer", "#erreur-fin", async () => { monVote = {}; recevoir((await appel("rejouer", { id: partie.id })).partie); });
+
+  async function reglage(changement) {
+    $("#erreur-salon").textContent = "";
+    try { recevoir((await appel("reglages", { id: partie.id, ...changement })).partie); }
+    catch (err) { $("#erreur-salon").textContent = err.message; }
+  }
+  document.querySelectorAll("[data-uc]").forEach((b) => b.addEventListener("click", () => reglage({ undercovers: Number(b.dataset.uc) })));
+  document.querySelectorAll("[data-mw]").forEach((b) => b.addEventListener("click", () => reglage({ mrWhite: b.dataset.mw === "1" })));
+
+  $("#form-rejoindre").addEventListener("submit", async (e) => {
+    e.preventDefault(); $("#erreur-accueil").textContent = "";
+    try { suivre((await appel("rejoindre", { code: $("#champ-code").value })).partie); }
+    catch (err) { $("#erreur-accueil").textContent = err.message; }
+  });
+  $("#champ-code").addEventListener("input", (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, ""); });
+
+  $("#copier-lien").addEventListener("click", async (e) => {
+    const lien = location.origin + location.pathname + "?code=" + partie.code;
+    try { await navigator.clipboard.writeText(lien); e.target.textContent = "Lien copié !"; } catch { e.target.textContent = lien; }
+    setTimeout(() => { e.target.textContent = "Copier le lien d'invitation"; }, 2500);
+  });
+
+  // ------------------------------------------------------------ Démarrage
+
+  async function demarrer(joueur) {
+    if (!joueur || moi) return;
+    moi = joueur;
+    const code = new URLSearchParams(location.search).get("code");
+    if (!code) return montrer("accueil");
+    try { suivre((await appel("rejoindre", { code })).partie); }
+    catch (err) { montrer("accueil"); $("#erreur-accueil").textContent = err.message; }
+  }
+  montrer("accueil");
+  document.addEventListener("bg:joueur", (e) => demarrer(e.detail));
+  BG.pret.then(() => demarrer(BG.joueur));
+})();

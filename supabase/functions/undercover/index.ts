@@ -1,0 +1,377 @@
+// Fonction serveur du jeu Undercover. Elle seule distribue les mots et applique les règles.
+// Les mots secrets ne sont jamais dans la table publique : chacun lit le sien dans uc_mots.
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const INDICE_SECONDES = 40;
+const VOTE_SECONDES = 60;
+const DEVINE_SECONDES = 30;
+const MARGE_MS = 2500;
+const MAX_JOUEURS = 12;
+
+// [mot A, mot B] : l'un des deux (au hasard) va aux civils, l'autre à l'Undercover.
+const PAIRES: [string, string][] = [
+  ["Café", "Thé"], ["Chat", "Chien"], ["Plage", "Piscine"], ["Pizza", "Burger"], ["Avion", "Hélicoptère"],
+  ["Lune", "Soleil"], ["Guitare", "Piano"], ["Football", "Rugby"], ["Netflix", "YouTube"], ["Instagram", "TikTok"],
+  ["Mer", "Lac"], ["Train", "Métro"], ["Vélo", "Trottinette"], ["Ski", "Snowboard"], ["Sushi", "Ramen"],
+  ["Pomme", "Poire"], ["Fraise", "Framboise"], ["Citron", "Orange"], ["Boulangerie", "Pâtisserie"], ["Croissant", "Pain au chocolat"],
+  ["Vampire", "Zombie"], ["Sorcière", "Fée"], ["Pirate", "Viking"], ["Policier", "Pompier"], ["Médecin", "Infirmier"],
+  ["Professeur", "Directeur"], ["Mariage", "Anniversaire"], ["Noël", "Halloween"], ["Été", "Printemps"], ["Neige", "Pluie"],
+  ["Montagne", "Colline"], ["Forêt", "Jungle"], ["Désert", "Savane"], ["Lion", "Tigre"], ["Requin", "Dauphin"],
+  ["Aigle", "Faucon"], ["Abeille", "Guêpe"], ["Fourmi", "Araignée"], ["Cheval", "Âne"], ["Vache", "Chèvre"],
+  ["Paris", "Marseille"], ["New York", "Los Angeles"], ["Londres", "Berlin"], ["Japon", "Chine"], ["Espagne", "Italie"],
+  ["Coca", "Pepsi"], ["McDo", "KFC"], ["Nutella", "Confiture"], ["Chocolat", "Caramel"], ["Glace", "Sorbet"],
+  ["Vin", "Bière"], ["Champagne", "Prosecco"], ["Fromage", "Yaourt"], ["Beurre", "Margarine"], ["Sel", "Poivre"],
+  ["Ketchup", "Mayonnaise"], ["Frites", "Chips"], ["Pâtes", "Riz"], ["Crêpe", "Gaufre"], ["Tacos", "Kebab"],
+  ["iPhone", "Samsung"], ["PlayStation", "Xbox"], ["Mario", "Sonic"], ["Fortnite", "Minecraft"], ["Ordinateur", "Tablette"],
+  ["Télévision", "Radio"], ["Clavier", "Souris"], ["Casque", "Écouteurs"], ["Montre", "Bracelet"], ["Lunettes", "Lentilles"],
+  ["Chaussures", "Baskets"], ["Jean", "Jogging"], ["Casquette", "Bonnet"], ["Écharpe", "Cravate"], ["Robe", "Jupe"],
+  ["Parfum", "Déodorant"], ["Shampoing", "Gel douche"], ["Brosse à dents", "Dentifrice"], ["Lit", "Canapé"], ["Douche", "Baignoire"],
+  ["Cuisine", "Salle à manger"], ["Fenêtre", "Porte"], ["Escalier", "Ascenseur"], ["Château", "Palais"], ["Église", "Cathédrale"],
+  ["Cinéma", "Théâtre"], ["Concert", "Festival"], ["Discothèque", "Bar"], ["Musée", "Galerie"], ["Zoo", "Aquarium"],
+  ["Hôpital", "Pharmacie"], ["Banque", "Poste"], ["Supermarché", "Marché"], ["Aéroport", "Gare"], ["Prison", "Commissariat"],
+  ["Harry Potter", "Le Seigneur des anneaux"], ["Batman", "Superman"], ["Spider-Man", "Iron Man"], ["Star Wars", "Star Trek"], ["Titanic", "Avatar"],
+  ["Rap", "Rock"], ["Booba", "Kaaris"], ["Jul", "Ninho"], ["Beyoncé", "Rihanna"], ["Michael Jackson", "Elvis Presley"],
+  ["Messi", "Ronaldo"], ["Mbappé", "Neymar"], ["Tennis", "Badminton"], ["Basket", "Volley"], ["Boxe", "MMA"],
+  ["Pyramide", "Tour Eiffel"], ["Fusée", "Satellite"], ["Robot", "Cyborg"], ["Dragon", "Dinosaure"], ["Licorne", "Pégase"],
+  ["Bague", "Collier"], ["Diamant", "Rubis"], ["Or", "Argent"], ["Euro", "Dollar"], ["Carte bancaire", "Chèque"],
+  ["Stylo", "Crayon"], ["Cahier", "Livre"], ["Ciseaux", "Couteau"], ["Marteau", "Tournevis"], ["Bougie", "Lampe"],
+];
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+
+type Role = "civil" | "undercover" | "mrwhite";
+type Joueur = { id: string; pseudo: string; elimine: boolean; role?: Role | null };
+
+class ErreurJeu extends Error {}
+const refuser = (message: string): never => { throw new ErreurJeu(message); };
+const reponse = (corps: unknown) => new Response(JSON.stringify(corps), { headers: { ...CORS, "Content-Type": "application/json" } });
+const normaliser = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const dansSecondes = (s: number) => new Date(Date.now() + s * 1000).toISOString();
+const melanger = <T>(t: T[]) => { const c = [...t]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; };
+const NOMS_ROLE: Record<Role, string> = { civil: "Civil", undercover: "Undercover", mrwhite: "Mr White" };
+
+// ---------------------------------------------------------------- Lecture / écriture
+
+async function charger(id: string) {
+  const { data } = await admin.from("uc_parties").select("*").eq("id", id).maybeSingle();
+  if (!data) refuser("Partie introuvable.");
+  return data;
+}
+async function secrets(id: string) {
+  const { data } = await admin.from("uc_secrets").select("*").eq("partie_id", id).maybeSingle();
+  return data;
+}
+
+// Applique un changement en relisant la partie si quelqu'un a joué en même temps.
+async function modifier(id: string, calcul: (p: any) => Promise<Record<string, unknown> | null>) {
+  for (let essai = 0; essai < 4; essai++) {
+    const p = await charger(id);
+    const changements = await calcul(p);
+    if (!changements) return p;
+    const { data } = await admin.from("uc_parties")
+      .update({ ...changements, version: p.version + 1, maj_le: new Date().toISOString() })
+      .eq("id", id).eq("version", p.version).select().maybeSingle();
+    if (data) return data;
+  }
+  refuser("La partie vient de bouger, réessaie.");
+}
+
+// ---------------------------------------------------------------- Règles
+
+const vivants = (joueurs: Joueur[]) => joueurs.filter((j) => !j.elimine);
+
+function prochainSansIndice(p: any, depuis: number): number | null {
+  const ontParle = new Set(p.indices.filter((i: any) => i.manche === p.manche).map((i: any) => i.joueur));
+  for (let k = 1; k <= p.joueurs.length; k++) {
+    const i = (depuis + k) % p.joueurs.length;
+    if (!p.joueurs[i].elimine && !ontParle.has(p.joueurs[i].id)) return i;
+  }
+  return null;
+}
+
+function premierVivantDepuis(joueurs: Joueur[], i: number) {
+  for (let k = 0; k < joueurs.length; k++) { const j = (i + k) % joueurs.length; if (!joueurs[j].elimine) return j; }
+  return 0;
+}
+
+function nouvelleManche(p: any, joueurs: Joueur[], evenement: string) {
+  const manche = p.manche + 1;
+  return {
+    statut: "indices", manche, joueurs, ont_vote: [],
+    tour: premierVivantDepuis(joueurs, (manche - 1) % joueurs.length),
+    fin_phase: dansSecondes(INDICE_SECONDES), dernier_evenement: evenement,
+  };
+}
+
+// Qui a gagné ? null si la partie continue.
+function verdict(joueurs: Joueur[], roles: Record<string, Role>): string | null {
+  const v = vivants(joueurs);
+  const civils = v.filter((j) => roles[j.id] === "civil").length;
+  const imposteurs = v.length - civils;
+  if (imposteurs === 0) return "civils";
+  if (civils <= 1) return "imposteurs";
+  return null;
+}
+
+function finir(joueurs: Joueur[], s: any, vainqueur: string, evenement: string) {
+  return {
+    statut: "finie", vainqueur, fin_phase: null, ont_vote: [],
+    joueurs: joueurs.map((j) => ({ ...j, role: s.roles[j.id] })),
+    revelation: { mot_civil: s.mot_civil, mot_undercover: s.mot_undercover, roles: s.roles },
+    dernier_evenement: evenement,
+  };
+}
+
+const TEXTE_VAINQUEUR: Record<string, string> = {
+  civils: "Les civils gagnent !", imposteurs: "Les imposteurs gagnent !", mrwhite: "Mr White gagne !",
+};
+
+// Après une élimination (ou un vote nul) : fin de partie ou nouvelle manche.
+function suite(p: any, joueurs: Joueur[], s: any, evenement: string) {
+  const v = verdict(joueurs, s.roles);
+  if (v) return finir(joueurs, s, v, `${evenement} ${TEXTE_VAINQUEUR[v]}`);
+  return nouvelleManche(p, joueurs, evenement);
+}
+
+async function resoudreVote(p: any) {
+  const s = await secrets(p.id);
+  const compte: Record<string, number> = {};
+  for (const [cle, cible] of Object.entries(s.votes ?? {}) as [string, string][]) {
+    if (cle.startsWith(`${p.manche}:`)) compte[cible] = (compte[cible] ?? 0) + 1;
+  }
+  const max = Math.max(0, ...Object.values(compte));
+  const enTete = Object.keys(compte).filter((id) => compte[id] === max);
+  const resultat = p.joueurs.filter((j: Joueur) => compte[j.id]).map((j: Joueur) => ({ pseudo: j.pseudo, voix: compte[j.id] }))
+    .sort((a: any, b: any) => b.voix - a.voix);
+
+  if (max === 0 || enTete.length > 1) {
+    return { ...nouvelleManche(p, p.joueurs, max === 0 ? "Personne n'a voté : on refait un tour d'indices." : "Égalité : personne n'est éliminé, on refait un tour d'indices."), dernier_vote: { resultat, elimine: null } };
+  }
+  const joueurs: Joueur[] = structuredClone(p.joueurs);
+  const elimine = joueurs.find((j) => j.id === enTete[0])!;
+  elimine.elimine = true;
+  elimine.role = s.roles[elimine.id];
+  const vote = { resultat, elimine: { pseudo: elimine.pseudo, role: elimine.role } };
+  if (elimine.role === "mrwhite") {
+    return {
+      joueurs, statut: "devine", tour: joueurs.indexOf(elimine), fin_phase: dansSecondes(DEVINE_SECONDES), dernier_vote: vote,
+      dernier_evenement: `${elimine.pseudo} était Mr White ! Il a ${DEVINE_SECONDES} secondes pour deviner le mot des civils.`,
+    };
+  }
+  return { ...suite(p, joueurs, s, `${elimine.pseudo} est éliminé : il était ${NOMS_ROLE[elimine.role!]}.`), dernier_vote: vote };
+}
+
+// Passe à l'indice suivant, ou au vote quand tout le monde a parlé.
+function apresIndice(p: any, indices: any[], evenement: string) {
+  const maj = { ...p, indices };
+  const suivant = prochainSansIndice(maj, p.tour);
+  if (suivant === null) {
+    return { indices, statut: "vote", ont_vote: [], fin_phase: dansSecondes(VOTE_SECONDES), dernier_evenement: `${evenement} Place au vote !` };
+  }
+  return { indices, tour: suivant, fin_phase: dansSecondes(INDICE_SECONDES), dernier_evenement: evenement };
+}
+
+// ---------------------------------------------------------------- Actions
+
+async function traiter(action: string, corps: any, moi: Joueur) {
+  switch (action) {
+    case "creer": {
+      for (let essai = 0; essai < 5; essai++) {
+        const code = Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 24)]).join("");
+        const { data, error } = await admin.from("uc_parties")
+          .insert({ code, hote: moi.id, joueurs: [moi], dernier_evenement: `${moi.pseudo} a créé la partie.` }).select().single();
+        if (!error) { await admin.from("uc_secrets").insert({ partie_id: data.id }); return { partie: data }; }
+      }
+      refuser("Impossible de créer la partie.");
+    }
+
+    case "rejoindre": {
+      const code = String(corps.code ?? "").trim().toUpperCase();
+      const { data: p } = await admin.from("uc_parties").select("id").eq("code", code).maybeSingle();
+      if (!p) refuser("Aucune partie avec ce code.");
+      return {
+        partie: await modifier(p.id, async (x) => {
+          if (x.joueurs.some((j: Joueur) => j.id === moi.id)) return null;
+          if (x.statut !== "salon") refuser("La partie a déjà commencé.");
+          if (x.joueurs.length >= MAX_JOUEURS) refuser("La partie est pleine.");
+          return { joueurs: [...x.joueurs, moi], dernier_evenement: `${moi.pseudo} a rejoint.` };
+        }),
+      };
+    }
+
+    case "quitter": {
+      const p = await charger(corps.id);
+      if (p.statut !== "salon") refuser("On ne quitte pas une partie en cours.");
+      const reste = p.joueurs.filter((j: Joueur) => j.id !== moi.id);
+      if (!reste.length) { await admin.from("uc_parties").delete().eq("id", p.id); return { ok: true }; }
+      await modifier(p.id, async (x) => {
+        const joueurs = x.joueurs.filter((j: Joueur) => j.id !== moi.id);
+        return { joueurs, hote: x.hote === moi.id ? joueurs[0].id : x.hote, dernier_evenement: `${moi.pseudo} est parti.` };
+      });
+      return { ok: true };
+    }
+
+    case "reglages": {
+      return {
+        partie: await modifier(corps.id, async (x) => {
+          if (x.hote !== moi.id) refuser("Seul l'hôte change les réglages.");
+          if (x.statut !== "salon") refuser("La partie a déjà commencé.");
+          const undercovers = Math.min(3, Math.max(1, Number(corps.undercovers ?? x.reglages.undercovers) || 1));
+          return { reglages: { undercovers, mrWhite: !!(corps.mrWhite ?? x.reglages.mrWhite) } };
+        }),
+      };
+    }
+
+    case "lancer": {
+      const s = await secrets(corps.id);
+      let distribution: any = null;
+      const partie = await modifier(corps.id, async (x) => {
+        if (x.hote !== moi.id) refuser("Seul l'hôte peut lancer.");
+        if (x.statut !== "salon") refuser("La partie est déjà lancée.");
+        const n = x.joueurs.length;
+        const imposteurs = x.reglages.undercovers + (x.reglages.mrWhite ? 1 : 0);
+        if (n < 3) refuser("Il faut au moins 3 joueurs.");
+        if (n - imposteurs < 2 || n - imposteurs <= imposteurs) refuser("Trop d'imposteurs pour ce nombre de joueurs : baisse les réglages.");
+
+        // Paire de mots pas encore jouée dans cette partie, dans un sens au hasard.
+        const jouees = new Set<number>(s?.paires_jouees ?? []);
+        let libres = PAIRES.map((_, i) => i).filter((i) => !jouees.has(i));
+        if (!libres.length) { libres = PAIRES.map((_, i) => i); jouees.clear(); }
+        const indexPaire = libres[Math.floor(Math.random() * libres.length)];
+        const [motA, motB] = Math.random() < 0.5 ? PAIRES[indexPaire] : [PAIRES[indexPaire][1], PAIRES[indexPaire][0]];
+
+        // Rôles au hasard, ordre de parole au hasard ; Mr White ne parle jamais en premier.
+        const melange = melanger<Joueur>(x.joueurs);
+        const roles: Record<string, Role> = {};
+        melange.forEach((j, i) => {
+          roles[j.id] = i < x.reglages.undercovers ? "undercover" : i === x.reglages.undercovers && x.reglages.mrWhite ? "mrwhite" : "civil";
+        });
+        const ordre = melanger<Joueur>(x.joueurs).map((j) => ({ id: j.id, pseudo: j.pseudo, elimine: false, role: null }));
+        if (roles[ordre[0].id] === "mrwhite") ordre.push(ordre.shift()!);
+
+        distribution = { roles, motA, motB, paires: [...jouees, indexPaire], ordre };
+        return {
+          statut: "indices", joueurs: ordre, manche: 1, tour: 0, indices: [], ont_vote: [], dernier_vote: null,
+          vainqueur: null, revelation: null, numero: x.numero + 1, fin_phase: dansSecondes(INDICE_SECONDES),
+          dernier_evenement: `C'est parti ! ${ordre[0].pseudo} donne le premier indice.`,
+        };
+      });
+      const { roles, motA, motB, paires, ordre } = distribution;
+      await admin.from("uc_secrets").update({ mot_civil: motA, mot_undercover: motB, roles, votes: {}, paires_jouees: paires }).eq("partie_id", corps.id);
+      await admin.from("uc_mots").delete().eq("partie_id", corps.id);
+      await admin.from("uc_mots").insert(ordre.map((j: Joueur) => ({
+        partie_id: corps.id, joueur_id: j.id, manche_distrib: partie.numero,
+        mot: roles[j.id] === "civil" ? motA : roles[j.id] === "undercover" ? motB : null,
+        mr_white: roles[j.id] === "mrwhite",
+      })));
+      return { partie };
+    }
+
+    case "indice": {
+      const texte = String(corps.texte ?? "").trim().replace(/\s+/g, " ");
+      if (!texte) refuser("Écris un indice.");
+      if (texte.length > 40) refuser("40 caractères maximum.");
+      const { data: monMot } = await admin.from("uc_mots").select("mot").eq("partie_id", corps.id).eq("joueur_id", moi.id).maybeSingle();
+      if (monMot?.mot && normaliser(texte).includes(normaliser(monMot.mot))) refuser("Tu ne peux pas dire ton mot !");
+      return {
+        partie: await modifier(corps.id, async (x) => {
+          if (x.statut !== "indices") refuser("Ce n'est pas le moment des indices.");
+          if (x.joueurs[x.tour]?.id !== moi.id) refuser("Ce n'est pas ton tour.");
+          if (Date.now() > new Date(x.fin_phase).getTime() + MARGE_MS) refuser("Trop tard !");
+          const indices = [...x.indices, { manche: x.manche, joueur: moi.id, pseudo: moi.pseudo, texte }];
+          return apresIndice(x, indices, `${moi.pseudo} : « ${texte} ».`);
+        }),
+      };
+    }
+
+    case "voter": {
+      const p = await charger(corps.id);
+      if (p.statut !== "vote") refuser("Ce n'est pas le moment de voter.");
+      const votant = p.joueurs.find((j: Joueur) => j.id === moi.id);
+      if (!votant || votant.elimine) refuser("Seuls les joueurs encore en jeu votent.");
+      const cible = p.joueurs.find((j: Joueur) => j.id === corps.cible);
+      if (!cible || cible.elimine) refuser("Choisis un joueur encore en jeu.");
+      if (cible.id === moi.id) refuser("Tu ne peux pas voter contre toi-même.");
+      const { data: votes } = await admin.rpc("uc_voter_manche", { p_partie: p.id, p_cle: `${p.manche}:${moi.id}`, p_cible: cible.id });
+      if (!votes) refuser("Tu as déjà voté.");
+      return {
+        partie: await modifier(p.id, async (x) => {
+          if (x.statut !== "vote") return null;
+          const ontVote = [...new Set<string>([...x.ont_vote, moi.id])];
+          if (vivants(x.joueurs).every((j) => ontVote.includes(j.id))) return { ...(await resoudreVote(x)), ont_vote: ontVote };
+          return { ont_vote: ontVote, dernier_evenement: `${moi.pseudo} a voté.` };
+        }),
+      };
+    }
+
+    case "deviner": {
+      const s = await secrets(corps.id);
+      return {
+        partie: await modifier(corps.id, async (x) => {
+          if (x.statut !== "devine") refuser("Pas de devinette en cours.");
+          if (x.joueurs[x.tour]?.id !== moi.id) refuser("Ce n'est pas à toi de deviner.");
+          const essai = String(corps.mot ?? "").trim();
+          if (normaliser(essai) === normaliser(s.mot_civil)) {
+            return finir(x.joueurs, s, "mrwhite", `${moi.pseudo} a trouvé le mot « ${s.mot_civil} » : Mr White gagne !`);
+          }
+          return suite(x, x.joueurs, s, `${moi.pseudo} a proposé « ${essai} » : raté !`);
+        }),
+      };
+    }
+
+    case "temps": {
+      return {
+        partie: await modifier(corps.id, async (x) => {
+          if (!["indices", "vote", "devine"].includes(x.statut) || Date.now() < new Date(x.fin_phase).getTime()) return null;
+          if (x.statut === "indices") {
+            const j = x.joueurs[x.tour];
+            const indices = [...x.indices, { manche: x.manche, joueur: j.id, pseudo: j.pseudo, texte: "… (pas d'indice)" }];
+            return apresIndice(x, indices, `${j.pseudo} n'a rien dit à temps.`);
+          }
+          if (x.statut === "vote") return await resoudreVote(x);
+          const s = await secrets(x.id);
+          return suite(x, x.joueurs, s, `${x.joueurs[x.tour].pseudo} n'a pas deviné à temps.`);
+        }),
+      };
+    }
+
+    case "rejouer": {
+      const partie = await modifier(corps.id, async (x) => {
+        if (x.hote !== moi.id) refuser("Seul l'hôte peut relancer.");
+        if (x.statut !== "finie") refuser("La partie n'est pas finie.");
+        return {
+          statut: "salon", manche: 0, tour: 0, indices: [], ont_vote: [], dernier_vote: null, vainqueur: null,
+          revelation: null, fin_phase: null, joueurs: x.joueurs.map((j: Joueur) => ({ id: j.id, pseudo: j.pseudo, elimine: false, role: null })),
+          dernier_evenement: "Nouvelle manche : en attente de l'hôte.",
+        };
+      });
+      await admin.from("uc_mots").delete().eq("partie_id", corps.id);
+      return { partie };
+    }
+  }
+  refuser("Action inconnue.");
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  try {
+    const jeton = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+    const { data: { user } } = await admin.auth.getUser(jeton);
+    if (!user) return reponse({ erreur: "Connecte-toi d'abord." });
+    const { data: profil } = await admin.from("joueurs").select("id, pseudo").eq("id", user.id).maybeSingle();
+    if (!profil) return reponse({ erreur: "Choisis d'abord un pseudo." });
+    const corps = await req.json().catch(() => ({}));
+    const resultat = await traiter(String(corps.action ?? ""), corps, { id: profil.id, pseudo: profil.pseudo, elimine: false });
+    return reponse({ ok: true, ...resultat });
+  } catch (e) {
+    if (e instanceof ErreurJeu) return reponse({ erreur: e.message });
+    console.error(e);
+    return reponse({ erreur: "Erreur serveur, réessaie." });
+  }
+});

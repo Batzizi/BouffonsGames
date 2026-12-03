@@ -3,7 +3,8 @@
 Hub de mini-jeux en ligne entre potes.
 
 - **Roland Gamos** (`jeux/roland-gamos/`) : chaîne de feats rap, vérifiés via Deezer, vote des joueurs sinon.
-- **Casting** (`jeux/casting/`) : chaîne d'acteurs ayant joué ensemble, vérifiée via Wikidata, vote sinon.
+- **Casting** (`jeux/casting/`) : mode Acteurs (ont joué ensemble) ou Films (acteur commun), vérifié via Wikidata, vote sinon.
+- **Undercover** (`jeux/undercover/`) : mots secrets, indices, votes, Mr White en option.
 
 ## Structure
 - `index.html` : page d accueil (grille des jeux)
