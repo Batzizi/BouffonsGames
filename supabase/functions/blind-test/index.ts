@@ -1,0 +1,451 @@
+// Fonction serveur du Blind Test. Elle seule choisit les morceaux, vérifie les réponses et compte les points.
+// Les réponses ne sont jamais dans la table publique : elles restent dans bt_secrets jusqu'à la révélation.
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const DECOMPTE_MS = 3000;       // « 3, 2, 1 » avant l'extrait : le temps que l'audio charge chez tout le monde
+const ECOUTE_SECONDES = 25;     // temps pour trouver (l'extrait Deezer dure 30 s : la fin joue pendant la révélation)
+const REVELATION_SECONDES = 7;
+const MARGE_MS = 1500;          // tolérance réseau pour une réponse envoyée juste avant la fin
+const GRACE_MS = 1000;          // on attend 1 s après la fin affichée avant de passer à la suite
+const MAX_JOUEURS = 12;
+const MANCHES_POSSIBLES = [5, 10, 15];
+const THEMES = ["rap-fr", "rap-us", "hits", "melange"];
+
+// Artistes piochés pour chaque thème (leurs identifiants Deezer sont déjà dans chaine_elements).
+const RAP_FR = [
+  "Booba", "Ninho", "Jul", "SCH", "Niska", "Damso", "Gazo", "Kaaris", "Rohff", "Soprano", "Nekfeu", "Orelsan",
+  "Lacrim", "Hamza", "Tiakola", "Werenoi", "Leto", "Koba LaD", "Naps", "Alonzo", "Kalash Criminel", "Dinos",
+  "GIMS", "PNL", "Lomepal", "Vald", "PLK", "La Fouine", "Maes", "Heuss L'enfoiré", "Laylow", "Zola", "Josman",
+  "Soolking", "Rim'K", "Sofiane", "Freeze Corleone", "Djadja & Dinaz", "Sexion d'Assaut", "Black M", "MHD",
+  "Bigflo & Oli", "Gradur", "Jok'air", "Guy2Bezbar", "Ziak", "Uzi", "13 Block", "Timal", "Rsko", "Hornet La Frappe",
+  "Alpha Wann", "Kery James", "IAM", "Suprême NTM", "Diam's", "Sinik", "113", "Psy 4 de la Rime", "Lartiste",
+  "Youssoupha", "Médine", "Oxmo Puccino", "MC Solaar", "Disiz", "Mister V", "Kekra", "Bouss", "Zkr", "Sneazzy",
+  "Bosh", "Favé", "L2B", "Doc Gynéco", "Lunatic", "Seth Gueko", "Nessbeal", "Sadek", "Dosseh", "Jazzy Bazz",
+  "Georgio", "Hatik", "Isha", "Luidji", "Green Montana", "Soso Maness", "Elams", "Mafia K'1 Fry",
+];
+const RAP_US = [
+  "Drake", "Eminem", "Snoop Dogg", "50 Cent", "Wiz Khalifa", "Kendrick Lamar", "Lil Wayne", "Kanye West", "Dr. Dre",
+  "Future", "JAY Z", "Tyga", "Travis Scott", "Migos", "J. Cole", "T.I.", "Ice Cube", "Nicki Minaj", "Post Malone",
+  "21 Savage", "Young Thug", "A$AP Rocky", "Tyler, The Creator", "Mac Miller", "Lil Uzi Vert", "DaBaby", "Busta Rhymes",
+  "Coolio", "DMX", "Metro Boomin", "Gunna", "Kid Cudi", "Chief Keef", "Don Toliver", "Childish Gambino",
+];
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+
+type Joueur = { id: string; pseudo: string; score: number };
+type Piste = { id: string; titre: string; artiste: string; artistes: string[]; pochette: string; lien: string; extrait: string };
+
+class ErreurJeu extends Error {}
+const refuser = (message: string): never => { throw new ErreurJeu(message); };
+// Chaque réponse donne l'heure du serveur : les pages s'en servent pour caler leur minuteur.
+const reponse = (corps: any) => new Response(JSON.stringify({ ...corps, maintenant: Date.now() }), { headers: { ...CORS, "Content-Type": "application/json" } });
+const melanger = <T>(t: T[]) => { const c = [...t]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; };
+const dans = (ms: number) => new Date(Date.now() + ms).toISOString();
+
+// ---------------------------------------------------------------- Deezer
+
+async function deezer(chemin: string, delai = 6000) {
+  const controle = new AbortController();
+  const minuteur = setTimeout(() => controle.abort(), delai);
+  try {
+    const r = await fetch("https://api.deezer.com" + chemin, { signal: controle.signal });
+    const json = await r.json();
+    if (json?.error) throw new Error(json.error.message || "erreur Deezer");
+    return json;
+  } finally { clearTimeout(minuteur); }
+}
+
+function versPiste(t: any): Piste | null {
+  if (!t?.preview || !t?.title || !t?.artist?.name) return null;
+  const principal = String(t.artist.name);
+  const invites = (t.contributors ?? []).map((c: any) => String(c.name)).filter((n: string) => n && n !== principal);
+  return {
+    id: String(t.id),
+    titre: String(t.title_short || t.title),
+    artiste: invites.length ? `${principal} feat. ${invites.join(", ")}` : principal,
+    artistes: [principal, ...invites],
+    pochette: t.album?.cover_big || t.album?.cover_medium || "",
+    lien: t.link || "",
+    extrait: t.preview,
+  };
+}
+
+// Les adresses d'extrait Deezer expirent : on en redemande une fraîche si elle va bientôt expirer.
+function expireBientot(url: string) {
+  const m = /exp=(\d+)/.exec(url);
+  return !!m && Number(m[1]) * 1000 < Date.now() + 120_000;
+}
+async function extraitFrais(p: Piste) {
+  if (!expireBientot(p.extrait)) return p.extrait;
+  try { return (await deezer(`/track/${p.id}`)).preview || p.extrait; } catch { return p.extrait; }
+}
+
+async function idsArtistes(noms: string[]) {
+  const { data } = await admin.from("chaine_elements").select("id, nom, popularite").eq("jeu", "rap").in("nom", noms);
+  const parNom = new Map<string, any>();
+  for (const e of data ?? []) if (!parNom.has(e.nom) || (e.popularite ?? 0) > (parNom.get(e.nom).popularite ?? 0)) parNom.set(e.nom, e);
+  return [...parNom.values()].map((e) => String(e.id)).filter((id) => /^\d+$/.test(id));
+}
+
+// Un morceau connu de chaque artiste : on pioche dans ses titres les plus écoutés (le n°1 plus souvent).
+async function morceauxDesArtistes(ids: string[], combien: number) {
+  const choisis = melanger(ids).slice(0, combien);
+  const listes = await Promise.allSettled(choisis.map((id) => deezer(`/artist/${id}/top?limit=12`)));
+  const pistes: any[] = [];
+  listes.forEach((l, i) => {
+    if (l.status !== "fulfilled") return;
+    const candidats = (l.value.data ?? []).filter((t: any) => t.preview && String(t.artist?.id) === choisis[i]);
+    if (!candidats.length) return;
+    const rang = Math.min(candidats.length - 1, Math.floor(Math.pow(Math.random(), 1.6) * Math.min(8, candidats.length)));
+    pistes.push(candidats[rang]);
+  });
+  return pistes;
+}
+
+async function morceauxDuTop(combien: number) {
+  const top = await deezer("/chart/0/tracks?limit=100");
+  const vus = new Set<string>();
+  const pistes: any[] = [];
+  for (const t of melanger<any>(top.data ?? [])) {
+    const artiste = String(t.artist?.id);
+    if (!t.preview || vus.has(artiste)) continue;
+    vus.add(artiste); pistes.push(t);
+    if (pistes.length >= combien) break;
+  }
+  return pistes;
+}
+
+async function choisirPistes(theme: string, manches: number): Promise<Piste[]> {
+  const voulu = manches + 4;   // quelques morceaux en réserve si l'un d'eux n'a pas d'extrait
+  let bruts: any[] = [];
+  if (theme === "rap-fr") bruts = await morceauxDesArtistes(await idsArtistes(RAP_FR), voulu);
+  else if (theme === "rap-us") bruts = await morceauxDesArtistes(await idsArtistes(RAP_US), voulu);
+  else if (theme === "hits") bruts = await morceauxDuTop(voulu);
+  else {
+    const tiers = Math.ceil(voulu / 3);
+    const [fr, us, hits] = await Promise.all([
+      idsArtistes(RAP_FR).then((ids) => morceauxDesArtistes(ids, tiers + 1)),
+      idsArtistes(RAP_US).then((ids) => morceauxDesArtistes(ids, tiers)),
+      morceauxDuTop(tiers).catch(() => []),
+    ]);
+    bruts = melanger([...fr, ...us, ...hits]);
+  }
+  // Détail complet des morceaux retenus (artistes invités, pochette en grand, extrait tout neuf).
+  // Deezer limite à ~50 requêtes / 5 s : on ne détaille que ce qui servira.
+  bruts = bruts.slice(0, manches + 2);
+  const details = await Promise.allSettled(bruts.map((t) => deezer(`/track/${t.id}`)));
+  const vus = new Set<string>();
+  const pistes: Piste[] = [];
+  details.forEach((d, i) => {
+    const p = versPiste(d.status === "fulfilled" ? d.value : bruts[i]);
+    const cle = p && normaliser(nettoyerTitre(p.titre));
+    if (!p || vus.has(cle!)) return;
+    vus.add(cle!); pistes.push(p);
+  });
+  return pistes.slice(0, manches);
+}
+
+// ---------------------------------------------------------------- Vérification des réponses
+
+const normaliser = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+  .replace(/\$/g, "s").replace(/&/g, " et ").replace(/[^a-z0-9]+/g, " ").trim();
+
+// « DKR (Remix) - Edit » → « DKR » ; « Tchiki Tchiki (feat. X) » → « Tchiki Tchiki »
+function nettoyerTitre(t: string) {
+  const propre = t.replace(/\s*[([][^)\]]*[)\]]/g, "").replace(/\s+-\s+.*$/, "").replace(/\s+(feat|ft)\.?\s.*$/i, "").trim();
+  return propre || t;
+}
+
+function distance(a: string, b: string) {
+  if (Math.abs(a.length - b.length) > 3) return 99;
+  let prec = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cour = [i];
+    for (let j = 1; j <= b.length; j++) cour[j] = Math.min(prec[j] + 1, cour[j - 1] + 1, prec[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prec = cour;
+  }
+  return prec[b.length];
+}
+
+// L'essai vaut-il la réponse ? Fautes de frappe tolérées selon la longueur ; « dkr booba » trouve les deux.
+function correspond(essai: string, cible: string) {
+  const e = normaliser(essai), c = normaliser(cible);
+  if (!e || !c) return false;
+  const es = e.replace(/ /g, ""), cs = c.replace(/ /g, "");
+  if (es === cs) return true;
+  const tolerance = cs.length <= 4 ? 0 : cs.length <= 6 ? 1 : cs.length <= 12 ? 2 : 3;
+  if (distance(es, cs) <= tolerance) return true;
+  // Réponse contenue dans l'essai, mais pas au milieu d'une liste de noms tapée au hasard.
+  if (cs.length >= 2 && e.split(" ").length <= c.split(" ").length + 3 && ` ${e} `.includes(` ${c} `)) return true;
+  const sansArticle = (s: string) => s.replace(/^(the|le|la|les|l) /, "");
+  return sansArticle(e) === sansArticle(c) && sansArticle(c).length >= 3;
+}
+
+function verifier(essai: string, piste: Piste) {
+  // Pour l'artiste : le nom complet ou chaque membre d'un duo (« Djadja & Dinaz » → « Djadja »).
+  const noms = new Set<string>();
+  for (const n of piste.artistes) {
+    noms.add(n);
+    for (const morceau of n.split(/\s*(?:&|,|\bx\b|\bet\b|\band\b)\s*/i)) if (morceau.trim().length >= 4) noms.add(morceau.trim());
+  }
+  const titre = nettoyerTitre(piste.titre);
+  return {
+    artiste: [...noms].some((n) => correspond(essai, n)),
+    titre: correspond(essai, titre) || correspond(essai, piste.titre),
+  };
+}
+
+// ---------------------------------------------------------------- Lecture / écriture
+
+async function charger(id: string) {
+  const { data } = await admin.from("bt_parties").select("*").eq("id", id).maybeSingle();
+  if (!data) refuser("Partie introuvable.");
+  return data;
+}
+async function pistesDe(id: string): Promise<Piste[]> {
+  const { data } = await admin.from("bt_secrets").select("pistes").eq("partie_id", id).maybeSingle();
+  return data?.pistes ?? [];
+}
+
+// Applique un changement en relisant la partie si quelqu'un a joué en même temps.
+async function modifier(id: string, calcul: (p: any) => Promise<Record<string, unknown> | null>) {
+  for (let essai = 0; essai < 6; essai++) {
+    const p = await charger(id);
+    const changements = await calcul(p);
+    if (!changements) return p;
+    const { data } = await admin.from("bt_parties")
+      .update({ ...changements, version: p.version + 1, maj_le: new Date().toISOString() })
+      .eq("id", id).eq("version", p.version).select().maybeSingle();
+    if (data) return data;
+  }
+  refuser("La partie vient de bouger, réessaie.");
+}
+
+// ---------------------------------------------------------------- Déroulé
+
+async function manche(x: any, pistes: Piste[], numero: number) {
+  const p = pistes[numero - 1];
+  const debut = Date.now() + DECOMPTE_MS;
+  return {
+    statut: "manche", manche: numero, trouve: {}, extrait: await extraitFrais(p),
+    debut: new Date(debut).toISOString(), fin_phase: new Date(debut + ECOUTE_SECONDES * 1000).toISOString(),
+    dernier_evenement: `Manche ${numero} sur ${x.nb_manches}`,
+  };
+}
+
+function revelation(x: any, pistes: Piste[]) {
+  const p = pistes[x.manche - 1];
+  const historique = [...x.historique, {
+    manche: x.manche, titre: p.titre, artiste: p.artiste, pochette: p.pochette, lien: p.lien, trouve: x.trouve,
+  }];
+  const personne = !Object.values(x.trouve).some((t: any) => t.a != null || t.t != null);
+  return {
+    statut: "revelation", historique, fin_phase: dans(REVELATION_SECONDES * 1000),
+    dernier_evenement: personne ? `Personne n'a trouvé « ${p.titre} » de ${p.artiste}.` : `C'était « ${p.titre} » de ${p.artiste}.`,
+  };
+}
+
+function classementFinal(joueurs: Joueur[]) {
+  const tries = [...joueurs].sort((a, b) => b.score - a.score);
+  if (joueurs.length === 1) return `Partie terminée : ${tries[0].score} points.`;
+  const meilleurs = tries.filter((j) => j.score === tries[0].score);
+  return meilleurs.length > 1 ? `Égalité entre ${meilleurs.map((j) => j.pseudo).join(" et ")} !` : `${tries[0].pseudo} gagne avec ${tries[0].score} points !`;
+}
+
+// Manche finie avant l'heure quand chacun a tout trouvé ou a passé son tour.
+const toutTrouve = (x: any) => x.joueurs.every((j: Joueur) => {
+  const t = x.trouve[j.id];
+  return t?.passe || (t?.a != null && t?.t != null);
+});
+
+// ---------------------------------------------------------------- Actions
+
+async function traiter(action: string, corps: any, moi: Joueur) {
+  switch (action) {
+    case "creer": {
+      for (let essai = 0; essai < 5; essai++) {
+        const code = Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 24)]).join("");
+        const { data, error } = await admin.from("bt_parties")
+          .insert({ code, hote: moi.id, joueurs: [moi], dernier_evenement: `${moi.pseudo} a créé la partie.` }).select().single();
+        if (!error) { await admin.from("bt_secrets").insert({ partie_id: data.id }); return { partie: data }; }
+      }
+      refuser("Impossible de créer la partie.");
+    }
+
+    case "rejoindre": {
+      const code = String(corps.code ?? "").trim().toUpperCase();
+      const { data: p } = await admin.from("bt_parties").select("id").eq("code", code).maybeSingle();
+      if (!p) refuser("Aucune partie avec ce code.");
+      return {
+        partie: await modifier(p!.id, async (x) => {
+          if (x.joueurs.some((j: Joueur) => j.id === moi.id)) return null;
+          if (x.statut !== "salon") refuser("La partie a déjà commencé.");
+          if (x.joueurs.length >= MAX_JOUEURS) refuser("La partie est pleine.");
+          return { joueurs: [...x.joueurs, moi], dernier_evenement: `${moi.pseudo} a rejoint.` };
+        }),
+      };
+    }
+
+    case "quitter": {
+      const p = await charger(corps.id);
+      if (p.statut !== "salon" && p.statut !== "finie") refuser("On ne quitte pas une partie en cours.");
+      const reste = p.joueurs.filter((j: Joueur) => j.id !== moi.id);
+      if (!reste.length) { await admin.from("bt_parties").delete().eq("id", p.id); return { ok: true }; }
+      await modifier(p.id, async (x) => {
+        const joueurs = x.joueurs.filter((j: Joueur) => j.id !== moi.id);
+        return { joueurs, hote: x.hote === moi.id ? joueurs[0].id : x.hote, dernier_evenement: `${moi.pseudo} est parti.` };
+      });
+      return { ok: true };
+    }
+
+    case "reglages": {
+      return {
+        partie: await modifier(corps.id, async (x) => {
+          if (x.hote !== moi.id) refuser("Seul l'hôte change les réglages.");
+          if (x.statut !== "salon") refuser("La partie a déjà commencé.");
+          const theme = THEMES.includes(corps.theme) ? corps.theme : x.reglages.theme;
+          const manches = MANCHES_POSSIBLES.includes(Number(corps.manches)) ? Number(corps.manches) : x.reglages.manches;
+          return { reglages: { theme, manches } };
+        }),
+      };
+    }
+
+    case "lancer": {
+      const avant = await charger(corps.id);
+      if (avant.hote !== moi.id) refuser("Seul l'hôte peut lancer.");
+      if (avant.statut !== "salon") refuser("La partie est déjà lancée.");
+      let pistes: Piste[] = [];
+      try { pistes = await choisirPistes(avant.reglages.theme, avant.reglages.manches); } catch (e) { console.error(e); }
+      if (pistes.length < 3) refuser("Deezer ne répond pas pour le moment. Réessaie dans un instant.");
+      await admin.from("bt_secrets").update({ pistes }).eq("partie_id", avant.id);
+      return {
+        partie: await modifier(avant.id, async (x) => {
+          if (x.statut !== "salon") refuser("La partie est déjà lancée.");
+          const base = { ...x, nb_manches: pistes.length, historique: [] };
+          return {
+            ...(await manche(base, pistes, 1)),
+            nb_manches: pistes.length, historique: [], numero: x.numero + 1,
+            joueurs: x.joueurs.map((j: Joueur) => ({ id: j.id, pseudo: j.pseudo, score: 0 })),
+          };
+        }),
+      };
+    }
+
+    case "proposer": {
+      const essai = String(corps.texte ?? "").trim().slice(0, 80);
+      if (!essai) refuser("Écris un artiste ou un titre.");
+      const avant = await charger(corps.id);
+      if (avant.statut !== "manche") refuser("Pas de morceau en cours.");
+      if (!avant.joueurs.some((j: Joueur) => j.id === moi.id)) refuser("Tu ne joues pas dans cette partie.");
+      if (Date.now() < new Date(avant.debut).getTime() - 300) refuser("Attends que la musique démarre !");
+      if (Date.now() > new Date(avant.fin_phase).getTime() + MARGE_MS) refuser("Trop tard !");
+      const pistes = await pistesDe(avant.id);
+      const piste = pistes[avant.manche - 1];
+      const ok = verifier(essai, piste);
+      let gains = 0;
+      const partie = await modifier(avant.id, async (x) => {
+        if (x.statut !== "manche" || x.manche !== avant.manche) return null;
+        const ms = Math.max(0, Date.now() - new Date(x.debut).getTime());
+        const mien = { a: null, t: null, pts: 0, ...(x.trouve[moi.id] ?? {}) };
+        const autres = Object.entries(x.trouve).filter(([id]) => id !== moi.id).map(([, v]) => v as any);
+        gains = 0;
+        // 1 point par réponse, +1 si on est le premier à l'avoir trouvée.
+        if (ok.artiste && mien.a == null) { mien.a = ms; gains += 1 + (autres.some((v) => v.a != null) ? 0 : 1); }
+        if (ok.titre && mien.t == null) { mien.t = ms; gains += 1 + (autres.some((v) => v.t != null) ? 0 : 1); }
+        if (!gains) return null;
+        mien.pts += gains;
+        const trouve = { ...x.trouve, [moi.id]: mien };
+        const joueurs = x.joueurs.map((j: Joueur) => (j.id === moi.id ? { ...j, score: j.score + gains } : j));
+        const quoi = mien.a != null && mien.t != null ? "a tout trouvé" : ok.titre ? "a trouvé le titre" : "a trouvé l'artiste";
+        const suite = { ...x, trouve, joueurs };
+        if (toutTrouve(suite)) return { trouve, joueurs, ...revelation(suite, pistes) };
+        return { trouve, joueurs, dernier_evenement: `${moi.pseudo} ${quoi} !` };
+      });
+      // Le joueur voit ce qu'il a trouvé (lui seul : la réponse reste cachée aux autres jusqu'à la révélation).
+      const mien = partie.trouve?.[moi.id] ?? partie.historique?.at(-1)?.trouve?.[moi.id] ?? {};
+      return {
+        partie, gains,
+        moi: { artiste: mien.a != null ? piste.artiste : null, titre: mien.t != null ? piste.titre : null },
+        rate: !ok.artiste && !ok.titre,
+      };
+    }
+
+    case "passer": {
+      const avant = await charger(corps.id);
+      if (avant.statut !== "manche") refuser("Pas de morceau en cours.");
+      const pistes = await pistesDe(avant.id);
+      return {
+        partie: await modifier(avant.id, async (x) => {
+          if (x.statut !== "manche" || x.manche !== avant.manche || !x.joueurs.some((j: Joueur) => j.id === moi.id)) return null;
+          if (x.trouve[moi.id]?.passe) return null;
+          const trouve = { ...x.trouve, [moi.id]: { a: null, t: null, pts: 0, ...(x.trouve[moi.id] ?? {}), passe: true } };
+          const suite = { ...x, trouve };
+          if (toutTrouve(suite)) return { trouve, ...revelation(suite, pistes) };
+          return { trouve, dernier_evenement: `${moi.pseudo} passe.` };
+        }),
+      };
+    }
+
+    case "mes-trouvailles": {
+      // Après un rechargement de la page : ce que j'ai déjà trouvé dans la manche en cours.
+      const x = await charger(corps.id);
+      if (x.statut !== "manche") return { moi: { artiste: null, titre: null } };
+      const piste = (await pistesDe(x.id))[x.manche - 1];
+      const mien = x.trouve?.[moi.id] ?? {};
+      return { moi: { artiste: mien.a != null ? piste.artiste : null, titre: mien.t != null ? piste.titre : null } };
+    }
+
+    case "temps": {
+      const avant = await charger(corps.id);
+      if (!["manche", "revelation"].includes(avant.statut) || Date.now() < new Date(avant.fin_phase).getTime() + GRACE_MS) return { partie: avant };
+      const pistes = await pistesDe(avant.id);
+      return {
+        partie: await modifier(avant.id, async (x) => {
+          if (x.statut !== avant.statut || x.manche !== avant.manche || Date.now() < new Date(x.fin_phase).getTime() + GRACE_MS) return null;
+          if (x.statut === "manche") return revelation(x, pistes);
+          if (x.manche < x.nb_manches) return await manche(x, pistes, x.manche + 1);
+          return { statut: "finie", fin_phase: null, debut: null, extrait: null, trouve: {}, dernier_evenement: classementFinal(x.joueurs) };
+        }),
+      };
+    }
+
+    case "rejouer": {
+      return {
+        partie: await modifier(corps.id, async (x) => {
+          if (x.hote !== moi.id) refuser("Seul l'hôte peut relancer.");
+          if (x.statut !== "finie") refuser("La partie n'est pas finie.");
+          return {
+            statut: "salon", manche: 0, nb_manches: 0, trouve: {}, historique: [], extrait: null, debut: null, fin_phase: null,
+            joueurs: x.joueurs.map((j: Joueur) => ({ id: j.id, pseudo: j.pseudo, score: 0 })),
+            dernier_evenement: "Nouvelle partie : en attente de l'hôte.",
+          };
+        }),
+      };
+    }
+  }
+  refuser("Action inconnue.");
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  try {
+    const jeton = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+    const { data: { user } } = await admin.auth.getUser(jeton);
+    if (!user) return reponse({ erreur: "Connecte-toi d'abord." });
+    const { data: profil } = await admin.from("joueurs").select("id, pseudo").eq("id", user.id).maybeSingle();
+    if (!profil) return reponse({ erreur: "Choisis d'abord un pseudo." });
+    const corps = await req.json().catch(() => ({}));
+    const resultat = await traiter(String(corps.action ?? ""), corps, { id: profil.id, pseudo: profil.pseudo, score: 0 });
+    return reponse({ ok: true, ...resultat });
+  } catch (e) {
+    if (e instanceof ErreurJeu) return reponse({ erreur: e.message });
+    console.error(e);
+    return reponse({ erreur: "Erreur serveur, réessaie." });
+  }
+});

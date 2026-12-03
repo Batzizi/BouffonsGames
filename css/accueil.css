@@ -58,6 +58,7 @@ body.accueil footer { border-top-color: rgba(0,0,0,.07); }
 [data-jeu="roland-gamos"] { --illu: url(../img/jeux/roland-gamos.svg); }
 [data-jeu="casting"]      { --illu: url(../img/jeux/casting.svg); }
 [data-jeu="undercover"]   { --illu: url(../img/jeux/undercover.svg); }
+[data-jeu="blind-test"]   { --illu: url(../img/jeux/blind-test.svg); }
 
 /* Nombre de joueurs */
 .infos { display: flex; gap: 6px; }

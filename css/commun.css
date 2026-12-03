@@ -93,7 +93,7 @@ body.connecte .badge { display: flex; }
   box-shadow: 0 0 0 3px rgba(255,255,255,.15); }
 .profil-nom { font-family: var(--police-titre); font-size: 24px; font-weight: 750; letter-spacing: -0.035em; line-height: 1.05; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .profil-depuis { font-size: 12.5px; color: rgba(255,255,255,.6); margin-top: 4px; }
-.profil-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; }
+.profil-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 18px; }
 .profil-stat { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 10px; }
 .profil-stat .jeu { font-size: 11px; color: rgba(255,255,255,.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .profil-stat .val { font-family: var(--police-titre); font-size: 22px; font-weight: 750; letter-spacing: -0.03em; margin-top: 2px; line-height: 1.1; }

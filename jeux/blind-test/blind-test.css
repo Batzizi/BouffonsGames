@@ -1,0 +1,166 @@
+/* ================= Blind Test ================= */
+.panneau.large { max-width: 640px; }
+
+/* ---------- Salon ---------- */
+.reglages { width: 100%; display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.reglage { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #fff;
+  border-radius: 18px; padding: 8px 8px 8px 18px; font-size: 15px; font-weight: 600; }
+.reglage.colonne { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 8px 8px; text-align: left; }
+.reglage.colonne > span { padding-left: 10px; }
+.reglage .choix-mode { margin: 0; }
+.choix-mode.petit { width: auto; min-width: 150px; }
+.choix-mode.petit button { padding: 7px 14px; }
+.choix-mode button:disabled { cursor: default; }
+#choix-theme button { padding: 9px 6px; font-size: 13.5px; }
+
+.regles { display: flex; gap: 8px; width: 100%; margin-bottom: 18px; }
+.regles div { flex: 1; background: #fff; border-radius: 14px; padding: 10px 8px; font-size: 12.5px; color: var(--gris-texte); line-height: 1.3; }
+.regles strong { display: block; font-family: var(--police-titre); font-size: 20px; color: var(--noir); letter-spacing: -0.02em; }
+
+/* ---------- Platine (carte sombre en haut de la partie) ---------- */
+.platine {
+  position: relative; overflow: hidden; isolation: isolate;
+  border-radius: 26px; padding: 20px 24px 26px; color: #fff; min-height: 270px;
+  background:
+    radial-gradient(120% 90% at 85% 0%, rgba(18,165,148,.55), transparent 60%),
+    radial-gradient(90% 80% at 0% 100%, rgba(46,107,255,.35), transparent 60%),
+    #0B0F14;
+  display: flex; flex-direction: column;
+}
+.platine-haut { display: flex; justify-content: space-between; align-items: center; }
+.pastille-manche { font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.12); }
+.volume { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,.7); cursor: pointer; }
+.volume input { width: 90px; accent-color: #3DDCB4; }
+
+.platine-centre { flex: 1; display: flex; align-items: center; gap: 30px; margin-top: 14px; }
+
+/* Disque qui tourne pendant l'écoute, pochette au centre à la révélation */
+.disque {
+  position: relative; flex-shrink: 0; width: 184px; height: 184px; border-radius: 50%;
+  background: radial-gradient(circle, #1b1d22 0 30%, #0c0d10 31% 100%);
+  box-shadow: 0 20px 40px -20px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.06);
+  animation: tourner 3.2s linear infinite; animation-play-state: paused;
+}
+.platine.joue .disque { animation-play-state: running; }
+.sillons { position: absolute; inset: 8px; border-radius: 50%;
+  background: repeating-radial-gradient(circle, rgba(255,255,255,.05) 0 1px, transparent 1px 5px);
+  mask: radial-gradient(circle, transparent 30%, #000 31%); -webkit-mask: radial-gradient(circle, transparent 30%, #000 31%); }
+.disque::after { content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 30deg, transparent 0 10%, rgba(255,255,255,.12) 14%, transparent 20% 60%, rgba(255,255,255,.07) 64%, transparent 70%); }
+.etiquette-disque {
+  position: absolute; inset: 31%; border-radius: 50%; overflow: hidden;
+  background: linear-gradient(135deg, #3DDCB4, #2E6BFF); background-size: cover; background-position: center;
+  display: grid; place-items: center; transition: inset .5s cubic-bezier(.2,.8,.2,1);
+}
+.etiquette-disque::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #0B0F14; }
+.platine.revele .etiquette-disque { inset: 12%; }
+.platine.revele .etiquette-disque::after { display: none; }
+@keyframes tourner { to { transform: rotate(360deg); } }
+
+.platine-texte { flex: 1; min-width: 0; }
+.decompte { font-family: var(--police-titre); font-size: 96px; font-weight: 800; line-height: 1; letter-spacing: -0.04em; display: none; }
+.platine.decompte-actif .decompte { display: block; animation: battement 1s ease-out infinite; }
+@keyframes battement { 0% { transform: scale(1.15); opacity: .4; } 30% { transform: scale(1); opacity: 1; } }
+
+.ecoute-titre { display: none; font-family: var(--police-titre); font-size: clamp(26px, 3vw, 36px); font-weight: 750; letter-spacing: -0.04em; margin-bottom: 14px; }
+.platine.joue:not(.revele) .ecoute-titre { display: block; }
+.egaliseur { display: none; align-items: flex-end; gap: 5px; height: 80px; }
+.platine.joue:not(.revele) .egaliseur { display: flex; }
+.egaliseur i { flex: 1; max-width: 14px; border-radius: 5px; background: linear-gradient(to top, #3DDCB4, #8EF5DD); animation: barre 1.1s ease-in-out infinite; }
+.egaliseur i:nth-child(3n) { animation-duration: .8s; } .egaliseur i:nth-child(4n+1) { animation-duration: 1.4s; }
+.egaliseur i:nth-child(2n) { animation-delay: -.35s; } .egaliseur i:nth-child(3n+1) { animation-delay: -.7s; } .egaliseur i:nth-child(5n) { animation-delay: -.15s; }
+@keyframes barre { 0%, 100% { height: 18%; } 50% { height: 100%; } }
+
+.reponse { display: none; animation: apparition .45s cubic-bezier(.2,.8,.2,1); }
+.platine.revele .reponse { display: block; }
+.reponse-titre { font-family: var(--police-titre); font-size: clamp(28px, 3.4vw, 42px); font-weight: 750; letter-spacing: -0.04em; line-height: 1.05; }
+.reponse-artiste { font-size: 17px; color: rgba(255,255,255,.75); margin-top: 8px; }
+.reponse-lien { display: inline-block; margin-top: 14px; font-size: 13px; font-weight: 600; color: #3DDCB4; }
+.reponse-lien:hover { text-decoration: underline; }
+
+.activer-son {
+  position: absolute; inset: 0; z-index: 2; display: none; place-content: center; gap: 10px; grid-auto-flow: column; align-items: center;
+  border: 0; font: inherit; font-size: 17px; font-weight: 650; color: #fff; cursor: pointer;
+  background: rgba(11,15,20,.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.activer-son.visible { display: grid; }
+
+/* ---------- Saisie ---------- */
+.zone-saisie { display: flex; gap: 10px; }
+.zone-saisie input { flex: 1; min-width: 0; }
+.zone-saisie input.rate { animation: secousse .35s; border-color: #E5484D; }
+.zone-saisie input.bon { border-color: #2F9E5B; box-shadow: 0 0 0 4px rgba(47,158,91,.15); }
+@keyframes secousse { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.passer { flex-shrink: 0; font: inherit; font-size: 14px; font-weight: 600; color: var(--gris-texte); background: #fff;
+  border: 1px solid var(--gris-trait); border-radius: 18px; padding: 0 18px; cursor: pointer; transition: color .2s, border-color .2s; }
+.passer:hover:not(:disabled) { color: var(--noir); border-color: #C7C7CC; }
+.passer:disabled { opacity: .5; cursor: default; }
+
+.trouvailles { display: flex; gap: 10px; margin-top: 12px; }
+.trouvaille { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 14px; padding: 10px 14px;
+  border: 1px solid var(--gris-trait); transition: background .3s, border-color .3s; }
+.trouvaille .quoi { font-size: 12px; font-weight: 600; color: var(--gris-texte); text-transform: uppercase; letter-spacing: .05em; }
+.trouvaille .val { font-weight: 650; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #C7C7CC; }
+.trouvaille.ok { background: #E9F9EF; border-color: #BDEBCD; }
+.trouvaille.ok .val { color: #1F7A43; }
+.trouvaille.ok .quoi { color: #2F9E5B; }
+
+.gain { position: fixed; z-index: 40; pointer-events: none; font-family: var(--police-titre); font-size: 28px; font-weight: 800; color: #2F9E5B;
+  animation: gain 1.1s ease-out forwards; }
+@keyframes gain { from { opacity: 1; transform: translateY(0) scale(.8); } 30% { transform: translateY(-10px) scale(1.1); } to { opacity: 0; transform: translateY(-50px); } }
+
+/* ---------- Scores ---------- */
+.scores { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.score { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 14px; padding: 7px 12px 7px 7px; font-size: 14px; font-weight: 600; }
+.score .initiale { width: 28px; height: 28px; border-radius: 50%; background: var(--noir); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+.score .nom { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.score .moi { font-size: 11px; color: var(--gris-texte); font-weight: 500; margin-left: 4px; }
+.score .marques { display: flex; gap: 4px; }
+.marque { font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: var(--gris-clair); color: #C7C7CC; }
+.marque.ok { background: #E9F9EF; color: #2F9E5B; }
+.marque.passe { background: var(--gris-clair); color: var(--gris-texte); font-weight: 600; }
+.score .points { font-family: var(--police-titre); font-size: 18px; font-weight: 750; min-width: 28px; text-align: right; font-variant-numeric: tabular-nums; }
+.score.premier .points { color: #0E8C7B; }
+
+/* ---------- Morceaux joués ---------- */
+.morceaux { display: flex; flex-direction: column; gap: 6px; max-height: 420px; overflow-y: auto; }
+.morceau { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 14px; padding: 7px; font-size: 14px; }
+.morceau img, .morceau .sans-pochette { width: 40px; height: 40px; border-radius: 9px; object-fit: cover; background: #E5E5EA; flex-shrink: 0; }
+.morceau .infos { flex: 1; min-width: 0; text-align: left; }
+.morceau .titre { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.morceau .artiste { font-size: 12.5px; color: var(--gris-texte); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.morceau .qui { font-size: 11.5px; color: #2F9E5B; font-weight: 600; flex-shrink: 0; max-width: 40%; text-align: right; }
+.morceau .qui.personne { color: #C7C7CC; }
+.morceau a.ecouter { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--gris-clair); color: var(--noir); }
+.morceau a.ecouter:hover { background: var(--noir); color: #fff; }
+.morceaux .vide { font-size: 13px; color: var(--gris-texte); padding: 4px 2px; }
+
+/* ---------- Fin ---------- */
+.podium { display: flex; align-items: flex-end; justify-content: center; gap: 10px; width: 100%; margin: 8px 0 18px; }
+.podium:empty { display: none; }
+.marche { flex: 1; max-width: 160px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.marche .initiale { width: 44px; height: 44px; border-radius: 50%; background: var(--noir); color: #fff; display: grid; place-items: center; font-weight: 700; }
+.marche .nom { font-weight: 650; font-size: 14px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.marche .socle { width: 100%; border-radius: 14px 14px 6px 6px; display: grid; place-items: center; color: #fff;
+  font-family: var(--police-titre); font-weight: 800; font-size: 22px; }
+.marche.r1 .socle { height: 96px; background: linear-gradient(180deg, #F5C451, #D9982B); }
+.marche.r2 .socle { height: 70px; background: linear-gradient(180deg, #C9CDD6, #9AA0AD); }
+.marche.r3 .socle { height: 52px; background: linear-gradient(180deg, #E0A27A, #B8714A); }
+.marche .pts { font-size: 13px; color: var(--gris-texte); }
+.scores.fin { width: 100%; margin-bottom: 22px; }
+.petit-titre.gauche { align-self: flex-start; margin-left: 2px; }
+.morceaux.fin { width: 100%; max-height: none; margin-bottom: 24px; }
+
+@media (max-width: 640px) {
+  .platine { padding: 16px 16px 20px; min-height: 0; }
+  .platine-centre { gap: 18px; }
+  .disque { width: 120px; height: 120px; }
+  .decompte { font-size: 64px; }
+  .egaliseur { height: 48px; gap: 3px; }
+  .ecoute-titre { font-size: 22px; margin-bottom: 8px; }
+  .reponse-titre { font-size: 24px; }
+  .reponse-artiste { font-size: 15px; }
+  .volume input { width: 70px; }
+  #choix-theme { flex-wrap: wrap; border-radius: 18px; }
+  #choix-theme button { flex: 1 1 45%; }
+}

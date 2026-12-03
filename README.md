@@ -5,6 +5,7 @@ Hub de mini-jeux en ligne entre potes.
 - **Roland Gamos** (`jeux/roland-gamos/`) : chaîne de feats rap, vérifiés via Deezer, vote des joueurs sinon.
 - **Casting** (`jeux/casting/`) : mode Acteurs (ont joué ensemble) ou Films (acteur commun), vérifié via Wikidata, vote sinon.
 - **Undercover** (`jeux/undercover/`) : mots secrets, indices, votes, Mr White en option.
+- **Blind Test** (`jeux/blind-test/`) : extraits Deezer de 30 s joués en même temps pour tous, trouver l'artiste et le titre (1 point chacun, +1 au premier). Thèmes Rap FR, Rap US, Hits, Mélange. Jouable seul.
 
 ## Structure
 - `index.html` : page d accueil (grille des jeux)

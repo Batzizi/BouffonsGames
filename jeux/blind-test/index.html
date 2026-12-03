@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blind Test · Bouffons Games</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5/index.css">
+<link rel="stylesheet" href="../../css/commun.css">
+<link rel="stylesheet" href="../../css/chaine.css">
+<link rel="stylesheet" href="blind-test.css?v=1">
+</head>
+<body data-compte-requis>
+
+<header>
+  <a href="../../" class="logo"><span class="pastille">B</span>Bouffons Games</a>
+  <nav>
+    <a href="../../" aria-current="page">Jeux</a>
+    <a href="../../classement/">Classement</a>
+    <a href="../../amis/" data-nav="amis">Amis</a>
+    <a href="#" class="connexion" id="bouton-connexion">Connexion</a>
+    <span class="badge" id="badge-joueur"><span class="initiale"></span><span class="pseudo"></span></span>
+  </nav>
+</header>
+<script>
+  // Pseudo déjà connu : affiché avant tout le reste, pour que l'en-tête ne bouge pas.
+  try { const j = JSON.parse(localStorage.getItem("bg_joueur") || "null"); if (j && j.pseudo) {
+    document.body.classList.add("connecte");
+    document.querySelector("#badge-joueur .initiale").textContent = j.pseudo[0].toUpperCase();
+    document.querySelector("#badge-joueur .pseudo").textContent = j.pseudo; } } catch (e) {}
+</script>
+
+<main class="scene">
+
+  <!-- ---------- Accueil du jeu ---------- -->
+  <section class="vue" id="vue-accueil">
+    <div class="panneau centre">
+      <div class="etiquette noire"><i></i>Musique</div>
+      <h1>Blind Test</h1>
+      <p class="sous-titre">Un extrait se lance pour tout le monde en même temps. Trouve l'artiste et le titre avant les autres. Tu peux aussi jouer seul pour t'entraîner.</p>
+      <button class="bouton plein grand" id="creer">Créer une partie</button>
+      <div class="ou"><span>ou rejoins avec un code</span></div>
+      <form class="rejoindre" id="form-rejoindre" autocomplete="off">
+        <input id="champ-code" maxlength="4" placeholder="CODE" spellcheck="false">
+        <button class="bouton plein" type="submit">Rejoindre</button>
+      </form>
+      <div class="erreur" id="erreur-accueil"></div>
+    </div>
+  </section>
+
+  <!-- ---------- Salon ---------- -->
+  <section class="vue" id="vue-salon">
+    <div class="panneau centre">
+      <div class="etiquette">Code de la partie</div>
+      <div class="code" id="salon-code"></div>
+      <button class="bouton leger petit" id="copier-lien">Copier le lien d'invitation</button>
+      <div class="liste-joueurs" id="salon-joueurs"></div>
+      <div class="inviter-amis" id="inviter-amis"></div>
+
+      <div class="reglages">
+        <div class="reglage colonne">
+          <span>Thème</span>
+          <div class="choix-mode" id="choix-theme">
+            <button type="button" data-theme="rap-fr">Rap FR</button>
+            <button type="button" data-theme="rap-us">Rap US</button>
+            <button type="button" data-theme="hits">Hits</button>
+            <button type="button" data-theme="melange">Mélange</button>
+          </div>
+        </div>
+        <div class="reglage">
+          <span>Manches</span>
+          <div class="choix-mode petit" id="choix-manches">
+            <button type="button" data-manches="5">5</button>
+            <button type="button" data-manches="10">10</button>
+            <button type="button" data-manches="15">15</button>
+          </div>
+        </div>
+      </div>
+      <div class="regles">
+        <div><strong>+1</strong> l'artiste</div>
+        <div><strong>+1</strong> le titre</div>
+        <div><strong>+1</strong> si tu es le premier</div>
+      </div>
+      <p class="sous-titre" id="salon-info"></p>
+      <button class="bouton plein grand" id="lancer">Lancer la partie</button>
+      <button class="bouton lien" id="quitter">Quitter</button>
+      <div class="erreur" id="erreur-salon"></div>
+    </div>
+  </section>
+
+  <!-- ---------- Partie ---------- -->
+  <section class="vue" id="vue-jeu">
+    <div class="grille-jeu">
+      <div class="colonne-principale">
+        <div class="platine" id="platine">
+          <div class="platine-haut">
+            <span class="pastille-manche" id="manche"></span>
+            <label class="volume" title="Volume">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 6v4h3l4 3V3L5 6H2Z" fill="currentColor"/><path d="M11.5 5.5a3.5 3.5 0 0 1 0 5M13 3.5a6 6 0 0 1 0 9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              <input type="range" id="volume" min="0" max="1" step="0.05" aria-label="Volume">
+            </label>
+          </div>
+
+          <div class="platine-centre">
+            <div class="disque" id="disque">
+              <div class="sillons"></div>
+              <div class="etiquette-disque" id="etiquette-disque"></div>
+            </div>
+            <div class="platine-texte">
+              <div class="decompte" id="decompte"></div>
+              <div class="ecoute-titre" aria-hidden="true">Qui est-ce ?</div>
+              <div class="egaliseur" id="egaliseur" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="reponse" id="reponse">
+                <div class="reponse-titre" id="reponse-titre"></div>
+                <div class="reponse-artiste" id="reponse-artiste"></div>
+                <a class="reponse-lien" id="reponse-lien" target="_blank" rel="noopener">Écouter sur Deezer ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <button class="activer-son" id="activer-son" type="button">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M4 2.5v11l9-5.5-9-5.5Z" fill="currentColor"/></svg>
+            Activer le son
+          </button>
+        </div>
+
+        <div class="minuteur"><div class="barre" id="barre"></div></div>
+        <div class="statut-tour"><span id="phase"></span><span class="secondes" id="secondes"></span></div>
+
+        <form class="zone-saisie" id="zone-reponse" autocomplete="off">
+          <input id="champ-reponse" maxlength="80" placeholder="Artiste ou titre…" spellcheck="false" autocapitalize="off">
+          <button type="button" class="passer" id="passer">Passer</button>
+        </form>
+
+        <div class="trouvailles">
+          <div class="trouvaille" id="t-artiste"><span class="quoi">Artiste</span><span class="val">?</span></div>
+          <div class="trouvaille" id="t-titre"><span class="quoi">Titre</span><span class="val">?</span></div>
+        </div>
+
+        <div class="erreur" id="erreur-jeu"></div>
+        <div class="evenement" id="evenement"></div>
+      </div>
+
+      <aside class="colonne-cote">
+        <div class="bloc">
+          <div class="petit-titre">Scores</div>
+          <div class="scores" id="scores"></div>
+        </div>
+        <div class="bloc">
+          <div class="petit-titre">Morceaux</div>
+          <div class="morceaux" id="morceaux"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ---------- Fin ---------- -->
+  <section class="vue" id="vue-fin">
+    <div class="panneau centre large">
+      <div class="etiquette noire"><i></i>Partie terminée</div>
+      <h1 id="fin-titre"></h1>
+      <p class="sous-titre" id="fin-detail"></p>
+      <div class="podium" id="podium"></div>
+      <div class="scores fin" id="fin-scores"></div>
+      <div class="petit-titre gauche">Les morceaux de la partie</div>
+      <div class="morceaux fin" id="fin-morceaux"></div>
+      <button class="bouton plein grand" id="rejouer">Rejouer avec les mêmes</button>
+      <a class="bouton lien" href="../../">Retour aux jeux</a>
+      <div class="erreur" id="erreur-fin"></div>
+    </div>
+  </section>
+
+</main>
+
+<div class="fenetre" id="fenetre-pseudo">
+  <form class="boite" id="form-pseudo" autocomplete="off">
+    <button type="button" class="fermer" id="fermer-pseudo" aria-label="Fermer">×</button>
+    <h2>Choisis ton pseudo</h2>
+    <p>Ton compte est lié à cet ordinateur. Tu pourras le changer plus tard depuis ton profil.</p>
+    <input id="champ-pseudo" maxlength="20" placeholder="Ton pseudo" required>
+    <div class="erreur" id="erreur-pseudo"></div>
+    <button type="submit" id="valider-pseudo">C'est parti</button>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../../js/config.js"></script>
+<script src="../../js/compte.js"></script>
+<script src="../../js/amis.js"></script>
+<script src="blind-test.js?v=1"></script>
+</body>
+</html>
