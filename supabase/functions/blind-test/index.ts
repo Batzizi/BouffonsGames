@@ -240,16 +240,15 @@ function artisteEnTrop(essai: string, piste: Piste, connus: Set<string>) {
 }
 
 function verifier(essai: string, piste: Piste) {
-  // Pour l'artiste : le nom complet, chaque membre d'un duo (« Djadja & Dinaz » → « Djadja »)
-  // et le mot distinctif d'un nom (« Oxmo Puccino » → « Oxmo », « Kendrick Lamar » → « Kendrick »).
+  // Pour l'artiste : n'importe quel artiste du morceau (sur un feat, un seul suffit), en entier.
+  // Un duo compte comme un seul artiste : « Djadja & Dinaz » demande les deux noms (« djadja dinaz »), pas un seul.
+  // Le mot distinctif d'un nom de personne suffit (« Oxmo Puccino » → « Oxmo », « Kendrick Lamar » → « Kendrick »).
   const noms = new Set<string>();
   for (const n of piste.artistes) {
     noms.add(n);
-    for (const morceau of n.split(/\s*(?:&|,|\bx\b|\bet\b|\band\b)\s*/i)) {
-      if (morceau.trim().length >= 4) noms.add(morceau.trim());
-      const mots = normaliser(morceau).split(" ");
-      if (mots.length > 1) for (const m of mots) if (m.length >= 4 && !MOTS_COURANTS.has(m)) noms.add(m);
-    }
+    const duo = /&|,|\bx\b|\bet\b|\band\b/i.test(n);
+    const mots = normaliser(n).split(" ");
+    if (!duo && mots.length > 1) for (const m of mots) if (m.length >= 4 && !MOTS_COURANTS.has(m)) noms.add(m);
   }
   const titre = nettoyerTitre(piste.titre);
   const titreOk = correspond(essai, titre) || correspond(essai, piste.titre);
