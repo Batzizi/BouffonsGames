@@ -5,8 +5,10 @@
   if (!zone) return;
 
   const NOM_JEU = { rap: "Roland Gamos", cinema: "Casting", films: "Casting", undercover: "Undercover" };
+  const PAGE_JEU = { rap: "roland-gamos", cinema: "casting", films: "casting", undercover: "undercover" };
   const COULEURS = ["#FF6A2B", "#E5484D", "#8E4EC6", "#2E6BFF", "#12A594", "#D9822B", "#0A0A0A"];
   const PARTIE_ACTIVE_MS = 10 * 60 * 1000;   // une partie qui a bougé dans les 10 dernières minutes
+  const SALON_ACTIF_MS = 30 * 60 * 1000;     // un salon en attente reste rejoignable 30 minutes
 
   const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const couleur = (p) => { let h = 0; for (const c of String(p)) h = (h * 31 + c.codePointAt(0)) >>> 0; return COULEURS[h % COULEURS.length]; };
@@ -35,15 +37,26 @@
     document.getElementById("ba-pseudo").addEventListener("click", () => BG.ouvrirPseudo());
   }
 
+  const iconeRejoindre = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
   function ligne(a) {
-    const classe = a.jeu ? "en-jeu" : a.enLigne ? "en-ligne" : "absent";
-    const statut = a.jeu ? `Joue à ${NOM_JEU[a.jeu] || a.jeu}` : a.enLigne ? "En ligne" : vuIlYa(a.vu_le);
+    const p = a.partie;
+    const classe = p ? "en-jeu" : a.enLigne ? "en-ligne" : "absent";
+    const nom = p ? NOM_JEU[p.jeu] || p.jeu : "";
+    const statut = p ? (p.salon ? `Salon ${nom}` : `Joue à ${nom}`) : a.enLigne ? "En ligne" : vuIlYa(a.vu_le);
+    // Salon ouvert, pas plein, et je n'y suis pas déjà : bouton pour rejoindre directement.
+    const rejoindre = p && p.salon && !p.moiDedans && p.nb < p.max
+      ? `<a class="ba-rejoindre" href="./jeux/${PAGE_JEU[p.jeu]}/?code=${encodeURIComponent(p.code)}"
+           title="Rejoindre ${echapper(a.pseudo)} sur ${echapper(nom)} (${p.nb}/${p.max} joueurs)" aria-label="Rejoindre ${echapper(a.pseudo)}">${iconeRejoindre}</a>`
+      : "";
     return `<div class="ba-ami ${classe}">${avatar(a.pseudo, a.enLigne)}
-      <span class="qui"><strong>${echapper(a.pseudo)}</strong><small>${echapper(statut)}</small></span></div>`;
+      <span class="qui"><strong>${echapper(a.pseudo)}</strong><small>${echapper(statut)}</small></span>${rejoindre}</div>`;
   }
 
   function rendre({ amis, recues }) {
-    const presents = amis.filter((a) => a.enLigne).sort((a, b) => (!!b.jeu - !!a.jeu) || a.pseudo.localeCompare(b.pseudo));
+    // Salons ouverts en premier, puis parties en cours, puis simplement en ligne.
+    const rang = (a) => (a.partie?.salon ? 2 : a.partie ? 1 : 0);
+    const presents = amis.filter((a) => a.enLigne).sort((a, b) => (rang(b) - rang(a)) || a.pseudo.localeCompare(b.pseudo));
     const absents = amis.filter((a) => !a.enLigne)
       .sort((a, b) => new Date(b.vu_le || 0) - new Date(a.vu_le || 0));
 
@@ -67,17 +80,28 @@
 
   // ---------------------------------------------------------------- Données
 
-  // Pour chaque ami en ligne : le jeu de la partie (non finie, active récemment) où il se trouve.
-  async function jeuxDesAmis() {
+  // Pour chaque joueur : la partie (non finie, active récemment) où il se trouve.
+  // Un salon reste ouvert tant que personne ne l'a lancé, même s'il n'a pas bougé depuis un moment.
+  async function partiesDesAmis() {
     const depuis = new Date(Date.now() - PARTIE_ACTIVE_MS).toISOString();
+    const depuisSalon = new Date(Date.now() - SALON_ACTIF_MS).toISOString();
+    const cols = "code, statut, joueurs, maj_le";
     const [chaine, uc] = await Promise.all([
-      BG.sb.from("rg_parties").select("jeu, joueurs, maj_le").neq("statut", "finie").gte("maj_le", depuis),
-      BG.sb.from("uc_parties").select("joueurs, maj_le").neq("statut", "finie").gte("maj_le", depuis),
+      BG.sb.from("rg_parties").select(cols + ", jeu").neq("statut", "finie").gte("maj_le", depuisSalon),
+      BG.sb.from("uc_parties").select(cols).neq("statut", "finie").gte("maj_le", depuisSalon),
     ]);
-    const parties = [...(chaine.data || []), ...(uc.data || []).map((p) => ({ ...p, jeu: "undercover" }))]
-      .sort((a, b) => new Date(a.maj_le) - new Date(b.maj_le));   // la plus récente gagne
+    const parties = [
+      ...(chaine.data || []).map((p) => ({ ...p, max: 8 })),
+      ...(uc.data || []).map((p) => ({ ...p, jeu: "undercover", max: 12 })),
+    ].filter((p) => p.statut === "salon" || p.maj_le >= depuis)     // partie lancée : active dans les 10 dernières min
+     .sort((a, b) => new Date(a.maj_le) - new Date(b.maj_le));   // la plus récente gagne
     const ou = {};
-    for (const p of parties) for (const j of p.joueurs || []) if (j?.id) ou[j.id] = p.jeu;
+    for (const p of parties) {
+      const ids = (p.joueurs || []).map((j) => j?.id).filter(Boolean);
+      const infos = { jeu: p.jeu, code: p.code, salon: p.statut === "salon", nb: ids.length, max: p.max,
+        moiDedans: ids.includes(BG.joueur.id) };
+      for (const id of ids) ou[id] = infos;
+    }
     return ou;
   }
 
@@ -87,8 +111,8 @@
     if (!BG.amis?.lister || enCours) return;
     enCours = true;
     try {
-      const [{ amis, recues }, ou] = await Promise.all([BG.amis.lister(), jeuxDesAmis().catch(() => ({}))]);
-      amis.forEach((a) => { a.jeu = a.enLigne ? ou[a.id] || null : null; });
+      const [{ amis, recues }, ou] = await Promise.all([BG.amis.lister(), partiesDesAmis().catch(() => ({}))]);
+      amis.forEach((a) => { a.partie = a.enLigne ? ou[a.id] || null : null; });
       rendre({ amis, recues });
     } catch (e) {
       // Serveur injoignable : on garde l'affichage précédent.
@@ -101,5 +125,6 @@
   document.addEventListener("bg:amis-pret", charger);
   document.addEventListener("bg:amis", charger);
   BG.pret.then(charger);
-  setInterval(() => { if (!document.hidden) charger(); }, 30 * 1000);
+  setInterval(() => { if (!document.hidden) charger(); }, 15 * 1000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) charger(); });
 })();
