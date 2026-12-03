@@ -110,14 +110,24 @@
     const joueur = partie.joueurs[partie.tour];
     const vote = partie.vote;
     const aMoi = !vote && joueur?.id === moi.id;
+    const depart = !dernier;   // chaîne vide : le joueur choisit librement par qui on commence
+
+    if (depart) {
+      poserImage($("#artiste-image"), "");
+      $("#artiste-nom").textContent = aMoi ? "À toi de lancer" : `${joueur?.pseudo ?? "…"} choisit`;
+      $("#artiste-exemple").textContent = aMoi ? `Choisis n'importe quel ${CFG.motDepart} pour commencer la chaîne.`
+        : `Il choisit le premier ${CFG.motDepart} de la chaîne.`;
+    } else {
 
     poserImage($("#artiste-image"), dernier.artiste.image);
     $("#artiste-nom").textContent = dernier.artiste.nom;
     const oeuvres = dernier.oeuvres?.length ? dernier.oeuvres : dernier.exemple ? [dernier.exemple] : [];
-    $("#artiste-exemple").innerHTML = !dernier.par ? "Point de départ"
+    $("#artiste-exemple").innerHTML = dernier.source === "depart"
+      ? "Point de départ" + (dernier.pseudo ? ` · choisi par ${echapper(dernier.pseudo)}` : " · tiré au hasard")
       : echapper(dernier.pseudo) + (dernier.source === "vote" && !oeuvres.length ? " · validé au vote" : "") +
         (oeuvres.length ? `<div class="oeuvres">${oeuvres.slice(0, 12).map((o) => `<span>${echapper(o)}</span>`).join("")}` +
           (oeuvres.length > 12 ? `<span class="plus">+${oeuvres.length - 12}</span>` : "") + `</div>` : "");
+    }
 
     const qui = $("#qui-joue");
     qui.className = aMoi ? "a-toi" : "";
@@ -130,7 +140,7 @@
       const cle = partie.id + ":" + partie.version;
       if (tourVu !== cle) { tourVu = cle; champ.focus(); $("#erreur-jeu").textContent = ""; }
     }
-    champ.placeholder = aMoi ? CFG.placeholder(dernier.artiste.nom) : "Attends ton tour…";
+    champ.placeholder = !aMoi ? "Attends ton tour…" : depart ? `N'importe quel ${CFG.motDepart}…` : CFG.placeholder(dernier.artiste.nom);
 
     const zoneVote = $("#zone-vote");
     zoneVote.classList.toggle("visible", !!vote);
@@ -150,7 +160,7 @@
     $("#jeu-joueurs").innerHTML = partie.joueurs.map((j, i) => puce(j, { sonTour: i === partie.tour && !j.elimine })).join("");
     $("#chaine").innerHTML = [...partie.chaine].reverse().map((m) =>
       `<li>${vignette(m.artiste.image)}<div><div class="nom">${echapper(m.artiste.nom)}</div>` +
-      `<div class="par">${m.par ? echapper(m.pseudo) : "départ"}</div></div>` +
+      `<div class="par">${m.source === "depart" ? "départ" + (m.pseudo ? " · " + echapper(m.pseudo) : "") : echapper(m.pseudo)}</div></div>` +
       (m.source === "vote" ? `<span class="vote">au vote</span>` : "") + `</li>`).join("");
   }
 

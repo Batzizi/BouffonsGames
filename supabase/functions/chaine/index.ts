@@ -379,20 +379,13 @@ async function traiter(action: string, corps: any, moi: Joueur) {
       if (partie.hote !== moi.id) refuser("Seul l'hôte peut lancer.");
       if (partie.statut !== "salon") refuser("La partie est déjà lancée.");
       if (partie.joueurs.length < 2) refuser("Il faut au moins 2 joueurs.");
-      const jeu = jeuDe(partie);
-      const nom = jeu.departs[Math.floor(Math.random() * jeu.departs.length)];
-      const trouves = await jeu.chercher(nom).catch(() => []);
-      if (!trouves.length) refuser("La source ne répond pas, réessaie.");
-      await garderElements(partie.jeu, trouves.slice(0, 1)).catch(() => {});
-      const { detail: _ignore, ...depart } = trouves[0];
+      // Le premier joueur choisit librement le point de départ (voir "jouer").
+      const joueurs = melanger<Joueur>(partie.joueurs).map((j: Joueur) => ({ ...j, elimine: false }));
       return {
         partie: await enregistrer(partie, {
-          statut: "en_cours",
-          joueurs: melanger<Joueur>(partie.joueurs).map((j: Joueur) => ({ ...j, elimine: false })),
-          tour: 0, vote: null, gagnant: null,
-          chaine: [{ artiste: depart, par: null, pseudo: null, source: "depart" }],
+          statut: "en_cours", joueurs, tour: 0, vote: null, gagnant: null, chaine: [],
           fin_tour: dansSecondes(TOUR_SECONDES),
-          dernier_evenement: `C'est parti ! On commence avec ${depart.nom}.`,
+          dernier_evenement: `C'est parti ! ${joueurs[0].pseudo} choisit par qui on commence.`,
         }),
       };
     }
@@ -410,6 +403,18 @@ async function traiter(action: string, corps: any, moi: Joueur) {
       let element = await lireDansLaBase(partie.jeu, id);
       if (!element) { element = await jeu.resoudre(id); await garderElements(partie.jeu, [element]).catch(() => {}); }
       admin.rpc("compter_utilisation", { p_jeu: partie.jeu, p_id: id }).then(() => {}, () => {});
+
+      // Chaîne vide : c'est le choix de départ, accepté sans vérification.
+      if (!partie.chaine.length) {
+        const { detail: _d, ...depart } = element;
+        return {
+          partie: await enregistrer(partie, {
+            chaine: [{ artiste: depart, par: moi.id, pseudo: moi.pseudo, source: "depart" }],
+            tour: prochainVivant(partie.joueurs, partie.tour), fin_tour: dansSecondes(TOUR_SECONDES),
+            dernier_evenement: `${moi.pseudo} lance la chaîne avec ${depart.nom}.`,
+          }),
+        };
+      }
       const precedent: Maillon = { ...partie.chaine.at(-1).artiste, id: String(partie.chaine.at(-1).artiste.id) };
 
       const connu = await dejaConnu(partie.jeu, precedent, element);
@@ -450,6 +455,22 @@ async function traiter(action: string, corps: any, moi: Joueur) {
       const partie = await charger(corps.id);
       if (partie.statut !== "en_cours" || Date.now() < new Date(partie.fin_tour).getTime()) return { partie };
       if (partie.vote) return { partie: await resoudreVote(partie) };
+      if (!partie.chaine.length) {
+        // Personne n'a choisi le départ à temps : on en tire un au hasard, sans éliminer.
+        const jeu = jeuDe(partie);
+        const nom = jeu.departs[Math.floor(Math.random() * jeu.departs.length)];
+        const trouves = await jeu.chercher(nom).catch(() => []);
+        if (!trouves.length) refuser("La source ne répond pas, réessaie.");
+        await garderElements(partie.jeu, trouves.slice(0, 1)).catch(() => {});
+        const { detail: _d, ...depart } = trouves[0];
+        return {
+          partie: await enregistrer(partie, {
+            chaine: [{ artiste: depart, par: null, pseudo: null, source: "depart" }],
+            tour: prochainVivant(partie.joueurs, partie.tour), fin_tour: dansSecondes(TOUR_SECONDES),
+            dernier_evenement: `Pas de choix à temps : on commence avec ${depart.nom} (tiré au hasard).`,
+          }),
+        };
+      }
       return { partie: await enregistrer(partie, eliminerEtAvancer(partie, "temps écoulé")) };
     }
 
