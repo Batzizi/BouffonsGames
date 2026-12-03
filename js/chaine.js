@@ -102,6 +102,7 @@
     const etiquetteMode = $("#salon-mode");
     if (etiquetteMode) etiquetteMode.textContent = cfg().nomMode ? `Mode ${cfg().nomMode}` : "";
     $("#salon-joueurs").innerHTML = partie.joueurs.map((j) => puce(j, { hote: j.id === partie.hote })).join("");
+    BG.amis?.blocInviter($("#inviter-amis"), partie.code);
     const n = partie.joueurs.length;
     $("#salon-info").textContent = n < 2
       ? "Envoie le code à tes potes. Il faut au moins 2 joueurs."

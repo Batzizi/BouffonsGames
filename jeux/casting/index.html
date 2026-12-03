@@ -14,6 +14,7 @@
   <a href="../../" class="logo"><span class="pastille">B</span>Bouffons Games</a>
   <nav>
     <a href="../../">Jeux</a>
+    <a href="../../amis/" data-nav="amis">Amis</a>
     <a href="#" class="connexion" id="bouton-connexion">Connexion</a>
     <span class="badge" id="badge-joueur"><span class="initiale"></span><span class="pseudo"></span></span>
   </nav>
@@ -49,6 +50,7 @@
       <div class="code" id="salon-code"></div>
       <button class="bouton leger petit" id="copier-lien">Copier le lien d'invitation</button>
       <div class="liste-joueurs" id="salon-joueurs"></div>
+      <div class="inviter-amis" id="inviter-amis"></div>
       <p class="sous-titre" id="salon-info"></p>
       <button class="bouton plein grand" id="lancer">Lancer la partie</button>
       <button class="bouton lien" id="quitter">Quitter</button>
@@ -135,6 +137,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../../js/config.js"></script>
 <script src="../../js/compte.js"></script>
+<script src="../../js/amis.js"></script>
 <script>
   window.CHAINE = {
     jeu: "cinema",

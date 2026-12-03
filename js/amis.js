@@ -1,0 +1,168 @@
+// Amis, présence en ligne et invitations, partagés par toutes les pages.
+// À charger après compte.js. Expose BG.amis.
+(function () {
+  const sb = BG.sb;
+  // Racine du site (dossier parent de /js/), pour construire les liens d'invitation.
+  const RACINE = new URL("..", document.currentScript.src).href;
+  const NOMS_JEUX = { "roland-gamos": "Roland Gamos", casting: "Casting", undercover: "Undercover" };
+  const EN_LIGNE_MS = 2 * 60 * 1000;
+
+  const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const initiale = (p) => echapper((p || "?")[0].toUpperCase());
+  const enLigne = (vu) => !!vu && Date.now() - new Date(vu).getTime() < EN_LIGNE_MS;
+  const lienPartie = (jeu, code) => `${RACINE}jeux/${jeu}/?code=${encodeURIComponent(code)}`;
+  const jeuDeLaPage = () => (location.pathname.match(/\/jeux\/([^/]+)/) || [])[1] || null;
+
+  let moi = null;
+
+  // ------------------------------------------------------------ Données
+
+  async function lister() {
+    const { data: liens } = await sb.from("amities").select("demandeur, destinataire, statut, cree_le");
+    const autres = [...new Set((liens || []).map((l) => (l.demandeur === moi.id ? l.destinataire : l.demandeur)))];
+    const { data: profils } = autres.length
+      ? await sb.from("joueurs").select("id, pseudo, vu_le").in("id", autres) : { data: [] };
+    const parId = Object.fromEntries((profils || []).map((p) => [p.id, p]));
+    const amis = [], recues = [], envoyees = [];
+    for (const l of liens || []) {
+      const autreId = l.demandeur === moi.id ? l.destinataire : l.demandeur;
+      const p = parId[autreId];
+      if (!p) continue;
+      const fiche = { id: p.id, pseudo: p.pseudo, enLigne: enLigne(p.vu_le), vu_le: p.vu_le };
+      if (l.statut === "acceptee") amis.push(fiche);
+      else if (l.destinataire === moi.id) recues.push(fiche);
+      else envoyees.push(fiche);
+    }
+    amis.sort((a, b) => (b.enLigne - a.enLigne) || a.pseudo.localeCompare(b.pseudo));
+    return { amis, recues, envoyees };
+  }
+
+  async function chercher(q) {
+    const texte = q.trim().replace(/[%_]/g, "");
+    if (texte.length < 2) return [];
+    const { data } = await sb.from("joueurs").select("id, pseudo, vu_le").ilike("pseudo", `%${texte}%`).neq("id", moi.id).limit(8);
+    return (data || []).map((p) => ({ id: p.id, pseudo: p.pseudo, enLigne: enLigne(p.vu_le) }));
+  }
+
+  async function demander(id) {
+    // Si l'autre m'a déjà envoyé une demande, on l'accepte directement.
+    const { data: inverse } = await sb.from("amities").select("statut").eq("demandeur", id).eq("destinataire", moi.id).maybeSingle();
+    if (inverse) return accepter(id);
+    const { error } = await sb.from("amities").insert({ demandeur: moi.id, destinataire: id });
+    if (error) throw new Error(error.code === "23505" ? "Demande déjà envoyée." : "Impossible d'envoyer la demande.");
+  }
+  async function accepter(id) {
+    const { error } = await sb.from("amities").update({ statut: "acceptee" }).eq("demandeur", id).eq("destinataire", moi.id);
+    if (error) throw new Error("Impossible d'accepter.");
+  }
+  async function retirer(id) {
+    await sb.from("amities").delete().eq("demandeur", id).eq("destinataire", moi.id);
+    await sb.from("amities").delete().eq("demandeur", moi.id).eq("destinataire", id);
+  }
+  async function inviter(id, jeu, code) {
+    const { error } = await sb.from("invitations").insert({ de: moi.id, a: id, jeu, code });
+    if (error) throw new Error("Invitation impossible.");
+  }
+
+  // ------------------------------------------------------------ Notifications d'invitation
+
+  function zoneNotifs() {
+    let z = document.getElementById("notifs");
+    if (!z) { z = document.createElement("div"); z.id = "notifs"; document.body.appendChild(z); }
+    return z;
+  }
+
+  async function afficherInvitation(inv) {
+    if (document.getElementById("inv-" + inv.id)) return;
+    // Déjà dans cette partie ? Pas la peine de notifier.
+    if (jeuDeLaPage() === inv.jeu && new URLSearchParams(location.search).get("code") === inv.code) {
+      await sb.from("invitations").update({ vue: true }).eq("id", inv.id);
+      return;
+    }
+    const { data: de } = await sb.from("joueurs").select("pseudo").eq("id", inv.de).maybeSingle();
+    const carte = document.createElement("div");
+    carte.className = "notif";
+    carte.id = "inv-" + inv.id;
+    carte.innerHTML =
+      `<span class="initiale">${initiale(de?.pseudo)}</span>` +
+      `<div class="notif-texte"><strong>${echapper(de?.pseudo || "Un ami")}</strong> t'invite à <strong>${echapper(NOMS_JEUX[inv.jeu] || inv.jeu)}</strong>` +
+      `<div class="notif-boutons"><a class="notif-oui" href="${echapper(lienPartie(inv.jeu, inv.code))}">Rejoindre</a>` +
+      `<button class="notif-non" type="button">Plus tard</button></div></div>`;
+    const vue = () => sb.from("invitations").update({ vue: true }).eq("id", inv.id).then(() => {}, () => {});
+    carte.querySelector(".notif-oui").addEventListener("click", vue);
+    carte.querySelector(".notif-non").addEventListener("click", () => { vue(); carte.remove(); });
+    zoneNotifs().appendChild(carte);
+  }
+
+  async function ecouterInvitations() {
+    const depuis = new Date(Date.now() - 30 * 60 * 1000).toISOString();
+    const { data } = await sb.from("invitations").select("*").eq("a", moi.id).eq("vue", false).gte("cree_le", depuis)
+      .order("cree_le", { ascending: false }).limit(3);
+    (data || []).reverse().forEach(afficherInvitation);
+    sb.channel("invitations-" + moi.id)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "invitations", filter: "a=eq." + moi.id }, (e) => afficherInvitation(e.new))
+      .on("postgres_changes", { event: "*", schema: "public", table: "amities" }, () => {
+        majBadge();
+        document.dispatchEvent(new CustomEvent("bg:amis"));
+      })
+      .subscribe();
+  }
+
+  // Pastille sur le lien « Amis » : demandes reçues en attente.
+  async function majBadge() {
+    const { count } = await sb.from("amities").select("*", { count: "exact", head: true })
+      .eq("destinataire", moi.id).eq("statut", "attente");
+    document.querySelectorAll('[data-nav="amis"]').forEach((a) => {
+      let p = a.querySelector(".pastille-nb");
+      if (!count) { p?.remove(); return; }
+      if (!p) { p = document.createElement("span"); p.className = "pastille-nb"; a.appendChild(p); }
+      p.textContent = count;
+    });
+  }
+
+  // ------------------------------------------------------------ Bloc « Inviter tes amis » des salons
+
+  const invites = new Set();   // "code:amiId" déjà invités depuis cette page
+
+  async function blocInviter(conteneur, code) {
+    if (!conteneur || !moi) return;
+    const jeu = jeuDeLaPage();
+    if (conteneur.dataset.code === code && Date.now() - Number(conteneur.dataset.maj || 0) < 8000) return;
+    conteneur.dataset.code = code;
+    conteneur.dataset.maj = Date.now();
+    const { amis } = await lister();
+    if (!amis.length) {
+      conteneur.innerHTML = `<div class="inviter-titre">Inviter tes amis</div>` +
+        `<p class="inviter-vide">Tu n'as pas encore d'amis sur le site. <a href="${RACINE}amis/">Ajoute-les ici</a>.</p>`;
+      return;
+    }
+    conteneur.innerHTML = `<div class="inviter-titre">Inviter tes amis</div>` + amis.map((a) => {
+      const deja = invites.has(code + ":" + a.id);
+      return `<div class="ami-ligne"><span class="initiale">${initiale(a.pseudo)}</span>` +
+        `<span class="ami-nom">${echapper(a.pseudo)}${a.enLigne ? '<i class="point-en-ligne" title="En ligne"></i>' : ""}</span>` +
+        `<button type="button" class="ami-bouton${deja ? " fait" : ""}" data-inviter="${a.id}" ${deja ? "disabled" : ""}>${deja ? "Invité ✓" : "Inviter"}</button></div>`;
+    }).join("");
+    conteneur.querySelectorAll("[data-inviter]").forEach((b) => b.addEventListener("click", async () => {
+      b.disabled = true; b.textContent = "…";
+      try { await inviter(b.dataset.inviter, jeu, code); invites.add(code + ":" + b.dataset.inviter); b.textContent = "Invité ✓"; b.classList.add("fait"); }
+      catch (err) { b.disabled = false; b.textContent = "Réessayer"; }
+    }));
+  }
+
+  // ------------------------------------------------------------ Démarrage
+
+  BG.amis = { lister, chercher, demander, accepter, retirer, inviter, blocInviter, majBadge, enLigne, RACINE };
+
+  async function demarrer(joueur) {
+    if (!joueur || moi) return;
+    moi = joueur;
+    const signaler = () => sb.rpc("je_suis_la").then(() => {}, () => {});
+    signaler();
+    setInterval(signaler, 60 * 1000);
+    majBadge();
+    ecouterInvitations();
+    document.dispatchEvent(new CustomEvent("bg:amis-pret"));
+  }
+  document.addEventListener("bg:joueur", (e) => demarrer(e.detail));
+  BG.pret.then(() => demarrer(BG.joueur));
+})();

@@ -98,6 +98,7 @@
     const r = partie.reglages;
     $("#salon-code").textContent = partie.code;
     $("#salon-joueurs").innerHTML = partie.joueurs.map((j) => puce(j, { hote: j.id === partie.hote })).join("");
+    BG.amis?.blocInviter($("#inviter-amis"), partie.code);
     document.querySelectorAll("[data-uc]").forEach((b) => { b.classList.toggle("actif", Number(b.dataset.uc) === r.undercovers); b.disabled = !hote; });
     document.querySelectorAll("[data-mw]").forEach((b) => { b.classList.toggle("actif", (b.dataset.mw === "1") === !!r.mrWhite); b.disabled = !hote; });
     const n = partie.joueurs.length;

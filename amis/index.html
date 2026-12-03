@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amis · Bouffons Games</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+<link rel="stylesheet" href="../css/commun.css">
+<style>
+  .page { flex: 1; padding: 48px var(--marge) 80px; }
+  .page h1 { font-size: clamp(32px, 4vw, 44px); font-weight: 700; letter-spacing: -0.035em; margin-bottom: 28px; }
+  .colonnes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .bloc { background: var(--gris-clair); border-radius: 24px; padding: 22px; }
+  .bloc + .bloc { margin-top: 20px; }
+  .bloc h2 { font-size: 12px; font-weight: 600; color: var(--gris-texte); text-transform: uppercase; letter-spacing: .06em; margin: 0 2px 12px; }
+  .bloc h2 .nb { color: var(--noir); }
+  .recherche { width: 100%; font: inherit; font-size: 16px; padding: 14px 18px; border-radius: 16px; border: 1px solid var(--gris-trait);
+    background: #fff; outline: none; margin-bottom: 10px; }
+  .recherche:focus { border-color: var(--noir); }
+  .vide { font-size: 14px; color: var(--gris-texte); padding: 6px 4px; }
+  .boutons { display: flex; gap: 6px; }
+  .erreur-amis { min-height: 18px; font-size: 13px; color: #E5484D; margin: 4px 2px 0; }
+  @media (max-width: 860px) { .colonnes { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .page { padding: 28px 16px 56px; } }
+</style>
+</head>
+<body data-compte-requis>
+
+<header>
+  <a href="../" class="logo"><span class="pastille">B</span>Bouffons Games</a>
+  <nav>
+    <a href="../">Jeux</a>
+    <a href="./" data-nav="amis" style="color: var(--noir)">Amis</a>
+    <a href="#" class="connexion" id="bouton-connexion">Connexion</a>
+    <span class="badge" id="badge-joueur"><span class="initiale"></span><span class="pseudo"></span></span>
+  </nav>
+</header>
+
+<main class="page">
+  <h1>Amis</h1>
+  <div class="colonnes">
+    <div>
+      <section class="bloc">
+        <h2>Ajouter un ami</h2>
+        <input class="recherche" id="recherche" placeholder="Cherche un pseudo…" autocomplete="off" spellcheck="false">
+        <div id="resultats"></div>
+        <div class="erreur-amis" id="erreur-recherche"></div>
+      </section>
+      <section class="bloc">
+        <h2>Demandes reçues <span class="nb" id="nb-recues"></span></h2>
+        <div id="recues"></div>
+      </section>
+      <section class="bloc">
+        <h2>Demandes envoyées</h2>
+        <div id="envoyees"></div>
+      </section>
+    </div>
+    <section class="bloc">
+      <h2>Mes amis <span class="nb" id="nb-amis"></span></h2>
+      <div id="amis"></div>
+    </section>
+  </div>
+</main>
+
+<footer><span>Bouffons Games</span><span>2026</span></footer>
+
+<div class="fenetre" id="fenetre-pseudo">
+  <form class="boite" id="form-pseudo" autocomplete="off">
+    <button type="button" class="fermer" id="fermer-pseudo" aria-label="Fermer">×</button>
+    <h2>Choisis ton pseudo</h2>
+    <p>Ton compte est lié à cet ordinateur. Le pseudo est définitif, choisis bien.</p>
+    <input id="champ-pseudo" maxlength="20" placeholder="Ton pseudo" required>
+    <div class="erreur" id="erreur-pseudo"></div>
+    <button type="submit" id="valider-pseudo">C'est parti</button>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/config.js"></script>
+<script src="../js/compte.js"></script>
+<script src="../js/amis.js"></script>
+<script src="page-amis.js"></script>
+</body>
+</html>
