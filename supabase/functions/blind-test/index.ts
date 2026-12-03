@@ -3,7 +3,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const DECOMPTE_MS = 3000;       // « 3, 2, 1 » avant l'extrait : le temps que l'audio charge chez tout le monde
-const ECOUTE_SECONDES = 15;     // temps pour trouver (l'extrait Deezer dure 30 s : il continue pendant la révélation)
+const ECOUTE_SECONDES = 20;     // temps pour trouver (l'extrait Deezer dure 30 s : il continue pendant la révélation)
 const REVELATION_SECONDES = 5;
 const MARGE_MS = 1500;          // tolérance réseau pour une réponse envoyée juste avant la fin
 const GRACE_MS = 200;           // petite marge après la fin affichée avant de passer à la suite
@@ -184,7 +184,7 @@ function correspond(essai: string, cible: string) {
   // Réponse cachée dans un essai plus long (« ninho lettre a un femme ») : on compare chaque groupe de mots
   // de la taille de la réponse, fautes comprises. Pas au milieu d'une liste de noms tapée au hasard.
   const mots = e.split(" "), n = c.split(" ").length;
-  if (mots.length > n + 4) return false;
+  if (mots.length > n + 8) return false;
   for (let taille = Math.max(1, n - 1); taille <= n + 1; taille++) {
     for (let i = 0; i + taille <= mots.length; i++) {
       const groupe = mots.slice(i, i + taille).join("");
@@ -198,6 +198,46 @@ function correspond(essai: string, cible: string) {
 // Mots trop courants pour valoir le nom d'un artiste à eux seuls.
 const MOTS_COURANTS = new Set(["young", "black", "green", "little", "mister", "metro", "king", "lord", "gang", "crew",
   "boys", "girl", "baby", "the", "dogg", "cent", "james", "kid", "chief", "lil", "block", "mafia", "rime", "dans", "avec"]);
+
+// Noms d'artistes connus (base des jeux + listes des thèmes), pour repérer un artiste en trop dans une réponse.
+let artistesConnus: Promise<Set<string>> | null = null;
+function chargerArtistesConnus() {
+  artistesConnus ??= (async () => {
+    const { data } = await admin.from("chaine_elements").select("nom").eq("jeu", "rap").limit(5000);
+    const noms = new Set<string>();
+    for (const n of [...(data ?? []).map((e: any) => e.nom), ...RAP_FR, ...RAP_US]) {
+      const c = normaliser(String(n)).replace(/ /g, "");
+      if (c.length >= 3) noms.add(c);
+    }
+    return noms;
+  })().catch(() => { artistesConnus = null; return new Set<string>(); });
+  return artistesConnus;
+}
+
+// Petits mots autorisés autour de la réponse (« damso de macarena », « jul feat sch »).
+const MOTS_LIENS = new Set(["feat", "ft", "featuring", "x", "et", "and", "de", "du", "des", "par", "by", "avec", "le", "la", "les", "l", "the", "a"]);
+
+// Anti-triche : une réponse qui cite un artiste absent du morceau (« damso plk », « plk damso jul pnl ») ne vaut rien.
+// Les fautes de frappe restent permises (« dams », « damsoo ») : on ne regarde que les mots en trop.
+function artisteEnTrop(essai: string, piste: Piste, connus: Set<string>) {
+  let reste = normaliser(essai);
+  const duMorceau = new Set<string>();
+  for (const n of piste.artistes) for (const morceau of [n, ...n.split(/\s*(?:&|,|\bx\b|\bet\b|\band\b)\s*/i)]) {
+    const c = normaliser(morceau); if (c) duMorceau.add(c.replace(/ /g, ""));
+  }
+  // On retire le titre puis chaque artiste du morceau trouvés dans l'essai.
+  for (const cible of [nettoyerTitre(piste.titre), ...piste.artistes.flatMap((n) => [n, ...n.split(/\s*(?:&|,|\bx\b|\bet\b|\band\b)\s*/i)])]) {
+    for (let k = 0; k < 2; k++) { const avant = reste; reste = sansGroupe(reste, cible, true); if (reste === avant) break; }
+  }
+  const mots = reste.split(" ").filter((m) => m && !MOTS_LIENS.has(m));
+  for (let taille = 1; taille <= 3; taille++) {
+    for (let i = 0; i + taille <= mots.length; i++) {
+      const groupe = mots.slice(i, i + taille).join("");
+      if (groupe.length >= 3 && connus.has(groupe) && !duMorceau.has(groupe)) return true;
+    }
+  }
+  return false;
+}
 
 function verifier(essai: string, piste: Piste) {
   // Pour l'artiste : le nom complet, chaque membre d'un duo (« Djadja & Dinaz » → « Djadja »)
@@ -222,8 +262,10 @@ function verifier(essai: string, piste: Piste) {
 }
 
 // Retire de l'essai le groupe de mots qui ressemble le plus à la cible.
-function sansGroupe(essai: string, cible: string) {
+function sansGroupe(essai: string, cible: string, strict = false) {
   const mots = normaliser(essai).split(" "), c = normaliser(cible), cs = c.replace(/ /g, ""), n = c.split(" ").length;
+  if (!cs) return essai;
+  const limite = strict ? (cs.length <= 4 ? 0 : cs.length <= 6 ? 1 : cs.length <= 12 ? 2 : 3) : 3;
   let meilleur: [number, number, number] | null = null;
   for (let taille = Math.max(1, n - 1); taille <= n + 1; taille++) {
     for (let i = 0; i + taille <= mots.length; i++) {
@@ -231,7 +273,7 @@ function sansGroupe(essai: string, cible: string) {
       if (!meilleur || d < meilleur[0]) meilleur = [d, i, taille];
     }
   }
-  if (!meilleur || meilleur[0] > 3) return essai;
+  if (!meilleur || meilleur[0] > limite) return essai;
   return [...mots.slice(0, meilleur[1]), ...mots.slice(meilleur[1] + meilleur[2])].join(" ");
 }
 
@@ -381,7 +423,9 @@ async function traiter(action: string, corps: any, moi: Joueur) {
       if (Date.now() > new Date(avant.fin_phase).getTime() + MARGE_MS) refuser("Trop tard !");
       const pistes = await pistesDe(avant.id);
       const piste = pistes[avant.manche - 1];
-      const ok = verifier(essai, piste);
+      let ok = verifier(essai, piste);
+      const triche = (ok.artiste || ok.titre) && artisteEnTrop(essai, piste, await chargerArtistesConnus());
+      if (triche) ok = { artiste: false, titre: false };
       let gains = 0;
       const partie = await modifier(avant.id, async (x) => {
         if (x.statut !== "manche" || x.manche !== avant.manche) return null;
@@ -407,6 +451,7 @@ async function traiter(action: string, corps: any, moi: Joueur) {
         partie, gains,
         moi: { artiste: mien.a != null ? piste.artiste : null, titre: mien.t != null ? piste.titre : null },
         rate: !ok.artiste && !ok.titre,
+        ...(triche ? { message: "Une seule réponse à la fois : pas de liste d'artistes !" } : {}),
       };
     }
 

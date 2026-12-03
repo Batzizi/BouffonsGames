@@ -1,6 +1,6 @@
 // Blind Test : affichage, son et actions. Les morceaux, les réponses et les points sont gérés par la fonction serveur "blind-test".
 (function () {
-  const ECOUTE_MS = 15000, REVELATION_MS = 5000;
+  const ECOUTE_MS = 20000, REVELATION_MS = 5000;
   const THEMES = { "rap-fr": "Rap FR", "rap-us": "Rap US", hits: "Hits", melange: "Mélange" };
 
   const $ = (s) => document.querySelector(s);
@@ -320,7 +320,7 @@
       }
       void champ.offsetWidth;
       if (r.gains) { champ.classList.add("bon"); afficherGain(r.gains); champ.value = ""; }
-      else if (r.rate) { champ.classList.add("rate"); champ.select(); }
+      else if (r.rate) { champ.classList.add("rate"); champ.select(); if (r.message) erreurJeu(r.message); }
       else { champ.value = ""; erreurJeu("Déjà trouvé : cherche l'autre réponse !"); }
       recevoir(r.partie);
     } catch (err) { erreurJeu(err.message); }
