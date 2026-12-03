@@ -111,30 +111,38 @@ function titreCite(titre: string, nom: string) {
   return n.length > 0 && /\b(feat|ft|featuring|with|avec)\b/.test(t) && t.includes(` ${n} `);
 }
 
+// Tous les morceaux où les deux artistes apparaissent (titre « feat. X » ou artistes invités du morceau).
+// Les doublons (version clean / explicit, réédition…) sont fusionnés.
+const sansFeat = (titre: string) =>
+  normaliser(String(titre).replace(/\s*[([][^)\]]*\b(feat|ft|featuring|with|avec)\b[^)\]]*[)\]]/gi, ""));
+
 async function verifierFeat(a: Maillon, b: Maillon): Promise<Verdict> {
   const requetes = [`${a.nom} ${b.nom}`, `artist:"${a.nom}" ${b.nom}`, `artist:"${b.nom}" ${a.nom}`];
+  const reponses = await Promise.allSettled(requetes.map((q) => deezer(`/search?q=${encodeURIComponent(q)}&limit=50`)));
+  const titres = new Map<string, string>();
+  const ajouter = (titre: string) => { const cle = sansFeat(titre); if (cle && !titres.has(cle)) titres.set(cle, titre); };
   const candidats = new Map<string, any>();
   let pannes = 0;
-  for (const q of requetes) {
-    try {
-      const r = await deezer(`/search?q=${encodeURIComponent(q)}&limit=50`);
-      for (const t of r.data ?? []) {
-        const principal = String(t.artist?.id);
-        if (principal !== a.id && principal !== b.id) continue;
-        const autre = principal === a.id ? b : a;
-        if (titreCite(t.title ?? "", autre.nom)) return { ok: true, source: "deezer", oeuvres: [t.title] };
-        candidats.set(String(t.id), t);
-      }
-    } catch { pannes++; }
-    if (candidats.size >= 15) break;
+  for (const rep of reponses) {
+    if (rep.status !== "fulfilled") { pannes++; continue; }
+    for (const t of rep.value.data ?? []) {
+      const principal = String(t.artist?.id);
+      if (principal !== a.id && principal !== b.id) continue;
+      const autre = principal === a.id ? b : a;
+      if (titreCite(t.title ?? "", autre.nom)) ajouter(t.title);
+      else candidats.set(String(t.id), t);
+    }
   }
-  const details = await Promise.allSettled([...candidats.values()].slice(0, 15).map((t) => deezer(`/track/${t.id}`)));
+  // Morceaux sans « feat » dans le titre : on regarde les artistes invités.
+  const aVerifier = [...candidats.values()].filter((t) => !titres.has(sansFeat(t.title ?? ""))).slice(0, 20);
+  const details = await Promise.allSettled(aVerifier.map((t) => deezer(`/track/${t.id}`)));
   for (const d of details) {
-    if (d.status !== "fulfilled") { pannes++; continue; }
+    if (d.status !== "fulfilled") continue;
     const ids = new Set<string>((d.value.contributors ?? []).map((c: any) => String(c.id)));
     ids.add(String(d.value.artist?.id));
-    if (ids.has(a.id) && ids.has(b.id)) return { ok: true, source: "deezer", oeuvres: [d.value.title] };
+    if (ids.has(a.id) && ids.has(b.id)) ajouter(d.value.title);
   }
+  if (titres.size) return { ok: true, source: "deezer", oeuvres: [...titres.values()] };
   return { ok: false, panne: pannes >= requetes.length };
 }
 
