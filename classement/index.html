@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classement · Bouffons Games</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5/index.css">
+<link rel="stylesheet" href="../css/commun.css">
+<style>
+  .page { flex: 1; padding: 48px var(--marge) 80px; }
+  .page h1 { font-family: var(--police-titre); font-size: clamp(32px, 4vw, 44px); font-weight: 700; letter-spacing: -0.035em; }
+  .page .sous { color: var(--gris-texte); font-size: 15px; margin: 8px 0 28px; }
+  .colonnes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
+  .tableau { background: var(--gris-clair); border-radius: 24px; padding: 22px; }
+  .tableau h2 { font-family: var(--police-titre); display: flex; align-items: center; justify-content: space-between; font-size: 20px; font-weight: 700;
+    letter-spacing: -0.02em; margin: 2px 4px 16px; }
+  .tableau h2 a { font-size: 13px; font-weight: 600; color: var(--gris-texte); }
+  .tableau h2 a:hover { color: var(--noir); }
+  .ligne { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 16px; padding: 10px 14px 10px 10px; margin-bottom: 8px;
+    border: 1px solid transparent; }
+  .ligne.moi { border-color: var(--noir); }
+  .rang { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700;
+    background: var(--gris-clair); color: var(--gris-texte); flex-shrink: 0; }
+  .rang.r1 { background: var(--noir); color: #fff; }
+  .rang.r2 { background: #3A3A3C; color: #fff; }
+  .rang.r3 { background: #8E8E93; color: #fff; }
+  .nom { flex: 1; min-width: 0; font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nom small { display: block; font-weight: 400; font-size: 12px; color: var(--gris-texte); }
+  .score { text-align: right; font-size: 22px; font-weight: 750; letter-spacing: -0.03em; line-height: 1; }
+  .score small { display: block; font-size: 11px; font-weight: 500; color: var(--gris-texte); letter-spacing: 0; margin-top: 3px; }
+  .vide { font-size: 14px; color: var(--gris-texte); background: #fff; border-radius: 16px; padding: 14px; }
+  .mon-rang { font-size: 13px; color: var(--gris-texte); margin: 12px 4px 0; }
+  .mon-rang strong { color: var(--noir); }
+  .chargement .ligne { opacity: .4; }
+  @media (max-width: 960px) { .colonnes { grid-template-columns: 1fr; max-width: 520px; } }
+  @media (max-width: 640px) { .page { padding: 28px 16px 56px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="../" class="logo"><span class="pastille">B</span>Bouffons Games</a>
+  <nav>
+    <a href="../">Jeux</a>
+    <a href="./" aria-current="page">Classement</a>
+    <a href="../amis/" data-nav="amis">Amis</a>
+    <a href="#" class="connexion" id="bouton-connexion">Connexion</a>
+    <span class="badge" id="badge-joueur"><span class="initiale"></span><span class="pseudo"></span></span>
+  </nav>
+</header>
+<script>
+  // Pseudo déjà connu : affiché avant tout le reste, pour que l'en-tête ne bouge pas.
+  try { const j = JSON.parse(localStorage.getItem("bg_joueur") || "null"); if (j && j.pseudo) {
+    document.body.classList.add("connecte");
+    document.querySelector("#badge-joueur .initiale").textContent = j.pseudo[0].toUpperCase();
+    document.querySelector("#badge-joueur .pseudo").textContent = j.pseudo; } } catch (e) {}
+</script>
+
+<main class="page">
+  <h1>Classement</h1>
+  <p class="sous">Les joueurs qui ont gagné le plus de parties, jeu par jeu.</p>
+  <div class="colonnes">
+    <section class="tableau" data-jeu="roland-gamos"><h2>Roland Gamos <a href="../jeux/roland-gamos/">Jouer →</a></h2><div class="lignes"></div><div class="mon-rang"></div></section>
+    <section class="tableau" data-jeu="casting"><h2>Casting <a href="../jeux/casting/">Jouer →</a></h2><div class="lignes"></div><div class="mon-rang"></div></section>
+    <section class="tableau" data-jeu="undercover"><h2>Undercover <a href="../jeux/undercover/">Jouer →</a></h2><div class="lignes"></div><div class="mon-rang"></div></section>
+  </div>
+</main>
+
+<footer><span>Bouffons Games</span><span>2026</span></footer>
+
+<div class="fenetre" id="fenetre-pseudo">
+  <form class="boite" id="form-pseudo" autocomplete="off">
+    <button type="button" class="fermer" id="fermer-pseudo" aria-label="Fermer">×</button>
+    <h2>Choisis ton pseudo</h2>
+    <p>Ton compte est lié à cet ordinateur. Le pseudo est définitif, choisis bien.</p>
+    <input id="champ-pseudo" maxlength="20" placeholder="Ton pseudo" required>
+    <div class="erreur" id="erreur-pseudo"></div>
+    <button type="submit" id="valider-pseudo">C'est parti</button>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/config.js"></script>
+<script src="../js/compte.js"></script>
+<script src="../js/amis.js"></script>
+<script>
+  // Top 5 de chaque jeu, mis à jour toutes les 30 secondes.
+  (function () {
+    const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
+
+    async function remplir(section) {
+      const jeu = section.dataset.jeu;
+      const { data, error } = await BG.sb.rpc("classement", { p_jeu: jeu, p_limite: 5 });
+      const lignes = section.querySelector(".lignes");
+      if (error) { lignes.innerHTML = `<p class="vide">Classement indisponible pour l'instant.</p>`; return; }
+      const moiId = BG.joueur?.id;
+      lignes.innerHTML = (data || []).map((l) =>
+        `<div class="ligne${l.joueur_id === moiId ? " moi" : ""}"><span class="rang r${l.rang}">${l.rang}</span>` +
+        `<span class="nom">${echapper(l.pseudo)}<small>${pluriel(l.parties, "partie")} jouée${l.parties > 1 ? "s" : ""}</small></span>` +
+        `<span class="score">${l.victoires}<small>${l.victoires > 1 ? "victoires" : "victoire"}</small></span></div>`).join("")
+        || `<p class="vide">Personne n'a encore gagné. À toi de jouer !</p>`;
+
+      // Ma place, si je ne suis pas dans le top 5
+      const zone = section.querySelector(".mon-rang");
+      zone.textContent = "";
+      if (!moiId || (data || []).some((l) => l.joueur_id === moiId)) return;
+      const { data: moi } = await BG.sb.rpc("mon_rang", { p_jeu: jeu });
+      if (moi?.[0]) zone.innerHTML = `Toi : <strong>${moi[0].rang}<sup>e</sup></strong> · ${pluriel(moi[0].victoires, "victoire")} sur ${pluriel(moi[0].parties, "partie")}`;
+    }
+
+    const tout = () => document.querySelectorAll(".tableau").forEach(remplir);
+    tout();
+    document.addEventListener("bg:joueur", tout);
+    setInterval(tout, 30000);
+  })();
+</script>
+</body>
+</html>
