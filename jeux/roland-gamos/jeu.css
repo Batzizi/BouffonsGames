@@ -1,0 +1,114 @@
+.scene { flex: 1; padding: 48px var(--marge) 80px; }
+.vue { display: none; }
+.vue.active { display: block; animation: apparition .35s cubic-bezier(.2,.8,.2,1); }
+@keyframes apparition { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Éléments communs ---------- */
+.panneau { background: var(--gris-clair); border-radius: 28px; padding: 44px 40px; }
+.panneau.centre { max-width: 520px; margin: 0 auto; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.panneau h1 { font-size: 44px; font-weight: 700; letter-spacing: -0.04em; margin: 18px 0 10px; }
+.sous-titre { color: var(--gris-texte); font-size: 15px; line-height: 1.55; max-width: 400px; margin-bottom: 28px; }
+
+.etiquette { background: #fff; color: var(--gris-texte); border: 1px solid var(--gris-trait); align-self: center; }
+.etiquette.noire { background: var(--noir); color: #fff; border-color: var(--noir); display: flex; align-items: center; gap: 6px; }
+.etiquette.noire i { width: 6px; height: 6px; border-radius: 50%; background: #3DDC84; }
+
+.petit-titre { font-size: 12px; font-weight: 600; color: var(--gris-texte); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+
+.bouton { font: inherit; font-size: 15px; font-weight: 600; border-radius: 999px; padding: 13px 24px;
+  border: 0; cursor: pointer; transition: background .2s, transform .15s, opacity .2s; }
+.bouton:active { transform: scale(.98); }
+.bouton:disabled { opacity: .45; cursor: default; }
+.bouton.plein { background: var(--noir); color: #fff; }
+.bouton.plein:hover:not(:disabled) { background: #2a2a2a; }
+.bouton.leger { background: #fff; color: var(--noir); border: 1px solid var(--gris-trait); }
+.bouton.leger:hover:not(:disabled) { border-color: #C7C7CC; }
+.bouton.grand { width: 100%; padding: 16px; }
+.bouton.petit { font-size: 13px; padding: 8px 16px; }
+.bouton.lien { background: none; color: var(--gris-texte); font-weight: 500; margin-top: 10px; }
+.bouton.lien:hover { color: var(--noir); }
+
+.erreur { min-height: 20px; font-size: 14px; color: #E5484D; margin-top: 12px; }
+
+.ou { width: 100%; display: flex; align-items: center; gap: 12px; margin: 22px 0; color: var(--gris-texte); font-size: 13px; }
+.ou::before, .ou::after { content: ""; flex: 1; height: 1px; background: var(--gris-trait); }
+
+.rejoindre { display: flex; gap: 10px; width: 100%; }
+.rejoindre input { flex: 1; min-width: 0; font: inherit; font-size: 20px; font-weight: 650; letter-spacing: .3em; text-align: center;
+  text-transform: uppercase; padding: 12px; border-radius: 999px; border: 1px solid var(--gris-trait); background: #fff; outline: none; }
+.rejoindre input:focus { border-color: var(--noir); }
+
+/* ---------- Salon ---------- */
+.code { font-size: 64px; font-weight: 750; letter-spacing: .18em; margin: 14px 0 12px 0.18em; }
+.liste-joueurs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 28px 0 18px; }
+.puce-joueur { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 999px; padding: 5px 14px 5px 5px;
+  font-size: 14px; font-weight: 550; border: 1px solid transparent; transition: border-color .2s, opacity .2s; }
+.puce-joueur .initiale { width: 28px; height: 28px; border-radius: 50%; background: var(--noir); color: #fff;
+  display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+.puce-joueur .hote { font-size: 11px; color: var(--gris-texte); font-weight: 500; }
+
+/* ---------- Partie ---------- */
+.grille-jeu { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+.colonne-principale { background: var(--gris-clair); border-radius: 28px; padding: 32px; }
+.colonne-cote { display: flex; flex-direction: column; gap: 16px; }
+.bloc { background: var(--gris-clair); border-radius: 24px; padding: 22px; }
+
+.carte-artiste { display: flex; align-items: center; gap: 24px; }
+.carte-artiste img { width: 132px; height: 132px; border-radius: 24px; object-fit: cover; background: #E5E5EA; flex-shrink: 0; }
+.artiste-nom { font-size: clamp(32px, 4vw, 48px); font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
+.artiste-exemple { color: var(--gris-texte); font-size: 14px; margin-top: 10px; min-height: 18px; }
+
+.minuteur { height: 6px; background: #E5E5EA; border-radius: 999px; overflow: hidden; margin: 32px 0 12px; }
+.minuteur .barre { height: 100%; width: 100%; background: var(--noir); border-radius: 999px; transform-origin: left; }
+.minuteur .barre.urgent { background: #E5484D; }
+.statut-tour { display: flex; justify-content: space-between; font-size: 15px; font-weight: 600; }
+.statut-tour .secondes { font-variant-numeric: tabular-nums; color: var(--gris-texte); }
+.statut-tour .a-toi { color: var(--accent); }
+
+.zone-saisie { position: relative; margin-top: 20px; }
+.zone-saisie input { width: 100%; font: inherit; font-size: 18px; padding: 16px 20px; border-radius: 18px;
+  border: 1px solid var(--gris-trait); background: #fff; outline: none; transition: border-color .2s, box-shadow .2s; }
+.zone-saisie input:focus { border-color: var(--noir); box-shadow: 0 0 0 4px rgba(10,10,10,.06); }
+.zone-saisie input:disabled { background: #EDEDF0; color: var(--gris-texte); }
+.suggestions { position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 5; background: #fff; border-radius: 18px;
+  box-shadow: 0 20px 50px -20px rgba(0,0,0,.3); border: 1px solid var(--gris-trait); overflow: hidden; display: none; }
+.suggestions.visible { display: block; }
+.suggestion { display: flex; align-items: center; gap: 12px; padding: 10px 14px; cursor: pointer; }
+.suggestion img { width: 40px; height: 40px; border-radius: 12px; object-fit: cover; background: var(--gris-clair); }
+.suggestion .nom { font-weight: 600; }
+.suggestion .fans { font-size: 12px; color: var(--gris-texte); }
+.suggestion.choisie, .suggestion:hover { background: var(--gris-clair); }
+
+.zone-vote { display: none; margin-top: 20px; background: #fff; border-radius: 20px; padding: 22px; border: 1px solid var(--gris-trait); }
+.zone-vote.visible { display: block; }
+.vote-question { font-size: 18px; font-weight: 650; letter-spacing: -0.02em; margin-bottom: 16px; }
+.vote-boutons { display: flex; gap: 10px; }
+.vote-boutons .bouton { flex: 1; }
+.vote-detail { display: block; font-size: 13px; font-weight: 400; color: var(--gris-texte); margin-top: 4px; letter-spacing: 0; }
+.vote-info { font-size: 13px; color: var(--gris-texte); margin-top: 12px; }
+
+.evenement { font-size: 14px; color: var(--gris-texte); margin-top: 8px; min-height: 20px; }
+
+.liste-joueurs.verticale { flex-direction: column; align-items: stretch; margin: 0; }
+.liste-joueurs.verticale .puce-joueur { justify-content: flex-start; }
+.puce-joueur.son-tour { border-color: var(--noir); }
+.puce-joueur.elimine { opacity: .4; text-decoration: line-through; }
+.puce-joueur .moi { margin-left: auto; font-size: 11px; color: var(--gris-texte); font-weight: 500; text-decoration: none; }
+
+.chaine { list-style: none; display: flex; flex-direction: column; gap: 6px; max-height: 420px; overflow-y: auto; }
+.chaine li { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 14px; padding: 8px; font-size: 14px; }
+.chaine img { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; background: var(--gris-clair); }
+.chaine .nom { font-weight: 600; }
+.chaine .par { font-size: 12px; color: var(--gris-texte); }
+.chaine .vote { margin-left: auto; font-size: 11px; color: var(--gris-texte); }
+
+@media (max-width: 900px) {
+  .grille-jeu { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .scene { padding: 24px 16px 56px; }
+  .panneau { padding: 32px 22px; }
+  .colonne-principale { padding: 22px; }
+  .carte-artiste img { width: 88px; height: 88px; border-radius: 18px; }
+  .code { font-size: 48px; }
+}

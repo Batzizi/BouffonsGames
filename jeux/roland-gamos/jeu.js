@@ -1,0 +1,307 @@
+// Roland Gamos : affichage et actions. Les règles sont appliquées par la fonction serveur "roland-gamos" ;
+// la page ne fait qu'afficher l'état de la partie (reçu en temps réel) et envoyer les actions.
+(function () {
+  const TOUR_SECONDES = 30;
+  const VOTE_SECONDES = 20;
+
+  const $ = (s) => document.querySelector(s);
+  const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const initiale = (pseudo) => echapper((pseudo || "?")[0].toUpperCase());
+
+  let moi = null;          // { id, pseudo }
+  let partie = null;       // état reçu du serveur
+  let canal = null;        // abonnement temps réel
+  let sondage = null;      // relecture de secours
+  let tempsEnvoye = null;  // version pour laquelle on a déjà signalé la fin du temps
+  let tourVu = null;       // pour mettre le curseur dans le champ quand c'est notre tour
+
+  // ------------------------------------------------------------ Serveur
+
+  async function appel(action, donnees = {}) {
+    if (!moi) { BG.ouvrirPseudo(); throw new Error("Choisis d'abord ton pseudo."); }
+    const { data, error } = await BG.sb.functions.invoke("roland-gamos", { body: { action, ...donnees } });
+    if (error) throw new Error("Connexion au serveur impossible. Réessaie.");
+    if (data?.erreur) throw new Error(data.erreur);
+    return data;
+  }
+
+  function recevoir(nouvelle) {
+    if (!nouvelle) return;
+    if (partie && nouvelle.id === partie.id && nouvelle.version < partie.version) return;
+    partie = nouvelle;
+    rendu();
+  }
+
+  function suivre(p) {
+    arreterSuivi();
+    recevoir(p);
+    history.replaceState(null, "", "?code=" + p.code);
+    canal = BG.sb.channel("rg-" + p.id)
+      .on("postgres_changes", { event: "*", schema: "public", table: "rg_parties", filter: "id=eq." + p.id }, (e) => {
+        if (e.eventType === "DELETE") return quitterVue();
+        recevoir(e.new);
+      })
+      .subscribe();
+    // Filet de sécurité si le temps réel décroche.
+    sondage = setInterval(async () => {
+      if (!partie) return;
+      const { data } = await BG.sb.from("rg_parties").select("*").eq("id", partie.id).maybeSingle();
+      if (data) recevoir(data); else quitterVue();
+    }, 4000);
+  }
+
+  function arreterSuivi() {
+    if (canal) BG.sb.removeChannel(canal);
+    if (sondage) clearInterval(sondage);
+    canal = sondage = null;
+  }
+
+  function quitterVue() {
+    arreterSuivi();
+    partie = null;
+    history.replaceState(null, "", location.pathname);
+    montrer("accueil");
+  }
+
+  // ------------------------------------------------------------ Affichage
+
+  function montrer(nom) {
+    document.querySelectorAll(".vue").forEach((v) => v.classList.toggle("active", v.id === "vue-" + nom));
+  }
+
+  function puce(j, options = {}) {
+    const classes = ["puce-joueur"];
+    if (options.sonTour) classes.push("son-tour");
+    if (j.elimine) classes.push("elimine");
+    return `<div class="${classes.join(" ")}"><span class="initiale">${initiale(j.pseudo)}</span>${echapper(j.pseudo)}` +
+      (options.hote ? `<span class="hote">hôte</span>` : "") +
+      (j.id === moi.id ? `<span class="moi">toi</span>` : "") + `</div>`;
+  }
+
+  function rendu() {
+    if (!partie) return montrer("accueil");
+    if (!partie.joueurs.some((j) => j.id === moi.id)) return quitterVue();
+    if (partie.statut === "salon") return renduSalon();
+    if (partie.statut === "en_cours") return renduJeu();
+    return renduFin();
+  }
+
+  function renduSalon() {
+    montrer("salon");
+    const hote = partie.hote === moi.id;
+    $("#salon-code").textContent = partie.code;
+    $("#salon-joueurs").innerHTML = partie.joueurs.map((j) => puce(j, { hote: j.id === partie.hote })).join("");
+    const n = partie.joueurs.length;
+    $("#salon-info").textContent = n < 2
+      ? "Envoie le code à tes potes. Il faut au moins 2 joueurs."
+      : hote ? `${n} joueurs prêts. Lance quand tout le monde est là.` : "En attente que l'hôte lance la partie…";
+    $("#lancer").style.display = hote ? "" : "none";
+    $("#lancer").disabled = n < 2;
+  }
+
+  function renduJeu() {
+    montrer("jeu");
+    const dernier = partie.chaine.at(-1);
+    const joueur = partie.joueurs[partie.tour];
+    const vote = partie.vote;
+    const aMoi = !vote && joueur?.id === moi.id;
+
+    $("#artiste-image").src = dernier.artiste.image || "";
+    $("#artiste-nom").textContent = dernier.artiste.nom;
+    $("#artiste-exemple").textContent = !dernier.par ? "Point de départ"
+      : dernier.exemple ? `${dernier.pseudo} · « ${dernier.exemple} »`
+      : dernier.source === "vote" ? `${dernier.pseudo} · validé au vote` : dernier.pseudo;
+
+    const qui = $("#qui-joue");
+    qui.className = aMoi ? "a-toi" : "";
+    qui.textContent = vote ? "Vote en cours" : aMoi ? "À toi !" : `C'est à ${joueur?.pseudo ?? "…"}`;
+
+    const champ = $("#champ-artiste");
+    if (!aMoi) { champ.disabled = true; champ.value = ""; fermerSuggestions(); }
+    else if (champ.disabled && !envoiEnCours) {
+      champ.disabled = false;
+      const cle = partie.id + ":" + partie.version;
+      if (tourVu !== cle) { tourVu = cle; champ.focus(); $("#erreur-jeu").textContent = ""; }
+    }
+    champ.placeholder = aMoi ? `Un feat avec ${dernier.artiste.nom}…` : "Attends ton tour…";
+
+    const zoneVote = $("#zone-vote");
+    zoneVote.classList.toggle("visible", !!vote);
+    $("#zone-saisie").style.display = vote ? "none" : "";
+    if (vote) {
+      const votants = partie.joueurs.filter((j) => !j.elimine && j.id !== vote.par);
+      const nbVotes = Object.keys(vote.votes || {}).length;
+      const peutVoter = votants.some((j) => j.id === moi.id) && !(moi.id in (vote.votes || {}));
+      $("#vote-question").innerHTML = `${echapper(dernier.artiste.nom)} × ${echapper(vote.artiste.nom)}<br>` +
+        `<span class="vote-detail">proposé par ${echapper(vote.pseudo)} · aucun morceau trouvé sur Deezer</span>`;
+      $("#vote-boutons").style.display = peutVoter ? "" : "none";
+      $("#vote-info").textContent = vote.par === moi.id ? `Les autres votent… (${nbVotes}/${votants.length})`
+        : peutVoter ? `Ça existe vraiment ? (${nbVotes}/${votants.length} votes)` : `Vote enregistré (${nbVotes}/${votants.length})`;
+    }
+
+    $("#evenement").textContent = partie.dernier_evenement || "";
+    $("#jeu-joueurs").innerHTML = partie.joueurs.map((j, i) => puce(j, { sonTour: i === partie.tour && !j.elimine })).join("");
+    $("#chaine").innerHTML = [...partie.chaine].reverse().map((m) =>
+      `<li><img src="${echapper(m.artiste.image)}" alt=""><div><div class="nom">${echapper(m.artiste.nom)}</div>` +
+      `<div class="par">${m.par ? echapper(m.pseudo) : "départ"}</div></div>` +
+      (m.source === "vote" ? `<span class="vote">au vote</span>` : "") + `</li>`).join("");
+  }
+
+  function renduFin() {
+    montrer("fin");
+    const gagnant = partie.joueurs.find((j) => j.id === partie.gagnant);
+    $("#fin-titre").textContent = !gagnant ? "Partie terminée" : gagnant.id === moi.id ? "Tu as gagné !" : `${gagnant.pseudo} gagne !`;
+    const feats = Math.max(0, partie.chaine.length - 1);
+    $("#fin-detail").textContent = `${feats} feat${feats > 1 ? "s" : ""} enchaîné${feats > 1 ? "s" : ""}. ${partie.dernier_evenement || ""}`;
+    const hote = partie.hote === moi.id;
+    $("#rejouer").style.display = hote ? "" : "none";
+    $("#erreur-fin").textContent = hote ? "" : "L'hôte peut relancer une manche.";
+    $("#erreur-fin").style.color = hote ? "" : "var(--gris-texte)";
+  }
+
+  // ------------------------------------------------------------ Minuteur
+
+  setInterval(() => {
+    if (!partie || partie.statut !== "en_cours" || !partie.fin_tour) return;
+    const total = (partie.vote ? VOTE_SECONDES : TOUR_SECONDES) * 1000;
+    const restant = new Date(partie.fin_tour).getTime() - Date.now();
+    const barre = $("#barre");
+    barre.style.transform = `scaleX(${Math.max(0, Math.min(1, restant / total))})`;
+    barre.classList.toggle("urgent", restant < 5000);
+    $("#secondes").textContent = Math.max(0, Math.ceil(restant / 1000)) + " s";
+    // Temps écoulé : n'importe quel joueur prévient le serveur, qui vérifie lui-même l'heure.
+    if (restant < -800 && tempsEnvoye !== partie.version) {
+      tempsEnvoye = partie.version;
+      appel("temps", { id: partie.id }).then((r) => recevoir(r.partie))
+        .catch(() => setTimeout(() => { tempsEnvoye = null; }, 2000));
+    }
+  }, 200);
+
+  // ------------------------------------------------------------ Saisie de l'artiste
+
+  let suggestions = [];
+  let choix = -1;
+  let attente = null;
+  let derniereRecherche = 0;
+  let envoiEnCours = false;
+
+  function fermerSuggestions() { $("#suggestions").classList.remove("visible"); suggestions = []; choix = -1; }
+
+  function afficherSuggestions() {
+    const boite = $("#suggestions");
+    if (!suggestions.length) return fermerSuggestions();
+    boite.innerHTML = suggestions.map((a, i) =>
+      `<div class="suggestion${i === choix ? " choisie" : ""}" data-i="${i}"><img src="${echapper(a.image)}" alt="">` +
+      `<div><div class="nom">${echapper(a.nom)}</div><div class="fans">${Number(a.fans || 0).toLocaleString("fr-FR")} fans</div></div></div>`).join("");
+    boite.classList.add("visible");
+  }
+
+  $("#champ-artiste").addEventListener("input", (e) => {
+    clearTimeout(attente);
+    const q = e.target.value.trim();
+    if (q.length < 2) return fermerSuggestions();
+    attente = setTimeout(async () => {
+      const numero = ++derniereRecherche;
+      try {
+        const r = await appel("chercher", { q });
+        if (numero !== derniereRecherche || $("#champ-artiste").disabled) return;
+        suggestions = r.artistes || [];
+        choix = suggestions.length ? 0 : -1;
+        afficherSuggestions();
+      } catch { /* on ignore, l'utilisateur retape */ }
+    }, 250);
+  });
+
+  $("#champ-artiste").addEventListener("keydown", (e) => {
+    if (!suggestions.length) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); choix = (choix + 1) % suggestions.length; afficherSuggestions(); }
+    if (e.key === "ArrowUp") { e.preventDefault(); choix = (choix - 1 + suggestions.length) % suggestions.length; afficherSuggestions(); }
+    if (e.key === "Enter" && choix >= 0) { e.preventDefault(); proposer(suggestions[choix]); }
+    if (e.key === "Escape") fermerSuggestions();
+  });
+
+  $("#suggestions").addEventListener("mousedown", (e) => {
+    const ligne = e.target.closest(".suggestion");
+    if (ligne) { e.preventDefault(); proposer(suggestions[Number(ligne.dataset.i)]); }
+  });
+
+  async function proposer(artiste) {
+    if (!artiste || envoiEnCours) return;
+    const champ = $("#champ-artiste");
+    fermerSuggestions();
+    envoiEnCours = true;
+    champ.value = artiste.nom;
+    champ.disabled = true;
+    $("#erreur-jeu").style.color = "var(--gris-texte)";
+    $("#erreur-jeu").textContent = "Vérification du feat…";
+    try {
+      const r = await appel("jouer", { id: partie.id, artisteId: artiste.id });
+      $("#erreur-jeu").textContent = "";
+      envoiEnCours = false;
+      recevoir(r.partie);
+    } catch (err) {
+      envoiEnCours = false;
+      $("#erreur-jeu").style.color = "";
+      $("#erreur-jeu").textContent = err.message;
+      champ.value = "";
+      champ.disabled = false;
+      champ.focus();
+      rendu();
+    }
+  }
+
+  // ------------------------------------------------------------ Boutons
+
+  function bouton(selecteur, erreur, action) {
+    $(selecteur).addEventListener("click", async (e) => {
+      e.preventDefault();
+      const b = e.currentTarget;
+      b.disabled = true;
+      $(erreur).textContent = "";
+      try { await action(b); } catch (err) { $(erreur).textContent = err.message; }
+      finally { b.disabled = false; if (partie?.statut === "salon") renduSalon(); }
+    });
+  }
+
+  bouton("#creer", "#erreur-accueil", async () => suivre((await appel("creer")).partie));
+
+  $("#form-rejoindre").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("#erreur-accueil").textContent = "";
+    try { suivre((await appel("rejoindre", { code: $("#champ-code").value })).partie); }
+    catch (err) { $("#erreur-accueil").textContent = err.message; }
+  });
+  $("#champ-code").addEventListener("input", (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, ""); });
+
+  bouton("#lancer", "#erreur-salon", async () => recevoir((await appel("lancer", { id: partie.id })).partie));
+  bouton("#quitter", "#erreur-salon", async () => { await appel("quitter", { id: partie.id }); quitterVue(); });
+  bouton("#rejouer", "#erreur-fin", async () => recevoir((await appel("rejouer", { id: partie.id })).partie));
+
+  $("#copier-lien").addEventListener("click", async (e) => {
+    const lien = location.origin + location.pathname + "?code=" + partie.code;
+    try { await navigator.clipboard.writeText(lien); e.target.textContent = "Lien copié !"; }
+    catch { e.target.textContent = lien; }
+    setTimeout(() => { e.target.textContent = "Copier le lien d'invitation"; }, 2500);
+  });
+
+  document.querySelectorAll("[data-vote]").forEach((b) => b.addEventListener("click", async () => {
+    $("#erreur-jeu").textContent = "";
+    try { recevoir((await appel("voter", { id: partie.id, valide: b.dataset.vote === "1" })).partie); }
+    catch (err) { $("#erreur-jeu").style.color = ""; $("#erreur-jeu").textContent = err.message; }
+  }));
+
+  // ------------------------------------------------------------ Démarrage
+
+  async function demarrer(joueur) {
+    if (!joueur || moi) return;
+    moi = joueur;
+    const code = new URLSearchParams(location.search).get("code");
+    if (!code) return montrer("accueil");
+    try { suivre((await appel("rejoindre", { code })).partie); }
+    catch (err) { montrer("accueil"); $("#erreur-accueil").textContent = err.message; }
+  }
+
+  montrer("accueil");
+  document.addEventListener("bg:joueur", (e) => demarrer(e.detail));
+  BG.pret.then(() => demarrer(BG.joueur));
+})();

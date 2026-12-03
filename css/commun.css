@@ -1,0 +1,94 @@
+:root {
+  --fond: #FFFFFF;
+  --gris-clair: #F5F5F7;
+  --gris-trait: #E8E8ED;
+  --gris-texte: #86868B;
+  --noir: #0A0A0A;
+  --accent: #2E6BFF;     /* petite touche de couleur, utilisée avec parcimonie */
+  --rayon: 24px;
+  --marge: max(40px, calc((100vw - 1280px) / 2));
+  --police: "Inter Variable", "Inter", -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--fond);
+  color: var(--noir);
+  font-family: var(--police);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* ---------- En-tête ---------- */
+header {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px var(--marge);
+  background: rgba(255,255,255,.8);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid rgba(0,0,0,.06);
+}
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 17px; letter-spacing: -0.02em; }
+.logo .pastille {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: var(--noir); color: #fff;
+  display: grid; place-items: center;
+  font-size: 13px; font-weight: 700;
+}
+nav { display: flex; gap: 6px; align-items: center; }
+nav a {
+  font-size: 14px; font-weight: 500; color: var(--gris-texte);
+  padding: 8px 14px; border-radius: 999px;
+  transition: background .2s, color .2s;
+}
+nav a:hover { background: var(--gris-clair); color: var(--noir); }
+nav .connexion { background: var(--noir); color: #fff; margin-left: 8px; padding: 8px 18px; }
+nav .connexion:hover { background: #2a2a2a; color: #fff; }
+/* ---------- Compte ---------- */
+.badge { display: none; align-items: center; gap: 8px; margin-left: 8px;
+  padding: 4px 14px 4px 4px; border-radius: 999px; background: var(--gris-clair);
+  font-size: 14px; font-weight: 550; }
+.badge .initiale { width: 28px; height: 28px; border-radius: 50%; background: var(--noir); color: #fff;
+  display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+body.connecte .badge { display: flex; }
+body.connecte #bouton-connexion { display: none; }
+
+.fenetre { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px;
+  background: rgba(0,0,0,.25); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  opacity: 0; pointer-events: none; transition: opacity .25s; }
+.fenetre.ouverte { opacity: 1; pointer-events: auto; }
+.boite { position: relative; width: 100%; max-width: 400px; background: #fff; border-radius: 28px;
+  padding: 36px 32px 32px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.35);
+  transform: translateY(12px) scale(.98); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.fenetre.ouverte .boite { transform: none; }
+.boite h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; }
+.boite p { font-size: 14px; color: var(--gris-texte); margin: 8px 0 24px; line-height: 1.5; }
+.boite input { width: 100%; font: inherit; font-size: 16px; padding: 14px 16px; border-radius: 14px;
+  border: 1px solid var(--gris-trait); background: var(--gris-clair); outline: none; transition: border-color .2s, background .2s; }
+.boite input:focus { border-color: var(--noir); background: #fff; }
+.boite .erreur { min-height: 20px; font-size: 13px; color: #E5484D; margin: 8px 2px; }
+.boite button[type=submit] { width: 100%; font: inherit; font-size: 15px; font-weight: 600; padding: 14px;
+  border: 0; border-radius: 999px; background: var(--noir); color: #fff; cursor: pointer; transition: background .2s; }
+.boite button[type=submit]:hover { background: #2a2a2a; }
+.boite button[type=submit]:disabled { opacity: .6; cursor: default; }
+.boite .fermer { position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; border-radius: 50%;
+  border: 0; background: var(--gris-clair); color: var(--gris-texte); font-size: 18px; cursor: pointer; }
+
+/* ---------- Pied de page ---------- */
+footer {
+  margin-top: auto; border-top: 1px solid var(--gris-trait);
+  padding: 22px var(--marge); font-size: 13px; color: var(--gris-texte);
+  display: flex; justify-content: space-between;
+}
+.etiquette { align-self: flex-start; font-size: 12px; font-weight: 500; padding: 5px 11px; border-radius: 999px; }
+
+@media (max-width: 640px) {
+  header, footer { padding: 14px 20px; }
+  nav a:not(.connexion) { display: none; }
+}

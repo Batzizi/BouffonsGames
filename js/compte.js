@@ -22,6 +22,7 @@
       badge.querySelector(".initiale").textContent = joueur.pseudo[0].toUpperCase();
       badge.querySelector(".pseudo").textContent = joueur.pseudo;
     }
+    document.dispatchEvent(new CustomEvent("bg:joueur", { detail: joueur }));
   }
 
   function ouvrir() {
@@ -36,6 +37,8 @@
     if (!session) return afficherJoueur(null);
     const { data } = await sb.from("joueurs").select("id, pseudo").eq("id", session.user.id).maybeSingle();
     afficherJoueur(data || null);
+    // Page qui demande un compte (un jeu) : on propose tout de suite le pseudo.
+    if (!data && document.body.dataset.compteRequis !== undefined) ouvrir();
   }
 
   async function creerCompte(pseudo) {
@@ -90,5 +93,6 @@
     });
   });
 
-  chargerJoueur();
+  window.BG.pret = chargerJoueur();
+  window.BG.ouvrirPseudo = ouvrir;
 })();

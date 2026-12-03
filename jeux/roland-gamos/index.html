@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roland Gamos · Bouffons Games</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+<link rel="stylesheet" href="../../css/commun.css">
+<link rel="stylesheet" href="jeu.css">
+</head>
+<body data-compte-requis>
+
+<header>
+  <a href="../../" class="logo"><span class="pastille">B</span>Bouffons Games</a>
+  <nav>
+    <a href="../../">Jeux</a>
+    <a href="#" class="connexion" id="bouton-connexion">Connexion</a>
+    <span class="badge" id="badge-joueur"><span class="initiale"></span><span class="pseudo"></span></span>
+  </nav>
+</header>
+
+<main class="scene">
+
+  <!-- Choisir : créer ou rejoindre -->
+  <section class="vue" id="vue-accueil">
+    <div class="panneau centre">
+      <div class="etiquette noire"><i></i>Culture rap</div>
+      <h1>Roland Gamos</h1>
+      <p class="sous-titre">Cite un rappeur qui a fait un feat avec le précédent. Pas de répétition, 30 secondes par tour. Le dernier debout gagne.</p>
+      <button class="bouton plein grand" id="creer">Créer une partie</button>
+      <div class="ou"><span>ou rejoins avec un code</span></div>
+      <form class="rejoindre" id="form-rejoindre" autocomplete="off">
+        <input id="champ-code" maxlength="4" placeholder="CODE" spellcheck="false">
+        <button class="bouton plein" type="submit">Rejoindre</button>
+      </form>
+      <div class="erreur" id="erreur-accueil"></div>
+    </div>
+  </section>
+
+  <!-- Salon d'attente -->
+  <section class="vue" id="vue-salon">
+    <div class="panneau centre">
+      <div class="etiquette">Code de la partie</div>
+      <div class="code" id="salon-code"></div>
+      <button class="bouton leger petit" id="copier-lien">Copier le lien d'invitation</button>
+      <div class="liste-joueurs" id="salon-joueurs"></div>
+      <p class="sous-titre" id="salon-info"></p>
+      <button class="bouton plein grand" id="lancer">Lancer la partie</button>
+      <button class="bouton lien" id="quitter">Quitter</button>
+      <div class="erreur" id="erreur-salon"></div>
+    </div>
+  </section>
+
+  <!-- Partie en cours -->
+  <section class="vue" id="vue-jeu">
+    <div class="grille-jeu">
+      <div class="colonne-principale">
+        <div class="carte-artiste">
+          <img id="artiste-image" alt="">
+          <div>
+            <div class="petit-titre">Artiste actuel</div>
+            <div class="artiste-nom" id="artiste-nom"></div>
+            <div class="artiste-exemple" id="artiste-exemple"></div>
+          </div>
+        </div>
+
+        <div class="minuteur"><div class="barre" id="barre"></div></div>
+        <div class="statut-tour">
+          <span id="qui-joue"></span>
+          <span class="secondes" id="secondes"></span>
+        </div>
+
+        <div class="zone-saisie" id="zone-saisie">
+          <input id="champ-artiste" placeholder="Tape un rappeur…" autocomplete="off" spellcheck="false">
+          <div class="suggestions" id="suggestions"></div>
+        </div>
+
+        <div class="zone-vote" id="zone-vote">
+          <div class="petit-titre">Feat douteux</div>
+          <div class="vote-question" id="vote-question"></div>
+          <div class="vote-boutons" id="vote-boutons">
+            <button class="bouton plein" data-vote="1">Valide</button>
+            <button class="bouton leger" data-vote="0">Faux</button>
+          </div>
+          <div class="vote-info" id="vote-info"></div>
+        </div>
+
+        <div class="erreur" id="erreur-jeu"></div>
+        <div class="evenement" id="evenement"></div>
+      </div>
+
+      <aside class="colonne-cote">
+        <div class="bloc">
+          <div class="petit-titre">Joueurs</div>
+          <div class="liste-joueurs verticale" id="jeu-joueurs"></div>
+        </div>
+        <div class="bloc">
+          <div class="petit-titre">La chaîne</div>
+          <ol class="chaine" id="chaine"></ol>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Fin de partie -->
+  <section class="vue" id="vue-fin">
+    <div class="panneau centre">
+      <div class="etiquette noire"><i></i>Partie terminée</div>
+      <h1 id="fin-titre"></h1>
+      <p class="sous-titre" id="fin-detail"></p>
+      <button class="bouton plein grand" id="rejouer">Rejouer avec les mêmes</button>
+      <a class="bouton lien" href="../../">Retour aux jeux</a>
+      <div class="erreur" id="erreur-fin"></div>
+    </div>
+  </section>
+
+</main>
+
+<div class="fenetre" id="fenetre-pseudo">
+  <form class="boite" id="form-pseudo" autocomplete="off">
+    <button type="button" class="fermer" id="fermer-pseudo" aria-label="Fermer">×</button>
+    <h2>Choisis ton pseudo</h2>
+    <p>Ton compte est lié à cet ordinateur. Le pseudo est définitif, choisis bien.</p>
+    <input id="champ-pseudo" maxlength="20" placeholder="Ton pseudo" required>
+    <div class="erreur" id="erreur-pseudo"></div>
+    <button type="submit" id="valider-pseudo">C'est parti</button>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../../js/config.js"></script>
+<script src="../../js/compte.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
