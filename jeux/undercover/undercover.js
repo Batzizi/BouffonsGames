@@ -15,9 +15,20 @@
 
   // ------------------------------------------------------------ Serveur
 
+  // Horloge : l'ordinateur de chacun n'est pas forcément à l'heure exacte. On mesure l'écart avec le serveur
+  // (qui décide de la fin des tours) pour que le minuteur affiché tombe à 0 au même moment pour tout le monde.
+  let decalage = 0, meilleurAllerRetour = Infinity;
+  function calerHorloge(heureServeur, envoi, reception) {
+    const allerRetour = reception - envoi;
+    if (allerRetour < meilleurAllerRetour) { meilleurAllerRetour = allerRetour; decalage = heureServeur - (envoi + reception) / 2; }
+  }
+  const maintenant = () => Date.now() + decalage;
+
   async function appel(action, donnees = {}) {
     if (!moi) { BG.ouvrirPseudo(); throw new Error("Choisis d'abord ton pseudo."); }
+    const t0 = Date.now();
     const { data, error } = await BG.sb.functions.invoke("undercover", { body: { action, ...donnees } });
+    if (data?.maintenant) calerHorloge(data.maintenant, t0, Date.now());
     if (error) throw new Error("Connexion au serveur impossible. Réessaie.");
     if (data?.erreur) throw new Error(data.erreur);
     return data;
@@ -203,7 +214,7 @@
   setInterval(() => {
     if (!partie || !DUREES[partie.statut] || !partie.fin_phase) return;
     const total = DUREES[partie.statut] * 1000;
-    const restant = new Date(partie.fin_phase).getTime() - Date.now();
+    const restant = new Date(partie.fin_phase).getTime() - maintenant();
     $("#barre").style.transform = `scaleX(${Math.max(0, Math.min(1, restant / total))})`;
     $("#barre").classList.toggle("urgent", restant < 5000);
     $("#secondes").textContent = Math.max(0, Math.ceil(restant / 1000)) + " s";

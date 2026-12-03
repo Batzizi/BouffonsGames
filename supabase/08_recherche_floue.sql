@@ -29,3 +29,16 @@ grant execute on function public.rechercher_noms(text, text, int) to anon, authe
 -- Table privée pour le jeton (expirant) de l'import ponctuel « amorcer ». La valeur n'est pas dans ce dépôt.
 create table public.config_privee (cle text primary key, valeur text not null, expire_le timestamptz);
 alter table public.config_privee enable row level security;
+
+-- Mise à jour des images en lot (utilisée par l'import « amorcer »).
+create or replace function public.maj_images(p_jeu text, p_images jsonb)
+returns int language sql set search_path = ''
+as $$
+  with m as (
+    update public.chaine_elements e set image = v.value #>> '{}'
+    from jsonb_each(p_images) v
+    where e.jeu = p_jeu and e.id = v.key and e.image = ''
+    returning 1
+  ) select count(*)::int from m
+$$;
+revoke execute on function public.maj_images(text, jsonb) from public, anon, authenticated;

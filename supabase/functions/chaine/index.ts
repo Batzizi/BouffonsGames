@@ -5,7 +5,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const TOUR_SECONDES = 30;   // temps pour trouver un lien
 const VOTE_SECONDES = 20;   // temps pour voter quand la source ne trouve rien
-const MARGE_MS = 2500;      // tolérance réseau
+const MARGE_MS = 2500;      // tolérance réseau pour une réponse envoyée juste avant la fin
+const GRACE_MS = 1000;      // on attend 1 s après la fin affichée avant d'éliminer
 const MAX_JOUEURS = 8;
 const AGENT = "BouffonsGames/1.0 (https://github.com/Batzizi/BouffonsGames)";
 
@@ -34,8 +35,9 @@ type Jeu = {
 
 class ErreurJeu extends Error {}
 const refuser = (message: string): never => { throw new ErreurJeu(message); };
-const reponse = (corps: unknown) =>
-  new Response(JSON.stringify(corps), { headers: { ...CORS, "Content-Type": "application/json" } });
+// Chaque réponse donne l'heure du serveur : les pages s'en servent pour caler leur minuteur.
+const reponse = (corps: any) =>
+  new Response(JSON.stringify({ ...corps, maintenant: Date.now() }), { headers: { ...CORS, "Content-Type": "application/json" } });
 
 async function lireJson(url: string, delai = 7000) {
   const controle = new AbortController();
@@ -202,11 +204,31 @@ async function entites(ids: string[], props = "labels|descriptions|claims") {
   return r.entities ?? {};
 }
 
+// Image principale de la page Wikipédia (affiche d'un film, portrait) quand Wikidata n'a pas de photo.
+async function completerImages(elements: Maillon[]) {
+  const sans = elements.filter((e) => !e.image);
+  if (!sans.length) return elements;
+  try {
+    const liens = await entites(sans.map((e) => e.id), "sitelinks&sitefilter=enwiki|frwiki");
+    const titres: Record<string, string> = {};
+    for (const e of sans) { const s = liens[e.id]?.sitelinks; const t = s?.enwiki?.title; if (t) titres[e.id] = t; }
+    if (!Object.keys(titres).length) return elements;
+    const r = await lireJson(`https://en.wikipedia.org/w/api.php?format=json&action=query&prop=pageimages&piprop=thumbnail` +
+      `&pithumbsize=300&pilicense=any&redirects=1&titles=${encodeURIComponent(Object.values(titres).join("|"))}`);
+    const versDemande: Record<string, string> = {};
+    for (const n of [...(r.query?.normalized ?? []), ...(r.query?.redirects ?? [])]) versDemande[n.to] = versDemande[n.from] ?? n.from;
+    const parTitre: Record<string, string> = {};
+    for (const page of Object.values(r.query?.pages ?? {}) as any[]) if (page.thumbnail?.source) parTitre[versDemande[page.title] ?? page.title] = page.thumbnail.source;
+    for (const e of sans) if (parTitre[titres[e.id]]) e.image = parTitre[titres[e.id]];
+  } catch { /* pas grave : on garde la vignette grise */ }
+  return elements;
+}
+
 async function chercherActeurs(q: string) {
   const r = await lireJson(WIKIDATA + `action=wbsearchentities&search=${encodeURIComponent(q)}&language=fr&uselang=fr&type=item&limit=15`);
   const ids: string[] = (r.search ?? []).map((x: any) => x.id);
   const details = await entites(ids);
-  return ids.map((id) => versActeur(details[id])).filter((x): x is Maillon => !!x).slice(0, 6);
+  return completerImages(ids.map((id) => versActeur(details[id])).filter((x): x is Maillon => !!x).slice(0, 6));
 }
 
 // Tous les films / séries où les deux acteurs apparaissent (hors épisodes isolés et sagas entières).
@@ -236,7 +258,7 @@ const CINEMA: Jeu = {
     if (!/^Q\d+$/.test(id)) refuser("Choisis un acteur dans la liste.");
     const acteur = versActeur((await entites([id]))[id]);
     if (!acteur) refuser("Ce n'est pas un acteur.");
-    return acteur!;
+    return (await completerImages([acteur!]))[0];
   },
   verifier: verifierFilm,
   aucunLien: (a, b) => `Aucun film commun trouvé entre ${a.nom} et ${b.nom} : à vous de voter !`,
@@ -264,7 +286,7 @@ async function chercherFilms(q: string) {
   const r = await lireJson(WIKIDATA + `action=wbsearchentities&search=${encodeURIComponent(q)}&language=fr&uselang=fr&type=item&limit=15`);
   const ids: string[] = (r.search ?? []).map((x: any) => x.id);
   const details = await entites(ids);
-  return ids.map((id) => versFilm(details[id])).filter((x): x is Maillon => !!x).slice(0, 6);
+  return completerImages(ids.map((id) => versFilm(details[id])).filter((x): x is Maillon => !!x).slice(0, 6));
 }
 
 // Tous les acteurs présents dans les deux films.
@@ -293,7 +315,7 @@ const FILMS: Jeu = {
     if (!/^Q\d+$/.test(id)) refuser("Choisis un film dans la liste.");
     const film = versFilm((await entites([id]))[id]);
     if (!film) refuser("Ce n'est pas un film.");
-    return film!;
+    return (await completerImages([film!]))[0];
   },
   verifier: verifierActeurCommun,
   aucunLien: (a, b) => `Aucun acteur commun trouvé entre ${a.nom} et ${b.nom} : à vous de voter !`,
@@ -514,7 +536,7 @@ async function traiter(action: string, corps: any, moi: Joueur) {
 
     case "temps": {
       const partie = await charger(corps.id);
-      if (partie.statut !== "en_cours" || Date.now() < new Date(partie.fin_tour).getTime()) return { partie };
+      if (partie.statut !== "en_cours" || Date.now() < new Date(partie.fin_tour).getTime() + GRACE_MS) return { partie };
       if (partie.vote) return { partie: await resoudreVote(partie) };
       if (!partie.chaine.length) {
         // Personne n'a choisi le départ à temps : on en tire un au hasard, sans éliminer.

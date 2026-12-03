@@ -6,6 +6,7 @@ const INDICE_SECONDES = 40;
 const VOTE_SECONDES = 60;
 const DEVINE_SECONDES = 30;
 const MARGE_MS = 2500;
+const GRACE_MS = 1000;      // on attend 1 s après la fin affichée avant de passer la main
 const MAX_JOUEURS = 12;
 
 // [mot A, mot B] : l'un des deux (au hasard) va aux civils, l'autre à l'Undercover.
@@ -50,7 +51,8 @@ type Joueur = { id: string; pseudo: string; elimine: boolean; role?: Role | null
 
 class ErreurJeu extends Error {}
 const refuser = (message: string): never => { throw new ErreurJeu(message); };
-const reponse = (corps: unknown) => new Response(JSON.stringify(corps), { headers: { ...CORS, "Content-Type": "application/json" } });
+// Chaque réponse donne l'heure du serveur : les pages s'en servent pour caler leur minuteur.
+const reponse = (corps: any) => new Response(JSON.stringify({ ...corps, maintenant: Date.now() }), { headers: { ...CORS, "Content-Type": "application/json" } });
 const normaliser = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const dansSecondes = (s: number) => new Date(Date.now() + s * 1000).toISOString();
 const melanger = <T>(t: T[]) => { const c = [...t]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; };
@@ -328,7 +330,7 @@ async function traiter(action: string, corps: any, moi: Joueur) {
     case "temps": {
       return {
         partie: await modifier(corps.id, async (x) => {
-          if (!["indices", "vote", "devine"].includes(x.statut) || Date.now() < new Date(x.fin_phase).getTime()) return null;
+          if (!["indices", "vote", "devine"].includes(x.statut) || Date.now() < new Date(x.fin_phase).getTime() + GRACE_MS) return null;
           if (x.statut === "indices") {
             const j = x.joueurs[x.tour];
             const indices = [...x.indices, { manche: x.manche, joueur: j.id, pseudo: j.pseudo, texte: "… (pas d'indice)" }];

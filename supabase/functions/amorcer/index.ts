@@ -94,6 +94,48 @@ async function rap() {
   return enregistrer([...artistes.values()]);
 }
 
+
+// Images manquantes : image principale de la page Wikipédia (affiche pour un film, portrait pour un acteur).
+async function json(url: string) {
+  const r = await fetch(url, { headers: { "User-Agent": "BouffonsGames/1.0 (https://github.com/Batzizi/BouffonsGames)" } });
+  return r.json();
+}
+async function imagesWikipedia(langue: string, titres: string[]) {
+  const trouvees: Record<string, string> = {};
+  for (let i = 0; i < titres.length; i += 50) {
+    const lot = titres.slice(i, i + 50);
+    const r = await json(`https://${langue}.wikipedia.org/w/api.php?format=json&action=query&prop=pageimages&piprop=thumbnail` +
+      `&pithumbsize=300&pilicense=any&redirects=1&titles=${encodeURIComponent(lot.join("|"))}`);
+    // Les titres peuvent être normalisés ou redirigés : on remonte au titre demandé.
+    const versDemande: Record<string, string> = {};
+    for (const n of [...(r.query?.normalized ?? []), ...(r.query?.redirects ?? [])]) versDemande[n.to] = versDemande[n.from] ?? n.from;
+    for (const page of Object.values(r.query?.pages ?? {}) as any[]) {
+      if (page.thumbnail?.source) trouvees[versDemande[page.title] ?? page.title] = page.thumbnail.source;
+    }
+  }
+  return trouvees;
+}
+async function images(jeu: string, decalage: number, taille: number) {
+  const { data: lignes } = await admin.from("chaine_elements").select("id").eq("jeu", jeu).eq("image", "")
+    .order("popularite", { ascending: false }).range(decalage, decalage + taille - 1);
+  const ids: string[] = (lignes ?? []).map((l: any) => l.id);
+  const titreEn: Record<string, string> = {}, titreFr: Record<string, string> = {};
+  for (let i = 0; i < ids.length; i += 50) {
+    const r = await json(`https://www.wikidata.org/w/api.php?format=json&action=wbgetentities&props=sitelinks&sitefilter=enwiki|frwiki&ids=${ids.slice(i, i + 50).join("|")}`);
+    for (const [id, e] of Object.entries(r.entities ?? {}) as [string, any][]) {
+      if (e.sitelinks?.enwiki) titreEn[id] = e.sitelinks.enwiki.title;
+      if (e.sitelinks?.frwiki) titreFr[id] = e.sitelinks.frwiki.title;
+    }
+  }
+  const en = await imagesWikipedia("en", Object.values(titreEn));
+  const resteFr = ids.filter((id) => !en[titreEn[id]] && titreFr[id]);
+  const fr = await imagesWikipedia("fr", resteFr.map((id) => titreFr[id]));
+  const maj: Record<string, string> = {};
+  for (const id of ids) { const url = en[titreEn[id]] ?? fr[titreFr[id]]; if (url) maj[id] = url; }
+  const { data: n } = await admin.rpc("maj_images", { p_jeu: jeu, p_images: maj });
+  return { traites: ids.length, trouvees: Object.keys(maj).length, enregistrees: n };
+}
+
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "x-jeton, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 
 Deno.serve(async (req) => {
@@ -101,7 +143,11 @@ Deno.serve(async (req) => {
   const { data: jeton } = await admin.from("config_privee").select("valeur, expire_le").eq("cle", "jeton_amorce").maybeSingle();
   const valide = jeton && (!jeton.expire_le || new Date(jeton.expire_le) > new Date());
   if (!valide || req.headers.get("x-jeton") !== jeton.valeur) return new Response("non", { status: 403, headers: CORS });
-  const { quoi, min } = await req.json().catch(() => ({}));
+  const { quoi, min, jeu, decalage, taille } = await req.json().catch(() => ({}));
+  if (quoi === "images") {
+    const r = await images(String(jeu), Number(decalage) || 0, Math.min(1000, Number(taille) || 400));
+    return new Response(JSON.stringify({ ok: true, ...r }), { headers: { ...CORS, "Content-Type": "application/json" } });
+  }
   try {
     const n = quoi === "acteurs" ? await acteurs(Number(min) || 15)
       : quoi === "films" ? await films(Number(min) || 15)
