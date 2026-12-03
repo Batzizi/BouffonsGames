@@ -319,7 +319,7 @@
         if (r.moi?.titre) mesTrouvailles.titre = r.moi.titre;
       }
       void champ.offsetWidth;
-      if (r.gains) { champ.classList.add("bon"); afficherGain(r.gains); champ.value = ""; }
+      if (r.gains) { champ.classList.add("bon"); afficherGain(r.gains); champ.value = ""; if (r.message) erreurJeu(r.message); }
       else if (r.rate) { champ.classList.add("rate"); champ.select(); if (r.message) erreurJeu(r.message); }
       else { champ.value = ""; erreurJeu("Déjà trouvé : cherche l'autre réponse !"); }
       recevoir(r.partie);

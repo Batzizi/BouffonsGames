@@ -422,9 +422,12 @@ async function traiter(action: string, corps: any, moi: Joueur) {
       if (Date.now() > new Date(avant.fin_phase).getTime() + MARGE_MS) refuser("Trop tard !");
       const pistes = await pistesDe(avant.id);
       const piste = pistes[avant.manche - 1];
-      let ok = verifier(essai, piste);
-      const triche = (ok.artiste || ok.titre) && artisteEnTrop(essai, piste, await chargerArtistesConnus());
-      if (triche) ok = { artiste: false, titre: false };
+      // Un artiste absent du morceau dans la réponse annule seulement le point de l'artiste :
+      // « macarena booba » trouve le titre ; « damso plk » ne trouve rien.
+      const ok = verifier(essai, piste);
+      const enTrop = (ok.artiste || ok.titre) && artisteEnTrop(essai, piste, await chargerArtistesConnus());
+      const triche = enTrop && ok.artiste;
+      if (enTrop) ok.artiste = false;
       let gains = 0;
       const partie = await modifier(avant.id, async (x) => {
         if (x.statut !== "manche" || x.manche !== avant.manche) return null;
@@ -450,7 +453,7 @@ async function traiter(action: string, corps: any, moi: Joueur) {
         partie, gains,
         moi: { artiste: mien.a != null ? piste.artiste : null, titre: mien.t != null ? piste.titre : null },
         rate: !ok.artiste && !ok.titre,
-        ...(triche ? { message: "Une seule réponse à la fois : pas de liste d'artistes !" } : {}),
+        ...(triche ? { message: ok.titre ? "Titre validé, mais pas l'artiste : un seul artiste à la fois !" : "Un seul artiste à la fois : pas de liste !" } : {}),
       };
     }
 
