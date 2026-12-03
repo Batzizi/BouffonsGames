@@ -1,17 +1,13 @@
-// Fonction serveur du jeu Roland Gamos : c'est elle seule qui modifie les parties.
-// Le site l'appelle avec { action, ... } ; elle répond toujours en 200 avec { ok } ou { erreur }.
+// Fonction serveur des jeux "en chaîne" (Roland Gamos pour le rap, Casting pour le cinéma).
+// C'est elle seule qui modifie les parties. Le site l'appelle avec { action, ... } ;
+// elle répond toujours en 200 avec { ok, ... } ou { erreur }.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const TOUR_SECONDES = 30;   // temps pour trouver un feat
-const VOTE_SECONDES = 20;   // temps pour voter quand Deezer ne trouve pas
+const TOUR_SECONDES = 30;   // temps pour trouver un lien
+const VOTE_SECONDES = 20;   // temps pour voter quand la source ne trouve rien
 const MARGE_MS = 2500;      // tolérance réseau
 const MAX_JOUEURS = 8;
-
-const ARTISTES_DE_DEPART = [
-  "Booba", "Ninho", "Jul", "SCH", "Niska", "Damso", "Gazo", "Kaaris", "Rohff",
-  "Soprano", "Nekfeu", "Orelsan", "Lacrim", "Hamza", "Tiakola", "Werenoi",
-  "Leto", "Koba LaD", "Naps", "Alonzo", "Kalash Criminel", "Dinos", "Gims",
-];
+const AGENT = "BouffonsGames/1.0 (https://github.com/Batzizi/BouffonsGames)";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -25,89 +21,187 @@ const admin = createClient(
   { auth: { persistSession: false } },
 );
 
-type Artiste = { id: number; nom: string; image: string };
+type Maillon = { id: string; nom: string; image: string; detail?: string };
 type Joueur = { id: string; pseudo: string; elimine: boolean };
+type Verdict = { ok: boolean; source?: string; exemple?: string; panne?: boolean };
+type Jeu = {
+  departs: string[];
+  chercher: (q: string) => Promise<Maillon[]>;
+  resoudre: (id: string) => Promise<Maillon>;
+  verifier: (a: Maillon, b: Maillon) => Promise<Verdict>;
+  aucunLien: (a: Maillon, b: Maillon) => string;
+};
 
 class ErreurJeu extends Error {}
 const refuser = (message: string): never => { throw new ErreurJeu(message); };
 const reponse = (corps: unknown) =>
   new Response(JSON.stringify(corps), { headers: { ...CORS, "Content-Type": "application/json" } });
 
-// ---------------------------------------------------------------- Deezer
-
-async function deezer(chemin: string) {
+async function lireJson(url: string, delai = 7000) {
   const controle = new AbortController();
-  const minuteur = setTimeout(() => controle.abort(), 6000);
+  const minuteur = setTimeout(() => controle.abort(), delai);
   try {
-    const r = await fetch("https://api.deezer.com" + chemin, { signal: controle.signal });
-    const json = await r.json();
-    if (json?.error) throw new Error(json.error.message || "erreur Deezer");
-    return json;
+    const r = await fetch(url, { signal: controle.signal, headers: { "User-Agent": AGENT, "Api-User-Agent": AGENT } });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return await r.json();
   } finally {
     clearTimeout(minuteur);
   }
 }
 
-const versArtiste = (a: any): Artiste => ({ id: Number(a.id), nom: String(a.name), image: a.picture_medium || a.picture || "" });
-
 const normaliser = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 
-function titreCiteArtiste(titre: string, nom: string) {
+// ---------------------------------------------------------------- Cache des liens validés
+
+async function dejaConnu(jeu: string, a: Maillon, b: Maillon) {
+  const [lo, hi] = a.id < b.id ? [a, b] : [b, a];
+  const { data } = await admin.from("chaine_liens").select("exemple").eq("jeu", jeu).eq("a", lo.id).eq("b", hi.id).maybeSingle();
+  return data;
+}
+
+async function memoriser(jeu: string, a: Maillon, b: Maillon, source: string, exemple?: string) {
+  const [lo, hi] = a.id < b.id ? [a, b] : [b, a];
+  await admin.from("chaine_liens").upsert({ jeu, a: lo.id, b: hi.id, nom_a: lo.nom, nom_b: hi.nom, source, exemple: exemple ?? null });
+}
+
+// ---------------------------------------------------------------- Rap (Deezer)
+
+async function deezer(chemin: string) {
+  const json = await lireJson("https://api.deezer.com" + chemin, 6000);
+  if (json?.error) throw new Error(json.error.message || "erreur Deezer");
+  return json;
+}
+
+const versRappeur = (a: any): Maillon => ({
+  id: String(a.id), nom: String(a.name), image: a.picture_medium || a.picture || "",
+  detail: `${Number(a.nb_fan || 0).toLocaleString("fr-FR")} fans`,
+});
+
+function titreCite(titre: string, nom: string) {
   const t = ` ${normaliser(titre)} `;
   const n = normaliser(nom);
   return n.length > 0 && /\b(feat|ft|featuring|with|avec)\b/.test(t) && t.includes(` ${n} `);
 }
 
-// Cherche un morceau où les deux artistes apparaissent.
-async function verifierFeat(a: Artiste, b: Artiste): Promise<{ ok: boolean; source?: string; exemple?: string; panne?: boolean }> {
-  const [lo, hi] = a.id < b.id ? [a, b] : [b, a];
-  const { data: deja } = await admin.from("rg_feats").select("exemple, source").eq("a", lo.id).eq("b", hi.id).maybeSingle();
-  if (deja) return { ok: true, source: "base", exemple: deja.exemple ?? undefined };
-
-  const requetes = [
-    `${a.nom} ${b.nom}`,
-    `artist:"${a.nom}" ${b.nom}`,
-    `artist:"${b.nom}" ${a.nom}`,
-  ];
-  const candidats = new Map<number, any>();
+async function verifierFeat(a: Maillon, b: Maillon): Promise<Verdict> {
+  const requetes = [`${a.nom} ${b.nom}`, `artist:"${a.nom}" ${b.nom}`, `artist:"${b.nom}" ${a.nom}`];
+  const candidats = new Map<string, any>();
   let pannes = 0;
   for (const q of requetes) {
     try {
       const r = await deezer(`/search?q=${encodeURIComponent(q)}&limit=50`);
       for (const t of r.data ?? []) {
-        const principal = Number(t.artist?.id);
+        const principal = String(t.artist?.id);
         if (principal !== a.id && principal !== b.id) continue;
         const autre = principal === a.id ? b : a;
-        if (titreCiteArtiste(t.title ?? "", autre.nom)) {
-          await memoriser(a, b, "deezer", t.title);
-          return { ok: true, source: "deezer", exemple: t.title };
-        }
-        candidats.set(Number(t.id), t);
+        if (titreCite(t.title ?? "", autre.nom)) return { ok: true, source: "deezer", exemple: t.title };
+        candidats.set(String(t.id), t);
       }
     } catch { pannes++; }
     if (candidats.size >= 15) break;
   }
-
-  // Vérifie les artistes invités de chaque morceau candidat.
-  const liste = [...candidats.values()].slice(0, 15);
-  const details = await Promise.allSettled(liste.map((t) => deezer(`/track/${t.id}`)));
+  const details = await Promise.allSettled([...candidats.values()].slice(0, 15).map((t) => deezer(`/track/${t.id}`)));
   for (const d of details) {
     if (d.status !== "fulfilled") { pannes++; continue; }
-    const ids = new Set<number>((d.value.contributors ?? []).map((c: any) => Number(c.id)));
-    ids.add(Number(d.value.artist?.id));
-    if (ids.has(a.id) && ids.has(b.id)) {
-      await memoriser(a, b, "deezer", d.value.title);
-      return { ok: true, source: "deezer", exemple: d.value.title };
-    }
+    const ids = new Set<string>((d.value.contributors ?? []).map((c: any) => String(c.id)));
+    ids.add(String(d.value.artist?.id));
+    if (ids.has(a.id) && ids.has(b.id)) return { ok: true, source: "deezer", exemple: d.value.title };
   }
   return { ok: false, panne: pannes >= requetes.length };
 }
 
-async function memoriser(a: Artiste, b: Artiste, source: string, exemple?: string) {
-  const [lo, hi] = a.id < b.id ? [a, b] : [b, a];
-  await admin.from("rg_feats").upsert({ a: lo.id, b: hi.id, nom_a: lo.nom, nom_b: hi.nom, source, exemple: exemple ?? null });
+const RAP: Jeu = {
+  departs: [
+    "Booba", "Ninho", "Jul", "SCH", "Niska", "Damso", "Gazo", "Kaaris", "Rohff",
+    "Soprano", "Nekfeu", "Orelsan", "Lacrim", "Hamza", "Tiakola", "Werenoi",
+    "Leto", "Koba LaD", "Naps", "Alonzo", "Kalash Criminel", "Dinos", "Gims",
+  ],
+  chercher: async (q) => ((await deezer(`/search/artist?q=${encodeURIComponent(q)}&limit=6`)).data ?? []).map(versRappeur),
+  resoudre: async (id) => {
+    if (!/^\d+$/.test(id)) refuser("Choisis un artiste dans la liste.");
+    return versRappeur(await deezer(`/artist/${id}`));
+  },
+  verifier: verifierFeat,
+  aucunLien: (a, b) => `Aucun feat trouvé entre ${a.nom} et ${b.nom} : à vous de voter !`,
+};
+
+// ---------------------------------------------------------------- Cinéma (Wikidata)
+
+const WIKIDATA = "https://www.wikidata.org/w/api.php?format=json&";
+const METIERS_ACTEUR = new Set([
+  "Q33999",     // acteur
+  "Q10800557",  // acteur de cinéma
+  "Q10798782",  // acteur de télévision
+  "Q2405480",   // acteur de doublage
+  "Q2259451",   // acteur de théâtre
+  "Q245068",    // humoriste
+  "Q948329",    // acteur de genre
+]);
+
+const valeurs = (entite: any, propriete: string) =>
+  (entite?.claims?.[propriete] ?? []).map((c: any) => c.mainsnak?.datavalue?.value);
+
+function versActeur(e: any): Maillon | null {
+  const humain = valeurs(e, "P31").some((v: any) => v?.id === "Q5");
+  const acteur = valeurs(e, "P106").some((v: any) => METIERS_ACTEUR.has(v?.id));
+  if (!humain || !acteur) return null;
+  const photo = valeurs(e, "P18")[0];
+  return {
+    id: e.id,
+    nom: e.labels?.fr?.value || e.labels?.en?.value || e.id,
+    image: photo ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(photo)}?width=300` : "",
+    detail: e.descriptions?.fr?.value || e.descriptions?.en?.value || "",
+  };
 }
+
+async function entites(ids: string[], props = "labels|descriptions|claims") {
+  if (!ids.length) return {};
+  const r = await lireJson(WIKIDATA + `action=wbgetentities&ids=${ids.join("|")}&props=${props}&languages=fr|en`);
+  return r.entities ?? {};
+}
+
+async function chercherActeurs(q: string) {
+  const r = await lireJson(WIKIDATA + `action=wbsearchentities&search=${encodeURIComponent(q)}&language=fr&uselang=fr&type=item&limit=15`);
+  const ids: string[] = (r.search ?? []).map((x: any) => x.id);
+  const details = await entites(ids);
+  return ids.map((id) => versActeur(details[id])).filter((x): x is Maillon => !!x).slice(0, 6);
+}
+
+async function verifierFilm(a: Maillon, b: Maillon): Promise<Verdict> {
+  try {
+    const recherche = `haswbstatement:P161=${a.id} haswbstatement:P161=${b.id}`;
+    const r = await lireJson(WIKIDATA + `action=query&list=search&srsearch=${encodeURIComponent(recherche)}&srlimit=5`);
+    const films: string[] = (r.query?.search ?? []).map((x: any) => x.title);
+    if (!films.length) return { ok: false };
+    const noms = await entites([films[0]], "labels");
+    const film = noms[films[0]];
+    return { ok: true, source: "wikidata", exemple: film?.labels?.fr?.value || film?.labels?.en?.value };
+  } catch {
+    return { ok: false, panne: true };
+  }
+}
+
+const CINEMA: Jeu = {
+  departs: [
+    "Tom Cruise", "Leonardo DiCaprio", "Brad Pitt", "Omar Sy", "Jean Dujardin", "Marion Cotillard",
+    "Vincent Cassel", "Jean Reno", "Scarlett Johansson", "Morgan Freeman", "Robert De Niro",
+    "Tom Hanks", "Meryl Streep", "Will Smith", "Matt Damon", "Léa Seydoux", "Gilles Lellouche",
+    "Christian Clavier", "Ryan Gosling", "Margot Robbie", "Kad Merad", "Audrey Tautou",
+  ],
+  chercher: chercherActeurs,
+  resoudre: async (id) => {
+    if (!/^Q\d+$/.test(id)) refuser("Choisis un acteur dans la liste.");
+    const acteur = versActeur((await entites([id]))[id]);
+    if (!acteur) refuser("Ce n'est pas un acteur.");
+    return acteur!;
+  },
+  verifier: verifierFilm,
+  aucunLien: (a, b) => `Aucun film commun trouvé entre ${a.nom} et ${b.nom} : à vous de voter !`,
+};
+
+const JEUX: Record<string, Jeu> = { rap: RAP, cinema: CINEMA };
+const jeuDe = (partie: any) => JEUX[partie.jeu] ?? RAP;
 
 // ---------------------------------------------------------------- Parties
 
@@ -156,12 +250,13 @@ function eliminerEtAvancer(partie: any, motif: string) {
   };
 }
 
-function validerEtAvancer(partie: any, artiste: Artiste, source: string, exemple?: string) {
+function validerEtAvancer(partie: any, element: Maillon, source: string, exemple?: string) {
   const joueur: Joueur = partie.joueurs[partie.tour];
-  const chaine = [...partie.chaine, { artiste, par: joueur.id, pseudo: joueur.pseudo, source, exemple: exemple ?? null }];
+  const { detail: _ignore, ...propre } = element;
+  const chaine = [...partie.chaine, { artiste: propre, par: joueur.id, pseudo: joueur.pseudo, source, exemple: exemple ?? null }];
   return {
     chaine, vote: null, tour: prochainVivant(partie.joueurs, partie.tour), fin_tour: dansSecondes(TOUR_SECONDES),
-    dernier_evenement: `${joueur.pseudo} enchaîne avec ${artiste.nom}` + (exemple ? ` (« ${exemple} »)` : source === "vote" ? " (validé au vote)" : ""),
+    dernier_evenement: `${joueur.pseudo} enchaîne avec ${element.nom}` + (exemple ? ` (« ${exemple} »)` : source === "vote" ? " (validé au vote)" : ""),
   };
 }
 
@@ -170,10 +265,10 @@ async function resoudreVote(partie: any) {
   const oui = votes.filter((v) => v).length;
   const non = votes.length - oui;
   if (oui > non) {
-    await memoriser(partie.chaine.at(-1).artiste, partie.vote.artiste, "vote");
+    await memoriser(partie.jeu, partie.chaine.at(-1).artiste, partie.vote.artiste, "vote");
     return enregistrer(partie, validerEtAvancer(partie, partie.vote.artiste, "vote"));
   }
-  return enregistrer(partie, eliminerEtAvancer(partie, `feat refusé au vote avec ${partie.vote.artiste.nom}`));
+  return enregistrer(partie, eliminerEtAvancer(partie, `refusé au vote : ${partie.vote.artiste.nom}`));
 }
 
 function codeAleatoire() {
@@ -192,16 +287,18 @@ function melanger<T>(t: T[]) {
 async function traiter(action: string, corps: any, moi: Joueur) {
   switch (action) {
     case "chercher": {
+      const jeu = JEUX[String(corps.jeu)] ?? refuser("Jeu inconnu.");
       const q = String(corps.q ?? "").trim();
-      if (q.length < 2) return { artistes: [] };
-      const r = await deezer(`/search/artist?q=${encodeURIComponent(q)}&limit=6`);
-      return { artistes: (r.data ?? []).map((a: any) => ({ ...versArtiste(a), fans: a.nb_fan })) };
+      if (q.length < 2) return { resultats: [] };
+      return { resultats: await jeu.chercher(q) };
     }
 
     case "creer": {
+      const jeu = String(corps.jeu ?? "rap");
+      if (!JEUX[jeu]) refuser("Jeu inconnu.");
       for (let essai = 0; essai < 5; essai++) {
         const { data, error } = await admin.from("rg_parties")
-          .insert({ code: codeAleatoire(), hote: moi.id, joueurs: [moi], dernier_evenement: `${moi.pseudo} a créé la partie.` })
+          .insert({ jeu, code: codeAleatoire(), hote: moi.id, joueurs: [moi], dernier_evenement: `${moi.pseudo} a créé la partie.` })
           .select().single();
         if (!error) return { partie: data };
       }
@@ -212,6 +309,7 @@ async function traiter(action: string, corps: any, moi: Joueur) {
       const code = String(corps.code ?? "").trim().toUpperCase();
       const { data: partie } = await admin.from("rg_parties").select("*").eq("code", code).maybeSingle();
       if (!partie) refuser("Aucune partie avec ce code.");
+      if (corps.jeu && partie.jeu !== corps.jeu) refuser("Ce code est celui d'un autre jeu.");
       if (partie.joueurs.some((j: Joueur) => j.id === moi.id)) return { partie };
       if (partie.statut !== "salon") refuser("La partie a déjà commencé.");
       if (partie.joueurs.length >= MAX_JOUEURS) refuser("La partie est pleine.");
@@ -233,10 +331,11 @@ async function traiter(action: string, corps: any, moi: Joueur) {
       if (partie.hote !== moi.id) refuser("Seul l'hôte peut lancer.");
       if (partie.statut !== "salon") refuser("La partie est déjà lancée.");
       if (partie.joueurs.length < 2) refuser("Il faut au moins 2 joueurs.");
-      const nom = ARTISTES_DE_DEPART[Math.floor(Math.random() * ARTISTES_DE_DEPART.length)];
-      const r = await deezer(`/search/artist?q=${encodeURIComponent(nom)}&limit=1`);
-      if (!r.data?.length) refuser("Deezer ne répond pas, réessaie.");
-      const depart = versArtiste(r.data[0]);
+      const jeu = jeuDe(partie);
+      const nom = jeu.departs[Math.floor(Math.random() * jeu.departs.length)];
+      const trouves = await jeu.chercher(nom).catch(() => []);
+      if (!trouves.length) refuser("La source ne répond pas, réessaie.");
+      const { detail: _ignore, ...depart } = trouves[0];
       return {
         partie: await enregistrer(partie, {
           statut: "en_cours",
@@ -244,7 +343,7 @@ async function traiter(action: string, corps: any, moi: Joueur) {
           tour: 0, vote: null, gagnant: null,
           chaine: [{ artiste: depart, par: null, pseudo: null, source: "depart" }],
           fin_tour: dansSecondes(TOUR_SECONDES),
-          dernier_evenement: `C'est parti ! Premier artiste : ${depart.nom}.`,
+          dernier_evenement: `C'est parti ! On commence avec ${depart.nom}.`,
         }),
       };
     }
@@ -255,22 +354,28 @@ async function traiter(action: string, corps: any, moi: Joueur) {
       if (partie.vote) refuser("Un vote est en cours.");
       if (partie.joueurs[partie.tour]?.id !== moi.id) refuser("Ce n'est pas ton tour.");
       if (Date.now() > new Date(partie.fin_tour).getTime() + MARGE_MS) refuser("Trop tard !");
-      const id = Number(corps.artisteId);
-      if (!Number.isFinite(id)) refuser("Choisis un artiste dans la liste.");
-      if (partie.chaine.some((m: any) => m.artiste.id === id)) refuser("Déjà cité ! Trouve quelqu'un d'autre.");
-      const artiste = versArtiste(await deezer(`/artist/${id}`));
-      const precedent: Artiste = partie.chaine.at(-1).artiste;
-      const resultat = await verifierFeat(precedent, artiste);
-      if (resultat.ok) {
-        return { partie: await enregistrer(partie, validerEtAvancer(partie, artiste, resultat.source!, resultat.exemple)) };
+      const id = String(corps.artisteId ?? "");
+      if (partie.chaine.some((m: any) => String(m.artiste.id) === id)) refuser("Déjà cité ! Trouve quelqu'un d'autre.");
+      const jeu = jeuDe(partie);
+      const element = await jeu.resoudre(id);
+      const precedent: Maillon = { ...partie.chaine.at(-1).artiste, id: String(partie.chaine.at(-1).artiste.id) };
+
+      const connu = await dejaConnu(partie.jeu, precedent, element);
+      if (connu) return { partie: await enregistrer(partie, validerEtAvancer(partie, element, "base", connu.exemple ?? undefined)) };
+
+      const verdict = await jeu.verifier(precedent, element);
+      if (verdict.ok) {
+        await memoriser(partie.jeu, precedent, element, verdict.source!, verdict.exemple);
+        return { partie: await enregistrer(partie, validerEtAvancer(partie, element, verdict.source!, verdict.exemple)) };
       }
+      const { detail: _ignore, ...propre } = element;
       return {
         partie: await enregistrer(partie, {
-          vote: { artiste, par: moi.id, pseudo: moi.pseudo, votes: {} },
+          vote: { artiste: propre, par: moi.id, pseudo: moi.pseudo, votes: {} },
           fin_tour: dansSecondes(VOTE_SECONDES),
-          dernier_evenement: resultat.panne
-            ? `Deezer ne répond pas : votez pour ${moi.pseudo} × ${artiste.nom}.`
-            : `Aucun feat trouvé entre ${precedent.nom} et ${artiste.nom} : à vous de voter !`,
+          dernier_evenement: verdict.panne
+            ? `La vérification ne répond pas : votez pour ${precedent.nom} × ${element.nom}.`
+            : jeu.aucunLien(precedent, element),
         }),
       };
     }

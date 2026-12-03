@@ -1,12 +1,17 @@
-// Roland Gamos : affichage et actions. Les règles sont appliquées par la fonction serveur "roland-gamos" ;
-// la page ne fait qu'afficher l'état de la partie (reçu en temps réel) et envoyer les actions.
+// Moteur commun des jeux "en chaîne" (Roland Gamos, Casting…). Chaque page définit window.CHAINE :
+//   { jeu, sourceVide, placeholder(nom), bilan(n) }
+// Les règles sont appliquées par la fonction serveur "chaine" ; la page affiche l'état reçu en temps réel.
 (function () {
+  const CFG = window.CHAINE;
   const TOUR_SECONDES = 30;
   const VOTE_SECONDES = 20;
 
   const $ = (s) => document.querySelector(s);
   const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const initiale = (pseudo) => echapper((pseudo || "?")[0].toUpperCase());
+  // Certaines personnes n'ont pas de photo : on garde alors un carré gris.
+  const vignette = (src) => src ? `<img src="${echapper(src)}" alt="" loading="lazy">` : `<span class="sans-photo"></span>`;
+  function poserImage(img, src) { if (src) img.src = src; else img.removeAttribute("src"); }
 
   let moi = null;          // { id, pseudo }
   let partie = null;       // état reçu du serveur
@@ -19,7 +24,7 @@
 
   async function appel(action, donnees = {}) {
     if (!moi) { BG.ouvrirPseudo(); throw new Error("Choisis d'abord ton pseudo."); }
-    const { data, error } = await BG.sb.functions.invoke("roland-gamos", { body: { action, ...donnees } });
+    const { data, error } = await BG.sb.functions.invoke("chaine", { body: { action, jeu: CFG.jeu, ...donnees } });
     if (error) throw new Error("Connexion au serveur impossible. Réessaie.");
     if (data?.erreur) throw new Error(data.erreur);
     return data;
@@ -106,7 +111,7 @@
     const vote = partie.vote;
     const aMoi = !vote && joueur?.id === moi.id;
 
-    $("#artiste-image").src = dernier.artiste.image || "";
+    poserImage($("#artiste-image"), dernier.artiste.image);
     $("#artiste-nom").textContent = dernier.artiste.nom;
     $("#artiste-exemple").textContent = !dernier.par ? "Point de départ"
       : dernier.exemple ? `${dernier.pseudo} · « ${dernier.exemple} »`
@@ -123,7 +128,7 @@
       const cle = partie.id + ":" + partie.version;
       if (tourVu !== cle) { tourVu = cle; champ.focus(); $("#erreur-jeu").textContent = ""; }
     }
-    champ.placeholder = aMoi ? `Un feat avec ${dernier.artiste.nom}…` : "Attends ton tour…";
+    champ.placeholder = aMoi ? CFG.placeholder(dernier.artiste.nom) : "Attends ton tour…";
 
     const zoneVote = $("#zone-vote");
     zoneVote.classList.toggle("visible", !!vote);
@@ -133,7 +138,7 @@
       const nbVotes = Object.keys(vote.votes || {}).length;
       const peutVoter = votants.some((j) => j.id === moi.id) && !(moi.id in (vote.votes || {}));
       $("#vote-question").innerHTML = `${echapper(dernier.artiste.nom)} × ${echapper(vote.artiste.nom)}<br>` +
-        `<span class="vote-detail">proposé par ${echapper(vote.pseudo)} · aucun morceau trouvé sur Deezer</span>`;
+        `<span class="vote-detail">proposé par ${echapper(vote.pseudo)} · ${echapper(CFG.sourceVide)}</span>`;
       $("#vote-boutons").style.display = peutVoter ? "" : "none";
       $("#vote-info").textContent = vote.par === moi.id ? `Les autres votent… (${nbVotes}/${votants.length})`
         : peutVoter ? `Ça existe vraiment ? (${nbVotes}/${votants.length} votes)` : `Vote enregistré (${nbVotes}/${votants.length})`;
@@ -142,7 +147,7 @@
     $("#evenement").textContent = partie.dernier_evenement || "";
     $("#jeu-joueurs").innerHTML = partie.joueurs.map((j, i) => puce(j, { sonTour: i === partie.tour && !j.elimine })).join("");
     $("#chaine").innerHTML = [...partie.chaine].reverse().map((m) =>
-      `<li><img src="${echapper(m.artiste.image)}" alt=""><div><div class="nom">${echapper(m.artiste.nom)}</div>` +
+      `<li>${vignette(m.artiste.image)}<div><div class="nom">${echapper(m.artiste.nom)}</div>` +
       `<div class="par">${m.par ? echapper(m.pseudo) : "départ"}</div></div>` +
       (m.source === "vote" ? `<span class="vote">au vote</span>` : "") + `</li>`).join("");
   }
@@ -152,7 +157,7 @@
     const gagnant = partie.joueurs.find((j) => j.id === partie.gagnant);
     $("#fin-titre").textContent = !gagnant ? "Partie terminée" : gagnant.id === moi.id ? "Tu as gagné !" : `${gagnant.pseudo} gagne !`;
     const feats = Math.max(0, partie.chaine.length - 1);
-    $("#fin-detail").textContent = `${feats} feat${feats > 1 ? "s" : ""} enchaîné${feats > 1 ? "s" : ""}. ${partie.dernier_evenement || ""}`;
+    $("#fin-detail").textContent = `${CFG.bilan(feats)} ${partie.dernier_evenement || ""}`;
     const hote = partie.hote === moi.id;
     $("#rejouer").style.display = hote ? "" : "none";
     $("#erreur-fin").textContent = hote ? "" : "L'hôte peut relancer une manche.";
@@ -191,8 +196,8 @@
     const boite = $("#suggestions");
     if (!suggestions.length) return fermerSuggestions();
     boite.innerHTML = suggestions.map((a, i) =>
-      `<div class="suggestion${i === choix ? " choisie" : ""}" data-i="${i}"><img src="${echapper(a.image)}" alt="">` +
-      `<div><div class="nom">${echapper(a.nom)}</div><div class="fans">${Number(a.fans || 0).toLocaleString("fr-FR")} fans</div></div></div>`).join("");
+      `<div class="suggestion${i === choix ? " choisie" : ""}" data-i="${i}">${vignette(a.image)}` +
+      `<div><div class="nom">${echapper(a.nom)}</div><div class="fans">${echapper(a.detail || "")}</div></div></div>`).join("");
     boite.classList.add("visible");
   }
 
@@ -205,7 +210,7 @@
       try {
         const r = await appel("chercher", { q });
         if (numero !== derniereRecherche || $("#champ-artiste").disabled) return;
-        suggestions = r.artistes || [];
+        suggestions = r.resultats || [];
         choix = suggestions.length ? 0 : -1;
         afficherSuggestions();
       } catch { /* on ignore, l'utilisateur retape */ }

@@ -6,7 +6,7 @@
 <title>Roland Gamos · Bouffons Games</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
 <link rel="stylesheet" href="../../css/commun.css">
-<link rel="stylesheet" href="jeu.css">
+<link rel="stylesheet" href="../../css/chaine.css">
 </head>
 <body data-compte-requis>
 
@@ -130,6 +130,14 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../../js/config.js"></script>
 <script src="../../js/compte.js"></script>
-<script src="jeu.js"></script>
+<script>
+  window.CHAINE = {
+    jeu: "rap",
+    sourceVide: "aucun morceau trouvé sur Deezer",
+    placeholder: (nom) => `Un rappeur qui a fait un feat avec ${nom}…`,
+    bilan: (n) => `${n} feat${n > 1 ? "s" : ""} enchaîné${n > 1 ? "s" : ""}.`,
+  };
+</script>
+<script src="../../js/chaine.js"></script>
 </body>
 </html>
