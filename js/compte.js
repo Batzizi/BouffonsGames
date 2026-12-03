@@ -34,8 +34,8 @@
 
   async function chargerJoueur() {
     const { data: { session } } = await sb.auth.getSession();
-    if (!session) return afficherJoueur(null);
-    const { data } = await sb.from("joueurs").select("id, pseudo").eq("id", session.user.id).maybeSingle();
+    let data = null;
+    if (session) data = (await sb.from("joueurs").select("id, pseudo").eq("id", session.user.id).maybeSingle()).data;
     afficherJoueur(data || null);
     // Page qui demande un compte (un jeu) : on propose tout de suite le pseudo.
     if (!data && document.body.dataset.compteRequis !== undefined) ouvrir();
