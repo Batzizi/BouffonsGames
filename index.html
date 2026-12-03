@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bouffons Games</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+<style>
+  :root {
+    --fond: #FFFFFF;
+    --gris-clair: #F5F5F7;
+    --gris-trait: #E8E8ED;
+    --gris-texte: #86868B;
+    --noir: #0A0A0A;
+    --accent: #2E6BFF;     /* petite touche de couleur, utilisée avec parcimonie */
+    --rayon: 24px;
+    --marge: max(40px, calc((100vw - 1280px) / 2));
+    --police: "Inter Variable", "Inter", -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--fond);
+    color: var(--noir);
+    font-family: var(--police);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  /* ---------- En-tête ---------- */
+  header {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px var(--marge);
+    background: rgba(255,255,255,.8);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid rgba(0,0,0,.06);
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 17px; letter-spacing: -0.02em; }
+  .logo .pastille {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: var(--noir); color: #fff;
+    display: grid; place-items: center;
+    font-size: 13px; font-weight: 700;
+  }
+  nav { display: flex; gap: 6px; align-items: center; }
+  nav a {
+    font-size: 14px; font-weight: 500; color: var(--gris-texte);
+    padding: 8px 14px; border-radius: 999px;
+    transition: background .2s, color .2s;
+  }
+  nav a:hover { background: var(--gris-clair); color: var(--noir); }
+  nav .connexion { background: var(--noir); color: #fff; margin-left: 8px; padding: 8px 18px; }
+  nav .connexion:hover { background: #2a2a2a; color: #fff; }
+
+  /* ---------- Titre ---------- */
+  .intro { padding: 72px var(--marge) 40px; }
+  h1 { font-size: clamp(36px, 4.4vw, 56px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; }
+  h1 span { color: var(--gris-texte); }
+
+  /* ---------- Grille des jeux ---------- */
+  .jeux {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
+    padding: 56px var(--marge) 96px;
+  }
+
+  .carte {
+    position: relative; overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--rayon);
+    padding: 24px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    transition: transform .4s cubic-bezier(.2,.8,.2,1), box-shadow .4s;
+  }
+
+  .etiquette {
+    align-self: flex-start;
+    font-size: 12px; font-weight: 500;
+    padding: 5px 11px; border-radius: 999px;
+  }
+  .carte .nom { font-size: 26px; font-weight: 650; letter-spacing: -0.03em; line-height: 1.1; }
+  .carte .detail { font-size: 14px; margin-top: 6px; }
+
+  /* Jeu disponible */
+  .carte.dispo {
+    background: var(--noir); color: #fff; cursor: pointer;
+  }
+  .carte.dispo::before {           /* halo discret, effet "écran" */
+    content: ""; position: absolute; inset: auto -30% -60% auto;
+    width: 80%; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle, rgba(46,107,255,.55), transparent 65%);
+    filter: blur(20px); opacity: .7; transition: opacity .4s, transform .6s;
+  }
+  .carte.dispo > * { position: relative; }
+  .carte.dispo .etiquette { background: rgba(255,255,255,.12); color: #fff; display: flex; align-items: center; gap: 6px; }
+  .carte.dispo .etiquette i { width: 6px; height: 6px; border-radius: 50%; background: #3DDC84; }
+  .carte.dispo .detail { color: rgba(255,255,255,.55); }
+  .carte.dispo .fleche {
+    position: absolute; right: 24px; bottom: 24px;
+    width: 40px; height: 40px; border-radius: 50%;
+    background: #fff; color: var(--noir);
+    display: grid; place-items: center;
+    transition: transform .3s;
+  }
+  .carte.dispo:hover { transform: translateY(-4px) scale(1.01); box-shadow: 0 24px 48px -20px rgba(0,0,0,.35); }
+  .carte.dispo:hover::before { opacity: 1; transform: translate(-10%, -10%); }
+  .carte.dispo:hover .fleche { transform: translateX(3px); }
+
+  /* Jeux à venir */
+  .carte.bientot { background: var(--gris-clair); color: var(--noir); }
+  .carte.bientot .etiquette { background: #fff; color: var(--gris-texte); border: 1px solid var(--gris-trait); }
+  .carte.bientot .nom { color: #C7C7CC; }
+  .carte.bientot .detail { color: #AEAEB2; }
+
+  /* ---------- Pied de page ---------- */
+  footer {
+    margin-top: auto; border-top: 1px solid var(--gris-trait);
+    padding: 22px var(--marge); font-size: 13px; color: var(--gris-texte);
+    display: flex; justify-content: space-between;
+  }
+
+  /* ---------- Écrans plus petits ---------- */
+  @media (max-width: 1100px) { .jeux { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) {
+    header, footer { padding: 14px 20px; }
+    nav a:not(.connexion) { display: none; }
+    .intro { padding: 48px 20px 28px; }
+    .jeux { grid-template-columns: 1fr; padding: 28px 20px 64px; gap: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="#" class="logo"><span class="pastille">B</span>Bouffons Games</a>
+  <nav>
+    <a href="#">Jeux</a>
+    <a href="#">Classement</a>
+    <a href="#">Amis</a>
+    <a href="#" class="connexion">Connexion</a>
+  </nav>
+</header>
+
+<main class="jeux">
+  <a href="#" class="carte dispo">
+    <div class="etiquette"><i></i>Disponible</div>
+    <div>
+      <div class="nom">Roland Gamos</div>
+      <div class="detail">Culture rap · Duel de feats</div>
+    </div>
+    <span class="fleche">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+  </a>
+
+  <div class="carte bientot"><div class="etiquette">Bientôt</div><div><div class="nom">Jeu n°2</div><div class="detail">En préparation</div></div></div>
+  <div class="carte bientot"><div class="etiquette">Bientôt</div><div><div class="nom">Jeu n°3</div><div class="detail">En préparation</div></div></div>
+  <div class="carte bientot"><div class="etiquette">Bientôt</div><div><div class="nom">Jeu n°4</div><div class="detail">En préparation</div></div></div>
+  <div class="carte bientot"><div class="etiquette">Bientôt</div><div><div class="nom">Jeu n°5</div><div class="detail">En préparation</div></div></div>
+  <div class="carte bientot"><div class="etiquette">Bientôt</div><div><div class="nom">Jeu n°6</div><div class="detail">En préparation</div></div></div>
+  <div class="carte bientot"><div class="etiquette">Bientôt</div><div><div class="nom">Jeu n°7</div><div class="detail">En préparation</div></div></div>
+  <div class="carte bientot"><div class="etiquette">Bientôt</div><div><div class="nom">Jeu n°8</div><div class="detail">En préparation</div></div></div>
+</main>
+
+<footer>
+  <span>Bouffons Games</span>
+  <span>2026</span>
+</footer>
+
+</body>
+</html>
