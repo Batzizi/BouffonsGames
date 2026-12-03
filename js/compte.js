@@ -1,4 +1,4 @@
-// Comptes "par ordinateur" : un compte anonyme Supabase par navigateur, relié à un pseudo définitif.
+// Comptes "par ordinateur" : un compte anonyme Supabase par navigateur, relié à un pseudo (modifiable depuis le profil).
 (function () {
   const { supabaseUrl, supabaseCle } = window.BG_CONFIG;
   const sb = window.supabase.createClient(supabaseUrl, supabaseCle);
@@ -36,7 +36,7 @@
   async function chargerJoueur() {
     const { data: { session } } = await sb.auth.getSession();
     let data = null;
-    if (session) data = (await sb.from("joueurs").select("id, pseudo").eq("id", session.user.id).maybeSingle()).data;
+    if (session) data = (await sb.from("joueurs").select("id, pseudo, cree_le, pseudo_change_le").eq("id", session.user.id).maybeSingle()).data;
     afficherJoueur(data || null);
     // Page qui demande un compte (un jeu) : on propose tout de suite le pseudo.
     if (!data && document.body.dataset.compteRequis !== undefined) ouvrir();
@@ -58,7 +58,7 @@
     }
 
     const { data: joueur, error: e2 } = await sb.from("joueurs")
-      .insert({ id: session.user.id, pseudo }).select("id, pseudo").single();
+      .insert({ id: session.user.id, pseudo }).select("id, pseudo, cree_le, pseudo_change_le").single();
     if (e2) {
       if (e2.code === "23505") throw new Error("Ce pseudo est déjà pris.");
       throw new Error("Impossible de créer le compte. Réessaie.");
@@ -102,6 +102,137 @@
       if (!window.BG.joueur) { e.preventDefault(); ouvrir(); }
     });
   });
+
+
+  // ---------- Panneau profil : clic sur son pseudo en haut à droite ----------
+  const JEUX = [["roland-gamos", "Roland Gamos"], ["casting", "Casting"], ["undercover", "Undercover"]];
+  const racine = () => document.querySelector(".logo")?.getAttribute("href") || "./";
+  const echapper = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let panneau = null;
+
+  function construirePanneau() {
+    panneau = document.createElement("div");
+    panneau.className = "profil";
+    panneau.id = "panneau-profil";
+    panneau.setAttribute("role", "dialog");
+    panneau.setAttribute("aria-label", "Ton profil");
+    panneau.innerHTML = `
+      <div class="profil-haut">
+        <div class="profil-ident"><span class="profil-avatar"></span>
+          <div style="min-width:0"><div class="profil-nom"></div><div class="profil-depuis"></div></div></div>
+        <div class="profil-stats">${JEUX.map(([id, nom]) =>
+          `<div class="profil-stat" data-jeu-stat="${id}"><div class="jeu">${nom}</div><div class="val">–</div><div class="place">&nbsp;</div></div>`).join("")}</div>
+      </div>
+      <div class="profil-corps">
+        <div class="profil-pseudo">
+          <div class="titre">Pseudo <button type="button" class="modifier">Changer</button></div>
+          <form autocomplete="off">
+            <div class="rangee"><input maxlength="20" placeholder="Nouveau pseudo" aria-label="Nouveau pseudo"><button type="submit">OK</button></div>
+          </form>
+          <div class="aide"></div>
+        </div>
+        <div class="profil-liens"><a data-lien="amis/">Mes amis</a><a data-lien="classement/">Classement</a></div>
+      </div>`;
+    document.body.appendChild(panneau);
+    panneau.querySelectorAll("[data-lien]").forEach((a) => (a.href = racine() + a.dataset.lien));
+
+    const bloc = panneau.querySelector(".profil-pseudo");
+    const champP = bloc.querySelector("input");
+    const aide = bloc.querySelector(".aide");
+    const ok = bloc.querySelector("button[type=submit]");
+    bloc.querySelector(".modifier").addEventListener("click", () => {
+      bloc.classList.add("edition");
+      champP.value = window.BG.joueur?.pseudo || "";
+      majAide();
+      setTimeout(() => { champP.focus(); champP.select(); }, 30);
+    });
+    bloc.querySelector("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const p = champP.value.trim();
+      if (p === window.BG.joueur?.pseudo) { bloc.classList.remove("edition"); majAide(); return; }
+      if (!FORMAT_PSEUDO.test(p)) return direAide("2 à 20 caractères : lettres, chiffres, point, tiret ou _.", "erreur");
+      ok.disabled = true;
+      const { data, error } = await sb.rpc("changer_pseudo", { p });
+      ok.disabled = false;
+      if (error) {
+        const m = error.message || "";
+        if (m.includes("pris")) return direAide("Ce pseudo est déjà pris.", "erreur");
+        if (m.includes("trop_tot")) return direAide(`Tu as déjà changé de pseudo récemment. Prochain changement ${prochainChangement()}.`, "erreur");
+        if (m.includes("format")) return direAide("2 à 20 caractères : lettres, chiffres, point, tiret ou _.", "erreur");
+        return direAide("Impossible pour l'instant. Réessaie.", "erreur");
+      }
+      const casse = data.toLowerCase() === window.BG.joueur.pseudo.toLowerCase();
+      afficherJoueur({ ...window.BG.joueur, pseudo: data, pseudo_change_le: casse ? window.BG.joueur.pseudo_change_le : new Date().toISOString() });
+      remplirPanneau();
+      bloc.classList.remove("edition");
+      direAide(`C'est fait, tu t'appelles maintenant ${data}.`, "ok");
+    });
+    champP.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); bloc.classList.remove("edition"); majAide(); } });
+  }
+
+  function prochainChangement() {
+    const d = window.BG.joueur?.pseudo_change_le;
+    if (!d) return "dès maintenant";
+    const fin = new Date(new Date(d).getTime() + 864e5);
+    if (fin <= new Date()) return "dès maintenant";
+    return fin.toDateString() === new Date().toDateString()
+      ? `aujourd'hui à ${fin.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`
+      : `demain à ${fin.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
+  }
+  function direAide(texte, genre = "") {
+    const aide = panneau.querySelector(".profil-pseudo .aide");
+    aide.className = "aide" + (genre ? " " + genre : "");
+    aide.textContent = texte;
+  }
+  function majAide() {
+    const libre = prochainChangement() === "dès maintenant";
+    direAide(libre ? "Tu peux changer de pseudo une fois par 24 h. Tes victoires et tes amis te suivent."
+                   : `Prochain changement possible ${prochainChangement()}.`);
+  }
+
+  async function remplirPanneau() {
+    const j = window.BG.joueur;
+    if (!j || !panneau) return;
+    panneau.querySelector(".profil-avatar").textContent = j.pseudo[0].toUpperCase();
+    panneau.querySelector(".profil-nom").textContent = j.pseudo;
+    panneau.querySelector(".profil-depuis").textContent = j.cree_le
+      ? "Bouffon depuis " + new Date(j.cree_le).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "";
+    await Promise.all(JEUX.map(async ([id]) => {
+      const tuile = panneau.querySelector(`[data-jeu-stat="${id}"]`);
+      const { data } = await sb.rpc("mon_rang", { p_jeu: id });
+      const r = data?.[0];
+      const v = Number(r?.victoires || 0), n = Number(r?.parties || 0);
+      tuile.querySelector(".val").innerHTML = `${v} <small>${v > 1 ? "victoires" : "victoire"}</small>`;
+      const place = tuile.querySelector(".place");
+      place.className = "place" + (r && v > 0 ? ["", " or", " argent", " bronze"][Number(r.rang)] || "" : "");
+      place.textContent = r && v > 0 ? `${r.rang}${Number(r.rang) === 1 ? "er" : "e"} · ${n} partie${n > 1 ? "s" : ""}`
+                                     : n ? `${n} partie${n > 1 ? "s" : ""}` : "Pas encore joué";
+    }));
+  }
+
+  function ouvrirProfil() {
+    if (!window.BG.joueur) return;
+    if (!panneau) construirePanneau();
+    panneau.querySelector(".profil-pseudo").classList.remove("edition");
+    majAide();
+    remplirPanneau();
+    panneau.classList.add("ouvert");
+    badge.setAttribute("aria-expanded", "true");
+  }
+  function fermerProfil() {
+    if (!panneau?.classList.contains("ouvert")) return;
+    panneau.classList.remove("ouvert");
+    badge.setAttribute("aria-expanded", "false");
+  }
+  badge.setAttribute("role", "button");
+  badge.setAttribute("tabindex", "0");
+  badge.setAttribute("aria-haspopup", "dialog");
+  badge.setAttribute("aria-expanded", "false");
+  badge.title = "Ton profil";
+  badge.addEventListener("click", (e) => { e.stopPropagation(); panneau?.classList.contains("ouvert") ? fermerProfil() : ouvrirProfil(); });
+  badge.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); badge.click(); } });
+  document.addEventListener("click", (e) => { if (panneau && !panneau.contains(e.target)) fermerProfil(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") fermerProfil(); });
 
   document.querySelectorAll(".bientot-lien").forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
   window.BG.pret = chargerJoueur();
