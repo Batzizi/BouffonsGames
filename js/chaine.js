@@ -113,9 +113,11 @@
 
     poserImage($("#artiste-image"), dernier.artiste.image);
     $("#artiste-nom").textContent = dernier.artiste.nom;
-    $("#artiste-exemple").textContent = !dernier.par ? "Point de départ"
-      : dernier.exemple ? `${dernier.pseudo} · « ${dernier.exemple} »`
-      : dernier.source === "vote" ? `${dernier.pseudo} · validé au vote` : dernier.pseudo;
+    const oeuvres = dernier.oeuvres?.length ? dernier.oeuvres : dernier.exemple ? [dernier.exemple] : [];
+    $("#artiste-exemple").innerHTML = !dernier.par ? "Point de départ"
+      : echapper(dernier.pseudo) + (dernier.source === "vote" && !oeuvres.length ? " · validé au vote" : "") +
+        (oeuvres.length ? `<div class="oeuvres">${oeuvres.slice(0, 12).map((o) => `<span>${echapper(o)}</span>`).join("")}` +
+          (oeuvres.length > 12 ? `<span class="plus">+${oeuvres.length - 12}</span>` : "") + `</div>` : "");
 
     const qui = $("#qui-joue");
     qui.className = aMoi ? "a-toi" : "";
@@ -205,16 +207,22 @@
     clearTimeout(attente);
     const q = e.target.value.trim();
     if (q.length < 2) return fermerSuggestions();
-    attente = setTimeout(async () => {
+    // Deux recherches en parallèle : notre base (instantanée) puis la source externe (plus lente).
+    // On affiche la première dès qu'elle arrive, et on complète avec la seconde.
+    attente = setTimeout(() => {
       const numero = ++derniereRecherche;
-      try {
-        const r = await appel("chercher", { q });
+      const fusionner = (liste) => {
         if (numero !== derniereRecherche || $("#champ-artiste").disabled) return;
-        suggestions = r.resultats || [];
-        choix = suggestions.length ? 0 : -1;
+        const vus = new Set(suggestions.map((a) => String(a.id)));
+        const avant = suggestions.length;
+        suggestions = [...suggestions, ...liste.filter((a) => !vus.has(String(a.id)))].slice(0, 7);
+        if (avant === 0 && suggestions.length) choix = 0;
         afficherSuggestions();
-      } catch { /* on ignore, l'utilisateur retape */ }
-    }, 250);
+      };
+      suggestions = []; choix = -1;
+      appel("chercher", { q, source: "base" }).then((r) => fusionner(r.resultats || []), () => {});
+      appel("chercher", { q }).then((r) => fusionner(r.resultats || []), () => {});
+    }, 180);
   });
 
   $("#champ-artiste").addEventListener("keydown", (e) => {

@@ -58,6 +58,10 @@
 .artiste-nom { font-size: clamp(32px, 4vw, 48px); font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
 .artiste-exemple { color: var(--gris-texte); font-size: 14px; margin-top: 10px; min-height: 18px; }
 
+.oeuvres { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.oeuvres span { background: #fff; border: 1px solid var(--gris-trait); color: var(--noir); font-size: 12.5px; font-weight: 500;
+  padding: 4px 10px; border-radius: 999px; }
+.oeuvres .plus { color: var(--gris-texte); }
 .minuteur { height: 6px; background: #E5E5EA; border-radius: 999px; overflow: hidden; margin: 32px 0 12px; }
 .minuteur .barre { height: 100%; width: 100%; background: var(--noir); border-radius: 999px; transform-origin: left; }
 .minuteur .barre.urgent { background: #E5484D; }

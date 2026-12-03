@@ -23,7 +23,7 @@ const admin = createClient(
 
 type Maillon = { id: string; nom: string; image: string; detail?: string };
 type Joueur = { id: string; pseudo: string; elimine: boolean };
-type Verdict = { ok: boolean; source?: string; exemple?: string; panne?: boolean };
+type Verdict = { ok: boolean; source?: string; oeuvres?: string[]; panne?: boolean };
 type Jeu = {
   departs: string[];
   chercher: (q: string) => Promise<Maillon[]>;
@@ -54,15 +54,42 @@ const normaliser = (s: string) =>
 
 // ---------------------------------------------------------------- Cache des liens validés
 
-async function dejaConnu(jeu: string, a: Maillon, b: Maillon) {
+async function dejaConnu(jeu: string, a: Maillon, b: Maillon): Promise<string[] | null> {
   const [lo, hi] = a.id < b.id ? [a, b] : [b, a];
-  const { data } = await admin.from("chaine_liens").select("exemple").eq("jeu", jeu).eq("a", lo.id).eq("b", hi.id).maybeSingle();
-  return data;
+  const { data } = await admin.from("chaine_liens").select("exemple, oeuvres").eq("jeu", jeu).eq("a", lo.id).eq("b", hi.id).maybeSingle();
+  if (!data) return null;
+  return Array.isArray(data.oeuvres) ? data.oeuvres : data.exemple ? [data.exemple] : [];
 }
 
-async function memoriser(jeu: string, a: Maillon, b: Maillon, source: string, exemple?: string) {
+async function memoriser(jeu: string, a: Maillon, b: Maillon, source: string, oeuvres: string[] = []) {
   const [lo, hi] = a.id < b.id ? [a, b] : [b, a];
-  await admin.from("chaine_liens").upsert({ jeu, a: lo.id, b: hi.id, nom_a: lo.nom, nom_b: hi.nom, source, exemple: exemple ?? null });
+  await admin.from("chaine_liens").upsert({
+    jeu, a: lo.id, b: hi.id, nom_a: lo.nom, nom_b: hi.nom, source,
+    exemple: oeuvres[0] ?? null, oeuvres: oeuvres.length ? oeuvres : null,
+  });
+}
+
+// ---------------------------------------------------------------- Notre base d'acteurs / d'artistes
+// Tout ce qui a été trouvé une fois sur Deezer ou Wikidata est gardé ici : la fois suivante, c'est instantané.
+
+async function garderElements(jeu: string, elements: Maillon[]) {
+  if (!elements.length) return;
+  await admin.from("chaine_elements").upsert(elements.map((e) => ({
+    jeu, id: e.id, nom: e.nom, nom_norm: normaliser(e.nom), image: e.image ?? "", detail: e.detail ?? "",
+    maj_le: new Date().toISOString(),
+  })), { onConflict: "jeu,id" });
+}
+
+async function chercherDansLaBase(jeu: string, q: string): Promise<Maillon[]> {
+  const n = normaliser(q);
+  if (n.length < 2) return [];
+  const { data } = await admin.rpc("chercher_elements", { p_jeu: jeu, p_q: n, p_limite: 6 });
+  return (data ?? []).map((e: any) => ({ id: e.id, nom: e.nom, image: e.image, detail: e.detail }));
+}
+
+async function lireDansLaBase(jeu: string, id: string): Promise<Maillon | null> {
+  const { data } = await admin.from("chaine_elements").select("id, nom, image, detail").eq("jeu", jeu).eq("id", id).maybeSingle();
+  return data ?? null;
 }
 
 // ---------------------------------------------------------------- Rap (Deezer)
@@ -95,7 +122,7 @@ async function verifierFeat(a: Maillon, b: Maillon): Promise<Verdict> {
         const principal = String(t.artist?.id);
         if (principal !== a.id && principal !== b.id) continue;
         const autre = principal === a.id ? b : a;
-        if (titreCite(t.title ?? "", autre.nom)) return { ok: true, source: "deezer", exemple: t.title };
+        if (titreCite(t.title ?? "", autre.nom)) return { ok: true, source: "deezer", oeuvres: [t.title] };
         candidats.set(String(t.id), t);
       }
     } catch { pannes++; }
@@ -106,7 +133,7 @@ async function verifierFeat(a: Maillon, b: Maillon): Promise<Verdict> {
     if (d.status !== "fulfilled") { pannes++; continue; }
     const ids = new Set<string>((d.value.contributors ?? []).map((c: any) => String(c.id)));
     ids.add(String(d.value.artist?.id));
-    if (ids.has(a.id) && ids.has(b.id)) return { ok: true, source: "deezer", exemple: d.value.title };
+    if (ids.has(a.id) && ids.has(b.id)) return { ok: true, source: "deezer", oeuvres: [d.value.title] };
   }
   return { ok: false, panne: pannes >= requetes.length };
 }
@@ -139,6 +166,9 @@ const METIERS_ACTEUR = new Set([
   "Q948329",    // acteur de genre
 ]);
 
+// Nom affiché : français, sinon anglais, sinon le nom « multilingue » de Wikidata.
+const libelle = (e: any) => e?.labels?.fr?.value || e?.labels?.en?.value || e?.labels?.mul?.value || "";
+
 const valeurs = (entite: any, propriete: string) =>
   (entite?.claims?.[propriete] ?? []).map((c: any) => c.mainsnak?.datavalue?.value);
 
@@ -149,7 +179,7 @@ function versActeur(e: any): Maillon | null {
   const photo = valeurs(e, "P18")[0];
   return {
     id: e.id,
-    nom: e.labels?.fr?.value || e.labels?.en?.value || e.id,
+    nom: libelle(e) || e.id,
     image: photo ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(photo)}?width=300` : "",
     detail: e.descriptions?.fr?.value || e.descriptions?.en?.value || "",
   };
@@ -157,7 +187,7 @@ function versActeur(e: any): Maillon | null {
 
 async function entites(ids: string[], props = "labels|descriptions|claims") {
   if (!ids.length) return {};
-  const r = await lireJson(WIKIDATA + `action=wbgetentities&ids=${ids.join("|")}&props=${props}&languages=fr|en`);
+  const r = await lireJson(WIKIDATA + `action=wbgetentities&ids=${ids.join("|")}&props=${props}&languages=fr|en|mul`);
   return r.entities ?? {};
 }
 
@@ -168,15 +198,16 @@ async function chercherActeurs(q: string) {
   return ids.map((id) => versActeur(details[id])).filter((x): x is Maillon => !!x).slice(0, 6);
 }
 
+// Tous les films / séries où les deux acteurs apparaissent (hors épisodes isolés et sagas entières).
 async function verifierFilm(a: Maillon, b: Maillon): Promise<Verdict> {
   try {
-    const recherche = `haswbstatement:P161=${a.id} haswbstatement:P161=${b.id}`;
-    const r = await lireJson(WIKIDATA + `action=query&list=search&srsearch=${encodeURIComponent(recherche)}&srlimit=5`);
-    const films: string[] = (r.query?.search ?? []).map((x: any) => x.title);
-    if (!films.length) return { ok: false };
-    const noms = await entites([films[0]], "labels");
-    const film = noms[films[0]];
-    return { ok: true, source: "wikidata", exemple: film?.labels?.fr?.value || film?.labels?.en?.value };
+    const recherche = `haswbstatement:P161=${a.id} haswbstatement:P161=${b.id} -haswbstatement:P31=Q21191270 -haswbstatement:P31=Q24856 -haswbstatement:P31=Q13593818`;
+    const r = await lireJson(WIKIDATA + `action=query&list=search&srsearch=${encodeURIComponent(recherche)}&srlimit=50`);
+    const ids: string[] = (r.query?.search ?? []).map((x: any) => x.title);
+    if (!ids.length) return { ok: false };
+    const noms = await entites(ids, "labels");
+    const titres = ids.map((id) => libelle(noms[id])).filter(Boolean);
+    return { ok: true, source: "wikidata", oeuvres: [...new Set<string>(titres)] };
   } catch {
     return { ok: false, panne: true };
   }
@@ -250,13 +281,17 @@ function eliminerEtAvancer(partie: any, motif: string) {
   };
 }
 
-function validerEtAvancer(partie: any, element: Maillon, source: string, exemple?: string) {
+function validerEtAvancer(partie: any, element: Maillon, source: string, oeuvres: string[] = []) {
   const joueur: Joueur = partie.joueurs[partie.tour];
   const { detail: _ignore, ...propre } = element;
-  const chaine = [...partie.chaine, { artiste: propre, par: joueur.id, pseudo: joueur.pseudo, source, exemple: exemple ?? null }];
+  const chaine = [...partie.chaine, {
+    artiste: propre, par: joueur.id, pseudo: joueur.pseudo, source, exemple: oeuvres[0] ?? null, oeuvres,
+  }];
+  const precision = oeuvres.length > 1 ? ` (« ${oeuvres[0]} » et ${oeuvres.length - 1} autre${oeuvres.length > 2 ? "s" : ""})`
+    : oeuvres.length === 1 ? ` (« ${oeuvres[0]} »)` : source === "vote" ? " (validé au vote)" : "";
   return {
     chaine, vote: null, tour: prochainVivant(partie.joueurs, partie.tour), fin_tour: dansSecondes(TOUR_SECONDES),
-    dernier_evenement: `${joueur.pseudo} enchaîne avec ${element.nom}` + (exemple ? ` (« ${exemple} »)` : source === "vote" ? " (validé au vote)" : ""),
+    dernier_evenement: `${joueur.pseudo} enchaîne avec ${element.nom}${precision}`,
   };
 }
 
@@ -286,11 +321,16 @@ function melanger<T>(t: T[]) {
 
 async function traiter(action: string, corps: any, moi: Joueur) {
   switch (action) {
+    // source "base" : notre base seulement (instantané) ; sinon Deezer / Wikidata, et on garde ce qu'on trouve.
     case "chercher": {
-      const jeu = JEUX[String(corps.jeu)] ?? refuser("Jeu inconnu.");
+      const nomJeu = String(corps.jeu);
+      const jeu = JEUX[nomJeu] ?? refuser("Jeu inconnu.");
       const q = String(corps.q ?? "").trim();
       if (q.length < 2) return { resultats: [] };
-      return { resultats: await jeu.chercher(q) };
+      if (corps.source === "base") return { resultats: await chercherDansLaBase(nomJeu, q) };
+      const resultats = await jeu.chercher(q);
+      await garderElements(nomJeu, resultats).catch(() => {});
+      return { resultats };
     }
 
     case "creer": {
@@ -335,6 +375,7 @@ async function traiter(action: string, corps: any, moi: Joueur) {
       const nom = jeu.departs[Math.floor(Math.random() * jeu.departs.length)];
       const trouves = await jeu.chercher(nom).catch(() => []);
       if (!trouves.length) refuser("La source ne répond pas, réessaie.");
+      await garderElements(partie.jeu, trouves.slice(0, 1)).catch(() => {});
       const { detail: _ignore, ...depart } = trouves[0];
       return {
         partie: await enregistrer(partie, {
@@ -357,16 +398,19 @@ async function traiter(action: string, corps: any, moi: Joueur) {
       const id = String(corps.artisteId ?? "");
       if (partie.chaine.some((m: any) => String(m.artiste.id) === id)) refuser("Déjà cité ! Trouve quelqu'un d'autre.");
       const jeu = jeuDe(partie);
-      const element = await jeu.resoudre(id);
+      // D'abord notre base, sinon la source externe (et on garde le résultat).
+      let element = await lireDansLaBase(partie.jeu, id);
+      if (!element) { element = await jeu.resoudre(id); await garderElements(partie.jeu, [element]).catch(() => {}); }
+      admin.rpc("compter_utilisation", { p_jeu: partie.jeu, p_id: id }).then(() => {}, () => {});
       const precedent: Maillon = { ...partie.chaine.at(-1).artiste, id: String(partie.chaine.at(-1).artiste.id) };
 
       const connu = await dejaConnu(partie.jeu, precedent, element);
-      if (connu) return { partie: await enregistrer(partie, validerEtAvancer(partie, element, "base", connu.exemple ?? undefined)) };
+      if (connu) return { partie: await enregistrer(partie, validerEtAvancer(partie, element, "base", connu)) };
 
       const verdict = await jeu.verifier(precedent, element);
       if (verdict.ok) {
-        await memoriser(partie.jeu, precedent, element, verdict.source!, verdict.exemple);
-        return { partie: await enregistrer(partie, validerEtAvancer(partie, element, verdict.source!, verdict.exemple)) };
+        await memoriser(partie.jeu, precedent, element, verdict.source!, verdict.oeuvres);
+        return { partie: await enregistrer(partie, validerEtAvancer(partie, element, verdict.source!, verdict.oeuvres)) };
       }
       const { detail: _ignore, ...propre } = element;
       return {
