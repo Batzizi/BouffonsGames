@@ -156,6 +156,8 @@ const RAP: Jeu = {
     "Booba", "Ninho", "Jul", "SCH", "Niska", "Damso", "Gazo", "Kaaris", "Rohff",
     "Soprano", "Nekfeu", "Orelsan", "Lacrim", "Hamza", "Tiakola", "Werenoi",
     "Leto", "Koba LaD", "Naps", "Alonzo", "Kalash Criminel", "Dinos", "Gims",
+    "PNL", "Lomepal", "Vald", "PLK", "La Fouine", "Maes", "Heuss L'enfoiré",
+    "Laylow", "Zola", "Josman", "Soolking", "Rim'K", "Sofiane", "Freeze Corleone",
   ],
   chercher: async (q) => ((await deezer(`/search/artist?q=${encodeURIComponent(q)}&limit=6`)).data ?? []).map(versRappeur),
   resoudre: async (id) => {
@@ -252,6 +254,10 @@ const CINEMA: Jeu = {
     "Vincent Cassel", "Jean Reno", "Scarlett Johansson", "Morgan Freeman", "Robert De Niro",
     "Tom Hanks", "Meryl Streep", "Will Smith", "Matt Damon", "Léa Seydoux", "Gilles Lellouche",
     "Christian Clavier", "Ryan Gosling", "Margot Robbie", "Kad Merad", "Audrey Tautou",
+    "Jean-Paul Belmondo", "Louis de Funès", "Dany Boon", "José Garcia", "Jamel Debbouze", "Gad Elmaleh",
+    "François Cluzet", "Sophie Marceau", "Catherine Deneuve", "Johnny Depp", "Tom Holland", "Robert Downey Jr.",
+    "Keanu Reeves", "Denzel Washington", "Samuel L. Jackson", "Angelina Jolie", "Natalie Portman", "Zendaya",
+    "Timothée Chalamet", "Dwayne Johnson", "Jackie Chan", "Al Pacino", "Johnny Hallyday",
   ],
   chercher: chercherActeurs,
   resoudre: async (id) => {
@@ -309,6 +315,10 @@ const FILMS: Jeu = {
     "Inception", "Titanic", "Intouchables", "Le Dîner de cons", "Avengers: Endgame", "Pulp Fiction",
     "Le Parrain", "Astérix et Obélix : Mission Cléopâtre", "Les Visiteurs", "Interstellar", "Forrest Gump",
     "Oppenheimer", "La Haine", "Bienvenue chez les Ch'tis", "Gladiator", "Matrix", "Barbie", "Le Loup de Wall Street",
+    "Taxi", "Le Fabuleux Destin d'Amélie Poulain", "OSS 117 : Le Caire, nid d'espions", "Jurassic Park",
+    "Harry Potter à l'école des sorciers", "Le Seigneur des anneaux : La Communauté de l'anneau", "Iron Man",
+    "Pirates des Caraïbes : La Malédiction du Black Pearl", "The Dark Knight : Le Chevalier noir", "Retour vers le futur",
+    "Joker", "Fight Club", "Les Bronzés", "La Grande Vadrouille", "Avatar", "Spider-Man", "Inglourious Basterds",
   ],
   chercher: chercherFilms,
   resoudre: async (id) => {
@@ -322,6 +332,19 @@ const FILMS: Jeu = {
 };
 
 const JEUX: Record<string, Jeu> = { rap: RAP, cinema: CINEMA, films: FILMS };
+
+// Point de départ tiré au hasard parmi des noms connus (listes « departs »).
+// On le prend dans notre base (instantané, avec photo) ; sinon on le cherche sur la source externe.
+async function tirerDepart(nomJeu: string): Promise<Maillon> {
+  const jeu = JEUX[nomJeu] ?? RAP;
+  for (const nom of melanger(jeu.departs).slice(0, 3)) {
+    const [enBase] = await chercherDansLaBase(nomJeu, nom).catch(() => []);
+    if (enBase && normaliser(enBase.nom) === normaliser(nom)) return enBase;
+    const [dehors] = await jeu.chercher(nom).catch(() => []);
+    if (dehors) { await garderElements(nomJeu, [dehors]).catch(() => {}); return dehors; }
+  }
+  return refuser("La source ne répond pas, réessaie.");
+}
 const jeuDe = (partie: any) => JEUX[partie.jeu] ?? RAP;
 
 // ---------------------------------------------------------------- Parties
@@ -462,13 +485,15 @@ async function traiter(action: string, corps: any, moi: Joueur) {
       if (partie.hote !== moi.id) refuser("Seul l'hôte peut lancer.");
       if (partie.statut !== "salon") refuser("La partie est déjà lancée.");
       if (partie.joueurs.length < 2) refuser("Il faut au moins 2 joueurs.");
-      // Le premier joueur choisit librement le point de départ (voir "jouer").
+      // Point de départ tiré au hasard parmi des noms connus (sinon le premier pourrait choisir un inconnu).
       const joueurs = melanger<Joueur>(partie.joueurs).map((j: Joueur) => ({ ...j, elimine: false }));
+      const { detail: _d, popularite: _p, ...depart } = await tirerDepart(partie.jeu);
       return {
         partie: await enregistrer(partie, {
-          statut: "en_cours", joueurs, tour: 0, vote: null, gagnant: null, chaine: [],
+          statut: "en_cours", joueurs, tour: 0, vote: null, gagnant: null,
+          chaine: [{ artiste: depart, par: null, pseudo: null, source: "depart" }],
           fin_tour: dansSecondes(TOUR_SECONDES),
-          dernier_evenement: `C'est parti ! ${joueurs[0].pseudo} choisit par qui on commence.`,
+          dernier_evenement: `C'est parti ! On commence avec ${depart.nom}. À ${joueurs[0].pseudo} de jouer.`,
         }),
       };
     }
@@ -487,17 +512,6 @@ async function traiter(action: string, corps: any, moi: Joueur) {
       if (!element) { element = await jeu.resoudre(id); await garderElements(partie.jeu, [element]).catch(() => {}); }
       admin.rpc("compter_utilisation", { p_jeu: partie.jeu, p_id: id }).then(() => {}, () => {});
 
-      // Chaîne vide : c'est le choix de départ, accepté sans vérification.
-      if (!partie.chaine.length) {
-        const { detail: _d, ...depart } = element;
-        return {
-          partie: await enregistrer(partie, {
-            chaine: [{ artiste: depart, par: moi.id, pseudo: moi.pseudo, source: "depart" }],
-            tour: prochainVivant(partie.joueurs, partie.tour), fin_tour: dansSecondes(TOUR_SECONDES),
-            dernier_evenement: `${moi.pseudo} lance la chaîne avec ${depart.nom}.`,
-          }),
-        };
-      }
       const precedent: Maillon = { ...partie.chaine.at(-1).artiste, id: String(partie.chaine.at(-1).artiste.id) };
 
       const connu = await dejaConnu(partie.jeu, precedent, element);
@@ -538,22 +552,6 @@ async function traiter(action: string, corps: any, moi: Joueur) {
       const partie = await charger(corps.id);
       if (partie.statut !== "en_cours" || Date.now() < new Date(partie.fin_tour).getTime() + GRACE_MS) return { partie };
       if (partie.vote) return { partie: await resoudreVote(partie) };
-      if (!partie.chaine.length) {
-        // Personne n'a choisi le départ à temps : on en tire un au hasard, sans éliminer.
-        const jeu = jeuDe(partie);
-        const nom = jeu.departs[Math.floor(Math.random() * jeu.departs.length)];
-        const trouves = await jeu.chercher(nom).catch(() => []);
-        if (!trouves.length) refuser("La source ne répond pas, réessaie.");
-        await garderElements(partie.jeu, trouves.slice(0, 1)).catch(() => {});
-        const { detail: _d, ...depart } = trouves[0];
-        return {
-          partie: await enregistrer(partie, {
-            chaine: [{ artiste: depart, par: null, pseudo: null, source: "depart" }],
-            tour: prochainVivant(partie.joueurs, partie.tour), fin_tour: dansSecondes(TOUR_SECONDES),
-            dernier_evenement: `Pas de choix à temps : on commence avec ${depart.nom} (tiré au hasard).`,
-          }),
-        };
-      }
       return { partie: await enregistrer(partie, eliminerEtAvancer(partie, "temps écoulé")) };
     }
 
