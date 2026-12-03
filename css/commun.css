@@ -15,6 +15,8 @@ header { view-transition-name: entete; }
   --accent: #2E6BFF;     /* petite touche de couleur, utilisée avec parcimonie */
   --rayon: 24px;
   --marge: max(40px, calc((100vw - 1280px) / 2));
+  --fond-chaud: #F7F6F2; /* blanc cassé de l'accueil */
+  --police-titre: "Bricolage Grotesque Variable", "Inter Variable", -apple-system, "Helvetica Neue", Arial, sans-serif;
   --police: "Inter Variable", "Inter", -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -42,7 +44,7 @@ header {
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid rgba(0,0,0,.06);
 }
-.logo { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 17px; letter-spacing: -0.02em; }
+.logo { display: flex; align-items: center; gap: 10px; font-family: var(--police-titre); font-weight: 700; font-size: 18px; letter-spacing: -0.03em; }
 .logo .pastille {
   width: 28px; height: 28px; border-radius: 8px;
   background: var(--noir); color: #fff;
@@ -80,7 +82,7 @@ body.connecte #bouton-connexion { display: none; }
   padding: 36px 32px 32px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.35);
   transform: translateY(12px) scale(.98); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
 .fenetre.ouverte .boite { transform: none; }
-.boite h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; }
+.boite h2 { font-family: var(--police-titre); font-size: 26px; font-weight: 700; letter-spacing: -0.03em; }
 .boite p { font-size: 14px; color: var(--gris-texte); margin: 8px 0 24px; line-height: 1.5; }
 .boite input { width: 100%; font: inherit; font-size: 16px; padding: 14px 16px; border-radius: 14px;
   border: 1px solid var(--gris-trait); background: var(--gris-clair); outline: none; transition: border-color .2s, background .2s; }

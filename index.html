@@ -6,89 +6,11 @@
 <title>Bouffons Games</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5/index.css">
 <link rel="stylesheet" href="css/commun.css">
-<style>
-  /* ---------- Titre ---------- */
-  .intro { padding: 72px var(--marge) 40px; }
-  h1 { font-size: clamp(36px, 4.4vw, 56px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; }
-  h1 span { color: var(--gris-texte); }
-
-  /* ---------- Grille des jeux ---------- */
-  .jeux {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
-    padding: 56px var(--marge) 96px;
-  }
-
-  .carte {
-    position: relative; overflow: hidden;
-    aspect-ratio: 4 / 3;
-    border-radius: var(--rayon);
-    padding: 24px;
-    display: flex; flex-direction: column; justify-content: space-between;
-    transition: transform .4s cubic-bezier(.2,.8,.2,1), box-shadow .4s;
-  }
-
-  .etiquette {
-    align-self: flex-start;
-    font-size: 12px; font-weight: 500;
-    padding: 5px 11px; border-radius: 999px;
-  }
-  .carte .nom { font-size: 26px; font-weight: 650; letter-spacing: -0.03em; line-height: 1.1; }
-  .carte .detail { font-size: 14px; margin-top: 6px; }
-
-  /* Jeu disponible */
-  .carte.dispo {
-    background: var(--noir); color: #fff; cursor: pointer;
-  }
-  .carte.dispo::before {           /* halo discret, effet "écran" */
-    content: ""; position: absolute; inset: auto -30% -60% auto;
-    width: 80%; aspect-ratio: 1; border-radius: 50%;
-    background: radial-gradient(circle, rgba(46,107,255,.55), transparent 65%);
-    filter: blur(20px); opacity: .7; transition: opacity .4s, transform .6s;
-  }
-  .carte.dispo > * { position: relative; }
-
-  /* Illustration de chaque jeu (img/jeux/<jeu>.svg), assombrie en bas pour le texte */
-  .carte.dispo { isolation: isolate; }
-  .carte.dispo::after {
-    content: ""; position: absolute; inset: 0; z-index: -1;
-    background:
-      linear-gradient(to top, rgba(10,10,10,.95) 0%, rgba(10,10,10,.6) 32%, rgba(10,10,10,0) 62%),
-      var(--illu, none) center / cover no-repeat;
-    transition: transform .6s cubic-bezier(.2,.8,.2,1);
-  }
-  .carte.dispo:hover::after { transform: scale(1.05); }
-  .carte[data-jeu="roland-gamos"] { --illu: url(img/jeux/roland-gamos.svg); --halo: rgba(255,106,43,.45); }
-  .carte[data-jeu="casting"]      { --illu: url(img/jeux/casting.svg);      --halo: rgba(255,196,90,.4); }
-  .carte[data-jeu="undercover"]   { --illu: url(img/jeux/undercover.svg);   --halo: rgba(255,59,92,.4); }
-  .carte.dispo::before { background: radial-gradient(circle, var(--halo, rgba(46,107,255,.55)), transparent 65%); opacity: .45; }
-  .carte.dispo .etiquette { background: rgba(255,255,255,.12); color: #fff; display: flex; align-items: center; gap: 6px; }
-  .carte.dispo .etiquette i { width: 6px; height: 6px; border-radius: 50%; background: #3DDC84; }
-  .carte.dispo .detail { color: rgba(255,255,255,.55); }
-  .carte.dispo .fleche {
-    position: absolute; right: 24px; bottom: 24px;
-    width: 40px; height: 40px; border-radius: 50%;
-    background: #fff; color: var(--noir);
-    display: grid; place-items: center;
-    transition: transform .3s;
-  }
-  .carte.dispo:hover { transform: translateY(-4px) scale(1.01); box-shadow: 0 24px 48px -20px rgba(0,0,0,.35); }
-  .carte.dispo:hover::before { opacity: 1; transform: translate(-10%, -10%); }
-  .carte.dispo:hover .fleche { transform: translateX(3px); }
-
-  /* Jeux à venir */
-  .carte.bientot { background: var(--gris-clair); color: var(--noir); }
-  .carte.bientot .etiquette { background: #fff; color: var(--gris-texte); border: 1px solid var(--gris-trait); }
-  .carte.bientot .nom { color: #C7C7CC; }
-  .carte.bientot .detail { color: #AEAEB2; }
-
-  @media (max-width: 1100px) { .jeux { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 640px) {
-    .jeux { grid-template-columns: 1fr; padding: 28px 20px 64px; gap: 14px; }
-  }
-</style>
+<link rel="stylesheet" href="css/accueil.css">
 </head>
-<body>
+<body class="accueil">
 
 <header>
   <a href="./" class="logo"><span class="pastille">B</span>Bouffons Games</a>
@@ -108,43 +30,71 @@
     document.querySelector("#badge-joueur .pseudo").textContent = j.pseudo; } } catch (e) {}
 </script>
 
-<main class="jeux">
-  <a href="jeux/roland-gamos/" class="carte dispo" data-jeu="roland-gamos">
-    <div class="etiquette"><i></i>Disponible</div>
-    <div>
-      <div class="nom">Roland Gamos</div>
-      <div class="detail">Culture rap · Duel de feats</div>
+<main>
+  <!-- ---------- Haut de page : accroche + jeu à la une ---------- -->
+  <section class="une">
+    <div class="une-texte">
+      <span class="surtitre"><i></i>3 jeux dispo · entre potes</span>
+      <h1>Ce soir, on joue<br>à <em>quoi</em>&nbsp;?</h1>
+      <p>Des mini-jeux rapides à lancer entre amis : tu crées une partie, tu envoies le lien, c'est parti. Culture rap, cinéma, bluff… et d'autres arrivent.</p>
+      <div class="une-boutons">
+        <a href="#jeux" class="bouton noir">Choisir un jeu</a>
+        <a href="./amis/" class="bouton blanc">Inviter des amis</a>
+      </div>
     </div>
-    <span class="fleche">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </span>
-  </a>
+    <a class="carte-une" id="carte-une" href="jeux/undercover/" data-jeu="undercover">
+      <span class="etiquette-une">À la une aujourd'hui</span>
+      <div class="carte-une-bas">
+        <div>
+          <div class="nom"></div>
+          <p class="resume"></p>
+          <div class="infos"></div>
+        </div>
+        <span class="jouer">Jouer
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </div>
+    </a>
+  </section>
 
-  <a href="jeux/casting/" class="carte dispo" data-jeu="casting">
-    <div class="etiquette"><i></i>Disponible</div>
-    <div>
-      <div class="nom">Casting</div>
-      <div class="detail">Cinéma · Duel d'acteurs</div>
+  <!-- ---------- Tous les jeux ---------- -->
+  <section class="bloc" id="jeux">
+    <div class="bloc-titre">
+      <h2>Tous les jeux</h2>
+      <span>3 disponibles · 1 en préparation</span>
     </div>
-    <span class="fleche">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </span>
-  </a>
-  <a href="jeux/undercover/" class="carte dispo" data-jeu="undercover">
-    <div class="etiquette"><i></i>Disponible</div>
-    <div>
-      <div class="nom">Undercover</div>
-      <div class="detail">Bluff · Trouve l'imposteur</div>
+    <div class="jeux">
+      <a href="jeux/roland-gamos/" class="carte dispo" data-jeu="roland-gamos">
+        <div class="infos"></div>
+        <div><div class="nom"></div><div class="detail"></div></div>
+        <span class="fleche"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </a>
+      <a href="jeux/casting/" class="carte dispo" data-jeu="casting">
+        <div class="infos"></div>
+        <div><div class="nom"></div><div class="detail"></div></div>
+        <span class="fleche"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </a>
+      <a href="jeux/undercover/" class="carte dispo" data-jeu="undercover">
+        <div class="infos"></div>
+        <div><div class="nom"></div><div class="detail"></div></div>
+        <span class="fleche"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </a>
+      <div class="carte teaser">
+        <span class="etiquette">Bientôt</span>
+        <span class="mystere" aria-hidden="true">?</span>
+        <div><div class="nom">Jeu n°4</div><div class="detail">En préparation… une idée ? Dis-le à la bande.</div></div>
+      </div>
     </div>
-    <span class="fleche">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </span>
-  </a>
-  <div class="carte bientot"><div class="etiquette">Bientôt</div><div><div class="nom">Jeu n°4</div><div class="detail">En préparation</div></div></div>
-  <div class="carte bientot"><div class="etiquette">Bientôt</div><div><div class="nom">Jeu n°5</div><div class="detail">En préparation</div></div></div>
-  <div class="carte bientot"><div class="etiquette">Bientôt</div><div><div class="nom">Jeu n°6</div><div class="detail">En préparation</div></div></div>
-  <div class="carte bientot"><div class="etiquette">Bientôt</div><div><div class="nom">Jeu n°7</div><div class="detail">En préparation</div></div></div>
-  <div class="carte bientot"><div class="etiquette">Bientôt</div><div><div class="nom">Jeu n°8</div><div class="detail">En préparation</div></div></div>
+  </section>
+
+  <!-- ---------- Ta bande : amis + parties en cours (rempli par js/accueil.js) ---------- -->
+  <section class="bloc" id="bande-bloc">
+    <div class="bloc-titre">
+      <h2>Ta bande</h2>
+      <span id="bande-resume"></span>
+    </div>
+    <div id="bande" class="bande"></div>
+  </section>
 </main>
 
 <footer>
@@ -163,9 +113,46 @@
   </form>
 </div>
 
+<script>
+  // Fiches des jeux : un seul endroit pour les textes des cartes et du jeu à la une.
+  window.BG_JEUX = {
+    "roland-gamos": { nom: "Roland Gamos", detail: "Culture rap · Duel de feats",
+      resume: "Enchaîne les rappeurs qui ont fait un feat ensemble. 30 secondes pour trouver, sinon t'es dehors.",
+      joueurs: "2 à 8", rythme: "30 s / tour" },
+    casting: { nom: "Casting", detail: "Cinéma · Duel d'acteurs",
+      resume: "Relie des acteurs qui ont joué ensemble, ou des films par un acteur commun. Celui qui sèche est éliminé.",
+      joueurs: "2 à 8", rythme: "30 s / tour" },
+    undercover: { nom: "Undercover", detail: "Bluff · Trouve l'imposteur",
+      resume: "Tout le monde a le même mot… sauf un. Donne des indices, bluffe, et démasque l'imposteur.",
+      joueurs: "3 à 12", rythme: "40 s / indice" },
+  };
+  (function () {
+    const icone = {
+      joueurs: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="2.6" stroke="currentColor" stroke-width="1.6"/><path d="M1.5 13.5c.5-2.6 2.3-4 4.5-4s4 1.4 4.5 4M11 2.8a2.4 2.4 0 0 1 0 4.6M12.5 9.7c1.2.6 1.9 1.9 2.1 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+      rythme: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="M8 6v3l2 1.5M6.5 1.8h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    };
+    const infos = (j) => `<span class="info">${icone.joueurs}${j.joueurs}</span><span class="info">${icone.rythme}${j.rythme}</span>`;
+    document.querySelectorAll(".carte.dispo").forEach((c) => {
+      const j = BG_JEUX[c.dataset.jeu];
+      c.querySelector(".nom").textContent = j.nom;
+      c.querySelector(".detail").textContent = j.detail;
+      c.querySelector(".infos").innerHTML = infos(j);
+    });
+    // Jeu à la une : change chaque jour.
+    const ids = Object.keys(BG_JEUX);
+    const id = ids[Math.floor(Date.now() / 864e5) % ids.length];
+    const une = document.getElementById("carte-une");
+    une.dataset.jeu = id;
+    une.href = `jeux/${id}/`;
+    une.querySelector(".nom").textContent = BG_JEUX[id].nom;
+    une.querySelector(".resume").textContent = BG_JEUX[id].resume;
+    une.querySelector(".infos").innerHTML = infos(BG_JEUX[id]);
+  })();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
 <script src="js/compte.js"></script>
 <script src="js/amis.js"></script>
+<script src="js/accueil.js"></script>
 </body>
 </html>
