@@ -35,6 +35,51 @@ const RAP_US = [
   "Metro Boomin", "DMX", "Lil Uzi Vert", "Playboi Carti", "Childish Gambino", "Jack Harlow", "Central Cee",
 ];
 const RANG_MAX_US = 3;
+// Hits : les sons les plus écoutés de tous les temps, en France (100) et aux USA (50), peu importe la nationalité.
+// Liste fixe : chaque morceau est retrouvé sur Deezer au moment de la partie.
+const HITS_FR: [string, string][] = [
+  ["13 Organisé", "Bande organisée"], ["Naps", "La kiffance"], ["Damso", "Macarena"], ["Vegedream", "Ramenez la coupe à la maison"],
+  ["Aya Nakamura", "Djadja"], ["Aya Nakamura", "Pookie"], ["Aya Nakamura", "Copines"], ["Aya Nakamura", "Comment ça"],
+  ["Indila", "Dernière danse"], ["Indila", "Tourner dans le vide"], ["Stromae", "Alors on danse"], ["Stromae", "Papaoutai"],
+  ["Stromae", "Formidable"], ["Stromae", "Tous les mêmes"], ["Stromae", "Santé"], ["Stromae", "L'enfer"],
+  ["Maître Gims", "Bella"], ["Maître Gims", "Sapés comme jamais"], ["Maître Gims", "J'me tire"], ["GIMS", "Est-ce que tu m'aimes ?"],
+  ["Naestro", "Bella ciao"], ["Dadju", "Reine"], ["Dadju", "Jaloux"], ["Tayc", "N'y pense plus"], ["Tayc", "Le temps"],
+  ["Angèle", "Balance ton quoi"], ["Angèle", "Tout oublier"], ["Angèle", "Bruxelles je t'aime"], ["Soprano", "Cosmo"],
+  ["Soprano", "En feu"], ["Kendji Girac", "Andalouse"], ["Kendji Girac", "Color Gitano"], ["Vianney", "Je m'en vais"],
+  ["Louane", "Jour 1"], ["Louane", "Avenir"], ["Christophe Maé", "Il est où le bonheur"], ["Zaz", "Je veux"],
+  ["Black M", "Sur ma route"], ["Sexion d'Assaut", "Avant qu'elle parte"], ["Sexion d'Assaut", "Désolé"], ["PNL", "Au DD"],
+  ["PNL", "Deux frères"], ["Ninho", "Lettre à une femme"], ["Ninho", "Jefe"], ["Niska", "Réseaux"], ["Niska", "Méchant"],
+  ["Booba", "DKR"], ["SCH", "Mannschaft"], ["Nekfeu", "On verra"], ["Orelsan", "La terre est ronde"], ["Orelsan", "Basique"],
+  ["Bigflo & Oli", "Dommage"], ["Lomepal", "Trop beau"], ["Heuss L'enfoiré", "Moulaga"], ["Jul", "Tchikita"],
+  ["Jul", "On m'appelle l'ovni"], ["Gazo", "Die"], ["Tiakola", "Meuda"], ["Gazo", "Notre Dame"], ["SDM", "Bolide allemand"],
+  ["Werenoi", "Solitaire"], ["Werenoi", "Chelsea"], ["Naps", "Best life"], ["Amir", "J'ai cherché"], ["Slimane", "Viens on s'aime"],
+  ["Vitaa", "Ça va ça vient"], ["Clara Luciani", "La grenade"], ["Juliette Armanet", "Le dernier jour du disco"],
+  ["Pierre Garnier", "Ceux qu'on était"], ["Santa", "Popcorn salé"], ["Zaho de Sagazan", "La symphonie des éclairs"],
+  ["Patrick Watson", "Je te laisserai des mots"], ["Daft Punk", "Get Lucky"], ["David Guetta", "Titanium"], ["DJ Snake", "Taki Taki"],
+  ["Ofenbach", "Be Mine"], ["Marwa Loud", "Bad boy"], ["Lartiste", "Chocolat"], ["KeBlack", "Bazardée"], ["Naza", "Joli bébé"],
+  ["MHD", "Afro Trap Part. 3"], ["Damso", "Feu de bois"], ["Hatik", "Angela"], ["Kaaris", "Zoo"], ["Soolking", "Dalida"],
+  ["Soolking", "Liberté"], ["L'Algérino", "Les menottes"], ["Céline Dion", "Pour que tu m'aimes encore"],
+  ["Johnny Hallyday", "Allumer le feu"], ["Joe Dassin", "Les Champs-Élysées"], ["Michel Sardou", "Les lacs du Connemara"],
+  ["Indochine", "J'ai demandé à la lune"], ["Mylène Farmer", "Désenchantée"], ["Téléphone", "Un autre monde"], ["Jain", "Makeba"],
+  ["Claudio Capéo", "Un homme debout"], ["M. Pokora", "Si on disait"], ["Magic System", "Magic in the Air"], ["Yamê", "Bécane"],
+  ["Theodora", "Kongolese sous BBL"],
+];
+const HITS_US: [string, string][] = [
+  ["The Weeknd", "Blinding Lights"], ["Ed Sheeran", "Shape of You"], ["Post Malone", "Sunflower"], ["Drake", "One Dance"],
+  ["Lewis Capaldi", "Someone You Loved"], ["Tones and I", "Dance Monkey"], ["The Neighbourhood", "Sweater Weather"],
+  ["The Weeknd", "Starboy"], ["Harry Styles", "As It Was"], ["Glass Animals", "Heat Waves"], ["Billie Eilish", "bad guy"],
+  ["Lady Gaga", "Die With A Smile"], ["Post Malone", "rockstar"], ["Post Malone", "Circles"], ["Imagine Dragons", "Believer"],
+  ["Coldplay", "Yellow"], ["Eminem", "Without Me"], ["Eminem", "Lose Yourself"], ["Eminem", "Mockingbird"], ["Travis Scott", "SICKO MODE"],
+  ["Bruno Mars", "Locked Out of Heaven"], ["Bruno Mars", "Just the Way You Are"], ["Mark Ronson", "Uptown Funk"],
+  ["Dua Lipa", "Levitating"], ["Dua Lipa", "Don't Start Now"], ["Olivia Rodrigo", "drivers license"], ["Miley Cyrus", "Flowers"],
+  ["Taylor Swift", "Shake It Off"], ["Taylor Swift", "Anti-Hero"], ["Taylor Swift", "Cruel Summer"], ["Justin Bieber", "Love Yourself"],
+  ["The Kid LAROI", "STAY"], ["Juice WRLD", "Lucid Dreams"], ["XXXTENTACION", "SAD!"], ["Lil Nas X", "Old Town Road"],
+  ["Kendrick Lamar", "HUMBLE."], ["Kendrick Lamar", "Not Like Us"], ["SZA", "Kill Bill"], ["Sabrina Carpenter", "Espresso"],
+  ["Benson Boone", "Beautiful Things"], ["Hozier", "Take Me To Church"], ["Arctic Monkeys", "Do I Wanna Know?"],
+  ["Doja Cat", "Say So"], ["Rihanna", "Diamonds"], ["Ariana Grande", "7 rings"], ["Shawn Mendes", "Señorita"],
+  ["The Chainsmokers", "Closer"], ["Billie Eilish", "BIRDS OF A FEATHER"], ["Queen", "Bohemian Rhapsody"], ["Michael Jackson", "Billie Jean"],
+];
+const VERSIONS_EXCLUES = /\b(live|remix|karaok|acoustic|acoustique|instrumental|cover|sped up|slowed|version)\b/i;
 // Titres impossibles à deviner, jamais proposés.
 const TITRES_EXCLUS = /^\s*(intro|outro|interlude|skit|prelude|prélude|prologue|epilogue|épilogue|bonus|instrumental)\b/i;
 const PARTIES_SANS_REPETITION = 2;   // un morceau sorti ne peut pas ressortir dans les 2 parties suivantes
@@ -177,16 +222,30 @@ async function morceauxRapUs(combien: number) {
   return detailler(await morceauxDesArtistes(await idsTires(RAP_US, combien), combien, RANG_MAX_US));
 }
 
-async function morceauxDuTop(combien: number) {
-  const top = await deezer("/chart/0/tracks?limit=100");
-  const vus = new Set<string>();
+// Retrouve un morceau de la liste sur Deezer : la version originale, avec un extrait, du bon artiste.
+async function chercherHit([artiste, titre]: [string, string]) {
+  const a = normaliser(artiste), ti = normaliser(titre);
+  const bon = (t: any) => t?.preview && !VERSIONS_EXCLUES.test(String(t.title || ""))
+    && normaliser(String(t.title_short || t.title || "")).includes(ti)
+    && [t.artist?.name, ...(t.contributors ?? []).map((c: any) => c.name)].some((n) => n && (normaliser(String(n)).includes(a) || a.includes(normaliser(String(n)))));
+  const precise = await deezer(`/search?q=${encodeURIComponent(`artist:"${artiste}" track:"${titre}"`)}&limit=10`).catch(() => null);
+  let t = (precise?.data ?? []).find(bon);
+  if (!t) t = ((await deezer(`/search?q=${encodeURIComponent(`${artiste} ${titre}`)}&limit=10`).catch(() => null))?.data ?? []).find(bon);
+  return t ?? null;
+}
+
+// Hits : on pioche dans les 150 sons (100 France, 50 USA), sans reprendre ceux des 2 dernières parties.
+async function morceauxHits(combien: number) {
+  const ordre = melanger([...HITS_FR, ...HITS_US]);
   const pistes: any[] = [];
-  for (const t of melanger<any>(top.data ?? [])) {
-    const artiste = String(t.artist?.id);
-    if (!t.preview || vus.has(artiste) || TITRES_EXCLUS.test(String(t.title_short || t.title || ""))) continue;
-    if (dejaJoues.has(String(t.id)) && Math.random() < 0.8) continue;
-    vus.add(artiste); pistes.push(t);
-    if (pistes.length >= combien) break;
+  const vus = new Set<string>();
+  for (let i = 0; i < ordre.length && pistes.length < combien; i += 8) {
+    const trouves = await Promise.all(ordre.slice(i, i + 8).map((h) => chercherHit(h).catch(() => null)));
+    for (const t of trouves) {
+      if (!t || vus.has(String(t.id)) || dejaJoues.has(String(t.id))) continue;
+      vus.add(String(t.id)); pistes.push(t);
+      if (pistes.length >= combien) break;
+    }
   }
   return pistes;
 }
@@ -197,13 +256,13 @@ async function choisirPistes(theme: string, manches: number, hote: string): Prom
   let complets: any[] = [];
   if (theme === "rap-fr") complets = await morceauxRapFr(voulu);
   else if (theme === "rap-us") complets = await morceauxRapUs(voulu);
-  else if (theme === "hits") complets = await detailler((await morceauxDuTop(voulu)));
+  else if (theme === "hits") complets = await detailler(await morceauxHits(voulu));
   else {
     const tiers = Math.ceil(voulu / 3);
     const [fr, us, hits] = await Promise.all([
       morceauxRapFr(tiers + 1),
       morceauxRapUs(tiers),
-      morceauxDuTop(tiers).then(detailler).catch(() => []),
+      morceauxHits(tiers).then(detailler).catch(() => []),
     ]);
     complets = melanger([...fr, ...us, ...hits]);
   }
@@ -220,7 +279,7 @@ async function choisirPistes(theme: string, manches: number, hote: string): Prom
 
 // ---------------------------------------------------------------- Vérification des réponses
 
-const normaliser = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+const normaliser = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
   .replace(/\$/g, "s").replace(/&/g, " et ").replace(/[^a-z0-9]+/g, " ").trim();
 
 // « DKR (Remix) - Edit » → « DKR » ; « Tchiki Tchiki (feat. X) » → « Tchiki Tchiki »
