@@ -12,7 +12,6 @@ const MARGE_MS = 1200;           // tolérance réseau pour une réponse envoyé
 const GRACE_MS = 200;
 const MAX_JOUEURS = 12;
 const NB_QUESTIONS = 10;
-const CHANCE_TROLL = 0.75;       // une question troll dans environ 3 parties sur 4, jamais plus d'une
 const ECHELLE_REF = Math.log(10); // un thème dont les chiffres vont de 1 à 10 (ou plus) garde les écarts de base
 const DEEZER = "https://api.deezer.com";
 
@@ -131,15 +130,6 @@ function genererQuestions(rap: Famille | null): Question[] {
     if (!trouvee) break;
     questions.push(trouvee);
     vus.add(trouvee.a.nom); vus.add(trouvee.b.nom);
-  }
-  // Une question troll au plus, au milieu de la partie, à la place d'une question normale.
-  const trolls = D.TROLLS.filter((t) => !vus.has(t.a.nom) && !vus.has(t.b.nom));
-  if (questions.length >= NB_QUESTIONS && trolls.length && Math.random() < CHANCE_TROLL) {
-    const t = auHasard(trolls);
-    const [x, y] = melanger([t.a, t.b]);
-    const aGagne = t.unite === "nombre" ? x.valeur > y.valeur : x.valeur < y.valeur;
-    const place = 2 + Math.floor(Math.random() * 6);   // entre la 3e et la 8e question
-    questions[place] = { theme: "troll", texte: t.question, unite: t.unite, a: carte(x), b: carte(y), bonne: aGagne ? "a" : "b" };
   }
   return questions;
 }

@@ -479,13 +479,3 @@ export const DRAPEAUX: Record<string, string> = {
   "Uruguay": "uy", "Angleterre": "gb-eng",
 };
 
-// ---------------------------------------------------------------- Questions troll (une au maximum par partie)
-// Des duels volontairement absurdes mais vrais : une star contre une appli, un jeu… Dates vérifiées.
-export type Troll = { question: string; unite: Famille["unite"]; a: Element; b: Element };
-const lancement = (nom: string, date: string, emoji: string, detail: string): Element => ({ ...ne(nom, date, emoji), detail });
-export const TROLLS: Troll[] = [
-  { question: "Qui est arrivé en premier sur Terre ?", unite: "date", a: ne("Victor Wembanyama", "2004-01-04", "🏀"), b: lancement("Facebook", "2004-02-04", "📘", "mise en ligne") },
-  { question: "Qui est arrivé en premier sur Terre ?", unite: "date", a: ne("Squeezie", "1996-01-27", "🎮"), b: lancement("Pokémon", "1996-02-27", "⚡", "sortie des premiers jeux au Japon") },
-  { question: "Qui est arrivé en premier sur Terre ?", unite: "date", a: ne("Kylian Mbappé", "1998-12-20", "⚽"), b: lancement("Google", "1998-09-04", "🔎", "création de l'entreprise") },
-  { question: "Qui est arrivé en premier sur Terre ?", unite: "date", a: ne("Cristiano Ronaldo", "1985-02-05", "⚽"), b: lancement("Tetris", "1984-06-06", "🧱", "première version") },
-];
