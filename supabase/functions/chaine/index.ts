@@ -58,7 +58,9 @@ const normaliser = (s: string) =>
 
 async function dejaConnu(jeu: string, a: Maillon, b: Maillon): Promise<string[] | null> {
   const [lo, hi] = a.id < b.id ? [a, b] : [b, a];
-  const { data } = await admin.from("chaine_liens").select("exemple, oeuvres").eq("jeu", jeu).eq("a", lo.id).eq("b", hi.id).maybeSingle();
+  // Seuls les liens vérifiés par une source (Deezer / Wikidata) comptent : un lien accepté au vote n'est jamais réutilisé.
+  const { data } = await admin.from("chaine_liens").select("exemple, oeuvres").eq("jeu", jeu).eq("a", lo.id).eq("b", hi.id)
+    .neq("source", "vote").maybeSingle();
   if (!data) return null;
   return Array.isArray(data.oeuvres) ? data.oeuvres : data.exemple ? [data.exemple] : [];
 }
@@ -413,7 +415,8 @@ async function resoudreVote(partie: any) {
   const oui = votes.filter((v) => v).length;
   const non = votes.length - oui;
   if (oui > non) {
-    await memoriser(partie.jeu, partie.chaine.at(-1).artiste, partie.vote.artiste, "vote");
+    // Accepté pour ce coup seulement : on ne l'enregistre pas comme un vrai feat (sinon des blagues validées entre potes
+    // deviendraient des « feats » acceptés automatiquement dans toutes les parties suivantes).
     return enregistrer(partie, validerEtAvancer(partie, partie.vote.artiste, "vote"));
   }
   return enregistrer(partie, eliminerEtAvancer(partie, `refusé au vote : ${partie.vote.artiste.nom}`));
