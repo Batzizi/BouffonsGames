@@ -196,3 +196,32 @@ footer {
 .ami-bouton.leger { background: var(--gris-clair); color: var(--noir); }
 .ami-bouton.fait { background: var(--gris-clair); color: #2F9E5B; cursor: default; }
 .ami-bouton:disabled:not(.fait) { opacity: .5; cursor: default; }
+
+/* ================= Ambiance : fond chaud + lueurs colorées, une palette par page ================= */
+/* <body data-ambiance="…"> : la même DA partout, avec les couleurs de chaque page. */
+body[data-ambiance] { background: var(--fond-chaud); }
+body[data-ambiance]::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(46vw 40vw at 6% 10%, rgb(var(--lueur-1) / .36), transparent 68%),
+    radial-gradient(40vw 36vw at 52% -6%, rgb(var(--lueur-2) / .26), transparent 70%),
+    radial-gradient(44vw 40vw at 100% 48%, rgb(var(--lueur-3) / .24), transparent 70%),
+    radial-gradient(42vw 34vw at 30% 104%, rgb(var(--lueur-4) / .20), transparent 70%);
+}
+body[data-ambiance] header { background: rgba(243,240,234,.72); border-bottom-color: rgba(0,0,0,.07); }
+body[data-ambiance] footer { border-top-color: rgba(0,0,0,.07); }
+
+[data-ambiance="accueil"]      { --lueur-1: 255 106 43;  --lueur-2: 142 78 198; --lueur-3: 46 107 255;  --lueur-4: 229 72 77; }
+[data-ambiance="amis"]         { --lueur-1: 61 220 132;  --lueur-2: 46 107 255; --lueur-3: 142 78 198;  --lueur-4: 18 165 148; }
+[data-ambiance="classement"]   { --lueur-1: 245 197 66;  --lueur-2: 255 106 43; --lueur-3: 224 162 27;  --lueur-4: 142 78 198; }
+[data-ambiance="roland-gamos"] { --lueur-1: 255 106 43;  --lueur-2: 255 181 71; --lueur-3: 229 72 77;   --lueur-4: 255 140 60; }
+[data-ambiance="casting"]      { --lueur-1: 194 48 74;   --lueur-2: 255 196 90; --lueur-3: 125 20 38;   --lueur-4: 255 150 80; }
+[data-ambiance="undercover"]   { --lueur-1: 142 78 198;  --lueur-2: 255 59 92;  --lueur-3: 74 31 116;   --lueur-4: 46 107 255; }
+[data-ambiance="blind-test"]   { --lueur-1: 18 165 148;  --lueur-2: 46 107 255; --lueur-3: 61 220 180;  --lueur-4: 142 78 198; }
+
+/* Panneaux « verre » posés sur le fond coloré (au lieu des blocs gris) */
+.verre {
+  background: rgba(255,255,255,.62); border: 1px solid rgba(255,255,255,.85);
+  backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: 0 20px 40px -30px rgba(0,0,0,.25);
+}

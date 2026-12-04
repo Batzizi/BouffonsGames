@@ -7,18 +7,10 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5/index.css">
-<link rel="stylesheet" href="../css/commun.css">
+<link rel="stylesheet" href="../css/commun.css?v=202612040125">
 <style>
   /* Même ambiance que l'accueil : fond chaud et lueurs colorées */
-  body.page-classement { background: var(--fond-chaud); position: relative; }
-  body.page-classement::before {
-    content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 640px; pointer-events: none;
-    background:
-      radial-gradient(520px 340px at 10% 14%, rgba(245,197,66,.18), transparent 70%),
-      radial-gradient(520px 380px at 58% 4%, rgba(142,78,198,.10), transparent 70%),
-      radial-gradient(480px 360px at 92% 30%, rgba(255,106,43,.10), transparent 70%);
-  }
-  body.page-classement header { background: rgba(247,246,242,.78); }
+  /* Fond : système d'ambiance commun (palette dorée, voir css/commun.css) */
 
   .page { flex: 1; padding: 48px var(--marge) 80px; }
   .page h1 { font-family: var(--police-titre); font-size: clamp(34px, 4.4vw, 52px); font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
@@ -88,7 +80,7 @@
   @media (max-width: 640px) { .page { padding: 28px 16px 56px; } .banniere { height: 170px; } }
 </style>
 </head>
-<body class="page-classement">
+<body class="page-classement" data-ambiance="classement">
 
 <header>
   <a href="../" class="logo"><span class="pastille">B</span>Bouffons Games</a>

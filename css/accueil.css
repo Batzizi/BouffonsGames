@@ -1,18 +1,5 @@
 /* ================= Page d'accueil : les jeux + bandeau des amis ================= */
 
-/* Fond blanc cassé chaud avec des lueurs colorées bien visibles, fixes au défilement */
-body.accueil { background: var(--fond-chaud); }
-body.accueil::before {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(46vw 40vw at 6% 10%, rgba(255,106,43,.38), transparent 68%),
-    radial-gradient(40vw 36vw at 52% -6%, rgba(142,78,198,.28), transparent 70%),
-    radial-gradient(44vw 40vw at 100% 48%, rgba(46,107,255,.26), transparent 70%),
-    radial-gradient(42vw 34vw at 30% 104%, rgba(229,72,77,.22), transparent 70%);
-}
-body.accueil header { background: rgba(243,240,234,.72); border-bottom-color: rgba(0,0,0,.07); }
-body.accueil footer { border-top-color: rgba(0,0,0,.07); }
-
 /* ---------- Mise en page : jeux à gauche, amis à droite ---------- */
 .accueil-corps {
   display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 24px; align-items: start;

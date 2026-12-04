@@ -85,12 +85,26 @@
   let volume = 0.8;      // volume choisi par le joueur (le volume réel baisse pendant le fondu de fin)
   try { volume = Number(localStorage.getItem("bg_volume") ?? 0.8); } catch {}
   lecteur.volume = volume;
-  $("#volume").value = volume;
-  $("#volume").addEventListener("input", (e) => {
-    volume = Number(e.target.value);
+  let avantMuet = volume || 0.8;
+  const curseur = $("#volume");
+  function afficherVolume() {
+    curseur.value = volume;
+    curseur.style.setProperty("--rempli", Math.round(volume * 100) + "%");
+    $(".volume").classList.toggle("muet", volume === 0);
+    $(".volume").classList.toggle("faible", volume > 0 && volume < 0.4);
+    $("#volume-icone").setAttribute("aria-label", volume === 0 ? "Remettre le son" : "Couper le son");
+  }
+  function changerVolume(v) {
+    volume = Math.max(0, Math.min(1, v));
     lecteur.volume = volume;
-    try { localStorage.setItem("bg_volume", e.target.value); } catch {}
+    afficherVolume();
+    try { localStorage.setItem("bg_volume", String(volume)); } catch {}
+  }
+  curseur.addEventListener("input", (e) => { changerVolume(Number(e.target.value)); if (volume > 0) avantMuet = volume; });
+  $("#volume-icone").addEventListener("click", () => {
+    if (volume > 0) { avantMuet = volume; changerVolume(0); } else changerVolume(avantMuet || 0.8);
   });
+  afficherVolume();
 
   function jouerDepuis(secondes) {
     if (Math.abs(lecteur.currentTime - secondes) > 0.4 && secondes < (lecteur.duration || 30)) {

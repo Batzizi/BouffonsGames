@@ -4,9 +4,9 @@
 @keyframes apparition { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 /* ---------- Éléments communs ---------- */
-.panneau { background: var(--gris-clair); border-radius: 28px; padding: 44px 40px; }
+.panneau { border-radius: 28px; padding: 44px 40px; }
 .panneau.centre { max-width: 520px; margin: 0 auto; text-align: center; display: flex; flex-direction: column; align-items: center; }
-.panneau h1 { font-size: 44px; font-weight: 700; letter-spacing: -0.04em; margin: 18px 0 10px; }
+.panneau h1 { font-family: var(--police-titre); font-size: 44px; font-weight: 750; letter-spacing: -0.04em; margin: 18px 0 10px; }
 .sous-titre { color: var(--gris-texte); font-size: 15px; line-height: 1.55; max-width: 400px; margin-bottom: 28px; }
 
 .etiquette { background: #fff; color: var(--gris-texte); border: 1px solid var(--gris-trait); align-self: center; }
@@ -56,9 +56,14 @@
 
 /* ---------- Partie ---------- */
 .grille-jeu { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
-.colonne-principale { background: var(--gris-clair); border-radius: 28px; padding: 32px; }
+.colonne-principale { border-radius: 28px; padding: 32px; }
 .colonne-cote { display: flex; flex-direction: column; gap: 16px; }
-.bloc { background: var(--gris-clair); border-radius: 24px; padding: 22px; }
+.bloc { border-radius: 24px; padding: 22px; }
+.panneau, .colonne-principale, .bloc {
+  background: rgba(255,255,255,.62); border: 1px solid rgba(255,255,255,.85);
+  backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: 0 20px 40px -30px rgba(0,0,0,.25);
+}
 
 .carte-artiste { display: flex; align-items: center; gap: 24px; }
 .carte-artiste img { width: 132px; height: 132px; border-radius: 24px; object-fit: cover; background: #E5E5EA; flex-shrink: 0; }
