@@ -7,7 +7,8 @@
 export type Element = { nom: string; valeur: number; affichage: string; detail?: string; emoji?: string; image?: string; album?: [string, string]; son?: [string, string]; approx?: boolean };
 // unite : "nombre" (le plus grand gagne), "date" et "annee" (le plus ancien gagne).
 // rapportMin : écart minimum entre deux chiffres pour cette famille (chiffres approximatifs).
-export type Famille = { theme: string; question: string; unite: "date" | "nombre" | "annee"; elements: Element[]; rapportMin?: number; source?: string };
+// piegeZero : un élément à 0 peut affronter un élément jusqu'à cette valeur (ex. « aucun Ballon d'Or » contre 1 ou 2).
+export type Famille = { theme: string; question: string; unite: "date" | "nombre" | "annee"; elements: Element[]; rapportMin?: number; source?: string; piegeZero?: number };
 
 // ---------------------------------------------------------------- Âge des stars (dates de naissance)
 // Dates des personnalités françaises vérifiées une par une.
@@ -88,7 +89,6 @@ export const PAYS: Famille = {
     hab("Arabie saoudite", 34, "🇸🇦"), hab("Côte d'Ivoire", 32, "🇨🇮"), hab("Cameroun", 29, "🇨🇲"), hab("Australie", 27, "🇦🇺"),
     hab("Mali", 23, "🇲🇱"), hab("Sénégal", 18, "🇸🇳"), hab("Pays-Bas", 18, "🇳🇱"), hab("Tunisie", 12.2, "🇹🇳"),
     hab("Belgique", 11.8, "🇧🇪"), hab("Portugal", 10.6, "🇵🇹"), hab("Grèce", 10.4, "🇬🇷"), hab("Suisse", 9, "🇨🇭"),
-    hab("Qatar", 3, "🇶🇦"), hab("Islande", 0.4, "🇮🇸"),
   ],
 };
 
@@ -101,7 +101,7 @@ export const VILLES: Famille = {
   question: "Quelle ville a le plus d'habitants ? (la commune, pas l'agglo)",
   unite: "nombre",
   elements: [
-    ville("Paris", 2_130_000), ville("Marseille", 873_000), ville("Lyon", 522_000), ville("Toulouse", 504_000),
+    ville("Marseille", 873_000), ville("Lyon", 522_000), ville("Toulouse", 504_000),
     ville("Nice", 348_000), ville("Nantes", 323_000), ville("Montpellier", 302_000), ville("Strasbourg", 291_000),
     ville("Bordeaux", 261_000), ville("Lille", 236_000), ville("Rennes", 225_000), ville("Reims", 180_000),
     ville("Saint-Étienne", 173_000), ville("Le Havre", 167_000), ville("Grenoble", 158_000), ville("Dijon", 158_000),
@@ -124,6 +124,7 @@ export const TRANSFERTS: Famille = {
   theme: "foot",
   question: "Quel transfert a coûté le plus cher ?",
   unite: "nombre",
+  piegeZero: 130,
   elements: [
     meur("Neymar au PSG", 222, "Barça → PSG, 2017"), meur("Mbappé au PSG", 180, "Monaco → PSG, 2018"),
     meur("João Félix à l'Atlético", 127, "Benfica → Atlético, 2019"), meur("Griezmann au Barça", 120, "Atlético → Barça, 2019"),
@@ -147,7 +148,7 @@ export const PRIX_SORTIE: Famille = {
   elements: [
     prix("PS5", 499, "2020", "🎮"), prix("PS4", 399, "2013", "🎮"), prix("Nintendo Switch", 330, "2017", "🎮"),
     prix("Nintendo Switch 2", 470, "2025", "🎮"), prix("Xbox Series S", 300, "2020", "🎮"), prix("Steam Deck", 419, "2022", "🎮"),
-    prix("Apple Vision Pro", 3999, "2024", "🥽"), prix("iPhone 16 Pro", 1229, "2024", "📱"), prix("AirPods Pro 2", 299, "2022", "🎧"),
+    prix("iPhone 16 Pro", 1229, "2024", "📱"), prix("AirPods Pro 2", 299, "2022", "🎧"),
     prix("MacBook Air M1", 1129, "2020", "💻"),
   ],
 };
@@ -177,19 +178,13 @@ const el = (nom: string, valeur: number, affichage: string, emoji: string, detai
 
 // ---------------------------------------------------------------- Foot
 
-// Tous les vainqueurs depuis 1956 (pas de Ballon d'Or en 2020), plus des stars qui ne l'ont jamais eu, pour piéger.
+// Les 15 vainqueurs les plus connus, plus des stars qui ne l'ont jamais eu, pour piéger.
 export const BALLONS_OR: Famille = {
-  theme: "foot", question: "Qui a gagné le plus de Ballons d'Or ?", unite: "nombre",
+  theme: "foot", question: "Qui a gagné le plus de Ballons d'Or ?", unite: "nombre", piegeZero: 2,
   elements: [
     ["Messi", 8], ["Cristiano Ronaldo", 5], ["Michel Platini", 3], ["Johan Cruyff", 3], ["Marco van Basten", 3],
-    ["Alfredo Di Stéfano", 2], ["Franz Beckenbauer", 2], ["Kevin Keegan", 2], ["Karl-Heinz Rummenigge", 2], ["Ronaldo (R9)", 2],
-    ["Stanley Matthews", 1], ["Raymond Kopa", 1], ["Luis Suárez (1960)", 1], ["Omar Sívori", 1], ["Josef Masopust", 1],
-    ["Lev Yachine", 1], ["Denis Law", 1], ["Eusébio", 1], ["Bobby Charlton", 1], ["Flórián Albert", 1], ["George Best", 1],
-    ["Gianni Rivera", 1], ["Gerd Müller", 1], ["Oleg Blokhine", 1], ["Allan Simonsen", 1], ["Paolo Rossi", 1], ["Igor Belanov", 1],
-    ["Ruud Gullit", 1], ["Lothar Matthäus", 1], ["Jean-Pierre Papin", 1], ["Roberto Baggio", 1], ["Hristo Stoitchkov", 1],
-    ["George Weah", 1], ["Matthias Sammer", 1], ["Zinédine Zidane", 1], ["Rivaldo", 1], ["Luís Figo", 1], ["Michael Owen", 1],
-    ["Pavel Nedvěd", 1], ["Andriy Shevchenko", 1], ["Ronaldinho", 1], ["Fabio Cannavaro", 1], ["Kaká", 1], ["Luka Modrić", 1],
-    ["Karim Benzema", 1], ["Rodri", 1], ["Ousmane Dembélé", 1], ["Harry Kane", 1],
+    ["Ronaldo (R9)", 2], ["Franz Beckenbauer", 2], ["Zinédine Zidane", 1], ["Ronaldinho", 1], ["Kaká", 1],
+    ["Karim Benzema", 1], ["Luka Modrić", 1], ["Ousmane Dembélé", 1], ["Harry Kane", 1], ["Jean-Pierre Papin", 1],
     // Jamais gagné
     ["Thierry Henry", 0], ["Kylian Mbappé", 0], ["Neymar", 0], ["Andrés Iniesta", 0], ["Xavi", 0], ["Robert Lewandowski", 0],
     ["Franck Ribéry", 0], ["Erling Haaland", 0],
@@ -264,7 +259,7 @@ export const SUPERFICIE: Famille = {
     km2("Nigeria", 924_000, "🇳🇬"), km2("Turquie", 784_000, "🇹🇷"), km2("France métropolitaine", 552_000, "🇫🇷"), km2("Espagne", 506_000, "🇪🇸"),
     km2("Japon", 378_000, "🇯🇵"), km2("Allemagne", 357_000, "🇩🇪"), km2("Italie", 302_000, "🇮🇹"), km2("Royaume-Uni", 243_000, "🇬🇧"),
     km2("Sénégal", 197_000, "🇸🇳"), km2("Tunisie", 164_000, "🇹🇳"), km2("Portugal", 92_000, "🇵🇹"), km2("Suisse", 41_300, "🇨🇭"),
-    km2("Belgique", 30_700, "🇧🇪"), km2("Qatar", 11_600, "🇶🇦"), km2("Monaco", 2, "🇲🇨"),
+    km2("Belgique", 30_700, "🇧🇪"),
   ],
 };
 
@@ -291,7 +286,7 @@ const fortune = (nom: string, md: number, emoji: string, approx = false): Elemen
 export const FORTUNES: Famille = {
   theme: "fortune", question: "Qui est le plus riche ?", unite: "nombre", source: "Forbes 2026",
   elements: [
-    fortune("Elon Musk", 839, "🚀"), fortune("Jeff Bezos", 224, "📦"), fortune("Mark Zuckerberg", 222, "📱"), fortune("Bernard Arnault", 171, "👜"),
+    fortune("Jeff Bezos", 224, "📦"), fortune("Mark Zuckerberg", 222, "📱"), fortune("Bernard Arnault", 171, "👜"),
     fortune("Jensen Huang", 154, "💻"), fortune("Warren Buffett", 149, "📈"), fortune("Bill Gates", 108, "💻"), fortune("Xavier Niel", 14.6, "📶"),
     fortune("Steven Spielberg", 7.1, "🎬"), fortune("George Lucas", 5.2, "🎬"), fortune("Michael Jordan", 4.3, "🏀"), fortune("Jay-Z", 2.8, "🎤"),
     fortune("Taylor Swift", 2, "🎵"), fortune("Kim Kardashian", 1.9, "📱"), fortune("Tiger Woods", 1.5, "⛳"), fortune("LeBron James", 1.4, "🏀"),
@@ -299,7 +294,6 @@ export const FORTUNES: Famille = {
     fortune("Rihanna", 1, "🎵"), fortune("Beyoncé", 1, "🎵"), fortune("Dr. Dre", 1, "🎤"), fortune("David Beckham", 1, "⚽", true),
     fortune("Selena Gomez", 0.7, "🎵", true), fortune("Kylie Jenner", 0.7, "📱", true), fortune("Kanye West", 0.4, "🎤", true),
     fortune("Neymar", 0.4, "⚽", true), fortune("Drake", 0.3, "🎤", true), fortune("Eminem", 0.25, "🎤", true), fortune("Kylian Mbappé", 0.25, "⚽", true),
-    fortune("Squeezie", 0.03, "🎮", true),
   ],
 };
 
@@ -317,7 +311,6 @@ export const STREAMS: Famille = {
     stream("rockstar", "Post Malone", 3.36), stream("Cruel Summer", "Taylor Swift", 3.3), stream("Señorita", "Shawn Mendes & Camila Cabello", 3.29),
     stream("Just the Way You Are", "Bruno Mars", 3.2), stream("Don't Start Now", "Dua Lipa", 3.2), stream("Bohemian Rhapsody", "Queen", 3.11),
     stream("Lucid Dreams", "Juice WRLD", 3.1), stream("In The End", "Linkin Park", 3.09), stream("Wake Me Up", "Avicii", 3.06),
-    stream("Alors on danse", "Stromae", 1),
   ],
 };
 
@@ -339,7 +332,7 @@ const yt = (nom: string, m: number) => el(nom, m, `${virgule(m)} M d'abonnés`, 
 export const YOUTUBE: Famille = {
   theme: "abonnes", question: "Quelle chaîne YouTube a le plus d'abonnés ?", unite: "nombre", source: "Social Blade, 2026",
   elements: [
-    yt("MrBeast", 523), yt("Tibo InShape", 26.9), yt("Squeezie", 20.2), yt("Gims", 15), yt("Cyprien", 14.6), yt("Norman", 11.5),
+    yt("Tibo InShape", 26.9), yt("Squeezie", 20.2), yt("Gims", 15), yt("Cyprien", 14.6), yt("Norman", 11.5),
     yt("Soolking", 11.3), yt("Michou", 11), yt("PSG", 10.8), yt("Inoxtag", 9.5), yt("Amixem", 9.4),
   ],
 };
@@ -362,10 +355,9 @@ const prixAuto = (nom: string, euros: number) =>
 export const PRIX_VOITURES: Famille = {
   theme: "voitures", question: "Quelle voiture coûte le plus cher (neuve) ?", unite: "nombre", rapportMin: 1.4,
   elements: [
-    prixAuto("Bugatti Chiron", 3_000_000), prixAuto("Lamborghini Revuelto", 500_000), prixAuto("Ferrari SF90", 450_000),
-    prixAuto("Rolls-Royce Cullinan", 400_000), prixAuto("Mercedes Classe G", 150_000), prixAuto("Porsche 911", 130_000),
-    prixAuto("Tesla Model 3", 40_000), prixAuto("Volkswagen Golf", 30_000), prixAuto("Peugeot 208", 20_000),
-    prixAuto("Dacia Sandero", 13_000), prixAuto("Citroën Ami", 8_000),
+    prixAuto("Ferrari SF90", 450_000), prixAuto("Rolls-Royce Cullinan", 400_000), prixAuto("Lamborghini Urus", 250_000),
+    prixAuto("Mercedes Classe G", 150_000), prixAuto("BMW M3", 100_000), prixAuto("Tesla Model 3", 40_000), prixAuto("Volkswagen Golf", 30_000),
+    prixAuto("Peugeot 208", 20_000), prixAuto("Dacia Sandero", 13_000), prixAuto("Citroën Ami", 8_000),
   ],
 };
 
@@ -375,7 +367,7 @@ export const VITESSE: Famille = {
   elements: [
     vitesse("Bugatti Chiron", 420), vitesse("Lamborghini Revuelto", 350), vitesse("Ferrari SF90", 340), vitesse("Porsche 911 Turbo S", 330),
     vitesse("Tesla Model S Plaid", 322), vitesse("Golf GTI", 250), vitesse("Tesla Model 3", 201), vitesse("Peugeot 208", 190),
-    vitesse("Dacia Sandero", 175), vitesse("Fiat 500", 160), vitesse("Smart Fortwo", 145), vitesse("Citroën Ami", 45),
+    vitesse("Dacia Sandero", 175), vitesse("Fiat 500", 160), vitesse("Smart Fortwo", 145),
   ],
 };
 
@@ -423,7 +415,6 @@ export const VUES_YOUTUBE: Famille = {
     vues("Despacito", "Luis Fonsi", 9.07, "juil. 2026"), vues("See You Again", "Wiz Khalifa", 7.03, "juil. 2026"),
     vues("Shape of You", "Ed Sheeran", 6.8, "avr. 2026"), vues("Dernière danse", "Indila", 1.125, "avr. 2024"),
     vues("Ego", "Willy William", 1.046, "avr. 2024"), vues("Papaoutai", "Stromae", 1.04, "avr. 2024"), vues("Djadja", "Aya Nakamura", 0.96, "avr. 2024"),
-    vues("Alors on danse", "Stromae", 0.435, "avr. 2024"),
   ],
 };
 
@@ -434,8 +425,8 @@ const prixVie = (nom: string, euros: number, emoji: string) =>
 export const PRIX_QUOTIDIEN: Famille = {
   theme: "quotidien", question: "Qu'est-ce qui coûte le plus cher ?", unite: "nombre", rapportMin: 1.5,
   elements: [
-    prixVie("Une baguette", 1.1, "🥖"), prixVie("Un Big Mac", 6, "🍔"), prixVie("Un kebab frites", 9, "🥙"), prixVie("Une place de ciné", 12, "🎟️"),
-    prixVie("Netflix (1 mois)", 15, "📺"), prixVie("Pass Navigo (1 mois)", 90, "🚇"), prixVie("Une PS5", 550, "🎮"), prixVie("Un iPhone neuf", 1000, "📱"),
-    prixVie("Le permis de conduire", 1800, "🚗"), prixVie("Une Citroën Ami", 8000, "🚙"),
+    prixVie("Une baguette", 1.1, "🥖"), prixVie("Un café au comptoir", 2, "☕"), prixVie("Un Big Mac", 6, "🍔"), prixVie("Un kebab frites", 9, "🥙"),
+    prixVie("Une place de ciné", 12, "🎟️"), prixVie("Netflix (1 mois)", 15, "📺"), prixVie("Pass Navigo (1 mois)", 90, "🚇"),
+    prixVie("Des AirPods 4", 150, "🎧"), prixVie("Une PS5", 550, "🎮"), prixVie("Un iPhone neuf", 1000, "📱"), prixVie("Le permis de conduire", 1800, "🚗"),
   ],
 };

@@ -53,22 +53,26 @@ async function familleRap(): Promise<Famille> {
   return { theme: "rap", question: "Qui a le plus de fans sur Deezer ?", unite: "nombre", elements };
 }
 
-// Plus on avance dans les 10 questions, plus les deux chiffres sont proches.
-function ecartSuffisant(f: Famille, x: Element, y: Element, rang: number) {
+// Les deux chiffres doivent être assez proches pour qu'il y ait du doute, mais assez éloignés pour que la réponse soit sûre.
+// Plus on avance dans les 10 questions, plus c'est serré. « relache » sert de secours quand un thème n'a plus de paire.
+function fourchette(f: Famille, x: Element, y: Element, rang: number, relache: boolean): [number, number] {
+  const etape = relache ? 3 : rang < 3 ? 0 : rang < 6 ? 1 : 2;
+  if (f.unite === "date") return ([[730, 2920], [180, 1095], [20, 400], [20, 2920]] as [number, number][])[etape];   // en jours
+  if (f.unite === "annee") return ([[3, 10], [1, 4], [1, 2], [1, 10]] as [number, number][])[etape];
+  let [min, max] = ([[1.25, 2.2], [1.12, 1.6], [1.02, 1.3], [1.02, 2.5]] as [number, number][])[etape];
+  if (f.rapportMin) { min = Math.max(min, f.rapportMin); max = Math.max(max, min * 1.4); }
+  if (x.approx || y.approx) { min = Math.max(min, 1.5); max = Math.max(max, 2.4); }   // chiffres estimés : il faut un écart net
+  return [min, max];
+}
+function ecartSuffisant(f: Famille, x: Element, y: Element, rang: number, relache = false) {
   if (x.valeur === y.valeur) return false;
-  if (f.unite === "date") {
-    const jours = Math.abs(x.valeur - y.valeur) / 86_400_000;
-    const min = rang < 3 ? 3650 : rang < 6 ? 1500 : rang < 8 ? 500 : 90;
-    return jours >= min;
-  }
-  if (f.unite === "annee") {
-    const min = rang < 3 ? 15 : rang < 6 ? 6 : rang < 8 ? 3 : 1;
-    return Math.abs(x.valeur - y.valeur) >= min;
-  }
+  const [min, max] = fourchette(f, x, y, rang, relache);
+  if (f.unite === "date") { const jours = Math.abs(x.valeur - y.valeur) / 86_400_000; return jours >= min && jours <= max; }
+  if (f.unite === "annee") { const ans = Math.abs(x.valeur - y.valeur); return ans >= min && ans <= max; }
   const grand = Math.max(x.valeur, y.valeur), petit = Math.min(x.valeur, y.valeur);
-  const rapport = petit <= 0 ? Infinity : grand / petit;
-  const min = Math.max(rang < 3 ? 1.8 : rang < 6 ? 1.35 : rang < 8 ? 1.18 : 1.1, f.rapportMin ?? 0, x.approx || y.approx ? 1.6 : 0);
-  return rapport >= min;
+  if (petit <= 0) return f.piegeZero !== undefined && grand <= f.piegeZero;   // « aucun » contre un petit chiffre : question piège
+  const rapport = grand / petit;
+  return rapport >= min && rapport <= max;
 }
 
 // Les familles de questions, rangées par thème (13 thèmes avec le rap).
@@ -98,7 +102,7 @@ function genererQuestions(rap: Famille | null): Question[] {
         if (!x || !y) continue;
         const relache = essai > 200;   // plus rien de neuf : on accepte un écart plus petit
         if (!relache && (vus.has(x.nom) || vus.has(y.nom))) continue;
-        if (!ecartSuffisant(f, x, y, relache ? 99 : rang)) continue;
+        if (!ecartSuffisant(f, x, y, rang, relache)) continue;
         const aGagne = f.unite === "nombre" ? x.valeur > y.valeur : x.valeur < y.valeur;   // date / année : le plus ancien gagne
         trouvee = { theme: t, texte: f.question, unite: f.unite, source: f.source, a: carte(x), b: carte(y), bonne: aGagne ? "a" : "b" };
       }
