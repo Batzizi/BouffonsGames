@@ -37,17 +37,19 @@ const RAP_US = [
 const RANG_MAX_US = 3;
 // Titres impossibles à deviner, jamais proposés.
 const TITRES_EXCLUS = /^\s*(intro|outro|interlude|skit|prelude|prélude|prologue|epilogue|épilogue|bonus|instrumental)\b/i;
-const JOURS_SANS_REPETITION = 3;   // un morceau sorti dans une partie récente n'est pas reproposé pendant 3 jours
+const PARTIES_SANS_REPETITION = 2;   // un morceau sorti ne peut pas ressortir dans les 2 parties suivantes
 
-// Morceaux déjà sortis dans les parties des derniers jours (rempli au lancement d'une partie).
+// Morceaux sortis dans les 2 dernières parties de l'hôte (y compris la précédente de ce même salon, via « Rejouer »).
 let dejaJoues = new Set<string>();
-async function chargerDejaJoues() {
-  const depuis = new Date(Date.now() - JOURS_SANS_REPETITION * 864e5).toISOString();
-  const { data: parties } = await admin.from("bt_parties").select("id").gte("maj_le", depuis).limit(200);
+async function chargerDejaJoues(hote: string) {
+  const { data: parties } = await admin.from("bt_parties").select("id, maj_le")
+    .contains("joueurs", [{ id: hote }]).gt("numero", 0).order("maj_le", { ascending: false }).limit(PARTIES_SANS_REPETITION + 2);
   const ids = (parties ?? []).map((p: any) => p.id);
   if (!ids.length) return new Set<string>();
-  const { data } = await admin.from("bt_secrets").select("pistes").in("partie_id", ids);
-  return new Set<string>((data ?? []).flatMap((s: any) => (s.pistes ?? []).map((t: any) => String(t.id))));
+  const { data } = await admin.from("bt_secrets").select("partie_id, pistes").in("partie_id", ids);
+  const parId = new Map((data ?? []).map((s: any) => [s.partie_id, s.pistes ?? []]));
+  const recentes = ids.map((id: string) => parId.get(id) ?? []).filter((p: any[]) => p.length).slice(0, PARTIES_SANS_REPETITION);
+  return new Set<string>(recentes.flat().map((t: any) => String(t.id)));
 }
 
 const CORS = {
@@ -189,9 +191,9 @@ async function morceauxDuTop(combien: number) {
   return pistes;
 }
 
-async function choisirPistes(theme: string, manches: number): Promise<Piste[]> {
+async function choisirPistes(theme: string, manches: number, hote: string): Promise<Piste[]> {
   const voulu = manches + 3;   // quelques morceaux en réserve si l'un d'eux n'a pas d'extrait
-  dejaJoues = await chargerDejaJoues().catch(() => new Set<string>());
+  dejaJoues = await chargerDejaJoues(hote).catch(() => new Set<string>());
   let complets: any[] = [];
   if (theme === "rap-fr") complets = await morceauxRapFr(voulu);
   else if (theme === "rap-us") complets = await morceauxRapUs(voulu);
@@ -461,7 +463,7 @@ async function traiter(action: string, corps: any, moi: Joueur) {
       if (avant.hote !== moi.id) refuser("Seul l'hôte peut lancer.");
       if (avant.statut !== "salon") refuser("La partie est déjà lancée.");
       let pistes: Piste[] = [];
-      try { pistes = await choisirPistes(avant.reglages.theme, avant.reglages.manches); } catch (e) { console.error(e); }
+      try { pistes = await choisirPistes(avant.reglages.theme, avant.reglages.manches, avant.hote); } catch (e) { console.error(e); }
       if (pistes.length < 3) refuser("Deezer ne répond pas pour le moment. Réessaie dans un instant.");
       await admin.from("bt_secrets").update({ pistes }).eq("partie_id", avant.id);
       return {
