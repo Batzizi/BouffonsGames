@@ -23,7 +23,7 @@ const CORS = {
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
 type Joueur = { id: string; pseudo: string; score: number; gagne?: boolean };
-type Carte = { nom: string; image?: string; forme?: "pochette"; emoji?: string; detail?: string; valeur: number; affichage: string; album?: [string, string]; son?: [string, string] };
+type Carte = { nom: string; image?: string; forme?: "pochette" | "photo" | "drapeau"; emoji?: string; detail?: string; valeur: number; affichage: string; album?: [string, string]; son?: [string, string]; wiki?: string; drapeau?: string };
 type Question = { theme: string; texte: string; unite: Famille["unite"]; source?: string; a: Carte; b: Carte; bonne: "a" | "b" };
 
 class ErreurJeu extends Error {}
@@ -84,7 +84,8 @@ function familles(rap: Famille | null): Record<string, Famille[]> {
   return parTheme;
 }
 
-const carte = (e: Element): Carte => ({ nom: e.nom, image: e.image, emoji: e.emoji, detail: e.detail, valeur: e.valeur, affichage: e.affichage, album: e.album, son: e.son });
+const carte = (e: Element): Carte => ({ nom: e.nom, image: e.image, emoji: e.emoji, detail: e.detail, valeur: e.valeur, affichage: e.affichage, album: e.album, son: e.son,
+  wiki: e.image ? undefined : D.IMAGES_WIKI[e.nom], drapeau: e.image ? undefined : D.DRAPEAUX[e.nom] });
 
 function genererQuestions(rap: Famille | null): Question[] {
   const parTheme = familles(rap);
@@ -141,13 +142,81 @@ async function pochette(c: Carte): Promise<string | null> {
   pochettesVues.set(cle, image);
   return image;
 }
-async function ajouterPochettes(questions: Question[]) {
-  await Promise.all(questions.flatMap((q) => [q.a, q.b]).map(async (c) => {
-    if (!c.album && !c.son) return;
-    const image = await pochette(c);
-    if (image) { c.image = image; c.forme = "pochette"; }
-    delete c.album; delete c.son;
+// Photos d'objets et de lieux : photo principale de la page Wikipédia (fichiers libres de Wikimedia Commons), gardée en cache dans pm_images.
+const WIKI = "https://fr.wikipedia.org/w/api.php";
+const ENTETES_WIKI = { "User-Agent": "BouffonsGames/1.0 (https://batzizi.github.io/BouffonsGames/)", "Api-User-Agent": "BouffonsGames/1.0" };
+const RECHERCHER_DE_NOUVEAU_MS = 3 * 86_400_000;   // une page sans photo est retentée après 3 jours
+
+async function wikiPhotos(titres: string[]): Promise<Record<string, string | null>> {
+  const resultat: Record<string, string | null> = {};
+  for (let i = 0; i < titres.length; i += 40) {
+    const lot = titres.slice(i, i + 40);
+    const url = `${WIKI}?action=query&format=json&formatversion=2&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=800&titles=${encodeURIComponent(lot.join("|"))}`;
+    const r = await fetch(url, { headers: ENTETES_WIKI, signal: AbortSignal.timeout(5000) }).then((x) => x.ok ? x.json() : null).catch(() => null);
+    const vers = new Map<string, string>();
+    for (const n of r?.query?.normalized ?? []) vers.set(n.from, n.to);
+    for (const n of r?.query?.redirects ?? []) vers.set(n.from, n.to);
+    const photos = new Map<string, string>();
+    for (const page of r?.query?.pages ?? []) if (page.thumbnail?.source) photos.set(page.title, page.thumbnail.source);
+    for (const t of lot) {
+      let final = t;
+      for (let k = 0; k < 3 && vers.has(final); k++) final = vers.get(final)!;
+      resultat[t] = photos.get(final) ?? null;
+    }
+  }
+  // Pas trouvé avec le titre exact : on tente la recherche Wikipédia.
+  await Promise.all(Object.keys(resultat).filter((t) => !resultat[t]).map(async (t) => {
+    const url = `${WIKI}?action=query&format=json&formatversion=2&generator=search&gsrlimit=1&gsrsearch=${encodeURIComponent(t)}&prop=pageimages&piprop=thumbnail&pithumbsize=800`;
+    const r = await fetch(url, { headers: ENTETES_WIKI, signal: AbortSignal.timeout(5000) }).then((x) => x.ok ? x.json() : null).catch(() => null);
+    resultat[t] = r?.query?.pages?.[0]?.thumbnail?.source ?? null;
   }));
+  return resultat;
+}
+
+// Donne la photo de chaque titre : d'abord le cache, puis Wikipédia pour ce qui manque.
+async function photosWiki(titres: string[]): Promise<Record<string, string | null>> {
+  const uniques = [...new Set(titres)];
+  const photos: Record<string, string | null> = {};
+  if (!uniques.length) return photos;
+  const { data } = await admin.from("pm_images").select("cle, url, maj_le").in("cle", uniques.map((t) => "wiki:" + t));
+  const aChercher: string[] = [];
+  for (const t of uniques) {
+    const ligne = data?.find((d) => d.cle === "wiki:" + t);
+    if (ligne && (ligne.url || Date.now() - new Date(ligne.maj_le).getTime() < RECHERCHER_DE_NOUVEAU_MS)) photos[t] = ligne.url;
+    else aChercher.push(t);
+  }
+  if (aChercher.length) {
+    const trouves = await wikiPhotos(aChercher);
+    Object.assign(photos, trouves);
+    await admin.from("pm_images").upsert(aChercher.map((t) => ({ cle: "wiki:" + t, url: trouves[t] ?? null, maj_le: new Date().toISOString() })));
+  }
+  return photos;
+}
+
+// Remplit petit à petit le cache avec les photos jamais cherchées, sans ralentir la partie.
+async function prechaufferPhotos() {
+  const tous = [...new Set(Object.values(D.IMAGES_WIKI))];
+  const { data } = await admin.from("pm_images").select("cle").like("cle", "wiki:%");
+  const connus = new Set((data ?? []).map((d) => d.cle.slice(5)));
+  const manquants = tous.filter((t) => !connus.has(t)).slice(0, 40);
+  if (manquants.length) await photosWiki(manquants);
+}
+
+async function ajouterImages(questions: Question[]) {
+  const cartes = questions.flatMap((q) => [q.a, q.b]);
+  const [photos] = await Promise.all([
+    photosWiki(cartes.filter((c) => c.wiki).map((c) => c.wiki!)).catch(() => ({} as Record<string, string | null>)),
+    Promise.all(cartes.map(async (c) => {
+      if (!c.album && !c.son) return;
+      const image = await pochette(c);
+      if (image) { c.image = image; c.forme = "pochette"; }
+    })),
+  ]);
+  for (const c of cartes) {
+    if (c.drapeau) { c.image = `https://flagcdn.com/w320/${c.drapeau}.png`; c.forme = "drapeau"; }
+    else if (c.wiki && photos[c.wiki]) { c.image = photos[c.wiki]!; c.forme = "photo"; }
+    delete c.album; delete c.son; delete c.wiki; delete c.drapeau;
+  }
 }
 
 // Ce que tout le monde voit pendant la question : sans les chiffres.
@@ -281,7 +350,9 @@ async function traiter(action: string, corps: any, moi: Joueur) {
       const rap = await familleRap().catch(() => null);
       const questions = genererQuestions(rap);
       if (questions.length < NB_QUESTIONS) refuser("Impossible de préparer les questions. Réessaie.");
-      await ajouterPochettes(questions);
+      await ajouterImages(questions);
+      // @ts-ignore EdgeRuntime existe dans les fonctions Supabase
+      try { EdgeRuntime.waitUntil(prechaufferPhotos().catch(() => {})); } catch { /* hors Supabase */ }
       await admin.from("pm_secrets").update({ questions, choix: {} }).eq("partie_id", avant.id);
       return {
         partie: await modifier(avant.id, async (x) => {

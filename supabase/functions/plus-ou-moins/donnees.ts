@@ -430,3 +430,51 @@ export const PRIX_QUOTIDIEN: Famille = {
     prixVie("Des AirPods 4", 150, "🎧"), prixVie("Une PS5", 550, "🎮"), prixVie("Un iPhone neuf", 1000, "📱"), prixVie("Le permis de conduire", 1800, "🚗"),
   ],
 };
+
+// ================================================================ Photos
+// Seulement des objets, des lieux et des drapeaux : pas de photos de personnes.
+// IMAGES_WIKI : nom de l'élément → titre de la page Wikipédia (fr) dont on prend la photo principale.
+
+export const IMAGES_WIKI: Record<string, string> = {
+  // Villes
+  "Marseille": "Marseille", "Lyon": "Lyon", "Toulouse": "Toulouse", "Nice": "Nice", "Nantes": "Nantes", "Montpellier": "Montpellier",
+  "Strasbourg": "Strasbourg", "Bordeaux": "Bordeaux", "Lille": "Lille", "Rennes": "Rennes", "Reims": "Reims", "Saint-Étienne": "Saint-Étienne",
+  "Le Havre": "Le Havre", "Grenoble": "Grenoble", "Dijon": "Dijon", "Angers": "Angers", "Nîmes": "Nîmes", "Clermont-Ferrand": "Clermont-Ferrand",
+  "Le Mans": "Le Mans", "Brest": "Brest", "Tours": "Tours", "Amiens": "Amiens", "Limoges": "Limoges", "Perpignan": "Perpignan", "Metz": "Metz",
+  "Besançon": "Besançon", "Orléans": "Orléans", "Rouen": "Rouen", "Mulhouse": "Mulhouse", "Caen": "Caen", "Nancy": "Nancy", "Roubaix": "Roubaix",
+  "Avignon": "Avignon", "Poitiers": "Poitiers", "La Rochelle": "La Rochelle", "Ajaccio": "Ajaccio", "Bayonne": "Bayonne",
+  // Monuments
+  "Burj Khalifa": "Burj Khalifa", "Tokyo Skytree": "Tokyo Skytree", "One World Trade Center": "One World Trade Center", "Taipei 101": "Taipei 101",
+  "Tours Petronas": "Tours jumelles Petronas", "Empire State Building": "Empire State Building", "Tour Eiffel": "Tour Eiffel", "Tour First": "Tour First",
+  "Tour Montparnasse": "Tour Montparnasse", "Cathédrale de Cologne": "Cathédrale de Cologne", "Pyramide de Khéops": "Pyramide de Khéops",
+  "Big Ben": "Big Ben", "Statue de la Liberté": "Statue de la Liberté", "Tour de Pise": "Tour de Pise", "Arc de Triomphe": "Arc de triomphe de l'Étoile",
+  "Christ Rédempteur": "Christ Rédempteur (Rio de Janeiro)",
+  // Stades
+  "Wembley": "Stade de Wembley", "Stade Azteca": "Stade Azteca", "Santiago Bernabéu": "Stade Santiago-Bernabéu", "Stade de France": "Stade de France",
+  "Maracanã": "Stade Maracanã", "San Siro": "Stade Giuseppe-Meazza", "Allianz Arena": "Allianz Arena", "Old Trafford": "Old Trafford",
+  "Vélodrome": "Stade Vélodrome", "Anfield": "Anfield", "Groupama Stadium": "Parc Olympique lyonnais", "Pierre-Mauroy": "Stade Pierre-Mauroy",
+  "Parc des Princes": "Parc des Princes", "Geoffroy-Guichard": "Stade Geoffroy-Guichard", "Allianz Riviera": "Allianz Riviera",
+  // Voitures
+  "Ferrari SF90": "Ferrari SF90 Stradale", "Rolls-Royce Cullinan": "Rolls-Royce Cullinan", "Lamborghini Urus": "Lamborghini Urus",
+  "Mercedes Classe G": "Mercedes-Benz Classe G", "BMW M3": "BMW M3", "Tesla Model 3": "Tesla Model 3", "Volkswagen Golf": "Volkswagen Golf VIII",
+  "Peugeot 208": "Peugeot 208 II", "Dacia Sandero": "Dacia Sandero III", "Citroën Ami": "Citroën Ami (2020)", "Bugatti Chiron": "Bugatti Chiron",
+  "Lamborghini Revuelto": "Lamborghini Revuelto", "Porsche 911 Turbo S": "Porsche 911 (992)", "Tesla Model S Plaid": "Tesla Model S",
+  "Golf GTI": "Volkswagen Golf GTI", "Fiat 500": "Fiat 500 (2007)", "Smart Fortwo": "Smart Fortwo",
+  // Objets et prix
+  "PS5": "PlayStation 5", "PS4": "PlayStation 4", "Nintendo Switch": "Nintendo Switch", "Nintendo Switch 2": "Nintendo Switch 2",
+  "Xbox Series S": "Xbox Series X et Series S", "Steam Deck": "Steam Deck", "iPhone 16 Pro": "iPhone 16 Pro", "AirPods Pro 2": "AirPods Pro",
+  "MacBook Air M1": "MacBook Air", "Une baguette": "Baguette (pain)", "Un café au comptoir": "Expresso", "Un Big Mac": "Big Mac",
+  "Un kebab frites": "Kebab", "Une place de ciné": "Salle de cinéma", "Pass Navigo (1 mois)": "Passe Navigo", "Des AirPods 4": "AirPods",
+  "Une PS5": "PlayStation 5", "Un iPhone neuf": "iPhone 17", "Le permis de conduire": "Permis de conduire en France",
+};
+
+// Drapeaux (codes ISO pour flagcdn).
+export const DRAPEAUX: Record<string, string> = {
+  "Inde": "in", "Chine": "cn", "États-Unis": "us", "Indonésie": "id", "Pakistan": "pk", "Nigeria": "ng", "Brésil": "br", "Bangladesh": "bd",
+  "Russie": "ru", "Mexique": "mx", "Japon": "jp", "Égypte": "eg", "Philippines": "ph", "RD Congo": "cd", "Vietnam": "vn", "Iran": "ir",
+  "Turquie": "tr", "Allemagne": "de", "Thaïlande": "th", "Royaume-Uni": "gb", "France": "fr", "Afrique du Sud": "za", "Italie": "it",
+  "Kenya": "ke", "Colombie": "co", "Corée du Sud": "kr", "Espagne": "es", "Algérie": "dz", "Argentine": "ar", "Canada": "ca", "Maroc": "ma",
+  "Pologne": "pl", "Arabie saoudite": "sa", "Côte d'Ivoire": "ci", "Cameroun": "cm", "Australie": "au", "Mali": "ml", "Sénégal": "sn",
+  "Pays-Bas": "nl", "Tunisie": "tn", "Belgique": "be", "Portugal": "pt", "Grèce": "gr", "Suisse": "ch", "France métropolitaine": "fr",
+  "Uruguay": "uy", "Angleterre": "gb-eng",
+};

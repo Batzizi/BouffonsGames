@@ -11,6 +11,7 @@
 
 .regles { display: flex; gap: 8px; width: 100%; margin-bottom: 18px; }
 .regles div { flex: 1; background: #fff; border-radius: 14px; padding: 10px 8px; font-size: 12.5px; color: var(--gris-texte); line-height: 1.3; }
+.credits { width: 100%; margin: -8px 0 16px; font-size: 11px; color: var(--gris-texte); text-align: center; }
 .regles strong { display: block; font-family: var(--police-titre); font-size: 20px; color: var(--noir); letter-spacing: -0.02em; }
 
 /* ---------- Arène (carte sombre de la question) ---------- */
@@ -52,6 +53,10 @@
 .choix .visuel { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; font-size: 52px; line-height: 1;
   background: rgba(255,255,255,.16); background-size: cover; background-position: center; box-shadow: 0 0 0 3px rgba(255,255,255,.35); }
 .choix .visuel.photo { font-size: 0; }
+/* Photo d'objet ou de lieu : rectangle large ; drapeau : format 3:2 */
+.choix .visuel.cadre { width: 210px; max-width: 100%; height: 132px; border-radius: 14px; background-color: rgba(255,255,255,.9);
+  box-shadow: 0 14px 30px -12px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.3); margin-bottom: 4px; }
+.choix .visuel.drapeau { width: 150px; height: 100px; border-radius: 10px; box-shadow: 0 10px 24px -10px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.35); margin-bottom: 4px; }
 /* Pochette d'album : grande et carrée, comme un vrai disque */
 .choix .visuel.pochette { width: 150px; height: 150px; border-radius: 12px; box-shadow: 0 14px 30px -12px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.25); margin-bottom: 4px; }
 .choix .nom { font-family: var(--police-titre); font-size: clamp(19px, 2vw, 24px); font-weight: 750; letter-spacing: -0.03em; line-height: 1.1; }
@@ -71,7 +76,10 @@
 .arene.revele .choix .touche { display: none; }
 .arene.revele .choix.bonne { box-shadow: inset 0 0 0 3px #C6F432, 0 0 0 6px rgba(198,244,50,.25), 0 0 40px rgba(198,244,50,.35); transform: translateY(-3px); opacity: 1; }
 .arene.revele .choix.bonne .valeur { background: #C6F432; color: #0A0F1E; }
-.arene.revele .choix:not(.bonne) { opacity: .45; filter: saturate(.6); transform: none; }
+/* Mauvaise réponse : cadre et chiffre en rouge */
+.arene.revele .choix:not(.bonne) { opacity: .9; filter: saturate(.75); transform: none;
+  box-shadow: inset 0 0 0 3px #FF4D4F, 0 0 0 6px rgba(255,77,79,.22), 0 0 34px rgba(255,77,79,.3); }
+.arene.revele .choix:not(.bonne) .valeur { background: #FF4D4F; color: #fff; }
 .arene.revele .choix.mien::before { content: "Ton choix"; }
 .arene.revele .choix.mien.bonne::before { content: "✓ Bien vu"; background: #C6F432; }
 .arene.revele .choix.mien:not(.bonne)::before { content: "✗ Raté"; background: #FF6A6A; color: #fff; }
@@ -119,5 +127,7 @@
   .choix { min-height: 180px; padding: 14px 8px 12px; }
   .choix .visuel { width: 64px; height: 64px; font-size: 36px; }
   .choix .visuel.pochette { width: 104px; height: 104px; border-radius: 10px; }
+  .choix .visuel.cadre { width: 100%; height: 88px; border-radius: 10px; }
+  .choix .visuel.drapeau { width: 96px; height: 64px; border-radius: 8px; }
   .choix .touche { display: none; }
 }
