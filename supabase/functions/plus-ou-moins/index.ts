@@ -218,6 +218,13 @@ async function prechaufferPhotos() {
   const connus = new Set((data ?? []).map((d) => d.cle.slice(5)));
   const manquants = tous.filter((t) => !connus.has(t)).slice(0, 40);
   if (manquants.length) await photosWiki(manquants);
+  // Affiches de films : on remplit le cache d'avance, pour que les questions de films s'affichent tout de suite.
+  if (TMDB_CLE) {
+    const { data: films } = await admin.from("pm_images").select("cle").like("cle", "tmdb:%");
+    const dejaFaits = new Set((films ?? []).map((d) => d.cle));
+    const aFaire = Object.values(D.FILMS_TMDB).filter((f) => !dejaFaits.has(`tmdb:${f[0]}|${f[1]}`)).slice(0, 20);
+    await Promise.all(aFaire.map((f) => affiche(f).catch(() => null)));
+  }
 }
 
 // Affiches de films : TMDB (clé dans le secret TMDB_CLE), gardées en cache dans pm_images. Sans clé, les films gardent leur emoji.
