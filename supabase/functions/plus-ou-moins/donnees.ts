@@ -479,3 +479,22 @@ export const DRAPEAUX: Record<string, string> = {
   "Uruguay": "uy", "Angleterre": "gb-eng",
 };
 
+// Affiches de films (TMDB) : nom de la carte → [titre original pour la recherche, année de sortie].
+export const FILMS_TMDB: Record<string, [string, number]> = {
+  "Le Parrain": ["The Godfather", 1972], "Star Wars (le premier)": ["Star Wars", 1977], "E.T.": ["E.T. the Extra-Terrestrial", 1982],
+  "Scarface": ["Scarface", 1983], "Retour vers le futur": ["Back to the Future", 1985], "Jurassic Park": ["Jurassic Park", 1993],
+  "Les Visiteurs": ["Les Visiteurs", 1993], "Le Roi lion": ["The Lion King", 1994], "Pulp Fiction": ["Pulp Fiction", 1994],
+  "La Haine": ["La Haine", 1995], "Toy Story": ["Toy Story", 1995], "Titanic": ["Titanic", 1997], "Taxi": ["Taxi", 1998],
+  "Matrix": ["The Matrix", 1999], "Gladiator": ["Gladiator", 2000], "Shrek": ["Shrek", 2001],
+  "Harry Potter à l'école des sorciers": ["Harry Potter and the Philosopher's Stone", 2001],
+  "Astérix : Mission Cléopâtre": ["Astérix & Obélix : Mission Cléopâtre", 2002], "The Dark Knight": ["The Dark Knight", 2008],
+  "Bienvenue chez les Ch'tis": ["Bienvenue chez les Ch'tis", 2008], "Avatar": ["Avatar", 2009], "Inception": ["Inception", 2010],
+  "Intouchables": ["Intouchables", 2011], "Interstellar": ["Interstellar", 2014], "Avengers : Endgame": ["Avengers: Endgame", 2019],
+  "Joker": ["Joker", 2019], "Oppenheimer": ["Oppenheimer", 2023], "Avatar : La Voie de l'eau": ["Avatar: The Way of Water", 2022],
+  "Star Wars : Le Réveil de la Force": ["Star Wars: The Force Awakens", 2015], "Avengers : Infinity War": ["Avengers: Infinity War", 2018],
+  "Spider-Man : No Way Home": ["Spider-Man: No Way Home", 2021], "Vice-versa 2": ["Inside Out 2", 2024], "Jurassic World": ["Jurassic World", 2015],
+  "Le Roi lion (2019)": ["The Lion King", 2019], "Top Gun : Maverick": ["Top Gun: Maverick", 2022], "Barbie": ["Barbie", 2023],
+  "La Reine des neiges 2": ["Frozen II", 2019], "Super Mario Bros, le film": ["The Super Mario Bros. Movie", 2023],
+  "Black Panther": ["Black Panther", 2018], "Lucy": ["Lucy", 2014],
+  "Le Seigneur des anneaux : Le Retour du roi": ["The Lord of the Rings: The Return of the King", 2003], "Forrest Gump": ["Forrest Gump", 1994],
+};

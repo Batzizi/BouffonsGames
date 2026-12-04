@@ -24,7 +24,7 @@ const CORS = {
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
 type Joueur = { id: string; pseudo: string; score: number; gagne?: boolean };
-type Carte = { nom: string; image?: string; forme?: "pochette" | "photo" | "drapeau"; emoji?: string; detail?: string; valeur: number; affichage: string; album?: [string, string]; son?: [string, string]; wiki?: string; drapeau?: string };
+type Carte = { nom: string; image?: string; forme?: "pochette" | "photo" | "drapeau" | "affiche"; film?: [string, number]; emoji?: string; detail?: string; valeur: number; affichage: string; album?: [string, string]; son?: [string, string]; wiki?: string; drapeau?: string };
 type Question = { theme: string; texte: string; unite: Famille["unite"]; source?: string; a: Carte; b: Carte; bonne: "a" | "b" };
 
 class ErreurJeu extends Error {}
@@ -103,7 +103,7 @@ function familles(rap: Famille | null): Record<string, Famille[]> {
 }
 
 const carte = (e: Element): Carte => ({ nom: e.nom, image: e.image, emoji: e.emoji, detail: e.detail, valeur: e.valeur, affichage: e.affichage, album: e.album, son: e.son,
-  wiki: e.image ? undefined : D.IMAGES_WIKI[e.nom], drapeau: e.image ? undefined : D.DRAPEAUX[e.nom] });
+  wiki: e.image ? undefined : D.IMAGES_WIKI[e.nom], drapeau: e.image ? undefined : D.DRAPEAUX[e.nom], film: e.image ? undefined : D.FILMS_TMDB[e.nom] });
 
 function genererQuestions(rap: Famille | null): Question[] {
   const parTheme = familles(rap);
@@ -220,11 +220,34 @@ async function prechaufferPhotos() {
   if (manquants.length) await photosWiki(manquants);
 }
 
+// Affiches de films : TMDB (clé dans le secret TMDB_CLE), gardées en cache dans pm_images. Sans clé, les films gardent leur emoji.
+const TMDB_CLE = Deno.env.get("TMDB_CLE") ?? "";
+async function affiche(film: [string, number]): Promise<string | null> {
+  if (!TMDB_CLE) return null;
+  const cle = `tmdb:${film[0]}|${film[1]}`;
+  const { data } = await admin.from("pm_images").select("url, maj_le").eq("cle", cle).maybeSingle();
+  if (data && (data.url || Date.now() - new Date(data.maj_le).getTime() < RECHERCHER_DE_NOUVEAU_MS)) return data.url;
+  let url: string | null = null;
+  try {
+    const q = `query=${encodeURIComponent(film[0])}&primary_release_year=${film[1]}&language=fr-FR`;
+    const auth = TMDB_CLE.startsWith("eyJ") ? { headers: { Authorization: `Bearer ${TMDB_CLE}` } } : {};
+    const cleUrl = TMDB_CLE.startsWith("eyJ") ? "" : `&api_key=${TMDB_CLE}`;
+    const r = await fetch(`https://api.themoviedb.org/3/search/movie?${q}${cleUrl}`, { ...auth, signal: AbortSignal.timeout(4000) });
+    const res = r.ok ? await r.json() : null;
+    const chemin = res?.results?.find((m: any) => m.poster_path)?.poster_path;
+    url = chemin ? `https://image.tmdb.org/t/p/w500${chemin}` : null;
+    if (!r.ok) return null;   // clé refusée ou TMDB en panne : on ne garde rien en cache
+  } catch { return null; }
+  await admin.from("pm_images").upsert({ cle, url, maj_le: new Date().toISOString() });
+  return url;
+}
+
 async function ajouterImages(questions: Question[]) {
   const cartes = questions.flatMap((q) => [q.a, q.b]);
   const [photos] = await Promise.all([
     photosWiki(cartes.filter((c) => c.wiki).map((c) => c.wiki!)).catch(() => ({} as Record<string, string | null>)),
     Promise.all(cartes.map(async (c) => {
+      if (c.film) { const image = await affiche(c.film).catch(() => null); if (image) { c.image = image; c.forme = "affiche"; } return; }
       if (!c.album && !c.son) return;
       const image = await pochette(c);
       if (image) { c.image = image; c.forme = "pochette"; }
@@ -233,7 +256,7 @@ async function ajouterImages(questions: Question[]) {
   for (const c of cartes) {
     if (c.drapeau) { c.image = `https://flagcdn.com/w320/${c.drapeau}.png`; c.forme = "drapeau"; }
     else if (c.wiki && photos[c.wiki]) { c.image = photos[c.wiki]!; c.forme = "photo"; }
-    delete c.album; delete c.son; delete c.wiki; delete c.drapeau;
+    delete c.album; delete c.son; delete c.wiki; delete c.drapeau; delete c.film;
   }
 }
 

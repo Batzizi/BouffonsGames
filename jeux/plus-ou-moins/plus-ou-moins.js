@@ -110,6 +110,7 @@
     visuel.classList.toggle("pochette", c?.forme === "pochette");
     visuel.classList.toggle("cadre", c?.forme === "photo");
     visuel.classList.toggle("drapeau", c?.forme === "drapeau");
+    visuel.classList.toggle("affiche", c?.forme === "affiche");
     el.querySelector(".nom").textContent = c?.nom || "";
     el.querySelector(".detail").textContent = c?.detail || "";
   }
