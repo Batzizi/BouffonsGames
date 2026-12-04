@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://khepekzyzomkglswfnky.supabase.co" crossorigin>
 <link rel="stylesheet" href="../../css/commun.css?v=202612041200">
 <link rel="stylesheet" href="../../css/chaine.css?v=202612040135">
-<link rel="stylesheet" href="plus-ou-moins.css?v=2">
+<link rel="stylesheet" href="plus-ou-moins.css?v=3">
 </head>
 <body data-compte-requis data-ambiance="plus-ou-moins">
 
@@ -38,7 +38,7 @@
     <div class="panneau centre">
       <div class="etiquette noire"><i></i>Culture G</div>
       <h1>Plus ou moins</h1>
-      <p class="sous-titre">Deux cartes, une question : rap, foot, films, stars, pays, fortunes, streams, abonnés, voitures, palmarès… Choisis la bonne avant la fin du chrono. 3 erreurs et tu sors. Tu peux aussi jouer seul pour battre ton record.</p>
+      <p class="sous-titre">Deux cartes, une question : rap, foot, films, stars, pays, fortunes, streams, abonnés, voitures, palmarès… Choisis la bonne avant la fin du chrono : 10 questions, 1 point par bonne réponse, le meilleur score gagne. Tu peux aussi jouer seul pour battre ton record.</p>
       <button class="bouton plein grand" id="creer">Créer une partie</button>
       <div class="ou"><span>ou rejoins avec un code</span></div>
       <form class="rejoindre" id="form-rejoindre" autocomplete="off">
@@ -65,9 +65,9 @@
         </div>
       </div>
       <div class="regles">
-        <div><strong>3</strong> vies</div>
+        <div><strong>10</strong> questions</div>
         <div><strong>10 s</strong> par question</div>
-        <div><strong>1</strong> seul survivant</div>
+        <div><strong>+1</strong> par bonne réponse</div>
       </div>
       <p class="sous-titre" id="salon-info"></p>
       <button class="bouton plein grand" id="lancer">Lancer la partie</button>
@@ -83,7 +83,7 @@
         <div class="arene" id="arene">
           <div class="arene-haut">
             <span class="pastille-question" id="pastille-question"></span>
-            <span class="mes-vies" id="mes-vies"></span>
+            <span class="mes-points" id="mes-points"></span>
           </div>
           <h2 class="question" id="question"></h2>
           <div class="duel">
@@ -131,7 +131,7 @@
       <h1 id="fin-titre"></h1>
       <p class="sous-titre" id="fin-detail"></p>
       <div class="survivants fin" id="fin-classement"></div>
-      <div class="petit-titre gauche">Les dernières questions</div>
+      <div class="petit-titre gauche">Les 10 questions</div>
       <div class="historique fin" id="fin-historique"></div>
       <button class="bouton plein grand" id="rejouer">Rejouer avec les mêmes</button>
       <a class="bouton lien" href="../../">Retour aux jeux</a>
@@ -156,6 +156,6 @@
 <script src="../../js/config.js"></script>
 <script src="../../js/compte.js"></script>
 <script src="../../js/amis.js"></script>
-<script src="plus-ou-moins.js?v=2"></script>
+<script src="plus-ou-moins.js?v=3"></script>
 </body>
 </html>

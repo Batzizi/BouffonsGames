@@ -1,4 +1,4 @@
-// Plus ou moins : affichage et actions. Les questions, les réponses et les vies sont gérées par la fonction serveur "plus-ou-moins".
+// Plus ou moins : affichage et actions. Les questions, les réponses et les points sont gérés par la fonction serveur "plus-ou-moins".
 (function () {
   const QUESTION_MS = 10000, REVELATION_MS = 4000;
   const THEMES = {
@@ -6,7 +6,7 @@
     fortune: "💰 Fortune des stars", musique: "🎧 Musique", abonnes: "📱 Abonnés", certifs: "💿 Ventes d'albums",
     voitures: "🏎️ Voitures", palmares: "🏆 Palmarès", youtube: "▶️ Vues YouTube", quotidien: "🛒 Prix",
   };
-  const COEUR = "❤️";
+  const NB_QUESTIONS = 10;
 
   const $ = (s) => document.querySelector(s);
   const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -15,7 +15,7 @@
   let moi = null, partie = null, canal = null, sondage = null;
   let tempsEnvoye = null;
   let monChoix = { q: 0, choix: null };   // ce que j'ai répondu à la question en cours
-  let viesAvant = null;
+  let pointsAvant = null;
 
   // ------------------------------------------------------------ Serveur
 
@@ -80,7 +80,6 @@
   // ------------------------------------------------------------ Affichage
 
   const montrer = (nom) => document.querySelectorAll(".vue").forEach((v) => v.classList.toggle("active", v.id === "vue-" + nom));
-  const coeurs = (vies) => Array.from({ length: 3 }, (_, i) => `<span class="${i < vies ? "" : "perdue"}">${COEUR}</span>`).join("");
 
   function rendu() {
     if (!partie) return montrer("accueil");
@@ -108,6 +107,7 @@
     const visuel = el.querySelector(".visuel");
     if (c?.image) { visuel.style.backgroundImage = `url("${c.image}")`; visuel.classList.add("photo"); visuel.textContent = ""; }
     else { visuel.style.backgroundImage = ""; visuel.classList.remove("photo"); visuel.textContent = c?.emoji || "❔"; }
+    visuel.classList.toggle("pochette", c?.forme === "pochette");
     el.querySelector(".nom").textContent = c?.nom || "";
     el.querySelector(".detail").textContent = c?.detail || "";
   }
@@ -118,18 +118,15 @@
     const revele = p.statut === "revelation";
     const avant = p.statut === "question" && maintenant() < new Date(p.debut).getTime();
     const mien = p.joueurs.find((j) => j.id === moi.id);
-    const elimine = mien && mien.vies <= 0;
     const arene = $("#arene");
     arene.classList.toggle("revele", revele);
     arene.classList.toggle("avant", avant);
-    arene.classList.toggle("elimine", !!elimine);
-    $("#pastille-question").textContent = [`Question ${p.numero_q}`, THEMES[p.question?.theme], p.question?.source].filter(Boolean).join(" · ");
+    $("#pastille-question").textContent = [`Question ${p.numero_q}/${NB_QUESTIONS}`, THEMES[p.question?.theme], p.question?.source].filter(Boolean).join(" · ");
 
-    // Mes vies (un cœur tombe quand j'en perds un)
-    const vies = mien?.vies ?? 0;
-    $("#mes-vies").innerHTML = elimine ? `<span class="elimine">Éliminé</span>` :
-      Array.from({ length: 3 }, (_, i) => `<span class="vie${i < vies ? "" : " perdue"}${viesAvant !== null && i === vies && vies < viesAvant ? " tombe" : ""}">${COEUR}</span>`).join("");
-    viesAvant = vies;
+    // Mes points (petit saut quand j'en gagne un)
+    const points = mien?.score ?? 0;
+    $("#mes-points").innerHTML = `<span class="${pointsAvant !== null && points > pointsAvant ? "gagne" : ""}">${points}</span> pt${points > 1 ? "s" : ""}`;
+    pointsAvant = points;
 
     const q = p.question;
     $("#question").textContent = q?.texte || "";
@@ -139,7 +136,7 @@
     $("#choix-a .valeur").textContent = revele && r ? r.a : "";
     $("#choix-b .valeur").textContent = revele && r ? r.b : "";
 
-    const peutJouer = p.statut === "question" && !avant && !elimine && !monChoix.choix;
+    const peutJouer = p.statut === "question" && !avant && !monChoix.choix;
     ["a", "b"].forEach((c) => {
       const el = $("#choix-" + c);
       el.disabled = !peutJouer;
@@ -154,18 +151,18 @@
   }
 
   function renduSurvivants(zone, p) {
-    const tries = [...p.joueurs].sort((a, b) => (b.vies > 0) - (a.vies > 0) || (b.mort_a ?? 0) - (a.mort_a ?? 0) || b.score - a.score || a.pseudo.localeCompare(b.pseudo));
-    zone.innerHTML = tries.map((j) => {
+    const tries = [...p.joueurs].sort((a, b) => b.score - a.score || a.pseudo.localeCompare(b.pseudo));
+    zone.innerHTML = tries.map((j, i) => {
       let etat = "";
-      if (p.statut === "question" && j.vies > 0) etat = p.ont_repondu?.includes(j.id) ? `<span class="etat ok">a répondu</span>` : `<span class="etat">…</span>`;
+      if (p.statut === "question") etat = p.ont_repondu?.includes(j.id) ? `<span class="etat ok">a répondu</span>` : `<span class="etat">…</span>`;
       if (p.statut === "revelation" && p.revelation) {
         const c = p.revelation.choix?.[j.id];
-        const etaitEnVie = c || j.mort_a === p.numero_q || j.vies > 0;
-        if (etaitEnVie) etat = c === p.revelation.bonne ? `<span class="etat bon">✓</span>` : `<span class="etat rate">${c ? "✗" : "trop tard"}</span>`;
+        etat = c === p.revelation.bonne ? `<span class="etat bon">+1</span>` : `<span class="etat rate">${c ? "✗" : "trop tard"}</span>`;
       }
-      return `<div class="survivant${j.vies <= 0 ? " mort" : ""}${j.gagne ? " gagnant" : ""}"><span class="initiale">${initiale(j.pseudo)}</span>` +
+      const rang = i > 0 && tries[i - 1].score === j.score ? "" : `${i + 1}`;
+      return `<div class="survivant${j.gagne ? " gagnant" : ""}"><span class="rang">${rang}</span><span class="initiale">${initiale(j.pseudo)}</span>` +
         `<span class="nom">${echapper(j.pseudo)}${j.id === moi.id ? '<span class="moi">toi</span>' : ""}</span>${etat}` +
-        `<span class="vies">${coeurs(j.vies)}</span><span class="points">${j.score}</span></div>`;
+        `<span class="points">${j.score}</span></div>`;
     }).join("");
   }
 
@@ -189,14 +186,15 @@
       try { record = Number(localStorage.getItem(cle) || 0); } catch {}
       const nouveau = score > record;
       if (nouveau) try { localStorage.setItem(cle, String(score)); } catch {}
-      $("#fin-titre").textContent = `${score} bonne${score > 1 ? "s" : ""} réponse${score > 1 ? "s" : ""}`;
+      $("#fin-titre").textContent = `${score}/${NB_QUESTIONS}`;
       $("#fin-detail").innerHTML = (nouveau ? `<span class="record">Nouveau record !</span>` : `Ton record : ${record}`);
     } else {
-      $("#fin-titre").textContent = mien?.gagne ? "Tu as gagné !" : "Perdu !";
+      const egalite = p.joueurs.filter((j) => j.gagne).length > 1;
+      $("#fin-titre").textContent = mien?.gagne ? (egalite ? "Égalité !" : "Tu as gagné !") : "Perdu !";
       $("#fin-detail").textContent = detail;
     }
     renduSurvivants($("#fin-classement"), p);
-    renduHistorique($("#fin-historique"), [...p.historique].reverse().slice(0, 15));
+    renduHistorique($("#fin-historique"), [...p.historique].reverse().slice(0, NB_QUESTIONS));
     const hote = p.hote === moi.id;
     $("#rejouer").style.display = hote ? "" : "none";
     $("#erreur-fin").textContent = hote ? "" : "L'hôte peut relancer une partie.";
@@ -222,7 +220,7 @@
     $("#secondes").textContent = Math.max(0, Math.ceil(restant / 1000)) + " s";
     const mien = p.joueurs.find((j) => j.id === moi.id);
     $("#phase").textContent = p.statut === "revelation" ? "Question suivante…" : avant ? "Prêt ?"
-      : mien?.vies <= 0 ? "Tu es éliminé : regarde la fin !" : monChoix.choix ? "Réponse envoyée, attends les autres…" : "Choisis une carte !";
+      : monChoix.choix ? "Réponse envoyée, attends les autres…" : "Choisis une carte !";
 
     if (t > fin + 400 && tempsEnvoye !== p.version) {
       const version = p.version;
@@ -241,8 +239,7 @@
     const p = partie;
     if (!p || p.statut !== "question" || monChoix.choix) return;
     if (maintenant() < new Date(p.debut).getTime()) return;
-    const mien = p.joueurs.find((j) => j.id === moi.id);
-    if (!mien || mien.vies <= 0) return;
+    if (!p.joueurs.some((j) => j.id === moi.id)) return;
     monChoix = { q: p.numero_q, choix };
     erreurJeu("");
     renduJeu();

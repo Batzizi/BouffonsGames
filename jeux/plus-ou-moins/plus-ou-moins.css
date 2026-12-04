@@ -23,12 +23,10 @@
 }
 .arene-haut { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .pastille-question { font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.12); }
-.mes-vies { display: flex; gap: 4px; font-size: 18px; letter-spacing: 1px; }
-.mes-vies .vie { transition: transform .3s, opacity .3s, filter .3s; }
-.mes-vies .vie.perdue { opacity: .25; filter: grayscale(1); }
-.mes-vies .vie.tombe { animation: tombe .6s ease-in; }
-@keyframes tombe { 30% { transform: scale(1.4); } 100% { transform: translateY(8px) scale(.9); } }
-.mes-vies .elimine { font-size: 12.5px; font-weight: 700; color: #FF8A8A; background: rgba(229,72,77,.18); padding: 5px 10px; border-radius: 999px; letter-spacing: 0; }
+.mes-points { font-size: 13px; font-weight: 600; color: rgba(255,255,255,.7); padding: 5px 12px; border-radius: 999px; background: rgba(198,244,50,.14); white-space: nowrap; }
+.mes-points span { display: inline-block; font-family: var(--police-titre); font-size: 18px; font-weight: 800; color: #C6F432; margin-right: 2px; }
+.mes-points span.gagne { animation: point .6s cubic-bezier(.2,.8,.2,1); }
+@keyframes point { 35% { transform: scale(1.6) translateY(-3px); } }
 
 .question { font-family: var(--police-titre); font-size: clamp(22px, 2.6vw, 30px); font-weight: 750; letter-spacing: -0.03em;
   line-height: 1.15; text-align: center; margin: 16px 0 18px; min-height: 1.2em; }
@@ -54,6 +52,8 @@
 .choix .visuel { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; font-size: 52px; line-height: 1;
   background: rgba(255,255,255,.16); background-size: cover; background-position: center; box-shadow: 0 0 0 3px rgba(255,255,255,.35); }
 .choix .visuel.photo { font-size: 0; }
+/* Pochette d'album : grande et carrée, comme un vrai disque */
+.choix .visuel.pochette { width: 150px; height: 150px; border-radius: 12px; box-shadow: 0 14px 30px -12px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.25); margin-bottom: 4px; }
 .choix .nom { font-family: var(--police-titre); font-size: clamp(19px, 2vw, 24px); font-weight: 750; letter-spacing: -0.03em; line-height: 1.1; }
 .choix .detail { font-size: 13px; color: rgba(255,255,255,.75); min-height: 1em; }
 .choix .valeur { font-family: var(--police-titre); font-size: clamp(20px, 2.2vw, 26px); font-weight: 800; letter-spacing: -0.03em;
@@ -80,7 +80,6 @@
 /* Décompte avant le chrono */
 .arene.avant .choix { pointer-events: none; }
 .arene.avant .question { animation: apparition .4s cubic-bezier(.2,.8,.2,1); }
-.arene.elimine .choix { pointer-events: none; }
 
 /* ---------- Colonne : joueurs et questions ---------- */
 .survivants { display: flex; flex-direction: column; gap: 6px; text-align: left; }
@@ -89,15 +88,12 @@
 .survivant .initiale { width: 28px; height: 28px; border-radius: 50%; background: var(--noir); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
 .survivant .nom { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .survivant .moi { font-size: 11px; color: var(--gris-texte); font-weight: 500; margin-left: 4px; }
-.survivant .vies { font-size: 12px; letter-spacing: 1px; white-space: nowrap; }
-.survivant .vies .perdue { opacity: .2; filter: grayscale(1); }
+.survivant .rang { width: 14px; font-size: 12px; font-weight: 700; color: var(--gris-texte); text-align: center; flex-shrink: 0; font-variant-numeric: tabular-nums; }
 .survivant .points { font-family: var(--police-titre); font-size: 17px; font-weight: 750; min-width: 26px; text-align: right; font-variant-numeric: tabular-nums; }
 .survivant .etat { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--gris-clair); color: #C7C7CC; }
 .survivant .etat.ok { background: #EEF3FF; color: #2E6BFF; }
 .survivant .etat.bon { background: #F1FBD6; color: #4E7A00; }
 .survivant .etat.rate { background: #FFECEC; color: #D93A3F; }
-.survivant.mort { opacity: .5; }
-.survivant.mort .nom { text-decoration: line-through; }
 .survivant.gagnant { box-shadow: inset 0 0 0 2px #C6F432; }
 
 .historique { display: flex; flex-direction: column; gap: 6px; max-height: 420px; overflow-y: auto; }
@@ -122,5 +118,6 @@
   .vs { width: 34px; height: 34px; font-size: 12px; }
   .choix { min-height: 180px; padding: 14px 8px 12px; }
   .choix .visuel { width: 64px; height: 64px; font-size: 36px; }
+  .choix .visuel.pochette { width: 104px; height: 104px; border-radius: 10px; }
   .choix .touche { display: none; }
 }

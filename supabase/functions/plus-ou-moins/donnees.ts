@@ -2,7 +2,8 @@
 // Chaque famille = une question ; on ne compare que des éléments d'une même famille.
 // Les chiffres approximatifs ne sont comparés que s'ils sont assez éloignés (voir ECART_MIN dans index.ts).
 
-export type Element = { nom: string; valeur: number; affichage: string; detail?: string; emoji?: string; image?: string };
+// album / son : [artiste, titre] pour aller chercher la pochette sur Deezer au lancement de la partie.
+export type Element = { nom: string; valeur: number; affichage: string; detail?: string; emoji?: string; image?: string; album?: [string, string]; son?: [string, string] };
 // unite : "nombre" (le plus grand gagne), "date" et "annee" (le plus ancien gagne).
 // rapportMin : écart minimum entre deux chiffres pour cette famille (chiffres approximatifs).
 export type Famille = { theme: string; question: string; unite: "date" | "nombre" | "annee"; elements: Element[]; rapportMin?: number; source?: string };
@@ -178,9 +179,8 @@ const el = (nom: string, valeur: number, affichage: string, emoji: string, detai
 export const BALLONS_OR: Famille = {
   theme: "foot", question: "Qui a gagné le plus de Ballons d'Or ?", unite: "nombre",
   elements: [
-    ["Messi", 8], ["Cristiano Ronaldo", 5], ["Michel Platini", 3], ["Johan Cruyff", 3], ["Marco van Basten", 3],
-    ["Ronaldo (R9)", 2], ["Franz Beckenbauer", 2], ["Zinédine Zidane", 1], ["Ronaldinho", 1], ["Kaká", 1],
-    ["Karim Benzema", 1], ["Luka Modrić", 1], ["Ousmane Dembélé", 1], ["Harry Kane", 1], ["Jean-Pierre Papin", 1],
+    ["Messi", 8], ["Cristiano Ronaldo", 5], ["Michel Platini", 3], ["Ronaldo (R9)", 2], ["Zinédine Zidane", 1], ["Ronaldinho", 1],
+    ["Kaká", 1], ["Karim Benzema", 1], ["Luka Modrić", 1], ["Ousmane Dembélé", 1], ["Harry Kane", 1], ["Rodri", 1],
   ].map(([n, v]) => el(n as string, v as number, `${v} Ballon${(v as number) > 1 ? "s" : ""} d'Or`, "🏆")),
 };
 
@@ -269,22 +269,24 @@ export const MONUMENTS: Famille = {
   ],
 };
 
-// ---------------------------------------------------------------- Fortune des stars (Forbes, mars 2026)
+// ---------------------------------------------------------------- Fortune des stars (Forbes 2026)
+// Patrons : classement Forbes du 1er mars 2026. Stars : liste des célébrités milliardaires Forbes 2026 (Ronaldo : Forbes, juin 2026).
 
-const fortune = (nom: string, md: number, emoji: string) => el(nom, md, `${virgule(md)} Md$`, emoji);
+const fortune = (nom: string, md: number, emoji: string) => el(nom, md, md >= 100 ? `${md} Md$` : `${virgule(md)} Md$`, emoji);
 export const FORTUNES: Famille = {
-  theme: "fortune", question: "Qui est le plus riche ?", unite: "nombre", source: "Forbes, mars 2026",
+  theme: "fortune", question: "Qui est le plus riche ?", unite: "nombre", source: "Forbes 2026",
   elements: [
-    fortune("Steven Spielberg", 7.1, "🎬"), fortune("George Lucas", 5.2, "🎬"), fortune("Michael Jordan", 4.3, "🏀"), fortune("Oprah Winfrey", 3.2, "📺"),
-    fortune("Jay-Z", 2.8, "🎤"), fortune("Taylor Swift", 2, "🎵"), fortune("Kim Kardashian", 1.9, "📱"), fortune("Magic Johnson", 1.6, "🏀"),
-    fortune("Tiger Woods", 1.5, "⛳"), fortune("LeBron James", 1.4, "🏀"), fortune("Bruce Springsteen", 1.2, "🎸"), fortune("Arnold Schwarzenegger", 1.2, "🎬"),
-    fortune("Roger Federer", 1.1, "🎾"), fortune("James Cameron", 1.1, "🎬"), fortune("Rihanna", 1, "🎵"), fortune("Beyoncé", 1, "🎵"), fortune("Dr. Dre", 1, "🎤"),
+    fortune("Elon Musk", 839, "🚀"), fortune("Jeff Bezos", 224, "📦"), fortune("Mark Zuckerberg", 222, "📱"), fortune("Bernard Arnault", 171, "👜"),
+    fortune("Steven Spielberg", 7.1, "🎬"), fortune("Michael Jordan", 4.3, "🏀"), fortune("Jay-Z", 2.8, "🎤"), fortune("Taylor Swift", 2, "🎵"),
+    fortune("Kim Kardashian", 1.9, "📱"), fortune("LeBron James", 1.4, "🏀"), fortune("Cristiano Ronaldo", 1.2, "⚽"),
+    fortune("Arnold Schwarzenegger", 1.2, "🎬"), fortune("Roger Federer", 1.1, "🎾"), fortune("Rihanna", 1, "🎵"), fortune("Beyoncé", 1, "🎵"),
+    fortune("Dr. Dre", 1, "🎤"),
   ],
 };
 
 // ---------------------------------------------------------------- Musique la plus écoutée (Spotify, avril 2026)
 
-const stream = (titre: string, artiste: string, md: number) => el(titre, md, `${virgule(md)} Md d'écoutes`, "🎧", artiste);
+const stream = (titre: string, artiste: string, md: number): Element => ({ ...el(titre, md, `${virgule(md)} Md d'écoutes`, "🎧", artiste), son: [artiste.split(" & ")[0], titre] });
 export const STREAMS: Famille = {
   theme: "musique", question: "Quel son a le plus d'écoutes sur Spotify ?", unite: "nombre", source: "Spotify, avril 2026",
   elements: [
@@ -325,7 +327,7 @@ export const YOUTUBE: Famille = {
 
 // ---------------------------------------------------------------- Ventes d'albums de rap français
 
-const album = (nom: string, artiste: string, ventes: number) => el(nom, ventes, `${virgule(Math.round(ventes / 1e4) / 100)} M de ventes`, "💿", artiste);
+const album = (nom: string, artiste: string, ventes: number): Element => ({ ...el(nom, ventes, `${virgule(Math.round(ventes / 1e4) / 100)} M de ventes`, "💿", artiste), album: [artiste, nom] });
 export const ALBUMS_RAP: Famille = {
   theme: "certifs", question: "Quel album de rap français s'est le plus vendu ?", unite: "nombre",
   elements: [
@@ -379,22 +381,22 @@ export const COUPES_MONDE: Famille = {
 export const GRAND_CHELEM: Famille = {
   theme: "palmares", question: "Qui a gagné le plus de titres du Grand Chelem ?", unite: "nombre",
   elements: [
-    ["Novak Djokovic", 24], ["Serena Williams", 23], ["Rafael Nadal", 22], ["Steffi Graf", 22], ["Roger Federer", 20],
-    ["Pete Sampras", 14], ["Björn Borg", 11], ["Andre Agassi", 8], ["Andy Murray", 3], ["Stan Wawrinka", 3],
+    ["Novak Djokovic", 24], ["Serena Williams", 23], ["Rafael Nadal", 22], ["Roger Federer", 20], ["Carlos Alcaraz", 7],
+    ["Venus Williams", 7], ["Jannik Sinner", 5], ["Andy Murray", 3], ["Alexander Zverev", 2],
   ].map(([n, v]) => titres(n as string, v as number, "titre", "🎾")),
 };
 export const BAGUES_NBA: Famille = {
   theme: "palmares", question: "Qui a gagné le plus de titres NBA ?", unite: "nombre",
   elements: [
-    ["Bill Russell", 11], ["Michael Jordan", 6], ["Kareem Abdul-Jabbar", 6], ["Magic Johnson", 5], ["Kobe Bryant", 5],
-    ["Tim Duncan", 5], ["Shaquille O'Neal", 4], ["Tony Parker", 4], ["Larry Bird", 3], ["Dirk Nowitzki", 1],
+    ["Michael Jordan", 6], ["Kobe Bryant", 5], ["Magic Johnson", 5], ["Tim Duncan", 5], ["LeBron James", 4], ["Stephen Curry", 4],
+    ["Shaquille O'Neal", 4], ["Tony Parker", 4], ["Kevin Durant", 2], ["Giannis Antetokounmpo", 1], ["Nikola Jokić", 1], ["Jalen Brunson", 1],
   ].map(([n, v]) => titres(n as string, v as number, "bague", "🏀")),
 };
 
 // ---------------------------------------------------------------- Vues YouTube
 
-const vues = (titre: string, artiste: string, md: number, quand: string) =>
-  el(titre, md, md >= 1 ? `${virgule(md)} Md de vues` : `${Math.round(md * 1000)} M de vues`, "▶️", `${artiste} · ${quand}`);
+const vues = (titre: string, artiste: string, md: number, quand: string): Element =>
+  ({ ...el(titre, md, md >= 1 ? `${virgule(md)} Md de vues` : `${Math.round(md * 1000)} M de vues`, "▶️", `${artiste} · ${quand}`), son: [artiste, titre] });
 export const VUES_YOUTUBE: Famille = {
   theme: "youtube", question: "Quel clip a le plus de vues sur YouTube ?", unite: "nombre",
   elements: [

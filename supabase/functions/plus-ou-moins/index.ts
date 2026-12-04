@@ -1,4 +1,5 @@
-// Fonction serveur du jeu Plus ou moins. Elle seule connaît les chiffres, vérifie les réponses et retire les vies.
+// Fonction serveur du jeu Plus ou moins. Elle seule connaît les chiffres, vérifie les réponses et compte les points.
+// Une partie = 10 questions, 1 point par bonne réponse, le meilleur score gagne.
 // Les chiffres restent dans pm_secrets jusqu'à la révélation de chaque question.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import * as D from "./donnees.ts";
@@ -9,9 +10,9 @@ const QUESTION_SECONDES = 10;
 const REVELATION_SECONDES = 4;
 const MARGE_MS = 1200;           // tolérance réseau pour une réponse envoyée juste avant la fin
 const GRACE_MS = 200;
-const VIES = 3;
 const MAX_JOUEURS = 12;
-const NB_QUESTIONS = 100;
+const NB_QUESTIONS = 10;
+const DEEZER = "https://api.deezer.com";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -21,8 +22,8 @@ const CORS = {
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
-type Joueur = { id: string; pseudo: string; vies: number; score: number; mort_a?: number | null; gagne?: boolean };
-type Carte = { nom: string; image?: string; emoji?: string; detail?: string; valeur: number; affichage: string };
+type Joueur = { id: string; pseudo: string; score: number; gagne?: boolean };
+type Carte = { nom: string; image?: string; forme?: "pochette"; emoji?: string; detail?: string; valeur: number; affichage: string; album?: [string, string]; son?: [string, string] };
 type Question = { theme: string; texte: string; unite: Famille["unite"]; source?: string; a: Carte; b: Carte; bonne: "a" | "b" };
 
 class ErreurJeu extends Error {}
@@ -52,25 +53,25 @@ async function familleRap(): Promise<Famille> {
   return { theme: "rap", question: "Qui a le plus de fans sur Deezer ?", unite: "nombre", elements };
 }
 
-// Plus on avance, plus les deux chiffres sont proches.
+// Plus on avance dans les 10 questions, plus les deux chiffres sont proches.
 function ecartSuffisant(f: Famille, x: Element, y: Element, rang: number) {
   if (x.valeur === y.valeur) return false;
   if (f.unite === "date") {
     const jours = Math.abs(x.valeur - y.valeur) / 86_400_000;
-    const min = rang < 5 ? 3650 : rang < 15 ? 1500 : rang < 30 ? 500 : 90;
+    const min = rang < 3 ? 3650 : rang < 6 ? 1500 : rang < 8 ? 500 : 90;
     return jours >= min;
   }
   if (f.unite === "annee") {
-    const min = rang < 5 ? 15 : rang < 15 ? 6 : rang < 30 ? 3 : 1;
+    const min = rang < 3 ? 15 : rang < 6 ? 6 : rang < 8 ? 3 : 1;
     return Math.abs(x.valeur - y.valeur) >= min;
   }
   const grand = Math.max(x.valeur, y.valeur), petit = Math.min(x.valeur, y.valeur);
   const rapport = petit <= 0 ? Infinity : grand / petit;
-  const min = Math.max(rang < 5 ? 1.8 : rang < 15 ? 1.35 : rang < 30 ? 1.18 : 1.1, f.rapportMin ?? 0);
+  const min = Math.max(rang < 3 ? 1.8 : rang < 6 ? 1.35 : rang < 8 ? 1.18 : 1.1, f.rapportMin ?? 0);
   return rapport >= min;
 }
 
-// Tous les thèmes, toujours mélangés : on tire un thème au hasard, puis une de ses familles.
+// Les familles de questions, rangées par thème (13 thèmes avec le rap).
 function familles(rap: Famille | null): Record<string, Famille[]> {
   const toutes = Object.values(D).filter((v): v is Famille => typeof v === "object" && v !== null && Array.isArray((v as any).elements));
   const parTheme: Record<string, Famille[]> = {};
@@ -79,44 +80,77 @@ function familles(rap: Famille | null): Record<string, Famille[]> {
   return parTheme;
 }
 
-const carte = (e: Element): Carte => ({ nom: e.nom, image: (e as any).image, emoji: e.emoji, detail: e.detail, valeur: e.valeur, affichage: e.affichage });
+const carte = (e: Element): Carte => ({ nom: e.nom, image: e.image, emoji: e.emoji, detail: e.detail, valeur: e.valeur, affichage: e.affichage, album: e.album, son: e.son });
 
 function genererQuestions(rap: Famille | null): Question[] {
   const parTheme = familles(rap);
-  const themes = Object.keys(parTheme);
+  // 10 thèmes différents par partie (on en a 13), dans un ordre au hasard.
+  const ordre = melanger(Object.keys(parTheme));
   const questions: Question[] = [];
-  const pairesVues = new Set<string>();
-  const recents: string[] = [];          // éléments des 3 dernières questions : on évite de les revoir tout de suite
-  for (let rang = 0; rang < NB_QUESTIONS; rang++) {
+  const vus = new Set<string>();       // un même nom ne revient pas dans la partie
+  for (let rang = 0; rang < NB_QUESTIONS && ordre.length; rang++) {
     let trouvee: Question | null = null;
-    for (let essai = 0; essai < 300 && !trouvee; essai++) {
-      const t = auHasard(themes);
-      const familles = parTheme[t];
-      if (!familles?.length) continue;
-      const f = auHasard(familles);
-      const [x, y] = melanger(f.elements).slice(0, 2);
-      if (!x || !y) continue;
-      const cle = [f.question, x.nom, y.nom].sort().join("|");
-      const relache = essai > 200;     // plus rien de neuf : on accepte un écart plus petit ou une paire déjà vue
-      if (!relache && (pairesVues.has(cle) || recents.includes(x.nom) || recents.includes(y.nom))) continue;
-      if (!ecartSuffisant(f, x, y, relache ? 99 : rang)) continue;
-      pairesVues.add(cle);
-      const aGagne = f.unite === "nombre" ? x.valeur > y.valeur : x.valeur < y.valeur;   // date / année : le plus ancien gagne
-      trouvee = { theme: t, texte: f.question, unite: f.unite, source: f.source, a: carte(x), b: carte(y), bonne: aGagne ? "a" : "b" };
+    for (let i = 0; i < ordre.length && !trouvee; i++) {
+      const t = ordre[i];
+      for (let essai = 0; essai < 300 && !trouvee; essai++) {
+        const f = auHasard(parTheme[t]);
+        const [x, y] = melanger(f.elements).slice(0, 2);
+        if (!x || !y) continue;
+        const relache = essai > 200;   // plus rien de neuf : on accepte un écart plus petit
+        if (!relache && (vus.has(x.nom) || vus.has(y.nom))) continue;
+        if (!ecartSuffisant(f, x, y, relache ? 99 : rang)) continue;
+        const aGagne = f.unite === "nombre" ? x.valeur > y.valeur : x.valeur < y.valeur;   // date / année : le plus ancien gagne
+        trouvee = { theme: t, texte: f.question, unite: f.unite, source: f.source, a: carte(x), b: carte(y), bonne: aGagne ? "a" : "b" };
+      }
+      if (trouvee) ordre.splice(i, 1);
     }
     if (!trouvee) break;
     questions.push(trouvee);
-    recents.push(trouvee.a.nom, trouvee.b.nom);
-    while (recents.length > 6) recents.shift();
+    vus.add(trouvee.a.nom); vus.add(trouvee.b.nom);
   }
   return questions;
+}
+
+// Pochettes Deezer pour les albums et les sons (cherchées au lancement, gardées en mémoire tant que la fonction tourne).
+const pochettesVues = new Map<string, string | null>();
+async function deezer(chemin: string) {
+  const r = await fetch(DEEZER + chemin, { signal: AbortSignal.timeout(3000) });
+  return r.ok ? await r.json() : null;
+}
+const simple = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+async function pochette(c: Carte): Promise<string | null> {
+  const cible = c.album ?? c.son;
+  if (!cible) return null;
+  const cle = (c.album ? "album:" : "son:") + cible.join("|");
+  if (pochettesVues.has(cle)) return pochettesVues.get(cle)!;
+  const [artiste, titre] = cible;
+  let image: string | null = null;
+  try {
+    const q = encodeURIComponent(`artist:"${artiste}" ${c.album ? "album" : "track"}:"${titre}"`);
+    const chemin = c.album ? "/search/album" : "/search";
+    let res = await deezer(`${chemin}?q=${q}`);
+    if (!res?.data?.length) res = await deezer(`${chemin}?q=${encodeURIComponent(artiste + " " + titre)}`);
+    const bonArtiste = (d: any) => simple(d.artist?.name ?? "").includes(simple(artiste).slice(0, 6)) || simple(artiste).includes(simple(d.artist?.name ?? "-"));
+    const trouve = (res?.data ?? []).find(bonArtiste) ?? null;
+    image = trouve ? (c.album ? trouve.cover_xl ?? trouve.cover_big : trouve.album?.cover_xl ?? trouve.album?.cover_big) ?? null : null;
+  } catch { image = null; }
+  pochettesVues.set(cle, image);
+  return image;
+}
+async function ajouterPochettes(questions: Question[]) {
+  await Promise.all(questions.flatMap((q) => [q.a, q.b]).map(async (c) => {
+    if (!c.album && !c.son) return;
+    const image = await pochette(c);
+    if (image) { c.image = image; c.forme = "pochette"; }
+    delete c.album; delete c.son;
+  }));
 }
 
 // Ce que tout le monde voit pendant la question : sans les chiffres.
 const sansChiffres = (q: Question) => ({
   theme: q.theme, texte: q.texte, source: q.source,
-  a: { nom: q.a.nom, image: q.a.image, emoji: q.a.emoji, detail: q.a.detail },
-  b: { nom: q.b.nom, image: q.b.image, emoji: q.b.emoji, detail: q.b.detail },
+  a: { nom: q.a.nom, image: q.a.image, forme: q.a.forme, emoji: q.a.emoji, detail: q.a.detail },
+  b: { nom: q.b.nom, image: q.b.image, forme: q.b.forme, emoji: q.b.emoji, detail: q.b.detail },
 });
 
 // ---------------------------------------------------------------- Lecture / écriture
@@ -146,8 +180,6 @@ async function modifier(id: string, calcul: (p: any) => Promise<Record<string, u
 
 // ---------------------------------------------------------------- Déroulé
 
-const enVie = (joueurs: Joueur[]) => joueurs.filter((j) => j.vies > 0);
-
 function question(questions: Question[], numero: number) {
   const debut = Date.now() + DECOMPTE_MS;
   return {
@@ -157,7 +189,7 @@ function question(questions: Question[], numero: number) {
   };
 }
 
-// Fin de la question : bonnes réponses, vies perdues, puis révélation.
+// Fin de la question : 1 point par bonne réponse, puis révélation.
 function reveler(x: any, s: any) {
   const q: Question = s.questions[x.numero_q - 1];
   // Réponses rangées par « numéro de question:joueur » : une réponse tardive ne peut pas compter pour la suivante.
@@ -165,10 +197,9 @@ function reveler(x: any, s: any) {
   for (const j of x.joueurs) { const c = s.choix?.[`${x.numero_q}:${j.id}`]; if (c) choix[j.id] = c; }
   const bons: string[] = [];
   const joueurs: Joueur[] = x.joueurs.map((j: Joueur) => {
-    if (j.vies <= 0) return j;
-    if (choix[j.id] === q.bonne) { bons.push(j.id); return { ...j, score: j.score + 1 }; }
-    const vies = j.vies - 1;
-    return { ...j, vies, mort_a: vies <= 0 ? x.numero_q : j.mort_a ?? null };
+    if (choix[j.id] !== q.bonne) return j;
+    bons.push(j.id);
+    return { ...j, score: j.score + 1 };
   });
   const gagnant = q.bonne === "a" ? q.a : q.b;
   const historique = [...x.historique, {
@@ -176,37 +207,27 @@ function reveler(x: any, s: any) {
     a: { nom: q.a.nom, affichage: q.a.affichage, emoji: q.a.emoji, image: q.a.image },
     b: { nom: q.b.nom, affichage: q.b.affichage, emoji: q.b.emoji, image: q.b.image },
   }].slice(-40);
-  const nb = x.joueurs.filter((j: Joueur) => j.vies > 0).length;
+  const nb = x.joueurs.length;
   return {
     statut: "revelation", joueurs, historique, fin_phase: dans(REVELATION_SECONDES * 1000),
     revelation: { a: q.a.affichage, b: q.b.affichage, valeur_a: q.a.valeur, valeur_b: q.b.valeur, unite: q.unite, bonne: q.bonne, choix },
-    dernier_evenement: nb === 1 ? (bons.length ? "Bien vu !" : "Raté…") :
+    dernier_evenement: nb === 1 ? (bons.length ? "Bien vu ! +1" : "Raté…") :
       bons.length === 0 ? `Personne n'a trouvé : c'était ${gagnant.nom}.` : `${bons.length} sur ${nb} ont trouvé : ${gagnant.nom}.`,
   };
 }
 
-// Après la révélation : question suivante, ou fin quand il ne reste qu'un joueur (ou plus personne).
+// Après la révélation : question suivante, ou fin après la 10e. Le meilleur score gagne (égalité possible).
 function suite(x: any, s: any) {
   const joueurs: Joueur[] = x.joueurs;
-  const vivants = enVie(joueurs);
+  if (x.numero_q < s.questions.length) return question(s.questions, x.numero_q + 1);
   const multi = joueurs.length > 1;
-  const fini = multi ? vivants.length <= 1 : vivants.length === 0;
-  if (fini || x.numero_q >= s.questions.length) {
-    // Gagnant : le dernier en vie ; si les derniers sont tombés ensemble, le meilleur score d'entre eux.
-    let gagnants: Joueur[] = vivants;
-    if (multi && !vivants.length) {
-      const dernier = Math.max(...joueurs.map((j) => j.mort_a ?? 0));
-      const tombes = joueurs.filter((j) => j.mort_a === dernier);
-      const meilleur = Math.max(...tombes.map((j) => j.score));
-      gagnants = tombes.filter((j) => j.score === meilleur);
-    }
-    const ids = new Set(gagnants.map((j) => j.id));
-    const final = joueurs.map((j) => ({ ...j, gagne: multi && ids.has(j.id) }));
-    const evenement = !multi ? `Partie terminée : ${joueurs[0].score} bonne${joueurs[0].score > 1 ? "s" : ""} réponse${joueurs[0].score > 1 ? "s" : ""}.`
-      : gagnants.length === 1 ? `${gagnants[0].pseudo} gagne !` : `Égalité entre ${gagnants.map((j) => j.pseudo).join(" et ")} !`;
-    return { statut: "finie", joueurs: final, fin_phase: null, debut: null, question: null, dernier_evenement: evenement };
-  }
-  return question(s.questions, x.numero_q + 1);
+  const meilleur = Math.max(...joueurs.map((j) => j.score));
+  const gagnants = joueurs.filter((j) => j.score === meilleur);
+  const final = joueurs.map((j) => ({ ...j, gagne: multi && j.score === meilleur }));
+  const sur = `${meilleur}/${s.questions.length}`;
+  const evenement = !multi ? `Partie terminée : ${joueurs[0].score}/${s.questions.length}.`
+    : gagnants.length === 1 ? `${gagnants[0].pseudo} gagne avec ${sur} !` : `Égalité entre ${gagnants.map((j) => j.pseudo).join(" et ")} (${sur}) !`;
+  return { statut: "finie", joueurs: final, fin_phase: null, debut: null, question: null, dernier_evenement: evenement };
 }
 
 // ---------------------------------------------------------------- Actions
@@ -255,14 +276,15 @@ async function traiter(action: string, corps: any, moi: Joueur) {
       if (avant.statut !== "salon") refuser("La partie est déjà lancée.");
       const rap = await familleRap().catch(() => null);
       const questions = genererQuestions(rap);
-      if (questions.length < 5) refuser("Impossible de préparer les questions. Réessaie.");
+      if (questions.length < NB_QUESTIONS) refuser("Impossible de préparer les questions. Réessaie.");
+      await ajouterPochettes(questions);
       await admin.from("pm_secrets").update({ questions, choix: {} }).eq("partie_id", avant.id);
       return {
         partie: await modifier(avant.id, async (x) => {
           if (x.statut !== "salon") refuser("La partie est déjà lancée.");
           return {
             ...question(questions, 1), historique: [], numero: x.numero + 1,
-            joueurs: x.joueurs.map((j: Joueur) => ({ id: j.id, pseudo: j.pseudo, vies: VIES, score: 0, mort_a: null, gagne: false })),
+            joueurs: x.joueurs.map((j: Joueur) => ({ id: j.id, pseudo: j.pseudo, score: 0, gagne: false })),
           };
         }),
       };
@@ -274,7 +296,6 @@ async function traiter(action: string, corps: any, moi: Joueur) {
       if (avant.statut !== "question") refuser("Pas de question en cours.");
       const mien = avant.joueurs.find((j: Joueur) => j.id === moi.id);
       if (!mien) refuser("Tu ne joues pas dans cette partie.");
-      if (mien.vies <= 0) refuser("Tu es éliminé : regarde les autres finir !");
       if (Date.now() < new Date(avant.debut).getTime() - 300) refuser("Attends le top départ !");
       if (Date.now() > new Date(avant.fin_phase).getTime() + MARGE_MS) refuser("Trop tard !");
       // Une seule réponse par question, enregistrée à part pour que personne ne la voie avant la fin.
@@ -283,7 +304,7 @@ async function traiter(action: string, corps: any, moi: Joueur) {
       const partie = await modifier(avant.id, async (x) => {
         if (x.statut !== "question" || x.numero_q !== avant.numero_q) return null;
         const ontRepondu = [...new Set<string>([...x.ont_repondu, moi.id])];
-        if (enVie(x.joueurs).every((j) => ontRepondu.includes(j.id))) return { ont_repondu: ontRepondu, ...reveler(x, await secrets(x.id)) };
+        if (x.joueurs.every((j: Joueur) => ontRepondu.includes(j.id))) return { ont_repondu: ontRepondu, ...reveler(x, await secrets(x.id)) };
         return { ont_repondu: ontRepondu };
       });
       return { partie, choix };
@@ -308,7 +329,7 @@ async function traiter(action: string, corps: any, moi: Joueur) {
           if (x.statut !== "finie") refuser("La partie n'est pas finie.");
           return {
             statut: "salon", numero_q: 0, question: null, ont_repondu: [], revelation: null, historique: [], debut: null, fin_phase: null,
-            joueurs: x.joueurs.map((j: Joueur) => ({ id: j.id, pseudo: j.pseudo, vies: VIES, score: 0 })),
+            joueurs: x.joueurs.map((j: Joueur) => ({ id: j.id, pseudo: j.pseudo, score: 0 })),
             dernier_evenement: "Nouvelle partie : en attente de l'hôte.",
           };
         }),
@@ -327,7 +348,7 @@ Deno.serve(async (req) => {
     const { data: profil } = await admin.from("joueurs").select("id, pseudo").eq("id", user.id).maybeSingle();
     if (!profil) return reponse({ erreur: "Choisis d'abord un pseudo." });
     const corps = await req.json().catch(() => ({}));
-    const resultat = await traiter(String(corps.action ?? ""), corps, { id: profil.id, pseudo: profil.pseudo, vies: VIES, score: 0 });
+    const resultat = await traiter(String(corps.action ?? ""), corps, { id: profil.id, pseudo: profil.pseudo, score: 0 });
     return reponse({ ok: true, ...resultat });
   } catch (e) {
     if (e instanceof ErreurJeu) return reponse({ erreur: e.message });
