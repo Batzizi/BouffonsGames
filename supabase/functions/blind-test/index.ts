@@ -26,12 +26,15 @@ const RAP_FR_CLASSIQUES = [
 const RAP_FR = [...RAP_FR_ACTUEL, ...RAP_FR_CLASSIQUES];
 const ANNEE_MIN = 2010;            // morceaux des rappeurs actuels : sortis depuis 2010
 const PART_CLASSIQUES = 0.08;      // environ 1 classique toutes les 12 manches
+// Rap US : on le connaît moins, donc seulement les artistes les plus connus / cultes / du moment,
+// et seulement leurs 3 plus gros tubes (le n°1 le plus souvent).
 const RAP_US = [
-  "Drake", "Eminem", "Snoop Dogg", "50 Cent", "Wiz Khalifa", "Kendrick Lamar", "Lil Wayne", "Kanye West", "Dr. Dre",
-  "Future", "JAY Z", "Tyga", "Travis Scott", "Migos", "J. Cole", "T.I.", "Ice Cube", "Nicki Minaj", "Post Malone",
-  "21 Savage", "Young Thug", "A$AP Rocky", "Tyler, The Creator", "Mac Miller", "Lil Uzi Vert", "DaBaby", "Busta Rhymes",
-  "Coolio", "DMX", "Metro Boomin", "Gunna", "Kid Cudi", "Chief Keef", "Don Toliver", "Childish Gambino",
+  "Drake", "Eminem", "Kendrick Lamar", "Travis Scott", "Kanye West", "50 Cent", "Snoop Dogg", "Dr. Dre", "Post Malone",
+  "Future", "21 Savage", "Nicki Minaj", "Cardi B", "Lil Wayne", "JAY Z", "Wiz Khalifa", "Migos", "A$AP Rocky",
+  "Pop Smoke", "Juice WRLD", "XXXTENTACION", "Lil Nas X", "Coolio", "2Pac", "The Notorious B.I.G.", "J. Cole",
+  "Metro Boomin", "DMX", "Lil Uzi Vert", "Playboi Carti", "Childish Gambino", "Jack Harlow", "Central Cee",
 ];
+const RANG_MAX_US = 3;
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -89,6 +92,22 @@ async function extraitFrais(p: Piste) {
   try { return (await deezer(`/track/${p.id}`)).preview || p.extrait; } catch { return p.extrait; }
 }
 
+// Tire `combien` artistes au hasard dans la liste ; ceux qui ne sont pas encore dans la base sont cherchés sur Deezer.
+async function idsTires(noms: string[], combien: number) {
+  const tires = melanger(noms).slice(0, combien);
+  const connus = new Map<string, string>();
+  const { data } = await admin.from("chaine_elements").select("id, nom, popularite").eq("jeu", "rap").in("nom", tires)
+    .order("popularite", { ascending: true });
+  for (const e of data ?? []) if (/^\d+$/.test(String(e.id))) connus.set(e.nom, String(e.id));
+  const manquants = tires.filter((n) => !connus.has(n));
+  const trouves = await Promise.allSettled(manquants.map((n) => deezer(`/search/artist?q=${encodeURIComponent(n)}&limit=1`)));
+  trouves.forEach((r, i) => {
+    const a = r.status === "fulfilled" ? r.value.data?.[0] : null;
+    if (a && normaliser(String(a.name)) === normaliser(manquants[i])) connus.set(manquants[i], String(a.id));
+  });
+  return tires.map((n) => connus.get(n)).filter(Boolean) as string[];
+}
+
 async function idsArtistes(noms: string[]) {
   const { data } = await admin.from("chaine_elements").select("id, nom, popularite").eq("jeu", "rap").in("nom", noms);
   const parNom = new Map<string, any>();
@@ -105,7 +124,8 @@ async function morceauxDesArtistes(ids: string[], combien: number, rangMax = 8) 
     if (l.status !== "fulfilled") return;
     const candidats = (l.value.data ?? []).filter((t: any) => t.preview && String(t.artist?.id) === choisis[i]);
     if (!candidats.length) return;
-    const rang = Math.min(candidats.length - 1, Math.floor(Math.pow(Math.random(), 1.6) * Math.min(rangMax, candidats.length)));
+    const biais = rangMax <= 3 ? 2.2 : 1.6;   // top 3 : le n°1 sort environ une fois sur deux
+    const rang = Math.min(candidats.length - 1, Math.floor(Math.pow(Math.random(), biais) * Math.min(rangMax, candidats.length)));
     pistes.push(candidats[rang]);
   });
   return pistes;
@@ -132,6 +152,11 @@ async function morceauxRapFr(combien: number) {
   return melanger([...anciensDetail.slice(0, classiques), ...recents]).slice(0, combien);
 }
 
+// Rap US : un des 3 plus gros tubes d'artistes très connus.
+async function morceauxRapUs(combien: number) {
+  return detailler(await morceauxDesArtistes(await idsTires(RAP_US, combien), combien, RANG_MAX_US));
+}
+
 async function morceauxDuTop(combien: number) {
   const top = await deezer("/chart/0/tracks?limit=100");
   const vus = new Set<string>();
@@ -149,13 +174,13 @@ async function choisirPistes(theme: string, manches: number): Promise<Piste[]> {
   const voulu = manches + 3;   // quelques morceaux en réserve si l'un d'eux n'a pas d'extrait
   let complets: any[] = [];
   if (theme === "rap-fr") complets = await morceauxRapFr(voulu);
-  else if (theme === "rap-us") complets = await detailler(await morceauxDesArtistes(await idsArtistes(RAP_US), voulu));
+  else if (theme === "rap-us") complets = await morceauxRapUs(voulu);
   else if (theme === "hits") complets = await detailler((await morceauxDuTop(voulu)));
   else {
     const tiers = Math.ceil(voulu / 3);
     const [fr, us, hits] = await Promise.all([
       morceauxRapFr(tiers + 1),
-      idsArtistes(RAP_US).then((ids) => morceauxDesArtistes(ids, tiers)).then(detailler),
+      morceauxRapUs(tiers),
       morceauxDuTop(tiers).then(detailler).catch(() => []),
     ]);
     complets = melanger([...fr, ...us, ...hits]);
