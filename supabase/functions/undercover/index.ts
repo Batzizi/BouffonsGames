@@ -10,32 +10,60 @@ const GRACE_MS = 1000;      // on attend 1 s après la fin affichée avant de pa
 const MAX_JOUEURS = 12;
 
 // [mot A, mot B] : l'un des deux (au hasard) va aux civils, l'autre à l'Undercover.
+// Style voulu : des noms et des trucs de votre culture (rap, foot, internet, vie en France) sur lesquels on peut
+// faire des vannes ; environ 1/3 de personnalités. Pas de vocabulaire pointu, pas de phrases, pas de concepts abstraits.
 const PAIRES: [string, string][] = [
-  ["Café", "Thé"], ["Chat", "Chien"], ["Plage", "Piscine"], ["Pizza", "Burger"], ["Avion", "Hélicoptère"],
-  ["Lune", "Soleil"], ["Guitare", "Piano"], ["Football", "Rugby"], ["Netflix", "YouTube"], ["Instagram", "TikTok"],
-  ["Mer", "Lac"], ["Train", "Métro"], ["Vélo", "Trottinette"], ["Ski", "Snowboard"], ["Sushi", "Ramen"],
-  ["Pomme", "Poire"], ["Fraise", "Framboise"], ["Citron", "Orange"], ["Boulangerie", "Pâtisserie"], ["Croissant", "Pain au chocolat"],
-  ["Vampire", "Zombie"], ["Sorcière", "Fée"], ["Pirate", "Viking"], ["Policier", "Pompier"], ["Médecin", "Infirmier"],
-  ["Professeur", "Directeur"], ["Mariage", "Anniversaire"], ["Noël", "Halloween"], ["Été", "Printemps"], ["Neige", "Pluie"],
-  ["Montagne", "Colline"], ["Forêt", "Jungle"], ["Désert", "Savane"], ["Lion", "Tigre"], ["Requin", "Dauphin"],
-  ["Aigle", "Faucon"], ["Abeille", "Guêpe"], ["Fourmi", "Araignée"], ["Cheval", "Âne"], ["Vache", "Chèvre"],
-  ["Paris", "Marseille"], ["New York", "Los Angeles"], ["Londres", "Berlin"], ["Japon", "Chine"], ["Espagne", "Italie"],
-  ["Coca", "Pepsi"], ["McDo", "KFC"], ["Nutella", "Confiture"], ["Chocolat", "Caramel"], ["Glace", "Sorbet"],
-  ["Vin", "Bière"], ["Champagne", "Prosecco"], ["Fromage", "Yaourt"], ["Beurre", "Margarine"], ["Sel", "Poivre"],
-  ["Ketchup", "Mayonnaise"], ["Frites", "Chips"], ["Pâtes", "Riz"], ["Crêpe", "Gaufre"], ["Tacos", "Kebab"],
-  ["iPhone", "Samsung"], ["PlayStation", "Xbox"], ["Mario", "Sonic"], ["Fortnite", "Minecraft"], ["Ordinateur", "Tablette"],
-  ["Télévision", "Radio"], ["Clavier", "Souris"], ["Casque", "Écouteurs"], ["Montre", "Bracelet"], ["Lunettes", "Lentilles"],
-  ["Chaussures", "Baskets"], ["Jean", "Jogging"], ["Casquette", "Bonnet"], ["Écharpe", "Cravate"], ["Robe", "Jupe"],
-  ["Parfum", "Déodorant"], ["Shampoing", "Gel douche"], ["Brosse à dents", "Dentifrice"], ["Lit", "Canapé"], ["Douche", "Baignoire"],
-  ["Cuisine", "Salle à manger"], ["Fenêtre", "Porte"], ["Escalier", "Ascenseur"], ["Château", "Palais"], ["Église", "Cathédrale"],
-  ["Cinéma", "Théâtre"], ["Concert", "Festival"], ["Discothèque", "Bar"], ["Musée", "Galerie"], ["Zoo", "Aquarium"],
-  ["Hôpital", "Pharmacie"], ["Banque", "Poste"], ["Supermarché", "Marché"], ["Aéroport", "Gare"], ["Prison", "Commissariat"],
-  ["Harry Potter", "Le Seigneur des anneaux"], ["Batman", "Superman"], ["Spider-Man", "Iron Man"], ["Star Wars", "Star Trek"], ["Titanic", "Avatar"],
-  ["Rap", "Rock"], ["Booba", "Kaaris"], ["Jul", "Ninho"], ["Beyoncé", "Rihanna"], ["Michael Jackson", "Elvis Presley"],
-  ["Messi", "Ronaldo"], ["Mbappé", "Neymar"], ["Tennis", "Badminton"], ["Basket", "Volley"], ["Boxe", "MMA"],
-  ["Pyramide", "Tour Eiffel"], ["Fusée", "Satellite"], ["Robot", "Cyborg"], ["Dragon", "Dinosaure"], ["Licorne", "Pégase"],
-  ["Bague", "Collier"], ["Diamant", "Rubis"], ["Or", "Argent"], ["Euro", "Dollar"], ["Carte bancaire", "Chèque"],
-  ["Stylo", "Crayon"], ["Cahier", "Livre"], ["Ciseaux", "Couteau"], ["Marteau", "Tournevis"], ["Bougie", "Lampe"],
+  // Rap
+  ["Booba", "Kaaris"], ["Jul", "SCH"], ["Gims", "Dadju"], ["Ninho", "Niska"],
+  ["Aya Nakamura", "Wejdene"], ["PNL", "Hamza"], ["Nekfeu", "Orelsan"], ["Damso", "Laylow"],
+  ["Gazo", "Tiakola"], ["Werenoi", "Zola"], ["Heuss l'Enfoiré", "Naps"], ["Soolking", "Lacrim"],
+  ["Drake", "Kanye West"], ["Eminem", "50 Cent"],
+  // Foot et sport
+  ["Mbappé", "Benzema"], ["Zidane", "Deschamps"], ["Ronaldinho", "Neymar"], ["Messi", "Cristiano Ronaldo"],
+  ["Griezmann", "Giroud"], ["Zlatan", "Cavani"], ["Wembanyama", "Antoine Dupont"], ["Teddy Riner", "Léon Marchand"],
+  ["LeBron James", "Michael Jordan"], ["Real Madrid", "Barça"], ["OM", "OL"], ["PSG", "Manchester City"],
+  ["Ligue des champions", "Coupe du monde"], ["Ballon d'Or", "Soulier d'Or"], ["Penalty", "Panenka"], ["Petit pont", "Coup du sombrero"],
+  ["VAR", "Hors-jeu"], ["Mon Petit Gazon", "Fantasy"], ["Five", "City stade"], ["UFC", "Boxe"],
+  ["Tour de France", "Roland-Garros"], ["Coupe du monde 98", "JO de Paris"],
+  // Influenceurs, télé, people
+  ["Squeezie", "Inoxtag"], ["Michou", "Amixem"], ["Mister V", "Norman"], ["Tibo InShape", "Juju Fitcats"],
+  ["Nabilla", "Kim Kardashian"], ["Hanouna", "Yann Barthès"], ["Elon Musk", "Jeff Bezos"], ["Omar Sy", "Jamel Debbouze"],
+  ["Gad Elmaleh", "Florence Foresti"], ["Kev Adams", "Ahmed Sylla"], ["Les Marseillais", "Les Anges"], ["Koh-Lanta", "Fort Boyard"],
+  ["Influenceur", "Streamer"], ["Placement de produit", "Code promo"],
+  // Films, séries, jeux
+  ["Squid Game", "La Casa de Papel"], ["Dragon Ball", "Naruto"], ["One Piece", "Hunter x Hunter"], ["Fast and Furious", "Taxi"],
+  ["Intouchables", "Bienvenue chez les Ch'tis"], ["Astérix", "OSS 117"], ["Kaamelott", "Les Visiteurs"], ["Plus belle la vie", "Demain nous appartient"],
+  ["Les Simpson", "South Park"], ["Bob l'éponge", "Oggy et les Cafards"], ["Pokémon", "Digimon"], ["Fortnite", "GTA"],
+  ["FIFA", "Rocket League"], ["Call of Duty", "Valorant"], ["Mario Kart", "Smash Bros"], ["Clash Royale", "Brawl Stars"],
+  ["PS5", "Switch"], ["Rage quit", "Lag"], ["Spoiler", "Leak"],
+  // Apps et internet
+  ["TikTok", "Reels"], ["Snapchat", "Instagram"], ["Twitch", "Kick"], ["Netflix", "Disney+"],
+  ["Vinted", "Leboncoin"], ["Shein", "Temu"], ["Amazon", "AliExpress"], ["Airbnb", "Booking"],
+  ["BlaBlaCar", "Flixbus"], ["Uber Eats", "Deliveroo"], ["ChatGPT", "Siri"], ["Winamax", "Betclic"],
+  ["Crypto", "Paris sportifs"],
+  // Look et beauté
+  ["Greffe en Turquie", "Facettes dentaires"], ["BBL", "Botox"], ["Survêt Lacoste", "TN"], ["Air Force 1", "Air Max"],
+  ["Jordan", "Yeezy"], ["Lacoste", "Ralph Lauren"], ["Gucci", "Louis Vuitton"], ["Sacoche", "Banane"],
+  ["Dégradé", "Mulet"], ["Ongles en gel", "Faux cils"], ["Grillz", "Chaîne en or"], ["Basic-Fit", "Fitness Park"],
+  ["Créatine", "Whey"],
+  // Bouffe et soirées
+  ["Sauce algérienne", "Sauce samouraï"], ["Sauce blanche", "Mayo"], ["Big Mac", "Whopper"], ["McDo", "Burger King"],
+  ["Tacos français", "Burrito"], ["Nutella", "Speculoos"], ["Oasis", "Ice Tea"], ["Red Bull", "Monster"],
+  ["Jägermeister", "Get 27"], ["Despé", "Heineken"], ["Rosé piscine", "Spritz"], ["Chicha", "Puff"],
+  ["Apéro", "Barbecue"], ["Pétanque", "Mölkky"], ["Belote", "Tarot"], ["UNO", "Skyjo"],
+  ["Loup-garou", "Undercover"], ["Karaoké", "Blind test"], ["Bowling", "Karting"],
+  // Voitures et transports
+  ["Clio 2", "Golf 4"], ["206", "Saxo"], ["Porsche", "Ferrari"], ["Smart", "Voiture sans permis"],
+  ["Scooter", "Moto cross"], ["Trottinette électrique", "Hoverboard"], ["Ouigo", "TGV"], ["RER B", "Ligne 13"],
+  ["Permis", "Code de la route"],
+  // Vie en France
+  ["Grève SNCF", "Gilets jaunes"], ["La BAC", "Les gendarmes"], ["Parcoursup", "France Travail"], ["Bac", "Brevet"],
+  ["Alternance", "Stage"], ["Erasmus", "Service civique"], ["CAF", "APL"], ["Soldes", "Black Friday"],
+  ["Fête des voisins", "Fête de la musique"], ["14 juillet", "Nouvel an"], ["Galette des rois", "Chandeleur"],
+  // Voyages
+  ["Dubaï", "Marrakech"], ["Ibiza", "Mykonos"], ["Bali", "Thaïlande"], ["Miami", "Los Angeles"],
+  ["Saint-Tropez", "Cannes"], ["Courchevel", "Val Thorens"], ["Disneyland", "Parc Astérix"], ["Center Parcs", "Club Med"],
+  ["Camping", "Mobil-home"], ["Stade Vélodrome", "Parc des Princes"], ["Châtelet", "La Défense"],
 ];
 
 const CORS = {
@@ -53,7 +81,7 @@ class ErreurJeu extends Error {}
 const refuser = (message: string): never => { throw new ErreurJeu(message); };
 // Chaque réponse donne l'heure du serveur : les pages s'en servent pour caler leur minuteur.
 const reponse = (corps: any) => new Response(JSON.stringify({ ...corps, maintenant: Date.now() }), { headers: { ...CORS, "Content-Type": "application/json" } });
-const normaliser = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const normaliser = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const dansSecondes = (s: number) => new Date(Date.now() + s * 1000).toISOString();
 const melanger = <T>(t: T[]) => { const c = [...t]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; };
 const NOMS_ROLE: Record<Role, string> = { civil: "Civil", undercover: "Undercover", mrwhite: "Mr White" };
