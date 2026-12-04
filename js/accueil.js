@@ -4,8 +4,8 @@
   const zone = document.getElementById("bandeau-amis");
   if (!zone) return;
 
-  const NOM_JEU = { rap: "Roland Gamos", cinema: "Casting", films: "Casting", undercover: "Undercover", "blind-test": "Blind Test" };
-  const PAGE_JEU = { rap: "roland-gamos", cinema: "casting", films: "casting", undercover: "undercover", "blind-test": "blind-test" };
+  const NOM_JEU = { rap: "Roland Gamos", cinema: "Casting", films: "Casting", undercover: "Undercover", "blind-test": "Blind Test", "plus-ou-moins": "Plus ou moins" };
+  const PAGE_JEU = { rap: "roland-gamos", cinema: "casting", films: "casting", undercover: "undercover", "blind-test": "blind-test", "plus-ou-moins": "plus-ou-moins" };
   const COULEURS = ["#FF6A2B", "#E5484D", "#8E4EC6", "#2E6BFF", "#12A594", "#D9822B", "#0A0A0A"];
   const PARTIE_ACTIVE_MS = 10 * 60 * 1000;   // une partie qui a bougé dans les 10 dernières minutes
   const SALON_ACTIF_MS = 30 * 60 * 1000;     // un salon en attente reste rejoignable 30 minutes
@@ -86,15 +86,17 @@
     const depuis = new Date(Date.now() - PARTIE_ACTIVE_MS).toISOString();
     const depuisSalon = new Date(Date.now() - SALON_ACTIF_MS).toISOString();
     const cols = "code, statut, joueurs, maj_le";
-    const [chaine, uc, bt] = await Promise.all([
+    const [chaine, uc, bt, pm] = await Promise.all([
       BG.sb.from("rg_parties").select(cols + ", jeu").neq("statut", "finie").gte("maj_le", depuisSalon),
       BG.sb.from("uc_parties").select(cols).neq("statut", "finie").gte("maj_le", depuisSalon),
       BG.sb.from("bt_parties").select(cols).neq("statut", "finie").gte("maj_le", depuisSalon),
+      BG.sb.from("pm_parties").select(cols).neq("statut", "finie").gte("maj_le", depuisSalon),
     ]);
     const parties = [
       ...(chaine.data || []).map((p) => ({ ...p, max: 8 })),
       ...(uc.data || []).map((p) => ({ ...p, jeu: "undercover", max: 12 })),
       ...(bt.data || []).map((p) => ({ ...p, jeu: "blind-test", max: 12 })),
+      ...(pm.data || []).map((p) => ({ ...p, jeu: "plus-ou-moins", max: 12 })),
     ].filter((p) => p.statut === "salon" || p.maj_le >= depuis)     // partie lancée : active dans les 10 dernières min
      .sort((a, b) => new Date(a.maj_le) - new Date(b.maj_le));   // la plus récente gagne
     const ou = {};

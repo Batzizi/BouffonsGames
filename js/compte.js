@@ -162,7 +162,7 @@
 
 
   // ---------- Panneau profil : clic sur son pseudo en haut à droite ----------
-  const JEUX = [["roland-gamos", "Roland Gamos"], ["casting", "Casting"], ["undercover", "Undercover"], ["blind-test", "Blind Test"]];
+  const JEUX = [["roland-gamos", "Roland Gamos"], ["casting", "Casting"], ["undercover", "Undercover"], ["blind-test", "Blind Test"], ["plus-ou-moins", "Plus ou moins"]];
   const racine = () => document.querySelector(".logo")?.getAttribute("href") || "./";
   const echapper = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   let panneau = null;

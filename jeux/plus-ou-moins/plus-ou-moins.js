@@ -1,0 +1,308 @@
+// Plus ou moins : affichage et actions. Les questions, les réponses et les vies sont gérées par la fonction serveur "plus-ou-moins".
+(function () {
+  const QUESTION_MS = 10000, REVELATION_MS = 4000;
+  const THEMES = { melange: "Tout mélangé", rap: "Rap", ages: "Âge des stars", geo: "Pays et villes", argent: "Prix et argent" };
+  const COEUR = "❤️";
+
+  const $ = (s) => document.querySelector(s);
+  const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const initiale = (p) => echapper((p || "?")[0].toUpperCase());
+
+  let moi = null, partie = null, canal = null, sondage = null;
+  let tempsEnvoye = null;
+  let monChoix = { q: 0, choix: null };   // ce que j'ai répondu à la question en cours
+  let viesAvant = null;
+
+  // ------------------------------------------------------------ Serveur
+
+  let decalage = 0, meilleurAllerRetour = Infinity;
+  function calerHorloge(heureServeur, envoi, reception) {
+    const allerRetour = reception - envoi;
+    if (allerRetour < meilleurAllerRetour) { meilleurAllerRetour = allerRetour; decalage = heureServeur - (envoi + reception) / 2; }
+  }
+  const maintenant = () => Date.now() + decalage;
+
+  async function appel(action, donnees = {}) {
+    if (!moi) { BG.ouvrirPseudo(); throw new Error("Choisis d'abord ton pseudo."); }
+    const t0 = Date.now();
+    const { data, error } = await BG.sb.functions.invoke("plus-ou-moins", { body: { action, ...donnees } });
+    if (data?.maintenant) calerHorloge(data.maintenant, t0, Date.now());
+    if (error) throw new Error("Connexion au serveur impossible. Réessaie.");
+    if (data?.erreur) throw new Error(data.erreur);
+    return data;
+  }
+
+  function recevoir(nouvelle) {
+    if (!nouvelle) return;
+    if (partie && nouvelle.id === partie.id && nouvelle.version < partie.version) return;
+    partie = nouvelle;
+    if (partie.numero_q !== monChoix.q) monChoix = { q: partie.numero_q, choix: null };
+    // Page rechargée pendant la révélation : mon choix est dans la révélation.
+    const revele = partie.revelation?.choix?.[moi.id];
+    if (revele) monChoix.choix = revele;
+    rendu();
+  }
+
+  function suivre(p) {
+    arreterSuivi();
+    recevoir(p);
+    history.replaceState(null, "", "?code=" + p.code);
+    canal = BG.sb.channel("pm-" + p.id)
+      .on("postgres_changes", { event: "*", schema: "public", table: "pm_parties", filter: "id=eq." + p.id }, (e) => {
+        if (e.eventType === "DELETE") return quitterVue();
+        recevoir(e.new);
+      })
+      .subscribe();
+    sondage = setInterval(async () => {
+      if (!partie) return;
+      const { data } = await BG.sb.from("pm_parties").select("*").eq("id", partie.id).maybeSingle();
+      if (data) recevoir(data); else quitterVue();
+    }, 4000);
+  }
+
+  function arreterSuivi() {
+    if (canal) BG.sb.removeChannel(canal);
+    if (sondage) clearInterval(sondage);
+    canal = sondage = null;
+  }
+
+  function quitterVue() {
+    arreterSuivi();
+    partie = null;
+    history.replaceState(null, "", location.pathname);
+    montrer("accueil");
+  }
+
+  // ------------------------------------------------------------ Affichage
+
+  const montrer = (nom) => document.querySelectorAll(".vue").forEach((v) => v.classList.toggle("active", v.id === "vue-" + nom));
+  const coeurs = (vies) => Array.from({ length: 3 }, (_, i) => `<span class="${i < vies ? "" : "perdue"}">${COEUR}</span>`).join("");
+
+  function rendu() {
+    if (!partie) return montrer("accueil");
+    if (!partie.joueurs.some((j) => j.id === moi.id)) return quitterVue();
+    if (partie.statut === "salon") return renduSalon();
+    if (partie.statut === "finie") return renduFin();
+    renduJeu();
+  }
+
+  function renduSalon() {
+    montrer("salon");
+    const hote = partie.hote === moi.id;
+    $("#salon-code").textContent = partie.code;
+    $("#salon-joueurs").innerHTML = partie.joueurs.map((j) => `<div class="puce-joueur"><span class="initiale">${initiale(j.pseudo)}</span>${echapper(j.pseudo)}` +
+      (j.id === partie.hote ? `<span class="hote">hôte</span>` : "") + `</div>`).join("");
+    BG.amis?.blocInviter($("#inviter-amis"), partie.code);
+    document.querySelectorAll("[data-theme]").forEach((b) => { b.classList.toggle("actif", b.dataset.theme === partie.reglages.theme); b.disabled = !hote; });
+    const n = partie.joueurs.length;
+    $("#salon-info").textContent = !hote ? "En attente que l'hôte lance la partie…"
+      : n === 1 ? "Tu es seul : lance pour battre ton record, ou envoie le code à tes potes."
+      : `${n} joueurs · ${THEMES[partie.reglages.theme]}`;
+    $("#lancer").style.display = hote ? "" : "none";
+  }
+
+  function remplirCarte(el, c) {
+    const visuel = el.querySelector(".visuel");
+    if (c?.image) { visuel.style.backgroundImage = `url("${c.image}")`; visuel.classList.add("photo"); visuel.textContent = ""; }
+    else { visuel.style.backgroundImage = ""; visuel.classList.remove("photo"); visuel.textContent = c?.emoji || "❔"; }
+    el.querySelector(".nom").textContent = c?.nom || "";
+    el.querySelector(".detail").textContent = c?.detail || "";
+  }
+
+  function renduJeu() {
+    montrer("jeu");
+    const p = partie;
+    const revele = p.statut === "revelation";
+    const avant = p.statut === "question" && maintenant() < new Date(p.debut).getTime();
+    const mien = p.joueurs.find((j) => j.id === moi.id);
+    const elimine = mien && mien.vies <= 0;
+    const arene = $("#arene");
+    arene.classList.toggle("revele", revele);
+    arene.classList.toggle("avant", avant);
+    arene.classList.toggle("elimine", !!elimine);
+    $("#pastille-question").textContent = `Question ${p.numero_q} · ${THEMES[p.reglages.theme] || ""}`;
+
+    // Mes vies (un cœur tombe quand j'en perds un)
+    const vies = mien?.vies ?? 0;
+    $("#mes-vies").innerHTML = elimine ? `<span class="elimine">Éliminé</span>` :
+      Array.from({ length: 3 }, (_, i) => `<span class="vie${i < vies ? "" : " perdue"}${viesAvant !== null && i === vies && vies < viesAvant ? " tombe" : ""}">${COEUR}</span>`).join("");
+    viesAvant = vies;
+
+    const q = p.question;
+    $("#question").textContent = q?.texte || "";
+    remplirCarte($("#choix-a"), q?.a);
+    remplirCarte($("#choix-b"), q?.b);
+    const r = p.revelation;
+    $("#choix-a .valeur").textContent = revele && r ? r.a : "";
+    $("#choix-b .valeur").textContent = revele && r ? r.b : "";
+
+    const peutJouer = p.statut === "question" && !avant && !elimine && !monChoix.choix;
+    ["a", "b"].forEach((c) => {
+      const el = $("#choix-" + c);
+      el.disabled = !peutJouer;
+      el.classList.toggle("mien", monChoix.choix === c);
+      el.classList.toggle("bonne", revele && r?.bonne === c);
+    });
+    document.querySelector(".duel").classList.toggle("repondu", !!monChoix.choix && !revele);
+
+    $("#evenement").textContent = p.dernier_evenement || "";
+    renduSurvivants($("#survivants"), p);
+    renduHistorique($("#historique"), [...p.historique].reverse());
+  }
+
+  function renduSurvivants(zone, p) {
+    const tries = [...p.joueurs].sort((a, b) => (b.vies > 0) - (a.vies > 0) || (b.mort_a ?? 0) - (a.mort_a ?? 0) || b.score - a.score || a.pseudo.localeCompare(b.pseudo));
+    zone.innerHTML = tries.map((j) => {
+      let etat = "";
+      if (p.statut === "question" && j.vies > 0) etat = p.ont_repondu?.includes(j.id) ? `<span class="etat ok">a répondu</span>` : `<span class="etat">…</span>`;
+      if (p.statut === "revelation" && p.revelation) {
+        const c = p.revelation.choix?.[j.id];
+        const etaitEnVie = c || j.mort_a === p.numero_q || j.vies > 0;
+        if (etaitEnVie) etat = c === p.revelation.bonne ? `<span class="etat bon">✓</span>` : `<span class="etat rate">${c ? "✗" : "trop tard"}</span>`;
+      }
+      return `<div class="survivant${j.vies <= 0 ? " mort" : ""}${j.gagne ? " gagnant" : ""}"><span class="initiale">${initiale(j.pseudo)}</span>` +
+        `<span class="nom">${echapper(j.pseudo)}${j.id === moi.id ? '<span class="moi">toi</span>' : ""}</span>${etat}` +
+        `<span class="vies">${coeurs(j.vies)}</span><span class="points">${j.score}</span></div>`;
+    }).join("");
+  }
+
+  function renduHistorique(zone, liste) {
+    zone.innerHTML = liste.map((h) => `<div class="passee"><div class="texte">${h.numero}. ${echapper(h.texte)}</div><div class="ligne">` +
+      ["a", "b"].map((c) => `<div class="cote${h.bonne === c ? " gagne" : ""}"><span>${echapper(h[c].nom)}</span><span>${echapper(h[c].affichage)}</span></div>`).join("") +
+      `</div></div>`).join("") || `<div class="vide">Les réponses s'afficheront ici au fil de la partie.</div>`;
+  }
+
+  function renduFin() {
+    montrer("fin");
+    const p = partie;
+    const solo = p.joueurs.length === 1;
+    const mien = p.joueurs.find((j) => j.id === moi.id);
+    const score = mien?.score ?? 0;
+    let detail = p.dernier_evenement || "";
+    if (solo) {
+      // Record personnel, gardé sur cet appareil.
+      const cle = "bg_record_pm_" + p.reglages.theme;
+      let record = 0;
+      try { record = Number(localStorage.getItem(cle) || 0); } catch {}
+      const nouveau = score > record;
+      if (nouveau) try { localStorage.setItem(cle, String(score)); } catch {}
+      $("#fin-titre").textContent = `${score} bonne${score > 1 ? "s" : ""} réponse${score > 1 ? "s" : ""}`;
+      $("#fin-detail").innerHTML = `${THEMES[p.reglages.theme]} · ` + (nouveau ? `<span class="record">Nouveau record !</span>` : `Ton record : ${record}`);
+    } else {
+      $("#fin-titre").textContent = mien?.gagne ? "Tu as gagné !" : "Perdu !";
+      $("#fin-detail").textContent = detail;
+    }
+    renduSurvivants($("#fin-classement"), p);
+    renduHistorique($("#fin-historique"), [...p.historique].reverse().slice(0, 15));
+    const hote = p.hote === moi.id;
+    $("#rejouer").style.display = hote ? "" : "none";
+    $("#erreur-fin").textContent = hote ? "" : "L'hôte peut relancer une partie.";
+    $("#erreur-fin").style.color = hote ? "" : "var(--gris-texte)";
+  }
+
+  // ------------------------------------------------------------ Minuteur (10 fois par seconde)
+
+  let etaitAvant = false;
+  setInterval(() => {
+    const p = partie;
+    if (!p || !["question", "revelation"].includes(p.statut) || !p.fin_phase) return;
+    const t = maintenant();
+    const debut = new Date(p.debut).getTime(), fin = new Date(p.fin_phase).getTime();
+    const avant = p.statut === "question" && t < debut;
+    if (etaitAvant && !avant) renduJeu();   // top départ : on débloque les cartes
+    etaitAvant = avant;
+
+    const total = p.statut === "question" ? QUESTION_MS : REVELATION_MS;
+    const restant = avant ? total : fin - t;
+    $("#barre").style.transform = `scaleX(${Math.max(0, Math.min(1, restant / total))})`;
+    $("#barre").classList.toggle("urgent", p.statut === "question" && restant < 3000);
+    $("#secondes").textContent = Math.max(0, Math.ceil(restant / 1000)) + " s";
+    const mien = p.joueurs.find((j) => j.id === moi.id);
+    $("#phase").textContent = p.statut === "revelation" ? "Question suivante…" : avant ? "Prêt ?"
+      : mien?.vies <= 0 ? "Tu es éliminé : regarde la fin !" : monChoix.choix ? "Réponse envoyée, attends les autres…" : "Choisis une carte !";
+
+    if (t > fin + 400 && tempsEnvoye !== p.version) {
+      const version = p.version;
+      tempsEnvoye = version;
+      appel("temps", { id: p.id })
+        .then((r) => { recevoir(r.partie); if (!r.partie || r.partie.version === version) setTimeout(() => { if (tempsEnvoye === version) tempsEnvoye = null; }, 1000); })
+        .catch(() => setTimeout(() => { if (tempsEnvoye === version) tempsEnvoye = null; }, 1000));
+    }
+  }, 100);
+
+  // ------------------------------------------------------------ Actions
+
+  function erreurJeu(message) { $("#erreur-jeu").textContent = message || ""; }
+
+  async function repondre(choix) {
+    const p = partie;
+    if (!p || p.statut !== "question" || monChoix.choix) return;
+    if (maintenant() < new Date(p.debut).getTime()) return;
+    const mien = p.joueurs.find((j) => j.id === moi.id);
+    if (!mien || mien.vies <= 0) return;
+    monChoix = { q: p.numero_q, choix };
+    erreurJeu("");
+    renduJeu();
+    try { recevoir((await appel("repondre", { id: p.id, choix })).partie); }
+    catch (err) {
+      if (!/déjà répondu/.test(err.message)) { monChoix = { q: p.numero_q, choix: null }; erreurJeu(err.message); renduJeu(); }
+    }
+  }
+  document.querySelectorAll(".choix").forEach((b) => b.addEventListener("click", () => repondre(b.dataset.choix)));
+  document.addEventListener("keydown", (e) => {
+    if (!partie || partie.statut !== "question" || e.target.matches("input, textarea")) return;
+    if (e.key === "ArrowLeft" || e.key === "1") repondre("a");
+    if (e.key === "ArrowRight" || e.key === "2") repondre("b");
+  });
+
+  function bouton(sel, zoneErreur, action, texteAttente) {
+    $(sel).addEventListener("click", async (e) => {
+      e.preventDefault();
+      const b = e.currentTarget, texte = b.textContent;
+      b.disabled = true; $(zoneErreur).textContent = "";
+      if (texteAttente) b.textContent = texteAttente;
+      try { await action(); } catch (err) { $(zoneErreur).textContent = err.message; }
+      finally { b.disabled = false; b.textContent = texte; if (partie?.statut === "salon") renduSalon(); }
+    });
+  }
+  bouton("#creer", "#erreur-accueil", async () => suivre((await appel("creer")).partie));
+  bouton("#lancer", "#erreur-salon", async () => recevoir((await appel("lancer", { id: partie.id })).partie), "Préparation des questions…");
+  bouton("#quitter", "#erreur-salon", async () => { await appel("quitter", { id: partie.id }); quitterVue(); });
+  bouton("#rejouer", "#erreur-fin", async () => recevoir((await appel("rejouer", { id: partie.id })).partie));
+
+  document.querySelectorAll("[data-theme]").forEach((b) => b.addEventListener("click", async () => {
+    $("#erreur-salon").textContent = "";
+    try { recevoir((await appel("reglages", { id: partie.id, theme: b.dataset.theme })).partie); }
+    catch (err) { $("#erreur-salon").textContent = err.message; }
+  }));
+
+  $("#form-rejoindre").addEventListener("submit", async (e) => {
+    e.preventDefault(); $("#erreur-accueil").textContent = "";
+    try { suivre((await appel("rejoindre", { code: $("#champ-code").value })).partie); }
+    catch (err) { $("#erreur-accueil").textContent = err.message; }
+  });
+  $("#champ-code").addEventListener("input", (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, ""); });
+
+  $("#copier-lien").addEventListener("click", async (e) => {
+    const lien = location.origin + location.pathname + "?code=" + partie.code;
+    try { await navigator.clipboard.writeText(lien); e.target.textContent = "Lien copié !"; } catch { e.target.textContent = lien; }
+    setTimeout(() => { e.target.textContent = "Copier le lien d'invitation"; }, 2500);
+  });
+
+  // ------------------------------------------------------------ Démarrage
+
+  async function demarrer(joueur) {
+    if (!joueur || moi) return;
+    moi = joueur;
+    const code = new URLSearchParams(location.search).get("code");
+    if (!code) return montrer("accueil");
+    try { suivre((await appel("rejoindre", { code })).partie); }
+    catch (err) { montrer("accueil"); $("#erreur-accueil").textContent = err.message; }
+  }
+  montrer("accueil");
+  document.addEventListener("bg:joueur", (e) => demarrer(e.detail));
+  BG.pret.then(() => demarrer(BG.joueur));
+
+  // Pour vérifier l'affichage sans serveur (aperçus) : BG.plusOuMoins.apercu(joueur, partie, choix)
+  BG.plusOuMoins = { apercu: (j, p, choix) => { moi = j; partie = null; monChoix = { q: p.numero_q, choix: choix || null }; recevoir(p); } };
+})();

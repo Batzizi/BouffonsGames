@@ -53,6 +53,11 @@
       <div><div class="nom"></div><div class="detail"></div></div>
       <span class="fleche"><svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </a>
+    <a href="jeux/plus-ou-moins/" class="carte dispo large" data-jeu="plus-ou-moins">
+      <div class="infos"></div>
+      <div><div class="nom"></div><div class="detail"></div></div>
+      <span class="fleche"><svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a>
   </div>
 
   <!-- ---------- Bandeau des amis (rempli par js/accueil.js) ---------- -->
@@ -82,6 +87,7 @@
     casting: { nom: "Casting", detail: "Cinéma · Duel d'acteurs", joueurs: "2 à 8 joueurs" },
     undercover: { nom: "Undercover", detail: "Bluff · Trouve l'imposteur", joueurs: "3 à 12 joueurs" },
     "blind-test": { nom: "Blind Test", detail: "Musique · Trouve l'artiste et le titre", joueurs: "1 à 12 joueurs" },
+    "plus-ou-moins": { nom: "Plus ou moins", detail: "Culture G · Rap, âges, pays, prix… Le dernier en vie gagne", joueurs: "1 à 12 joueurs" },
   };
   document.querySelectorAll(".carte.dispo").forEach((c) => {
     const j = BG_JEUX[c.dataset.jeu];

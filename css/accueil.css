@@ -46,6 +46,12 @@
 [data-jeu="casting"]      { --illu: url(../img/jeux/casting.svg); }
 [data-jeu="undercover"]   { --illu: url(../img/jeux/undercover.svg); }
 [data-jeu="blind-test"]   { --illu: url(../img/jeux/blind-test.svg); }
+[data-jeu="plus-ou-moins"] { --illu: url(../img/jeux/plus-ou-moins.svg); }
+/* 5e jeu : carte en longueur sous les autres */
+.carte.large { grid-column: 1 / -1; aspect-ratio: 32 / 9; }
+.carte.large::after { background:
+    linear-gradient(to right, rgba(10,10,10,.92) 0%, rgba(10,10,10,.55) 38%, rgba(10,10,10,0) 70%),
+    var(--illu, none) right center / 62% auto no-repeat, #0b1633 !important; }
 
 /* Nombre de joueurs */
 .infos { display: flex; gap: 6px; }

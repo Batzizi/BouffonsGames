@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plus ou moins · Bouffons Games</title>
+<link rel="preload" href="../../fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://khepekzyzomkglswfnky.supabase.co" crossorigin>
+<link rel="stylesheet" href="../../css/commun.css?v=202612041200">
+<link rel="stylesheet" href="../../css/chaine.css?v=202612040135">
+<link rel="stylesheet" href="plus-ou-moins.css?v=1">
+</head>
+<body data-compte-requis data-ambiance="plus-ou-moins">
+
+<header>
+  <a href="../../" class="logo"><span class="pastille">B</span>Bouffons Games</a>
+  <nav>
+    <a href="../../" aria-current="page">Jeux</a>
+    <a href="../../classement/">Classement</a>
+    <a href="../../amis/" data-nav="amis">Amis</a>
+    <a href="#" class="connexion" id="bouton-connexion">Connexion</a>
+    <span class="badge" id="badge-joueur"><span class="initiale"></span><span class="pseudo"></span></span>
+  </nav>
+</header>
+<script>
+  // Pseudo déjà connu : affiché avant tout le reste, pour que l'en-tête ne bouge pas.
+  try { const j = JSON.parse(localStorage.getItem("bg_joueur") || "null"); if (j && j.pseudo) {
+    document.body.classList.add("connecte");
+    document.querySelector("#badge-joueur .initiale").textContent = j.pseudo[0].toUpperCase();
+    document.querySelector("#badge-joueur .pseudo").textContent = j.pseudo; } } catch (e) {}
+</script>
+
+<main class="scene">
+
+  <!-- ---------- Accueil du jeu ---------- -->
+  <section class="vue" id="vue-accueil">
+    <div class="panneau centre">
+      <div class="etiquette noire"><i></i>Culture G</div>
+      <h1>Plus ou moins</h1>
+      <p class="sous-titre">Deux cartes, une question : qui a le plus de fans, qui est né en premier, quel transfert a coûté le plus cher… Choisis la bonne avant la fin du chrono. 3 erreurs et tu sors. Tu peux aussi jouer seul pour battre ton record.</p>
+      <button class="bouton plein grand" id="creer">Créer une partie</button>
+      <div class="ou"><span>ou rejoins avec un code</span></div>
+      <form class="rejoindre" id="form-rejoindre" autocomplete="off">
+        <input id="champ-code" maxlength="4" placeholder="CODE" spellcheck="false">
+        <button class="bouton plein" type="submit">Rejoindre</button>
+      </form>
+      <div class="erreur" id="erreur-accueil"></div>
+    </div>
+  </section>
+
+  <!-- ---------- Salon ---------- -->
+  <section class="vue" id="vue-salon">
+    <div class="panneau centre">
+      <div class="etiquette">Code de la partie</div>
+      <div class="code" id="salon-code"></div>
+      <button class="bouton leger petit" id="copier-lien">Copier le lien d'invitation</button>
+      <div class="liste-joueurs" id="salon-joueurs"></div>
+      <div class="inviter-amis" id="inviter-amis"></div>
+
+      <div class="reglages">
+        <div class="reglage colonne">
+          <span>Thème</span>
+          <div class="choix-theme" id="choix-theme">
+            <button type="button" data-theme="melange"><b>🎲</b>Tout mélangé</button>
+            <button type="button" data-theme="rap"><b>🎤</b>Rap</button>
+            <button type="button" data-theme="ages"><b>🎂</b>Âge des stars</button>
+            <button type="button" data-theme="geo"><b>🌍</b>Pays et villes</button>
+            <button type="button" data-theme="argent"><b>💸</b>Prix et argent</button>
+          </div>
+        </div>
+      </div>
+      <div class="regles">
+        <div><strong>3</strong> vies</div>
+        <div><strong>10 s</strong> par question</div>
+        <div><strong>1</strong> seul survivant</div>
+      </div>
+      <p class="sous-titre" id="salon-info"></p>
+      <button class="bouton plein grand" id="lancer">Lancer la partie</button>
+      <button class="bouton lien" id="quitter">Quitter</button>
+      <div class="erreur" id="erreur-salon"></div>
+    </div>
+  </section>
+
+  <!-- ---------- Partie ---------- -->
+  <section class="vue" id="vue-jeu">
+    <div class="grille-jeu">
+      <div class="colonne-principale">
+        <div class="arene" id="arene">
+          <div class="arene-haut">
+            <span class="pastille-question" id="pastille-question"></span>
+            <span class="mes-vies" id="mes-vies"></span>
+          </div>
+          <h2 class="question" id="question"></h2>
+          <div class="duel">
+            <button type="button" class="choix" id="choix-a" data-choix="a">
+              <span class="visuel"></span>
+              <span class="nom"></span>
+              <span class="detail"></span>
+              <span class="valeur"></span>
+              <span class="touche">← ou 1</span>
+            </button>
+            <div class="vs">VS</div>
+            <button type="button" class="choix" id="choix-b" data-choix="b">
+              <span class="visuel"></span>
+              <span class="nom"></span>
+              <span class="detail"></span>
+              <span class="valeur"></span>
+              <span class="touche">→ ou 2</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="minuteur"><div class="barre" id="barre"></div></div>
+        <div class="statut-tour"><span id="phase"></span><span class="secondes" id="secondes"></span></div>
+        <div class="erreur" id="erreur-jeu"></div>
+        <div class="evenement" id="evenement"></div>
+      </div>
+
+      <aside class="colonne-cote">
+        <div class="bloc">
+          <div class="petit-titre">Joueurs</div>
+          <div class="survivants" id="survivants"></div>
+        </div>
+        <div class="bloc">
+          <div class="petit-titre">Questions</div>
+          <div class="historique" id="historique"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ---------- Fin ---------- -->
+  <section class="vue" id="vue-fin">
+    <div class="panneau centre large">
+      <div class="etiquette noire"><i></i>Partie terminée</div>
+      <h1 id="fin-titre"></h1>
+      <p class="sous-titre" id="fin-detail"></p>
+      <div class="survivants fin" id="fin-classement"></div>
+      <div class="petit-titre gauche">Les dernières questions</div>
+      <div class="historique fin" id="fin-historique"></div>
+      <button class="bouton plein grand" id="rejouer">Rejouer avec les mêmes</button>
+      <a class="bouton lien" href="../../">Retour aux jeux</a>
+      <div class="erreur" id="erreur-fin"></div>
+    </div>
+  </section>
+
+</main>
+
+<div class="fenetre" id="fenetre-pseudo">
+  <form class="boite" id="form-pseudo" autocomplete="off">
+    <button type="button" class="fermer" id="fermer-pseudo" aria-label="Fermer">×</button>
+    <h2>Choisis ton pseudo</h2>
+    <p>Ton compte est lié à cet ordinateur. Tu pourras le changer plus tard depuis ton profil.</p>
+    <input id="champ-pseudo" maxlength="20" placeholder="Ton pseudo" required>
+    <div class="erreur" id="erreur-pseudo"></div>
+    <button type="submit" id="valider-pseudo">C'est parti</button>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../../js/config.js"></script>
+<script src="../../js/compte.js"></script>
+<script src="../../js/amis.js"></script>
+<script src="plus-ou-moins.js?v=1"></script>
+</body>
+</html>

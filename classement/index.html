@@ -16,7 +16,7 @@
   .page h1 { font-family: var(--police-titre); font-size: clamp(34px, 4.4vw, 52px); font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
   .page h1 span { background: linear-gradient(100deg, #E0A21B, #F5C542 40%, #B8862B); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .page .sous { color: var(--gris-texte); font-size: 15px; margin: 10px 0 30px; }
-  .colonnes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; align-items: start; }
+  .colonnes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
 
   /* Carte d'un jeu : illustration de l'accueil en bannière, liste sur fond noir */
   .tableau { position: relative; overflow: hidden; isolation: isolate; background: #0D0D0F; color: #fff;
@@ -25,6 +25,7 @@
   .tableau[data-jeu="casting"]      { --illu: url(../img/jeux/casting.svg); }
   .tableau[data-jeu="undercover"]   { --illu: url(../img/jeux/undercover.svg); }
   .tableau[data-jeu="blind-test"]   { --illu: url(../img/jeux/blind-test.svg); }
+  .tableau[data-jeu="plus-ou-moins"] { --illu: url(../img/jeux/plus-ou-moins.svg); }
   .banniere { position: relative; height: 200px; padding: 22px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
   .banniere::before { content: ""; position: absolute; inset: 0; z-index: -1;
     background: linear-gradient(to top, #0D0D0F 0%, rgba(13,13,15,.7) 30%, rgba(13,13,15,0) 70%), var(--illu) center / cover no-repeat;
@@ -75,7 +76,7 @@
   .mon-rang { font-size: 13px; color: rgba(255,255,255,.6); margin: 6px 20px 0; }
   .mon-rang:empty { display: none; }
   .mon-rang strong { color: #fff; }
-  @media (max-width: 1280px) { .colonnes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 1100px) { .colonnes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 760px) { .colonnes { grid-template-columns: 1fr; max-width: 560px; } }
   @media (max-width: 640px) { .page { padding: 28px 16px 56px; } .banniere { height: 170px; } }
 </style>
@@ -108,6 +109,7 @@
     <section class="tableau" data-jeu="casting"><div class="banniere"><div><h2>Casting</h2><span class="detail">Cinéma · Duel d'acteurs</span></div><a class="jouer" href="../jeux/casting/" aria-label="Jouer à Casting"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="lignes"></div><div class="mon-rang"></div></section>
     <section class="tableau" data-jeu="undercover"><div class="banniere"><div><h2>Undercover</h2><span class="detail">Bluff · Trouve l'imposteur</span></div><a class="jouer" href="../jeux/undercover/" aria-label="Jouer à Undercover"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="lignes"></div><div class="mon-rang"></div></section>
     <section class="tableau" data-jeu="blind-test"><div class="banniere"><div><h2>Blind Test</h2><span class="detail">Musique · À partir de 2 joueurs</span></div><a class="jouer" href="../jeux/blind-test/" aria-label="Jouer au Blind Test"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="lignes"></div><div class="mon-rang"></div></section>
+    <section class="tableau" data-jeu="plus-ou-moins"><div class="banniere"><div><h2>Plus ou moins</h2><span class="detail">Culture G · À partir de 2 joueurs</span></div><a class="jouer" href="../jeux/plus-ou-moins/" aria-label="Jouer à Plus ou moins"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="lignes"></div><div class="mon-rang"></div></section>
   </div>
 </main>
 
