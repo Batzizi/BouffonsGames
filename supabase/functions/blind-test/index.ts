@@ -11,18 +11,21 @@ const MAX_JOUEURS = 12;
 const MANCHES_POSSIBLES = [5, 10, 15];
 const THEMES = ["rap-fr", "rap-us", "hits", "melange"];
 
-// Artistes piochés pour chaque thème (leurs identifiants Deezer sont déjà dans chaine_elements).
-const RAP_FR = [
-  "Booba", "Ninho", "Jul", "SCH", "Niska", "Damso", "Gazo", "Kaaris", "Rohff", "Soprano", "Nekfeu", "Orelsan",
-  "Lacrim", "Hamza", "Tiakola", "Werenoi", "Leto", "Koba LaD", "Naps", "Alonzo", "Kalash Criminel", "Dinos",
-  "GIMS", "PNL", "Lomepal", "Vald", "PLK", "La Fouine", "Maes", "Heuss L'enfoiré", "Laylow", "Zola", "Josman",
-  "Soolking", "Rim'K", "Sofiane", "Freeze Corleone", "Djadja & Dinaz", "Sexion d'Assaut", "Black M", "MHD",
-  "Bigflo & Oli", "Gradur", "Jok'air", "Guy2Bezbar", "Ziak", "Uzi", "13 Block", "Timal", "Rsko", "Hornet La Frappe",
-  "Alpha Wann", "Kery James", "IAM", "Suprême NTM", "Diam's", "Sinik", "113", "Psy 4 de la Rime", "Lartiste",
-  "Youssoupha", "Médine", "Oxmo Puccino", "MC Solaar", "Disiz", "Mister V", "Kekra", "Bouss", "Zkr", "Sneazzy",
-  "Bosh", "Favé", "L2B", "Doc Gynéco", "Lunatic", "Seth Gueko", "Nessbeal", "Sadek", "Dosseh", "Jazzy Bazz",
-  "Georgio", "Hatik", "Isha", "Luidji", "Green Montana", "Soso Maness", "Elams", "Mafia K'1 Fry",
+// Rap FR : surtout des rappeurs actuels, avec leurs morceaux sortis depuis 2010 ;
+// de temps en temps un classique d'avant (seulement ses 3 titres les plus écoutés).
+const RAP_FR_ACTUEL = [
+  "Ninho", "Jul", "SCH", "Niska", "Damso", "Gazo", "Booba", "Kaaris", "Nekfeu", "Orelsan", "Lacrim", "Hamza",
+  "Tiakola", "Werenoi", "Leto", "Koba LaD", "Naps", "Alonzo", "Kalash Criminel", "Dinos", "GIMS", "PNL", "Lomepal",
+  "Vald", "PLK", "Maes", "Heuss L'enfoiré", "Laylow", "Zola", "Josman", "Soolking", "Freeze Corleone", "Djadja & Dinaz",
+  "MHD", "Bigflo & Oli", "Gradur", "Jok'air", "Guy2Bezbar", "Ziak", "Rsko", "SDM", "Timal", "Alpha Wann",
+  "Hornet La Frappe", "L2B", "Bosh", "Soprano", "Sexion d'Assaut",
 ];
+const RAP_FR_CLASSIQUES = [
+  "IAM", "MC Solaar", "Diam's", "Suprême NTM", "113", "Rohff", "Oxmo Puccino", "Psy 4 de la Rime", "Sinik", "La Fouine",
+];
+const RAP_FR = [...RAP_FR_ACTUEL, ...RAP_FR_CLASSIQUES];
+const ANNEE_MIN = 2010;            // morceaux des rappeurs actuels : sortis depuis 2010
+const PART_CLASSIQUES = 0.08;      // environ 1 classique toutes les 12 manches
 const RAP_US = [
   "Drake", "Eminem", "Snoop Dogg", "50 Cent", "Wiz Khalifa", "Kendrick Lamar", "Lil Wayne", "Kanye West", "Dr. Dre",
   "Future", "JAY Z", "Tyga", "Travis Scott", "Migos", "J. Cole", "T.I.", "Ice Cube", "Nicki Minaj", "Post Malone",
@@ -93,8 +96,8 @@ async function idsArtistes(noms: string[]) {
   return [...parNom.values()].map((e) => String(e.id)).filter((id) => /^\d+$/.test(id));
 }
 
-// Un morceau connu de chaque artiste : on pioche dans ses titres les plus écoutés (le n°1 plus souvent).
-async function morceauxDesArtistes(ids: string[], combien: number) {
+// Un morceau connu de chaque artiste : on pioche parmi ses `rangMax` titres les plus écoutés (le n°1 plus souvent).
+async function morceauxDesArtistes(ids: string[], combien: number, rangMax = 8) {
   const choisis = melanger(ids).slice(0, combien);
   const listes = await Promise.allSettled(choisis.map((id) => deezer(`/artist/${id}/top?limit=12`)));
   const pistes: any[] = [];
@@ -102,10 +105,31 @@ async function morceauxDesArtistes(ids: string[], combien: number) {
     if (l.status !== "fulfilled") return;
     const candidats = (l.value.data ?? []).filter((t: any) => t.preview && String(t.artist?.id) === choisis[i]);
     if (!candidats.length) return;
-    const rang = Math.min(candidats.length - 1, Math.floor(Math.pow(Math.random(), 1.6) * Math.min(8, candidats.length)));
+    const rang = Math.min(candidats.length - 1, Math.floor(Math.pow(Math.random(), 1.6) * Math.min(rangMax, candidats.length)));
     pistes.push(candidats[rang]);
   });
   return pistes;
+}
+
+// Détail complet des morceaux (artistes invités, date de sortie, pochette en grand, extrait tout neuf).
+async function detailler(bruts: any[]) {
+  const details = await Promise.allSettled(bruts.map((t) => deezer(`/track/${t.id}`)));
+  return details.map((d, i) => (d.status === "fulfilled" ? d.value : bruts[i]));
+}
+const anneeDe = (t: any) => Number(String(t?.release_date || t?.album?.release_date || "").slice(0, 4)) || 0;
+
+// Rap FR : morceaux récents des rappeurs actuels + parfois un grand classique.
+async function morceauxRapFr(combien: number) {
+  let classiques = 0;
+  for (let i = 0; i < combien; i++) if (Math.random() < PART_CLASSIQUES) classiques++;
+  const [actuels, anciens] = await Promise.all([
+    idsArtistes(RAP_FR_ACTUEL).then((ids) => morceauxDesArtistes(ids, combien - classiques + 3)),
+    classiques ? idsArtistes(RAP_FR_CLASSIQUES).then((ids) => morceauxDesArtistes(ids, classiques + 1, 3)) : Promise.resolve([]),
+  ]);
+  const [actuelsDetail, anciensDetail] = await Promise.all([detailler(actuels), detailler(anciens)]);
+  // Une date inconnue (0) est gardée : mieux vaut un morceau de trop qu'une manche vide.
+  const recents = actuelsDetail.filter((t) => anneeDe(t) === 0 || anneeDe(t) >= ANNEE_MIN);
+  return melanger([...anciensDetail.slice(0, classiques), ...recents]).slice(0, combien);
 }
 
 async function morceauxDuTop(combien: number) {
@@ -122,32 +146,28 @@ async function morceauxDuTop(combien: number) {
 }
 
 async function choisirPistes(theme: string, manches: number): Promise<Piste[]> {
-  const voulu = manches + 4;   // quelques morceaux en réserve si l'un d'eux n'a pas d'extrait
-  let bruts: any[] = [];
-  if (theme === "rap-fr") bruts = await morceauxDesArtistes(await idsArtistes(RAP_FR), voulu);
-  else if (theme === "rap-us") bruts = await morceauxDesArtistes(await idsArtistes(RAP_US), voulu);
-  else if (theme === "hits") bruts = await morceauxDuTop(voulu);
+  const voulu = manches + 3;   // quelques morceaux en réserve si l'un d'eux n'a pas d'extrait
+  let complets: any[] = [];
+  if (theme === "rap-fr") complets = await morceauxRapFr(voulu);
+  else if (theme === "rap-us") complets = await detailler(await morceauxDesArtistes(await idsArtistes(RAP_US), voulu));
+  else if (theme === "hits") complets = await detailler((await morceauxDuTop(voulu)));
   else {
     const tiers = Math.ceil(voulu / 3);
     const [fr, us, hits] = await Promise.all([
-      idsArtistes(RAP_FR).then((ids) => morceauxDesArtistes(ids, tiers + 1)),
-      idsArtistes(RAP_US).then((ids) => morceauxDesArtistes(ids, tiers)),
-      morceauxDuTop(tiers).catch(() => []),
+      morceauxRapFr(tiers + 1),
+      idsArtistes(RAP_US).then((ids) => morceauxDesArtistes(ids, tiers)).then(detailler),
+      morceauxDuTop(tiers).then(detailler).catch(() => []),
     ]);
-    bruts = melanger([...fr, ...us, ...hits]);
+    complets = melanger([...fr, ...us, ...hits]);
   }
-  // Détail complet des morceaux retenus (artistes invités, pochette en grand, extrait tout neuf).
-  // Deezer limite à ~50 requêtes / 5 s : on ne détaille que ce qui servira.
-  bruts = bruts.slice(0, manches + 2);
-  const details = await Promise.allSettled(bruts.map((t) => deezer(`/track/${t.id}`)));
   const vus = new Set<string>();
   const pistes: Piste[] = [];
-  details.forEach((d, i) => {
-    const p = versPiste(d.status === "fulfilled" ? d.value : bruts[i]);
+  for (const t of complets) {
+    const p = versPiste(t);
     const cle = p && normaliser(nettoyerTitre(p.titre));
-    if (!p || vus.has(cle!)) return;
+    if (!p || vus.has(cle!)) continue;
     vus.add(cle!); pistes.push(p);
-  });
+  }
   return pistes.slice(0, manches);
 }
 
