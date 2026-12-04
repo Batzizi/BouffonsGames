@@ -36,7 +36,7 @@
     fenetre.classList.add("ouverte");
     setTimeout(() => champ.focus(), 50);
   }
-  function fermer() { fenetre.classList.remove("ouverte"); }
+  function fermer() { fenetre.classList.remove("ouverte", "mode-connexion"); }
 
   async function chargerJoueur() {
     const { data: { session } } = await sb.auth.getSession();
@@ -86,6 +86,51 @@
       badge.querySelector(".pseudo").textContent = enCache.pseudo;
     }
   } catch {}
+
+  // ---------- « J'ai déjà un compte » : se connecter sur un autre appareil avec pseudo + mot de passe ----------
+  const boite = formulaire.closest(".boite") || formulaire;
+  const lienCompte = document.createElement("button");
+  lienCompte.type = "button";
+  lienCompte.className = "lien-compte";
+  lienCompte.textContent = "J'ai déjà un compte";
+  formulaire.appendChild(lienCompte);
+  const connexion = document.createElement("form");
+  connexion.className = "boite connexion-compte";
+  connexion.setAttribute("autocomplete", "on");
+  connexion.innerHTML = `
+    <button type="button" class="fermer" aria-label="Fermer">×</button>
+    <h2>Retrouver mon compte</h2>
+    <p>Entre ton pseudo et le mot de passe choisi dans ton profil sur ton autre appareil.</p>
+    <input name="pseudo" maxlength="20" placeholder="Ton pseudo" autocomplete="username" required>
+    <input name="mdp" type="password" placeholder="Mot de passe" autocomplete="current-password" required>
+    <div class="erreur"></div>
+    <button type="submit">Se connecter</button>
+    <button type="button" class="lien-compte retour">Créer un nouveau compte</button>`;
+  fenetre.appendChild(connexion);
+  const basculer = (versConnexion) => {
+    fenetre.classList.toggle("mode-connexion", versConnexion);
+    setTimeout(() => (versConnexion ? connexion.pseudo : champ).focus(), 30);
+  };
+  lienCompte.addEventListener("click", () => basculer(true));
+  connexion.querySelector(".retour").addEventListener("click", () => basculer(false));
+  connexion.querySelector(".fermer").addEventListener("click", fermer);
+  connexion.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = connexion.querySelector(".erreur"), bouton = connexion.querySelector("button[type=submit]");
+    err.textContent = ""; bouton.disabled = true; bouton.textContent = "Connexion…";
+    try {
+      const { data: r } = await sb.functions.invoke("compte", { body: { action: "adresse", pseudo: connexion.pseudo.value } });
+      if (!r || r.erreur) throw new Error(r?.erreur || "Le serveur ne répond pas. Réessaie.");
+      const { error } = await sb.auth.signInWithPassword({ email: r.adresse, password: connexion.mdp.value });
+      if (error) throw new Error(/invalid/i.test(error.message) ? "Mot de passe incorrect." : "Connexion impossible pour l'instant. Réessaie.");
+      // On repart de zéro sur cet appareil avec le bon compte.
+      ["bg_joueur", "bg_bandeau", "bg_page_amis"].forEach((c) => localStorage.removeItem(c));
+      location.reload();
+    } catch (x) {
+      err.textContent = x.message;
+      bouton.disabled = false; bouton.textContent = "Se connecter";
+    }
+  });
 
   boutonConnexion.addEventListener("click", (e) => { e.preventDefault(); ouvrir(); });
   fenetre.addEventListener("click", (e) => { if (e.target === fenetre) fermer(); });
@@ -143,6 +188,14 @@
           </form>
           <div class="aide"></div>
         </div>
+        <div class="profil-pseudo profil-appareil">
+          <div class="titre">Jouer sur un autre appareil <button type="button" class="modifier">Choisir un mot de passe</button></div>
+          <form autocomplete="on">
+            <input type="text" name="username" autocomplete="username" hidden>
+            <div class="rangee"><input type="password" minlength="6" maxlength="72" placeholder="Nouveau mot de passe" autocomplete="new-password" aria-label="Mot de passe"><button type="submit">OK</button></div>
+          </form>
+          <div class="aide">Choisis un mot de passe, puis sur l'autre appareil : « Connexion » → « J'ai déjà un compte ».</div>
+        </div>
         <div class="profil-liens"><a data-lien="amis/">Mes amis</a><a data-lien="classement/">Classement</a></div>
       </div>`;
     document.body.appendChild(panneau);
@@ -180,6 +233,47 @@
       direAide(`C'est fait, tu t'appelles maintenant ${data}.`, "ok");
     });
     champP.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); bloc.classList.remove("edition"); majAide(); } });
+
+    // Mot de passe pour retrouver son compte ailleurs
+    const appareil = panneau.querySelector(".profil-appareil");
+    const champMdp = appareil.querySelector("input[type=password]");
+    const aideMdp = appareil.querySelector(".aide");
+    appareil.querySelector(".modifier").addEventListener("click", () => {
+      appareil.classList.add("edition");
+      appareil.querySelector("input[name=username]").value = window.BG.joueur?.pseudo || "";
+      setTimeout(() => champMdp.focus(), 30);
+    });
+    appareil.querySelector("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (champMdp.value.length < 6) { aideMdp.className = "aide erreur"; aideMdp.textContent = "6 caractères minimum."; return; }
+      const bouton = appareil.querySelector("button[type=submit]");
+      bouton.disabled = true;
+      const { data: r } = await sb.functions.invoke("compte", { body: { action: "proteger", mot_de_passe: champMdp.value } });
+      bouton.disabled = false;
+      if (!r || r.erreur) { aideMdp.className = "aide erreur"; aideMdp.textContent = r?.erreur || "Le serveur ne répond pas. Réessaie."; return; }
+      champMdp.value = "";
+      appareil.classList.remove("edition");
+      appareil.classList.add("protege");
+      appareil.querySelector(".modifier").textContent = "Changer le mot de passe";
+      aideMdp.className = "aide ok";
+      aideMdp.textContent = `C'est fait ! Sur l'autre appareil : « Connexion » → « J'ai déjà un compte », pseudo ${window.BG.joueur?.pseudo} + ce mot de passe.`;
+    });
+    champMdp.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); appareil.classList.remove("edition"); } });
+  }
+
+  // Le profil indique si un mot de passe existe déjà.
+  async function majAppareil() {
+    const appareil = panneau?.querySelector(".profil-appareil");
+    if (!appareil) return;
+    const { data: { session } } = await sb.auth.getSession();
+    const protege = !!session?.user?.email;
+    appareil.classList.toggle("protege", protege);
+    appareil.querySelector(".modifier").textContent = protege ? "Changer le mot de passe" : "Choisir un mot de passe";
+    if (!appareil.querySelector(".aide").classList.contains("ok")) {
+      appareil.querySelector(".aide").textContent = protege
+        ? "Mot de passe défini ✓ Sur un autre appareil : « Connexion » → « J'ai déjà un compte »."
+        : "Choisis un mot de passe, puis sur l'autre appareil : « Connexion » → « J'ai déjà un compte ».";
+    }
   }
 
   function prochainChangement() {
@@ -225,8 +319,9 @@
   function ouvrirProfil() {
     if (!window.BG.joueur) return;
     if (!panneau) construirePanneau();
-    panneau.querySelector(".profil-pseudo").classList.remove("edition");
+    panneau.querySelectorAll(".profil-pseudo").forEach((b) => b.classList.remove("edition"));
     majAide();
+    majAppareil();
     remplirPanneau();
     panneau.classList.add("ouvert");
     badge.setAttribute("aria-expanded", "true");
