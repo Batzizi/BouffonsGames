@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://khepekzyzomkglswfnky.supabase.co" crossorigin>
 <link rel="stylesheet" href="../../css/commun.css?v=202612040135">
 <link rel="stylesheet" href="../../css/chaine.css?v=202612040135">
-<link rel="stylesheet" href="undercover.css?v=2">
+<link rel="stylesheet" href="undercover.css?v=3">
 </head>
 <body data-compte-requis data-ambiance="undercover">
 
@@ -114,6 +114,17 @@
           <div class="vote-info" id="vote-info"></div>
         </div>
 
+        <!-- Vote d'exclusion d'un joueur inactif -->
+        <div class="zone-choix" id="zone-exclusion">
+          <div class="petit-titre" id="exclusion-titre"></div>
+          <div class="boutons-choix" id="exclusion-boutons">
+            <button type="button" class="cible" data-exclure="oui">🚪 L'exclure</button>
+            <button type="button" class="cible" data-exclure="non">🤝 Le garder</button>
+          </div>
+          <button type="button" class="bouton plein grand" id="je-suis-la">🙋 Je suis là !</button>
+          <div class="vote-info" id="exclusion-info"></div>
+        </div>
+
         <!-- Devinette de Mr White -->
         <form class="zone-saisie" id="zone-devine" autocomplete="off">
           <input id="champ-devine" maxlength="40" placeholder="Le mot des civils, c'est…" spellcheck="false">
@@ -166,6 +177,17 @@
 <script src="../../js/config.js"></script>
 <script src="../../js/compte.js"></script>
 <script src="../../js/amis.js"></script>
-<script src="undercover.js?v=2"></script>
+<!-- Annonce en grand des décisions (élimination, égalité, nouveau tour…) -->
+<div class="annonce" id="annonce" role="status" aria-live="assertive">
+  <div class="annonce-carte" id="annonce-carte">
+    <div class="annonce-avatar" id="annonce-avatar"></div>
+    <div class="annonce-titre" id="annonce-titre"></div>
+    <div class="annonce-role" id="annonce-role"></div>
+    <div class="annonce-texte" id="annonce-texte"></div>
+    <div class="annonce-voix" id="annonce-voix"></div>
+    <div class="annonce-fin" id="annonce-fin"></div>
+  </div>
+</div>
+<script src="undercover.js?v=3"></script>
 </body>
 </html>

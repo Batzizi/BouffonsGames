@@ -54,10 +54,55 @@
 .indice .qui { color: var(--gris-texte); font-size: 13px; }
 .indice .texte { font-weight: 600; text-align: right; }
 
-.puce-joueur .role { margin-left: auto; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--gris-clair);
-  color: var(--gris-texte); text-decoration: none; }
-.puce-joueur .role.undercover { background: #FFE8E8; color: #C4372F; }
-.puce-joueur .role.mrwhite { background: #EEF0FF; color: #3949C7; }
+/* Couleurs des rôles : vert = civil, rouge = Undercover, violet = Mr White */
+:root { --civil: #2F9E5B; --undercover: #E5484D; --mrwhite: #6E56CF; }
+.puce-joueur .role { margin-left: auto; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; color: #fff; text-decoration: none; }
+.puce-joueur .role.civil { background: var(--civil); }
+.puce-joueur .role.undercover { background: var(--undercover); }
+.puce-joueur .role.mrwhite { background: var(--mrwhite); }
+/* Joueur éliminé : on garde le nom lisible, la pastille prend la couleur de son rôle */
+.puce-joueur.elimine { opacity: 1; text-decoration: none; color: var(--gris-texte); }
+.puce-joueur.elimine .nom-joueur { text-decoration: line-through; }
+.puce-joueur.elimine.civil { background: #E6F6EC; border-color: var(--civil); }
+.puce-joueur.elimine.undercover { background: #FDE8E8; border-color: var(--undercover); }
+.puce-joueur.elimine.mrwhite { background: #EFEBFF; border-color: var(--mrwhite); }
+.puce-joueur.elimine.civil .initiale { background: var(--civil); }
+.puce-joueur.elimine.undercover .initiale { background: var(--undercover); }
+.puce-joueur.elimine.mrwhite .initiale { background: var(--mrwhite); }
+.puce-joueur .exclu { font-size: 11px; color: var(--gris-texte); font-weight: 600; }
+
+/* Vote d'exclusion */
+#je-suis-la { display: none; width: 100%; margin-top: 4px; }
+#zone-exclusion.cible-moi #je-suis-la { display: block; }
+#zone-exclusion.cible-moi #exclusion-boutons { display: none; }
+
+/* Annonce en grand */
+.annonce { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px;
+  background: rgba(10,12,20,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  opacity: 0; pointer-events: none; transition: opacity .25s; }
+.annonce.visible { opacity: 1; pointer-events: auto; cursor: pointer; }
+.annonce-carte { --accent: #111; width: min(460px, 100%); background: #fff; border-radius: 32px; padding: 34px 28px 30px; text-align: center;
+  box-shadow: 0 30px 80px -20px rgba(0,0,0,.5), 0 0 0 6px var(--accent); transform: scale(.7) translateY(20px); opacity: 0; }
+.annonce.visible .annonce-carte { animation: annonce-entree .55s cubic-bezier(.2,1.4,.4,1) forwards; }
+@keyframes annonce-entree { to { transform: none; opacity: 1; } }
+.annonce-carte.civil { --accent: var(--civil); }
+.annonce-carte.undercover { --accent: var(--undercover); }
+.annonce-carte.mrwhite { --accent: var(--mrwhite); }
+.annonce-carte.info { --accent: #2D6BFF; }
+.annonce-carte.alerte { --accent: #F5A524; }
+.annonce-carte.neutre { --accent: #8A8F98; }
+.annonce-avatar { width: 96px; height: 96px; margin: 0 auto 16px; border-radius: 50%; background: var(--accent); color: #fff;
+  display: grid; place-items: center; font-size: 44px; font-weight: 800; box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 22%, transparent); }
+.annonce.visible .annonce-avatar { animation: annonce-pouls 1.2s ease-in-out .5s 2; }
+@keyframes annonce-pouls { 50% { transform: scale(1.12); } }
+.annonce-titre { font-family: var(--police-titre); font-size: clamp(28px, 6vw, 40px); font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; }
+.annonce-role { display: none; margin: 14px auto 0; width: fit-content; padding: 8px 18px; border-radius: 999px; background: var(--accent); color: #fff;
+  font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.annonce-role.visible { display: block; }
+.annonce-texte { margin-top: 12px; font-size: 17px; color: #444; }
+.annonce-voix { margin-top: 6px; font-size: 13px; color: var(--gris-texte); font-weight: 600; }
+.annonce-voix:empty, .annonce-fin:empty { display: none; }
+.annonce-fin { margin-top: 18px; padding-top: 16px; border-top: 1px solid #eee; font-family: var(--police-titre); font-size: 24px; font-weight: 800; letter-spacing: -0.03em; }
 .puce-joueur .vote-fait { margin-left: auto; font-size: 11px; color: #2F9E5B; font-weight: 600; text-decoration: none; }
 
 /* Fin */

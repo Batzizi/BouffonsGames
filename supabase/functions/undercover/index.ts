@@ -7,6 +7,8 @@ const VOTE_SECONDES = 60;
 const DEVINE_SECONDES = 30;
 const CHOIX_SECONDES = 20;
 const MAX_TOURS = 3;        // tours d'indices maximum avant le vote
+const EXCLUSION_SECONDES = 20;
+const INACTIF_MAX = 2;      // actions ratées d'affilée (indice, vote ou choix) avant un vote d'exclusion
 const MARGE_MS = 2500;
 const GRACE_MS = 1000;      // on attend 1 s après la fin affichée avant de passer la main
 const MAX_JOUEURS = 12;
@@ -87,6 +89,10 @@ const normaliser = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0
 const dansSecondes = (s: number) => new Date(Date.now() + s * 1000).toISOString();
 const melanger = <T>(t: T[]) => { const c = [...t]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; };
 const NOMS_ROLE: Record<Role, string> = { civil: "Civil", undercover: "Undercover", mrwhite: "Mr White" };
+const C_ETAIT: Record<Role, string> = { civil: "C'était un civil…", undercover: "C'était un Undercover !", mrwhite: "C'était Mr White !" };
+const DUREES: Record<string, number> = { indices: 40, choix: 20, vote: 60, devine: 30 };
+// Annonce affichée en grand chez tout le monde (numérotée pour ne la montrer qu'une fois).
+const annonce = (p: any, a: Record<string, unknown>) => ({ annonce: { n: (p.annonce?.n ?? 0) + 1, ...a } });
 
 // ---------------------------------------------------------------- Lecture / écriture
 
@@ -184,20 +190,34 @@ async function resoudreVote(p: any) {
     .sort((a: any, b: any) => b.voix - a.voix);
 
   if (max === 0 || enTete.length > 1) {
-    return { ...nouvelleManche(p, p.joueurs, max === 0 ? "Personne n'a voté : on refait un tour d'indices." : "Égalité : personne n'est éliminé, on refait un tour d'indices."), dernier_vote: { resultat, elimine: null } };
+    return {
+      ...nouvelleManche(p, p.joueurs, max === 0 ? "Personne n'a voté : on refait un tour d'indices." : "Égalité : personne n'est éliminé, on refait un tour d'indices."),
+      dernier_vote: { resultat, elimine: null },
+      ...annonce(p, max === 0
+        ? { type: "neutre", titre: "Personne n'a voté", texte: "Personne n'est éliminé. Nouvelle manche !" }
+        : { type: "neutre", titre: "Égalité !", texte: `${enTete.map((id) => p.joueurs.find((j: Joueur) => j.id === id)?.pseudo).join(" et ")} à ${max} voix : personne n'est éliminé.` }),
+    };
   }
   const joueurs: Joueur[] = structuredClone(p.joueurs);
   const elimine = joueurs.find((j) => j.id === enTete[0])!;
   elimine.elimine = true;
   elimine.role = s.roles[elimine.id];
   const vote = { resultat, elimine: { pseudo: elimine.pseudo, role: elimine.role } };
+  const voix = `${max} voix`;
   if (elimine.role === "mrwhite") {
     return {
       joueurs, statut: "devine", tour: joueurs.indexOf(elimine), fin_phase: dansSecondes(DEVINE_SECONDES), dernier_vote: vote,
       dernier_evenement: `${elimine.pseudo} était Mr White ! Il a ${DEVINE_SECONDES} secondes pour deviner le mot des civils.`,
+      ...annonce(p, { type: "elimine", pseudo: elimine.pseudo, role: "mrwhite", titre: `${elimine.pseudo} est éliminé`, voix,
+        texte: `C'était Mr White ! Il a ${DEVINE_SECONDES} secondes pour deviner le mot des civils.` }),
     };
   }
-  return { ...suite(p, joueurs, s, `${elimine.pseudo} est éliminé : il était ${NOMS_ROLE[elimine.role!]}.`), dernier_vote: vote };
+  const res: any = suite(p, joueurs, s, `${elimine.pseudo} est éliminé : il était ${NOMS_ROLE[elimine.role!]}.`);
+  return {
+    ...res, dernier_vote: vote,
+    ...annonce(p, { type: "elimine", pseudo: elimine.pseudo, role: elimine.role, titre: `${elimine.pseudo} est éliminé`, voix,
+      texte: C_ETAIT[elimine.role!], fin: res.statut === "finie" ? TEXTE_VAINQUEUR[res.vainqueur] : undefined }),
+  };
 }
 
 const versVote = (evenement: string) =>
@@ -208,7 +228,9 @@ function apresIndice(p: any, indices: any[], evenement: string) {
   const maj = { ...p, indices };
   const suivant = prochainSansIndice(maj, p.tour);
   if (suivant === null) {
-    if ((p.sous_tour ?? 1) >= MAX_TOURS) return { indices, ...versVote(`${evenement} ${MAX_TOURS} tours d'indices :`) };
+    if ((p.sous_tour ?? 1) >= MAX_TOURS) {
+      return { indices, ...versVote(`${evenement} ${MAX_TOURS} tours d'indices :`), ...annonce(p, { type: "info", titre: "Place au vote !", texte: `${MAX_TOURS} tours d'indices, c'est le maximum.` }) };
+    }
     return {
       indices, statut: "choix", choix: {}, fin_phase: dansSecondes(CHOIX_SECONDES),
       dernier_evenement: `${evenement} Fin du tour ${p.sous_tour ?? 1} : on vote ou on refait un tour d'indices ?`,
@@ -227,9 +249,57 @@ function resoudreChoix(p: any, choix: Record<string, string>) {
     return {
       statut: "indices", sous_tour: sousTour, choix: {}, tour: premierVivantDepuis(p.joueurs, (p.manche - 1) % p.joueurs.length),
       fin_phase: dansSecondes(INDICE_SECONDES), dernier_evenement: `${encore} contre ${voter} : tour d'indices n°${sousTour} !`,
+      ...annonce(p, { type: "info", titre: `Encore un tour d'indices !`, texte: `${encore} contre ${voter} · tour ${sousTour}/${MAX_TOURS}` }),
     };
   }
-  return versVote(valeurs.length ? `${voter} contre ${encore} :` : "Personne n'a choisi :");
+  return {
+    ...versVote(valeurs.length ? `${voter} contre ${encore} :` : "Personne n'a choisi :"),
+    ...annonce(p, { type: "info", titre: "Place au vote !", texte: valeurs.length ? `${voter} contre ${encore} pour voter maintenant` : "Personne n'a choisi : on vote." }),
+  };
+}
+
+// ---------------------------------------------------------------- Joueurs inactifs
+// Chaque indice, vote ou choix raté d'affilée compte 1. À INACTIF_MAX, les autres votent pour l'exclure (ou non).
+
+// Après une phase résolue par le temps : si quelqu'un est inactif, on met la partie en pause pour le vote d'exclusion.
+function avecInactifs(x: any, res: any, inactifs: Record<string, number>) {
+  res = { ...res, inactifs };
+  if (res.statut === "finie") return res;
+  const joueurs: Joueur[] = res.joueurs ?? x.joueurs;
+  const cible = joueurs.find((j) => !j.elimine && (inactifs[j.id] ?? 0) >= INACTIF_MAX);
+  if (!cible) return res;
+  const retour = { statut: res.statut ?? x.statut, tour: res.tour ?? x.tour };
+  return {
+    ...res, statut: "exclusion", fin_phase: dansSecondes(EXCLUSION_SECONDES),
+    exclusion: { cible: cible.id, pseudo: cible.pseudo, oui: [], non: [], retour },
+    dernier_evenement: `${cible.pseudo} ne joue plus : on vote pour l'exclure ?`,
+    // L'annonce de la décision qui vient d'être prise reste prioritaire ; sinon on annonce le vote d'exclusion.
+    ...(res.annonce ? {} : annonce(x, { type: "alerte", titre: `${cible.pseudo} est inactif`, texte: "Vote pour l'exclure de la partie ou le garder." })),
+  };
+}
+
+// Fin du vote d'exclusion : exclu à la majorité des votes exprimés, sinon la partie reprend où elle en était.
+async function resoudreExclusion(x: any, present = false) {
+  const ex = x.exclusion;
+  const inactifs = { ...(x.inactifs ?? {}), [ex.cible]: 0 };
+  if (!present && ex.oui.length > ex.non.length) {
+    const s = await secrets(x.id);
+    const joueurs: Joueur[] = structuredClone(x.joueurs);
+    const c = joueurs.find((j) => j.id === ex.cible)!;
+    c.elimine = true; c.role = s.roles[c.id]; (c as any).exclu = true;
+    const res: any = suite(x, joueurs, s, `${c.pseudo} est exclu pour inactivité : il était ${NOMS_ROLE[c.role!]}.`);
+    return {
+      ...res, exclusion: null, inactifs,
+      ...annonce(x, { type: "elimine", pseudo: c.pseudo, role: c.role, titre: `${c.pseudo} est exclu`, voix: `${ex.oui.length} contre ${ex.non.length}`,
+        texte: `Exclu pour inactivité. ${C_ETAIT[c.role!]}`, fin: res.statut === "finie" ? TEXTE_VAINQUEUR[res.vainqueur] : undefined }),
+    };
+  }
+  const titre = present ? `${ex.pseudo} est de retour !` : `${ex.pseudo} reste dans la partie`;
+  return {
+    statut: ex.retour.statut, tour: ex.retour.tour, fin_phase: dansSecondes(DUREES[ex.retour.statut] ?? 40), exclusion: null, inactifs,
+    dernier_evenement: titre,
+    ...annonce(x, { type: "neutre", titre, texte: present ? "La partie reprend." : `${ex.oui.length} pour l'exclure, ${ex.non.length} contre.` }),
+  };
 }
 
 // ---------------------------------------------------------------- Actions
@@ -313,6 +383,7 @@ async function traiter(action: string, corps: any, moi: Joueur) {
         distribution = { roles, motA, motB, paires: [...jouees, indexPaire], ordre };
         return {
           statut: "indices", joueurs: ordre, manche: 1, tour: 0, sous_tour: 1, choix: {}, indices: [], ont_vote: [], dernier_vote: null,
+          inactifs: {}, exclusion: null,
           vainqueur: null, revelation: null, numero: x.numero + 1, fin_phase: dansSecondes(INDICE_SECONDES),
           dernier_evenement: `C'est parti ! ${ordre[0].pseudo} donne le premier indice.`,
         };
@@ -340,7 +411,7 @@ async function traiter(action: string, corps: any, moi: Joueur) {
           if (x.joueurs[x.tour]?.id !== moi.id) refuser("Ce n'est pas ton tour.");
           if (Date.now() > new Date(x.fin_phase).getTime() + MARGE_MS) refuser("Trop tard !");
           const indices = [...x.indices, { manche: x.manche, tour: x.sous_tour ?? 1, joueur: moi.id, pseudo: moi.pseudo, texte }];
-          return apresIndice(x, indices, `${moi.pseudo} : « ${texte} ».`);
+          return { ...apresIndice(x, indices, `${moi.pseudo} : « ${texte} ».`), inactifs: { ...(x.inactifs ?? {}), [moi.id]: 0 } };
         }),
       };
     }
@@ -359,8 +430,9 @@ async function traiter(action: string, corps: any, moi: Joueur) {
         partie: await modifier(p.id, async (x) => {
           if (x.statut !== "vote") return null;
           const ontVote = [...new Set<string>([...x.ont_vote, moi.id])];
-          if (vivants(x.joueurs).every((j) => ontVote.includes(j.id))) return { ...(await resoudreVote(x)), ont_vote: ontVote };
-          return { ont_vote: ontVote, dernier_evenement: `${moi.pseudo} a voté.` };
+          const inactifs = { ...(x.inactifs ?? {}), [moi.id]: 0 };
+          if (vivants(x.joueurs).every((j) => ontVote.includes(j.id))) return { ...(await resoudreVote(x)), ont_vote: ontVote, inactifs };
+          return { ont_vote: ontVote, inactifs, dernier_evenement: `${moi.pseudo} a voté.` };
         }),
       };
     }
@@ -373,8 +445,28 @@ async function traiter(action: string, corps: any, moi: Joueur) {
           const moiEnJeu = x.joueurs.find((j: Joueur) => j.id === moi.id);
           if (!moiEnJeu || moiEnJeu.elimine) refuser("Seuls les joueurs encore en jeu choisissent.");
           const choix = { ...(x.choix ?? {}), [moi.id]: valeur };
-          if (vivants(x.joueurs).every((j) => choix[j.id])) return resoudreChoix(x, choix);
-          return { choix, dernier_evenement: `${moi.pseudo} a choisi.` };
+          const inactifs = { ...(x.inactifs ?? {}), [moi.id]: 0 };
+          if (vivants(x.joueurs).every((j) => choix[j.id])) return { ...resoudreChoix(x, choix), inactifs };
+          return { choix, inactifs, dernier_evenement: `${moi.pseudo} a choisi.` };
+        }),
+      };
+    }
+
+    // Vote d'exclusion d'un joueur inactif (oui / non), ou « Je suis là ! » du joueur visé.
+    case "exclure": {
+      return {
+        partie: await modifier(corps.id, async (x) => {
+          if (x.statut !== "exclusion" || !x.exclusion) refuser("Pas de vote d'exclusion en cours.");
+          const ex = x.exclusion;
+          if (moi.id === ex.cible) return await resoudreExclusion(x, true);
+          const moiEnJeu = x.joueurs.find((j: Joueur) => j.id === moi.id);
+          if (!moiEnJeu || moiEnJeu.elimine) refuser("Seuls les joueurs encore en jeu votent.");
+          if (ex.oui.includes(moi.id) || ex.non.includes(moi.id)) refuser("Tu as déjà voté.");
+          const maj = { ...ex, oui: corps.choix === "oui" ? [...ex.oui, moi.id] : ex.oui, non: corps.choix === "oui" ? ex.non : [...ex.non, moi.id] };
+          const inactifs = { ...(x.inactifs ?? {}), [moi.id]: 0 };
+          const votants = vivants(x.joueurs).filter((j) => j.id !== ex.cible);
+          if (votants.every((j) => maj.oui.includes(j.id) || maj.non.includes(j.id))) return await resoudreExclusion({ ...x, exclusion: maj, inactifs });
+          return { exclusion: maj, inactifs, dernier_evenement: `${moi.pseudo} a voté.` };
         }),
       };
     }
@@ -387,9 +479,11 @@ async function traiter(action: string, corps: any, moi: Joueur) {
           if (x.joueurs[x.tour]?.id !== moi.id) refuser("Ce n'est pas à toi de deviner.");
           const essai = String(corps.mot ?? "").trim();
           if (normaliser(essai) === normaliser(s.mot_civil)) {
-            return finir(x.joueurs, s, "mrwhite", `${moi.pseudo} a trouvé le mot « ${s.mot_civil} » : Mr White gagne !`);
+            return { ...finir(x.joueurs, s, "mrwhite", `${moi.pseudo} a trouvé le mot « ${s.mot_civil} » : Mr White gagne !`),
+              ...annonce(x, { type: "mrwhite", titre: "Mr White a trouvé !", texte: `Le mot des civils était « ${s.mot_civil} ».`, fin: TEXTE_VAINQUEUR.mrwhite }) };
           }
-          return suite(x, x.joueurs, s, `${moi.pseudo} a proposé « ${essai} » : raté !`);
+          const res: any = suite(x, x.joueurs, s, `${moi.pseudo} a proposé « ${essai} » : raté !`);
+          return { ...res, ...annonce(x, { type: "neutre", titre: "Raté !", texte: `${moi.pseudo} a proposé « ${essai} ».`, fin: res.statut === "finie" ? TEXTE_VAINQUEUR[res.vainqueur] : undefined }) };
         }),
       };
     }
@@ -397,16 +491,27 @@ async function traiter(action: string, corps: any, moi: Joueur) {
     case "temps": {
       return {
         partie: await modifier(corps.id, async (x) => {
-          if (!["indices", "choix", "vote", "devine"].includes(x.statut) || Date.now() < new Date(x.fin_phase).getTime() + GRACE_MS) return null;
+          if (!["indices", "choix", "vote", "devine", "exclusion"].includes(x.statut) || Date.now() < new Date(x.fin_phase).getTime() + GRACE_MS) return null;
+          if (x.statut === "exclusion") return await resoudreExclusion(x);
+          const inactifs: Record<string, number> = { ...(x.inactifs ?? {}) };
+          const rate = (id: string) => { inactifs[id] = (inactifs[id] ?? 0) + 1; };
           if (x.statut === "indices") {
             const j = x.joueurs[x.tour];
+            rate(j.id);
             const indices = [...x.indices, { manche: x.manche, tour: x.sous_tour ?? 1, joueur: j.id, pseudo: j.pseudo, texte: "… (pas d'indice)" }];
-            return apresIndice(x, indices, `${j.pseudo} n'a rien dit à temps.`);
+            return avecInactifs(x, apresIndice(x, indices, `${j.pseudo} n'a rien dit à temps.`), inactifs);
           }
-          if (x.statut === "choix") return resoudreChoix(x, x.choix ?? {});
-          if (x.statut === "vote") return await resoudreVote(x);
+          if (x.statut === "choix") {
+            vivants(x.joueurs).filter((j) => !(x.choix ?? {})[j.id]).forEach((j) => rate(j.id));
+            return avecInactifs(x, resoudreChoix(x, x.choix ?? {}), inactifs);
+          }
+          if (x.statut === "vote") {
+            vivants(x.joueurs).filter((j) => !x.ont_vote.includes(j.id)).forEach((j) => rate(j.id));
+            return avecInactifs(x, await resoudreVote(x), inactifs);
+          }
           const s = await secrets(x.id);
-          return suite(x, x.joueurs, s, `${x.joueurs[x.tour].pseudo} n'a pas deviné à temps.`);
+          const res: any = suite(x, x.joueurs, s, `${x.joueurs[x.tour].pseudo} n'a pas deviné à temps.`);
+          return { ...res, ...annonce(x, { type: "neutre", titre: "Temps écoulé !", texte: "Mr White n'a pas deviné le mot.", fin: res.statut === "finie" ? TEXTE_VAINQUEUR[res.vainqueur] : undefined }) };
         }),
       };
     }
@@ -416,7 +521,7 @@ async function traiter(action: string, corps: any, moi: Joueur) {
         if (x.hote !== moi.id) refuser("Seul l'hôte peut relancer.");
         if (x.statut !== "finie") refuser("La partie n'est pas finie.");
         return {
-          statut: "salon", manche: 0, tour: 0, sous_tour: 1, choix: {}, indices: [], ont_vote: [], dernier_vote: null, vainqueur: null,
+          statut: "salon", manche: 0, tour: 0, sous_tour: 1, choix: {}, indices: [], inactifs: {}, exclusion: null, ont_vote: [], dernier_vote: null, vainqueur: null,
           revelation: null, fin_phase: null, joueurs: x.joueurs.map((j: Joueur) => ({ id: j.id, pseudo: j.pseudo, elimine: false, role: null })),
           dernier_evenement: "Nouvelle manche : en attente de l'hôte.",
         };

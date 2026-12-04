@@ -1,6 +1,6 @@
 // Undercover : affichage et actions. Les règles et les mots secrets sont gérés par la fonction serveur "undercover".
 (function () {
-  const DUREES = { indices: 40, choix: 20, vote: 60, devine: 30 };
+  const DUREES = { indices: 40, choix: 20, vote: 60, devine: 30, exclusion: 20 };
   const MAX_TOURS = 3;
   const NOMS_ROLE = { civil: "Civil", undercover: "Undercover", mrwhite: "Mr White" };
 
@@ -40,6 +40,7 @@
     if (partie && nouvelle.id === partie.id && nouvelle.version < partie.version) return;
     partie = nouvelle;
     rendu();
+    montrerAnnonce();
     lireMonMot();
   }
 
@@ -89,7 +90,9 @@
     const c = ["puce-joueur"];
     if (o.sonTour) c.push("son-tour");
     if (j.elimine) c.push("elimine");
-    return `<div class="${c.join(" ")}"><span class="initiale">${initiale(j.pseudo)}</span>${echapper(j.pseudo)}` +
+    if (j.role) c.push(j.role);
+    return `<div class="${c.join(" ")}"><span class="initiale">${initiale(j.pseudo)}</span><span class="nom-joueur">${echapper(j.pseudo)}</span>` +
+      (j.exclu ? `<span class="exclu">exclu</span>` : "") +
       (o.hote ? `<span class="hote">hôte</span>` : "") +
       (o.aVote ? `<span class="vote-fait">a voté</span>` : "") +
       (o.aChoisi ? `<span class="choix-fait">a choisi</span>` : "") +
@@ -133,9 +136,9 @@
 
     // Mon mot
     if (monMot) {
-      $("#mot-titre").textContent = monMot.mr_white ? "Tu es Mr White" : "Ton mot secret";
-      $("#mot").textContent = monMot.mr_white ? "Aucun mot" : monMot.mot;
-      $("#mot-aide").textContent = monMot.mr_white ? "Écoute les indices et fonds-toi dans la masse." : "Appuie pour afficher / cacher";
+      $("#mot-titre").textContent = monMot.mr_white ? "Ton rôle" : "Ton mot secret";
+      $("#mot").textContent = monMot.mr_white ? "Tu es Mr White 🕵️" : monMot.mot;
+      $("#mot-aide").textContent = monMot.mr_white ? "Pas de mot pour toi : écoute les indices, bluffe, et devine le mot des civils." : "Appuie pour afficher / cacher";
     }
 
     // Phase
@@ -150,6 +153,8 @@
       phase.textContent = `Fin du tour ${p.sous_tour || 1}/${MAX_TOURS} · on vote ou on continue ?`;
     } else if (p.statut === "vote") {
       phase.textContent = `Manche ${p.manche} · vote`;
+    } else if (p.statut === "exclusion") {
+      phase.textContent = `Vote d'exclusion · ${p.exclusion?.pseudo} est inactif`;
     } else if (p.statut === "devine") {
       phase.textContent = courant?.id === moi.id ? "Devine le mot des civils !" : `${courant?.pseudo} tente de deviner le mot…`;
     }
@@ -189,6 +194,24 @@
       const vivants = p.joueurs.filter((j) => !j.elimine).length;
       $("#vote-info").textContent = !vivant ? `Tu es éliminé : tu regardes les autres voter (${p.ont_vote.length}/${vivants}).`
         : dejaVote ? `Vote enregistré. ${p.ont_vote.length}/${vivants} ont voté.` : `Choisis qui éliminer. ${p.ont_vote.length}/${vivants} ont voté.`;
+    }
+
+    // Vote d'exclusion d'un joueur inactif
+    const enExclusion = p.statut === "exclusion" && p.exclusion;
+    $("#zone-exclusion").classList.toggle("visible", !!enExclusion);
+    if (enExclusion) {
+      const ex = p.exclusion;
+      const cibleMoi = ex.cible === moi.id;
+      const monChoix = ex.oui.includes(moi.id) ? "oui" : ex.non.includes(moi.id) ? "non" : null;
+      $("#zone-exclusion").classList.toggle("cible-moi", cibleMoi);
+      $("#exclusion-titre").textContent = cibleMoi ? "Tu sembles inactif : les autres votent pour t'exclure !" : `${ex.pseudo} ne joue plus. On l'exclut ?`;
+      document.querySelectorAll("[data-exclure]").forEach((b) => {
+        b.classList.toggle("choisie", b.dataset.exclure === monChoix);
+        b.disabled = !vivant || !!monChoix;
+      });
+      const nb = p.joueurs.filter((j) => !j.elimine && j.id !== ex.cible).length;
+      $("#exclusion-info").textContent = cibleMoi ? "Appuie sur « Je suis là ! » pour rester dans la partie."
+        : `${ex.oui.length} pour l'exclure, ${ex.non.length} pour le garder (${ex.oui.length + ex.non.length}/${nb}). Il faut une majorité pour l'exclure.`;
     }
 
     // Devinette Mr White
@@ -233,6 +256,39 @@
     $("#erreur-fin").textContent = hote ? "" : "L'hôte peut relancer une partie.";
     $("#erreur-fin").style.color = hote ? "" : "var(--gris-texte)";
   }
+
+  // ------------------------------------------------------------ Annonces en grand
+
+  // Chaque décision (élimination, égalité, nouveau tour, exclusion…) s'affiche quelques secondes au milieu de l'écran.
+  let annonceVue = null, minuterieAnnonce = null;
+  function montrerAnnonce() {
+    const a = partie?.annonce;
+    if (!a) return;
+    const cle = partie.id + ":" + a.n;
+    if (annonceVue === null) {
+      annonceVue = cle;
+      // À l'arrivée sur la page, on ne rejoue une annonce que si elle est toute récente.
+      if (Date.now() - new Date(partie.maj_le).getTime() > 6000) return;
+    } else if (annonceVue === cle) return;
+    annonceVue = cle;
+    const carte = $("#annonce-carte");
+    carte.className = "annonce-carte " + (a.role || a.type || "neutre");
+    const avatar = a.pseudo ? initiale(a.pseudo) : ({ info: "🗳️", neutre: "⚖️", alerte: "💤", mrwhite: "🕵️" }[a.type] || "📣");
+    $("#annonce-avatar").innerHTML = avatar;
+    $("#annonce-titre").textContent = a.titre || "";
+    $("#annonce-role").textContent = a.role ? NOMS_ROLE[a.role] : "";
+    $("#annonce-role").classList.toggle("visible", !!a.role);
+    $("#annonce-texte").textContent = a.texte || "";
+    $("#annonce-voix").textContent = a.voix || "";
+    $("#annonce-fin").textContent = a.fin || "";
+    const fond = $("#annonce");
+    fond.classList.remove("visible");
+    void fond.offsetWidth;   // relance l'animation
+    fond.classList.add("visible");
+    clearTimeout(minuterieAnnonce);
+    minuterieAnnonce = setTimeout(() => fond.classList.remove("visible"), a.fin ? 5000 : 3800);
+  }
+  $("#annonce").addEventListener("click", () => $("#annonce").classList.remove("visible"));
 
   // ------------------------------------------------------------ Minuteur
 
@@ -283,6 +339,20 @@
     try { recevoir((await appel("choisir", { id: partie.id, choix: b.dataset.choix })).partie); }
     catch (err) { erreurJeu(err.message); rendu(); }
   }));
+
+  document.querySelectorAll("[data-exclure]").forEach((b) => b.addEventListener("click", async () => {
+    if (b.disabled || !partie) return;
+    document.querySelectorAll("[data-exclure]").forEach((x) => { x.disabled = true; x.classList.toggle("choisie", x === b); });
+    erreurJeu("");
+    try { recevoir((await appel("exclure", { id: partie.id, choix: b.dataset.exclure })).partie); }
+    catch (err) { erreurJeu(err.message); rendu(); }
+  }));
+  $("#je-suis-la").addEventListener("click", async (e) => {
+    e.currentTarget.disabled = true; erreurJeu("");
+    try { recevoir((await appel("exclure", { id: partie.id })).partie); }
+    catch (err) { erreurJeu(err.message); }
+    finally { e.currentTarget.disabled = false; }
+  });
 
   $("#zone-devine").addEventListener("submit", async (e) => {
     e.preventDefault();
