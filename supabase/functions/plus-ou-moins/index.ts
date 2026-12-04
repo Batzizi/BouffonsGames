@@ -67,7 +67,7 @@ function ecartSuffisant(f: Famille, x: Element, y: Element, rang: number) {
   }
   const grand = Math.max(x.valeur, y.valeur), petit = Math.min(x.valeur, y.valeur);
   const rapport = petit <= 0 ? Infinity : grand / petit;
-  const min = Math.max(rang < 3 ? 1.8 : rang < 6 ? 1.35 : rang < 8 ? 1.18 : 1.1, f.rapportMin ?? 0);
+  const min = Math.max(rang < 3 ? 1.8 : rang < 6 ? 1.35 : rang < 8 ? 1.18 : 1.1, f.rapportMin ?? 0, x.approx || y.approx ? 1.6 : 0);
   return rapport >= min;
 }
 

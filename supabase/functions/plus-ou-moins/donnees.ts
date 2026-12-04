@@ -3,7 +3,8 @@
 // Les chiffres approximatifs ne sont comparés que s'ils sont assez éloignés (voir ECART_MIN dans index.ts).
 
 // album / son : [artiste, titre] pour aller chercher la pochette sur Deezer au lancement de la partie.
-export type Element = { nom: string; valeur: number; affichage: string; detail?: string; emoji?: string; image?: string; album?: [string, string]; son?: [string, string] };
+// approx : chiffre estimé (pas une source officielle) ; on ne le compare que si l'écart est très net.
+export type Element = { nom: string; valeur: number; affichage: string; detail?: string; emoji?: string; image?: string; album?: [string, string]; son?: [string, string]; approx?: boolean };
 // unite : "nombre" (le plus grand gagne), "date" et "annee" (le plus ancien gagne).
 // rapportMin : écart minimum entre deux chiffres pour cette famille (chiffres approximatifs).
 export type Famille = { theme: string; question: string; unite: "date" | "nombre" | "annee"; elements: Element[]; rapportMin?: number; source?: string };
@@ -176,12 +177,23 @@ const el = (nom: string, valeur: number, affichage: string, emoji: string, detai
 
 // ---------------------------------------------------------------- Foot
 
+// Tous les vainqueurs depuis 1956 (pas de Ballon d'Or en 2020), plus des stars qui ne l'ont jamais eu, pour piéger.
 export const BALLONS_OR: Famille = {
   theme: "foot", question: "Qui a gagné le plus de Ballons d'Or ?", unite: "nombre",
   elements: [
-    ["Messi", 8], ["Cristiano Ronaldo", 5], ["Michel Platini", 3], ["Ronaldo (R9)", 2], ["Zinédine Zidane", 1], ["Ronaldinho", 1],
-    ["Kaká", 1], ["Karim Benzema", 1], ["Luka Modrić", 1], ["Ousmane Dembélé", 1], ["Harry Kane", 1], ["Rodri", 1],
-  ].map(([n, v]) => el(n as string, v as number, `${v} Ballon${(v as number) > 1 ? "s" : ""} d'Or`, "🏆")),
+    ["Messi", 8], ["Cristiano Ronaldo", 5], ["Michel Platini", 3], ["Johan Cruyff", 3], ["Marco van Basten", 3],
+    ["Alfredo Di Stéfano", 2], ["Franz Beckenbauer", 2], ["Kevin Keegan", 2], ["Karl-Heinz Rummenigge", 2], ["Ronaldo (R9)", 2],
+    ["Stanley Matthews", 1], ["Raymond Kopa", 1], ["Luis Suárez (1960)", 1], ["Omar Sívori", 1], ["Josef Masopust", 1],
+    ["Lev Yachine", 1], ["Denis Law", 1], ["Eusébio", 1], ["Bobby Charlton", 1], ["Flórián Albert", 1], ["George Best", 1],
+    ["Gianni Rivera", 1], ["Gerd Müller", 1], ["Oleg Blokhine", 1], ["Allan Simonsen", 1], ["Paolo Rossi", 1], ["Igor Belanov", 1],
+    ["Ruud Gullit", 1], ["Lothar Matthäus", 1], ["Jean-Pierre Papin", 1], ["Roberto Baggio", 1], ["Hristo Stoitchkov", 1],
+    ["George Weah", 1], ["Matthias Sammer", 1], ["Zinédine Zidane", 1], ["Rivaldo", 1], ["Luís Figo", 1], ["Michael Owen", 1],
+    ["Pavel Nedvěd", 1], ["Andriy Shevchenko", 1], ["Ronaldinho", 1], ["Fabio Cannavaro", 1], ["Kaká", 1], ["Luka Modrić", 1],
+    ["Karim Benzema", 1], ["Rodri", 1], ["Ousmane Dembélé", 1], ["Harry Kane", 1],
+    // Jamais gagné
+    ["Thierry Henry", 0], ["Kylian Mbappé", 0], ["Neymar", 0], ["Andrés Iniesta", 0], ["Xavi", 0], ["Robert Lewandowski", 0],
+    ["Franck Ribéry", 0], ["Erling Haaland", 0],
+  ].map(([n, v]) => el(n as string, v as number, v ? `${v} Ballon${(v as number) > 1 ? "s" : ""} d'Or` : "Aucun Ballon d'Or", "🏆")),
 };
 
 const stade = (nom: string, places: number, detail: string) => el(nom, places, `${places.toLocaleString("fr-FR")} places`, "🏟️", detail);
@@ -269,18 +281,25 @@ export const MONUMENTS: Famille = {
   ],
 };
 
-// ---------------------------------------------------------------- Fortune des stars (Forbes 2026)
-// Patrons : classement Forbes du 1er mars 2026. Stars : liste des célébrités milliardaires Forbes 2026 (Ronaldo : Forbes, juin 2026).
+// ---------------------------------------------------------------- Fortune des stars
+// Milliardaires : Forbes 2026 (liste du 1er mars ; Ronaldo, Messi et Beckham : Forbes, mai-juin 2026).
+// Les autres (≈) : estimations de presse, moins sûres, comparées seulement quand l'écart est très net.
 
-const fortune = (nom: string, md: number, emoji: string) => el(nom, md, md >= 100 ? `${md} Md$` : `${virgule(md)} Md$`, emoji);
+const fortune = (nom: string, md: number, emoji: string, approx = false): Element => ({
+  ...el(nom, md, `${approx ? "≈ " : ""}${md >= 100 ? md : md >= 1 ? virgule(md) : Math.round(md * 1000)} ${md >= 1 ? "Md$" : "M$"}`, emoji), approx,
+});
 export const FORTUNES: Famille = {
   theme: "fortune", question: "Qui est le plus riche ?", unite: "nombre", source: "Forbes 2026",
   elements: [
     fortune("Elon Musk", 839, "🚀"), fortune("Jeff Bezos", 224, "📦"), fortune("Mark Zuckerberg", 222, "📱"), fortune("Bernard Arnault", 171, "👜"),
-    fortune("Steven Spielberg", 7.1, "🎬"), fortune("Michael Jordan", 4.3, "🏀"), fortune("Jay-Z", 2.8, "🎤"), fortune("Taylor Swift", 2, "🎵"),
-    fortune("Kim Kardashian", 1.9, "📱"), fortune("LeBron James", 1.4, "🏀"), fortune("Cristiano Ronaldo", 1.2, "⚽"),
-    fortune("Arnold Schwarzenegger", 1.2, "🎬"), fortune("Roger Federer", 1.1, "🎾"), fortune("Rihanna", 1, "🎵"), fortune("Beyoncé", 1, "🎵"),
-    fortune("Dr. Dre", 1, "🎤"),
+    fortune("Jensen Huang", 154, "💻"), fortune("Warren Buffett", 149, "📈"), fortune("Bill Gates", 108, "💻"), fortune("Xavier Niel", 14.6, "📶"),
+    fortune("Steven Spielberg", 7.1, "🎬"), fortune("George Lucas", 5.2, "🎬"), fortune("Michael Jordan", 4.3, "🏀"), fortune("Jay-Z", 2.8, "🎤"),
+    fortune("Taylor Swift", 2, "🎵"), fortune("Kim Kardashian", 1.9, "📱"), fortune("Tiger Woods", 1.5, "⛳"), fortune("LeBron James", 1.4, "🏀"),
+    fortune("Cristiano Ronaldo", 1.2, "⚽"), fortune("Arnold Schwarzenegger", 1.2, "🎬"), fortune("Roger Federer", 1.1, "🎾"), fortune("Messi", 1.1, "⚽"),
+    fortune("Rihanna", 1, "🎵"), fortune("Beyoncé", 1, "🎵"), fortune("Dr. Dre", 1, "🎤"), fortune("David Beckham", 1, "⚽", true),
+    fortune("Selena Gomez", 0.7, "🎵", true), fortune("Kylie Jenner", 0.7, "📱", true), fortune("Kanye West", 0.4, "🎤", true),
+    fortune("Neymar", 0.4, "⚽", true), fortune("Drake", 0.3, "🎤", true), fortune("Eminem", 0.25, "🎤", true), fortune("Kylian Mbappé", 0.25, "⚽", true),
+    fortune("Squeezie", 0.03, "🎮", true),
   ],
 };
 
