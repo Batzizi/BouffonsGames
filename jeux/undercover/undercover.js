@@ -1,6 +1,7 @@
 // Undercover : affichage et actions. Les règles et les mots secrets sont gérés par la fonction serveur "undercover".
 (function () {
-  const DUREES = { indices: 40, vote: 60, devine: 30 };
+  const DUREES = { indices: 40, choix: 20, vote: 60, devine: 30 };
+  const MAX_TOURS = 3;
   const NOMS_ROLE = { civil: "Civil", undercover: "Undercover", mrwhite: "Mr White" };
 
   const $ = (s) => document.querySelector(s);
@@ -91,6 +92,7 @@
     return `<div class="${c.join(" ")}"><span class="initiale">${initiale(j.pseudo)}</span>${echapper(j.pseudo)}` +
       (o.hote ? `<span class="hote">hôte</span>` : "") +
       (o.aVote ? `<span class="vote-fait">a voté</span>` : "") +
+      (o.aChoisi ? `<span class="choix-fait">a choisi</span>` : "") +
       (j.role ? `<span class="role ${j.role}">${NOMS_ROLE[j.role]}</span>` : j.id === moi.id ? `<span class="moi">toi</span>` : "") +
       `</div>`;
   }
@@ -139,10 +141,13 @@
     // Phase
     const phase = $("#phase");
     phase.className = "";
+    const tourTxt = `Tour ${p.sous_tour || 1}/${MAX_TOURS}`;
     if (p.statut === "indices") {
       const aMoi = courant?.id === moi.id;
-      phase.textContent = aMoi ? "À toi de donner un indice !" : `${courant?.pseudo} donne son indice…`;
+      phase.textContent = (aMoi ? "À toi de donner un indice !" : `${courant?.pseudo} donne son indice…`) + ` · ${tourTxt}`;
       if (aMoi) phase.className = "a-toi";
+    } else if (p.statut === "choix") {
+      phase.textContent = `Fin du tour ${p.sous_tour || 1}/${MAX_TOURS} · on vote ou on continue ?`;
     } else if (p.statut === "vote") {
       phase.textContent = `Manche ${p.manche} · vote`;
     } else if (p.statut === "devine") {
@@ -154,6 +159,23 @@
     const doitParler = p.statut === "indices" && courant?.id === moi.id;
     if (doitParler && !zoneIndice.classList.contains("visible")) { $("#champ-indice").value = ""; setTimeout(() => $("#champ-indice").focus(), 50); }
     zoneIndice.classList.toggle("visible", doitParler);
+
+    // Choix : voter ou refaire un tour
+    const enChoix = p.statut === "choix";
+    $("#zone-choix").classList.toggle("visible", enChoix);
+    if (enChoix) {
+      const choix = p.choix || {};
+      const monChoix = choix[moi.id];
+      document.querySelectorAll("[data-choix]").forEach((b) => {
+        b.classList.toggle("choisie", b.dataset.choix === monChoix);
+        b.disabled = !vivant || !!monChoix;
+      });
+      const nb = p.joueurs.filter((j) => !j.elimine).length;
+      const faits = Object.keys(choix).length;
+      $("#choix-info").textContent = !vivant ? `Tu es éliminé : les autres décident (${faits}/${nb}).`
+        : monChoix ? `Choix enregistré. ${faits}/${nb} ont choisi. Il faut une majorité pour refaire un tour.`
+        : `Encore ${MAX_TOURS - (p.sous_tour || 1)} tour${MAX_TOURS - (p.sous_tour || 1) > 1 ? "s" : ""} possible${MAX_TOURS - (p.sous_tour || 1) > 1 ? "s" : ""} avant le vote obligatoire. ${faits}/${nb} ont choisi.`;
+    }
 
     // Vote
     const enVote = p.statut === "vote";
@@ -180,15 +202,18 @@
     $("#jeu-joueurs").innerHTML = p.joueurs.map((j, i) => puce(j, {
       sonTour: (p.statut === "indices" || p.statut === "devine") && i === p.tour,
       aVote: enVote && p.ont_vote.includes(j.id),
+      aChoisi: enChoix && !!(p.choix || {})[j.id],
     })).join("");
 
-    // Indices, manche la plus récente en haut
-    const parManche = {};
-    for (const ind of p.indices) (parManche[ind.manche] ??= []).push(ind);
-    $("#indices").innerHTML = Object.keys(parManche).sort((a, b) => b - a).map((m) =>
-      `<div class="manche">Manche ${m}</div>` + parManche[m].map((i) =>
-        `<div class="indice"><span class="qui">${echapper(i.pseudo)}</span><span class="texte">${echapper(i.texte)}</span></div>`).join("")
-    ).join("") || `<div class="indice"><span class="qui">Pas encore d'indice</span></div>`;
+    // Indices, manche et tour les plus récents en haut
+    const groupes = {};
+    for (const ind of p.indices) (groupes[`${ind.manche}:${ind.tour || 1}`] ??= []).push(ind);
+    const cles = Object.keys(groupes).sort((a, b) => { const [ma, ta] = a.split(":").map(Number), [mb, tb] = b.split(":").map(Number); return mb - ma || tb - ta; });
+    $("#indices").innerHTML = cles.map((c) => {
+      const [m, t] = c.split(":");
+      return `<div class="manche">Manche ${m} · tour ${t}</div>` + groupes[c].map((i) =>
+        `<div class="indice"><span class="qui">${echapper(i.pseudo)}</span><span class="texte">${echapper(i.texte)}</span></div>`).join("");
+    }).join("") || `<div class="indice"><span class="qui">Pas encore d'indice</span></div>`;
   }
 
   function renduFin() {
@@ -250,6 +275,14 @@
     try { recevoir((await appel("voter", { id: partie.id, cible: b.dataset.cible })).partie); }
     catch (err) { delete monVote[manche]; erreurJeu(err.message); rendu(); }
   });
+
+  document.querySelectorAll("[data-choix]").forEach((b) => b.addEventListener("click", async () => {
+    if (b.disabled || !partie) return;
+    document.querySelectorAll("[data-choix]").forEach((x) => { x.disabled = true; x.classList.toggle("choisie", x === b); });
+    erreurJeu("");
+    try { recevoir((await appel("choisir", { id: partie.id, choix: b.dataset.choix })).partie); }
+    catch (err) { erreurJeu(err.message); rendu(); }
+  }));
 
   $("#zone-devine").addEventListener("submit", async (e) => {
     e.preventDefault();

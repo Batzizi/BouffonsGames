@@ -12,6 +12,8 @@ const MARGE_MS = 1200;           // tolérance réseau pour une réponse envoyé
 const GRACE_MS = 200;
 const MAX_JOUEURS = 12;
 const NB_QUESTIONS = 10;
+const CHANCE_TROLL = 0.75;       // une question troll dans environ 3 parties sur 4, jamais plus d'une
+const ECHELLE_REF = Math.log(10); // un thème dont les chiffres vont de 1 à 10 (ou plus) garde les écarts de base
 const DEEZER = "https://api.deezer.com";
 
 const CORS = {
@@ -53,14 +55,31 @@ async function familleRap(): Promise<Famille> {
   return { theme: "rap", question: "Qui a le plus de fans sur Deezer ?", unite: "nombre", elements };
 }
 
+// Étendue d'un thème (en log) : les tailles vont de 1,47 m à 2,24 m, les fortunes de 0,25 à 224 Md$.
+// Un écart de 27 % est énorme pour une taille mais minuscule pour une fortune : on resserre les écarts des thèmes peu étendus.
+const etendues = new Map<Famille, number>();
+function facteurEchelle(f: Famille) {
+  if (!etendues.has(f)) {
+    const v = f.elements.map((e) => e.valeur).filter((x) => x > 0);
+    etendues.set(f, v.length > 1 ? Math.log(Math.max(...v) / Math.min(...v)) : ECHELLE_REF);
+  }
+  return Math.min(1, etendues.get(f)! / ECHELLE_REF);
+}
+
 // Les deux chiffres doivent être assez proches pour qu'il y ait du doute, mais assez éloignés pour que la réponse soit sûre.
 // Plus on avance dans les 10 questions, plus c'est serré. « relache » sert de secours quand un thème n'a plus de paire.
 function fourchette(f: Famille, x: Element, y: Element, rang: number, relache: boolean): [number, number] {
   const etape = relache ? 3 : rang < 3 ? 0 : rang < 6 ? 1 : 2;
   if (f.unite === "date") return ([[730, 2920], [180, 1095], [20, 400], [20, 2920]] as [number, number][])[etape];   // en jours
   if (f.unite === "annee") return ([[3, 10], [1, 4], [1, 2], [1, 10]] as [number, number][])[etape];
-  let [min, max] = ([[1.25, 2.2], [1.12, 1.6], [1.02, 1.3], [1.02, 2.5]] as [number, number][])[etape];
-  if (f.rapportMin) { min = Math.max(min, f.rapportMin); max = Math.max(max, min * 1.4); }
+  let [min, max] = ([[1.2, 1.8], [1.1, 1.45], [1.02, 1.25], [1.02, 2.2]] as [number, number][])[etape];
+  const k = facteurEchelle(f);
+  min = Math.exp(Math.log(min) * k); max = Math.exp(Math.log(max) * k);
+  if (f.rapportMin) {
+    min = Math.max(min, f.rapportMin);
+    const marge = k < 1 ? 1.05 : 1.4;   // thème resserré : on garde une fourchette étroite au-dessus du minimum
+    if (max < min * marge) max = min * marge;
+  }
   if (x.approx || y.approx) { min = Math.max(min, 1.5); max = Math.max(max, 2.4); }   // chiffres estimés : il faut un écart net
   return [min, max];
 }
@@ -112,6 +131,15 @@ function genererQuestions(rap: Famille | null): Question[] {
     if (!trouvee) break;
     questions.push(trouvee);
     vus.add(trouvee.a.nom); vus.add(trouvee.b.nom);
+  }
+  // Une question troll au plus, au milieu de la partie, à la place d'une question normale.
+  const trolls = D.TROLLS.filter((t) => !vus.has(t.a.nom) && !vus.has(t.b.nom));
+  if (questions.length >= NB_QUESTIONS && trolls.length && Math.random() < CHANCE_TROLL) {
+    const t = auHasard(trolls);
+    const [x, y] = melanger([t.a, t.b]);
+    const aGagne = t.unite === "nombre" ? x.valeur > y.valeur : x.valeur < y.valeur;
+    const place = 2 + Math.floor(Math.random() * 6);   // entre la 3e et la 8e question
+    questions[place] = { theme: "troll", texte: t.question, unite: t.unite, a: carte(x), b: carte(y), bonne: aGagne ? "a" : "b" };
   }
   return questions;
 }

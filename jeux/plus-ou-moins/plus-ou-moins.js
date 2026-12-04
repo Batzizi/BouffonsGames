@@ -6,6 +6,7 @@
     fortune: "💰 Fortune des stars", musique: "🎧 Musique", abonnes: "📱 Abonnés", certifs: "💿 Ventes d'albums",
     voitures: "🏎️ Voitures", palmares: "🏆 Palmarès", youtube: "▶️ Vues YouTube", quotidien: "🛒 Prix",
   };
+  const TROLL = "🤡 Question troll";
   const NB_QUESTIONS = 10;
 
   const $ = (s) => document.querySelector(s);
@@ -123,7 +124,7 @@
     const arene = $("#arene");
     arene.classList.toggle("revele", revele);
     arene.classList.toggle("avant", avant);
-    $("#pastille-question").textContent = [`Question ${p.numero_q}/${NB_QUESTIONS}`, THEMES[p.question?.theme], p.question?.source].filter(Boolean).join(" · ");
+    $("#pastille-question").textContent = [`Question ${p.numero_q}/${NB_QUESTIONS}`, p.question?.theme === "troll" ? TROLL : THEMES[p.question?.theme], p.question?.source].filter(Boolean).join(" · ");
 
     // Mes points (petit saut quand j'en gagne un)
     const points = mien?.score ?? 0;

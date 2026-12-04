@@ -5,6 +5,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const INDICE_SECONDES = 40;
 const VOTE_SECONDES = 60;
 const DEVINE_SECONDES = 30;
+const CHOIX_SECONDES = 20;
+const MAX_TOURS = 3;        // tours d'indices maximum avant le vote
 const MARGE_MS = 2500;
 const GRACE_MS = 1000;      // on attend 1 s après la fin affichée avant de passer la main
 const MAX_JOUEURS = 12;
@@ -117,7 +119,8 @@ async function modifier(id: string, calcul: (p: any) => Promise<Record<string, u
 const vivants = (joueurs: Joueur[]) => joueurs.filter((j) => !j.elimine);
 
 function prochainSansIndice(p: any, depuis: number): number | null {
-  const ontParle = new Set(p.indices.filter((i: any) => i.manche === p.manche).map((i: any) => i.joueur));
+  const st = p.sous_tour ?? 1;
+  const ontParle = new Set(p.indices.filter((i: any) => i.manche === p.manche && (i.tour ?? 1) === st).map((i: any) => i.joueur));
   for (let k = 1; k <= p.joueurs.length; k++) {
     const i = (depuis + k) % p.joueurs.length;
     if (!p.joueurs[i].elimine && !ontParle.has(p.joueurs[i].id)) return i;
@@ -133,7 +136,7 @@ function premierVivantDepuis(joueurs: Joueur[], i: number) {
 function nouvelleManche(p: any, joueurs: Joueur[], evenement: string) {
   const manche = p.manche + 1;
   return {
-    statut: "indices", manche, joueurs, ont_vote: [],
+    statut: "indices", manche, joueurs, ont_vote: [], sous_tour: 1, choix: {},
     tour: premierVivantDepuis(joueurs, (manche - 1) % joueurs.length),
     fin_phase: dansSecondes(INDICE_SECONDES), dernier_evenement: evenement,
   };
@@ -197,14 +200,36 @@ async function resoudreVote(p: any) {
   return { ...suite(p, joueurs, s, `${elimine.pseudo} est éliminé : il était ${NOMS_ROLE[elimine.role!]}.`), dernier_vote: vote };
 }
 
-// Passe à l'indice suivant, ou au vote quand tout le monde a parlé.
+const versVote = (evenement: string) =>
+  ({ statut: "vote", ont_vote: [], choix: {}, fin_phase: dansSecondes(VOTE_SECONDES), dernier_evenement: `${evenement} Place au vote !` });
+
+// Passe à l'indice suivant. Quand tout le monde a parlé : choix (voter ou refaire un tour), ou vote direct au 3e tour.
 function apresIndice(p: any, indices: any[], evenement: string) {
   const maj = { ...p, indices };
   const suivant = prochainSansIndice(maj, p.tour);
   if (suivant === null) {
-    return { indices, statut: "vote", ont_vote: [], fin_phase: dansSecondes(VOTE_SECONDES), dernier_evenement: `${evenement} Place au vote !` };
+    if ((p.sous_tour ?? 1) >= MAX_TOURS) return { indices, ...versVote(`${evenement} ${MAX_TOURS} tours d'indices :`) };
+    return {
+      indices, statut: "choix", choix: {}, fin_phase: dansSecondes(CHOIX_SECONDES),
+      dernier_evenement: `${evenement} Fin du tour ${p.sous_tour ?? 1} : on vote ou on refait un tour d'indices ?`,
+    };
   }
   return { indices, tour: suivant, fin_phase: dansSecondes(INDICE_SECONDES), dernier_evenement: evenement };
+}
+
+// Décompte des choix : un nouveau tour seulement si une majorité stricte le demande, sinon on vote.
+function resoudreChoix(p: any, choix: Record<string, string>) {
+  const valeurs = Object.values(choix);
+  const encore = valeurs.filter((c) => c === "encore").length;
+  const voter = valeurs.length - encore;
+  if (encore > voter) {
+    const sousTour = (p.sous_tour ?? 1) + 1;
+    return {
+      statut: "indices", sous_tour: sousTour, choix: {}, tour: premierVivantDepuis(p.joueurs, (p.manche - 1) % p.joueurs.length),
+      fin_phase: dansSecondes(INDICE_SECONDES), dernier_evenement: `${encore} contre ${voter} : tour d'indices n°${sousTour} !`,
+    };
+  }
+  return versVote(valeurs.length ? `${voter} contre ${encore} :` : "Personne n'a choisi :");
 }
 
 // ---------------------------------------------------------------- Actions
@@ -287,7 +312,7 @@ async function traiter(action: string, corps: any, moi: Joueur) {
 
         distribution = { roles, motA, motB, paires: [...jouees, indexPaire], ordre };
         return {
-          statut: "indices", joueurs: ordre, manche: 1, tour: 0, indices: [], ont_vote: [], dernier_vote: null,
+          statut: "indices", joueurs: ordre, manche: 1, tour: 0, sous_tour: 1, choix: {}, indices: [], ont_vote: [], dernier_vote: null,
           vainqueur: null, revelation: null, numero: x.numero + 1, fin_phase: dansSecondes(INDICE_SECONDES),
           dernier_evenement: `C'est parti ! ${ordre[0].pseudo} donne le premier indice.`,
         };
@@ -314,7 +339,7 @@ async function traiter(action: string, corps: any, moi: Joueur) {
           if (x.statut !== "indices") refuser("Ce n'est pas le moment des indices.");
           if (x.joueurs[x.tour]?.id !== moi.id) refuser("Ce n'est pas ton tour.");
           if (Date.now() > new Date(x.fin_phase).getTime() + MARGE_MS) refuser("Trop tard !");
-          const indices = [...x.indices, { manche: x.manche, joueur: moi.id, pseudo: moi.pseudo, texte }];
+          const indices = [...x.indices, { manche: x.manche, tour: x.sous_tour ?? 1, joueur: moi.id, pseudo: moi.pseudo, texte }];
           return apresIndice(x, indices, `${moi.pseudo} : « ${texte} ».`);
         }),
       };
@@ -340,6 +365,20 @@ async function traiter(action: string, corps: any, moi: Joueur) {
       };
     }
 
+    case "choisir": {
+      const valeur = corps.choix === "encore" ? "encore" : "voter";
+      return {
+        partie: await modifier(corps.id, async (x) => {
+          if (x.statut !== "choix") refuser("Ce n'est pas le moment de choisir.");
+          const moiEnJeu = x.joueurs.find((j: Joueur) => j.id === moi.id);
+          if (!moiEnJeu || moiEnJeu.elimine) refuser("Seuls les joueurs encore en jeu choisissent.");
+          const choix = { ...(x.choix ?? {}), [moi.id]: valeur };
+          if (vivants(x.joueurs).every((j) => choix[j.id])) return resoudreChoix(x, choix);
+          return { choix, dernier_evenement: `${moi.pseudo} a choisi.` };
+        }),
+      };
+    }
+
     case "deviner": {
       const s = await secrets(corps.id);
       return {
@@ -358,12 +397,13 @@ async function traiter(action: string, corps: any, moi: Joueur) {
     case "temps": {
       return {
         partie: await modifier(corps.id, async (x) => {
-          if (!["indices", "vote", "devine"].includes(x.statut) || Date.now() < new Date(x.fin_phase).getTime() + GRACE_MS) return null;
+          if (!["indices", "choix", "vote", "devine"].includes(x.statut) || Date.now() < new Date(x.fin_phase).getTime() + GRACE_MS) return null;
           if (x.statut === "indices") {
             const j = x.joueurs[x.tour];
-            const indices = [...x.indices, { manche: x.manche, joueur: j.id, pseudo: j.pseudo, texte: "… (pas d'indice)" }];
+            const indices = [...x.indices, { manche: x.manche, tour: x.sous_tour ?? 1, joueur: j.id, pseudo: j.pseudo, texte: "… (pas d'indice)" }];
             return apresIndice(x, indices, `${j.pseudo} n'a rien dit à temps.`);
           }
+          if (x.statut === "choix") return resoudreChoix(x, x.choix ?? {});
           if (x.statut === "vote") return await resoudreVote(x);
           const s = await secrets(x.id);
           return suite(x, x.joueurs, s, `${x.joueurs[x.tour].pseudo} n'a pas deviné à temps.`);
@@ -376,7 +416,7 @@ async function traiter(action: string, corps: any, moi: Joueur) {
         if (x.hote !== moi.id) refuser("Seul l'hôte peut relancer.");
         if (x.statut !== "finie") refuser("La partie n'est pas finie.");
         return {
-          statut: "salon", manche: 0, tour: 0, indices: [], ont_vote: [], dernier_vote: null, vainqueur: null,
+          statut: "salon", manche: 0, tour: 0, sous_tour: 1, choix: {}, indices: [], ont_vote: [], dernier_vote: null, vainqueur: null,
           revelation: null, fin_phase: null, joueurs: x.joueurs.map((j: Joueur) => ({ id: j.id, pseudo: j.pseudo, elimine: false, role: null })),
           dernier_evenement: "Nouvelle manche : en attente de l'hôte.",
         };

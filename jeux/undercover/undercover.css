@@ -15,8 +15,12 @@
   background: radial-gradient(circle, rgba(46,107,255,.5), transparent 65%); filter: blur(20px); }
 .carte-mot > * { position: relative; }
 .carte-mot .petit-titre { color: rgba(255,255,255,.55); }
-.carte-mot .mot { font-size: clamp(34px, 5vw, 52px); font-weight: 750; letter-spacing: -0.04em; line-height: 1.05; transition: filter .25s; }
-.carte-mot.cache .mot { filter: blur(14px); user-select: none; }
+.carte-mot .mot { font-size: clamp(34px, 5vw, 52px); font-weight: 750; letter-spacing: -0.04em; line-height: 1.05; min-height: 1.05em; }
+/* Mot caché : on n'affiche pas le vrai mot flouté (sa longueur se devinerait) mais un bloc de taille fixe, le même pour tous. */
+.carte-mot .mot .masque { display: none; width: 7.5ch; max-width: 100%; height: 1em; border-radius: 14px; vertical-align: middle;
+  background: linear-gradient(90deg, rgba(255,255,255,.55), rgba(255,255,255,.3), rgba(255,255,255,.55)); filter: blur(10px); }
+.carte-mot.cache .mot .vrai { display: none; }
+.carte-mot.cache .mot .masque { display: inline-block; }
 .carte-mot .mot-aide { font-size: 13px; color: rgba(255,255,255,.5); margin-top: 8px; }
 
 /* Vote */
@@ -31,6 +35,13 @@
 .cible .initiale { width: 28px; height: 28px; border-radius: 50%; background: var(--noir); color: #fff; display: grid; place-items: center;
   font-size: 12px; font-weight: 700; flex-shrink: 0; }
 .cible.choisie .initiale { background: #fff; color: var(--noir); }
+
+/* Choix après un tour d'indices */
+.zone-choix { display: none; margin-top: 20px; }
+.zone-choix.visible { display: block; }
+.boutons-choix { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.boutons-choix .cible { justify-content: center; text-align: center; }
+.puce-joueur .choix-fait { margin-left: auto; font-size: 11px; color: #2F9E5B; font-weight: 600; text-decoration: none; }
 
 #zone-indice, #zone-devine { display: none; }
 #zone-indice.visible, #zone-devine.visible { display: block; }

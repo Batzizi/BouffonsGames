@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://khepekzyzomkglswfnky.supabase.co" crossorigin>
 <link rel="stylesheet" href="../../css/commun.css?v=202612040135">
 <link rel="stylesheet" href="../../css/chaine.css?v=202612040135">
-<link rel="stylesheet" href="undercover.css">
+<link rel="stylesheet" href="undercover.css?v=2">
 </head>
 <body data-compte-requis data-ambiance="undercover">
 
@@ -37,7 +37,7 @@
     <div class="panneau centre">
       <div class="etiquette noire"><i></i>Bluff</div>
       <h1>Undercover</h1>
-      <p class="sous-titre">Chacun reçoit un mot secret. Les civils ont le même, l'Undercover un mot proche, Mr White aucun. Donnez un indice à tour de rôle, puis votez pour éliminer l'imposteur.</p>
+      <p class="sous-titre">Chacun reçoit un mot secret. Les civils ont le même, l'Undercover un mot proche, Mr White aucun. Donnez un indice à tour de rôle (jusqu'à 3 tours), puis votez pour éliminer l'imposteur.</p>
       <button class="bouton plein grand" id="creer">Créer une partie</button>
       <div class="ou"><span>ou rejoins avec un code</span></div>
       <form class="rejoindre" id="form-rejoindre" autocomplete="off">
@@ -83,9 +83,9 @@
   <section class="vue" id="vue-jeu">
     <div class="grille-jeu">
       <div class="colonne-principale">
-        <button class="carte-mot" id="carte-mot" type="button" aria-label="Afficher ou cacher mon mot">
+        <button class="carte-mot cache" id="carte-mot" type="button" aria-label="Afficher ou cacher mon mot">
           <div class="petit-titre" id="mot-titre">Ton mot secret</div>
-          <div class="mot" id="mot">••••••</div>
+          <div class="mot"><span class="vrai" id="mot"></span><span class="masque" aria-hidden="true"></span></div>
           <div class="mot-aide" id="mot-aide">Appuie pour afficher / cacher</div>
         </button>
 
@@ -96,6 +96,16 @@
         <form class="zone-saisie" id="zone-indice" autocomplete="off">
           <input id="champ-indice" maxlength="40" placeholder="Ton indice (un mot ou deux)…" spellcheck="false">
         </form>
+
+        <!-- Fin d'un tour d'indices : voter ou refaire un tour -->
+        <div class="zone-choix" id="zone-choix">
+          <div class="petit-titre" id="choix-titre">On vote ou on refait un tour ?</div>
+          <div class="boutons-choix">
+            <button type="button" class="cible" data-choix="voter">🗳️ Voter maintenant</button>
+            <button type="button" class="cible" data-choix="encore">🔁 Encore un tour d'indices</button>
+          </div>
+          <div class="vote-info" id="choix-info"></div>
+        </div>
 
         <!-- Vote -->
         <div class="zone-vote-uc" id="zone-vote">
@@ -156,6 +166,6 @@
 <script src="../../js/config.js"></script>
 <script src="../../js/compte.js"></script>
 <script src="../../js/amis.js"></script>
-<script src="undercover.js"></script>
+<script src="undercover.js?v=2"></script>
 </body>
 </html>

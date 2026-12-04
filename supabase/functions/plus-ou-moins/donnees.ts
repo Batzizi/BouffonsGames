@@ -235,9 +235,9 @@ export const DUREE_FILMS: Famille = {
 
 const taille = (nom: string, cm: number, emoji: string) => el(nom, cm, `${Math.floor(cm / 100)},${String(cm % 100).padStart(2, "0")} m`, emoji);
 export const TAILLES: Famille = {
-  theme: "celebrites", question: "Qui est le plus grand ?", unite: "nombre",
+  theme: "celebrites", question: "Qui est le plus grand ?", unite: "nombre", rapportMin: 1.02,
   elements: [
-    taille("Wembanyama", 221, "🏀"), taille("Shaquille O'Neal", 216, "🏀"), taille("LeBron James", 206, "🏀"), taille("Teddy Riner", 204, "🥋"),
+    taille("Wembanyama", 224, "🏀"), taille("Shaquille O'Neal", 216, "🏀"), taille("LeBron James", 206, "🏀"), taille("Teddy Riner", 204, "🥋"),
     taille("Michael Jordan", 198, "🏀"), taille("Dwayne Johnson", 196, "🎬"), taille("Zlatan", 195, "⚽"), taille("Usain Bolt", 195, "🏃"),
     taille("Omar Sy", 190, "🎬"), taille("Cristiano Ronaldo", 187, "⚽"), taille("Mbappé", 178, "⚽"), taille("Zendaya", 178, "🎬"),
     taille("Neymar", 175, "⚽"), taille("Rihanna", 173, "🎵"), taille("Messi", 170, "⚽"), taille("Tom Cruise", 170, "🎬"),
@@ -478,3 +478,14 @@ export const DRAPEAUX: Record<string, string> = {
   "Pays-Bas": "nl", "Tunisie": "tn", "Belgique": "be", "Portugal": "pt", "Grèce": "gr", "Suisse": "ch", "France métropolitaine": "fr",
   "Uruguay": "uy", "Angleterre": "gb-eng",
 };
+
+// ---------------------------------------------------------------- Questions troll (une au maximum par partie)
+// Des duels volontairement absurdes mais vrais : une star contre une appli, un jeu… Dates vérifiées.
+export type Troll = { question: string; unite: Famille["unite"]; a: Element; b: Element };
+const lancement = (nom: string, date: string, emoji: string, detail: string): Element => ({ ...ne(nom, date, emoji), detail });
+export const TROLLS: Troll[] = [
+  { question: "Qui est arrivé en premier sur Terre ?", unite: "date", a: ne("Victor Wembanyama", "2004-01-04", "🏀"), b: lancement("Facebook", "2004-02-04", "📘", "mise en ligne") },
+  { question: "Qui est arrivé en premier sur Terre ?", unite: "date", a: ne("Squeezie", "1996-01-27", "🎮"), b: lancement("Pokémon", "1996-02-27", "⚡", "sortie des premiers jeux au Japon") },
+  { question: "Qui est arrivé en premier sur Terre ?", unite: "date", a: ne("Kylian Mbappé", "1998-12-20", "⚽"), b: lancement("Google", "1998-09-04", "🔎", "création de l'entreprise") },
+  { question: "Qui est arrivé en premier sur Terre ?", unite: "date", a: ne("Cristiano Ronaldo", "1985-02-05", "⚽"), b: lancement("Tetris", "1984-06-06", "🧱", "première version") },
+];
