@@ -107,6 +107,22 @@
     return ou;
   }
 
+  // Dernier bandeau affiché, gardé sur cet ordinateur : il s'affiche instantanément à la visite suivante.
+  const CLE_CACHE = "bg_bandeau";
+  function garder(donnees) {
+    try {
+      const amis = donnees.amis.map((a) => ({ id: a.id, pseudo: a.pseudo, enLigne: a.enLigne, vu_le: a.vu_le, partie: null }));
+      localStorage.setItem(CLE_CACHE, JSON.stringify({ moi: BG.joueur?.id, amis, recues: donnees.recues }));
+    } catch {}
+  }
+  function depuisCache() {
+    try {
+      const c = JSON.parse(localStorage.getItem(CLE_CACHE) || "null");
+      if (c && c.moi && c.moi === BG.joueur?.id) { rendre(c); return true; }
+    } catch {}
+    return false;
+  }
+
   let enCours = false;
   async function charger() {
     if (!BG.joueur) { rendreInvite(); return; }
@@ -116,6 +132,7 @@
       const [{ amis, recues }, ou] = await Promise.all([BG.amis.lister(), partiesDesAmis().catch(() => ({}))]);
       amis.forEach((a) => { a.partie = a.enLigne ? ou[a.id] || null : null; });
       rendre({ amis, recues });
+      garder({ amis, recues });
     } catch (e) {
       // Serveur injoignable : on garde l'affichage précédent.
     } finally { enCours = false; }
@@ -123,6 +140,7 @@
 
   BG.accueil = { rendre, rendreInvite, charger };
   if (!document.body.classList.contains("connecte")) rendreInvite();
+  else if (BG.joueur) { depuisCache(); charger(); }
   document.addEventListener("bg:joueur", charger);
   document.addEventListener("bg:amis-pret", charger);
   document.addEventListener("bg:amis", charger);

@@ -164,5 +164,6 @@
     document.dispatchEvent(new CustomEvent("bg:amis-pret"));
   }
   document.addEventListener("bg:joueur", (e) => demarrer(e.detail));
+  if (BG.joueur) demarrer(BG.joueur);   // pseudo déjà connu : on démarre sans attendre le serveur
   BG.pret.then(() => demarrer(BG.joueur));
 })();

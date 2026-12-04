@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Classement · Bouffons Games</title>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5/index.css">
-<link rel="stylesheet" href="../css/commun.css?v=202612040125">
+<link rel="preload" href="../fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://khepekzyzomkglswfnky.supabase.co" crossorigin>
+<link rel="stylesheet" href="../css/commun.css?v=202612040135">
 <style>
   /* Même ambiance que l'accueil : fond chaud et lueurs colorées */
   /* Fond : système d'ambiance commun (palette dorée, voir css/commun.css) */
@@ -135,11 +135,25 @@
     const couronne = '<svg class="couronne" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 11H5L3 7z"/><rect x="5" y="19.5" width="14" height="2" rx="1"/></svg>';
     const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 
+    // Dernier classement connu sur cet ordinateur : affiché tout de suite, puis mis à jour.
+    function afficherLignes(section, data) {
+      const moiId = BG.joueur?.id;
+      section.querySelector(".lignes").innerHTML = (data || []).map((l) =>
+        `<div class="ligne${l.rang <= 3 ? " p" + l.rang : ""}"><span class="rang">${l.rang}</span>` +
+        `<span class="nom"><span class="pseudo">${l.rang === 1 ? couronne : ""}<b>${echapper(l.pseudo)}</b>${l.joueur_id === moiId ? '<span class="toi">toi</span>' : ""}</span><small>${pluriel(l.parties, "partie")} jouée${l.parties > 1 ? "s" : ""}</small></span>` +
+        `<span class="score">${l.victoires}<small>${l.victoires > 1 ? "victoires" : "victoire"}</small></span></div>`).join("")
+        || `<p class="vide">Personne n'a encore gagné. À toi de jouer !</p>`;
+    }
+    document.querySelectorAll(".tableau").forEach((section) => {
+      try { const c = JSON.parse(localStorage.getItem("bg_classement_" + section.dataset.jeu) || "null"); if (c) afficherLignes(section, c); } catch {}
+    });
+
     async function remplir(section) {
       const jeu = section.dataset.jeu;
       const { data, error } = await BG.sb.rpc("classement", { p_jeu: jeu, p_limite: 5 });
       const lignes = section.querySelector(".lignes");
-      if (error) { lignes.innerHTML = `<p class="vide">Classement indisponible pour l'instant.</p>`; return; }
+      if (error) { if (!lignes.children.length) lignes.innerHTML = `<p class="vide">Classement indisponible pour l'instant.</p>`; return; }
+      try { localStorage.setItem("bg_classement_" + jeu, JSON.stringify(data || [])); } catch {}
       const moiId = BG.joueur?.id;
       lignes.innerHTML = (data || []).map((l) =>
         `<div class="ligne${l.rang <= 3 ? " p" + l.rang : ""}"><span class="rang">${l.rang}</span>` +

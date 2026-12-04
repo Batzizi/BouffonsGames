@@ -21,7 +21,14 @@
     (sousTitre ? `<small>${echapper(sousTitre)}</small>` : "") + `</span><span class="boutons">${boutons}</span></div>`;
 
   async function charger() {
-    etat = await BG.amis.lister();
+    afficher(await BG.amis.lister());
+    try { localStorage.setItem("bg_page_amis", JSON.stringify({ moi: BG.joueur?.id, ...etat })); } catch {}
+    BG.amis.majBadge();
+    if ($("#recherche").value.trim().length >= 2) rechercher();
+  }
+
+  function afficher(donnees) {
+    etat = donnees;
     $("#nb-amis").textContent = etat.amis.length ? `· ${etat.amis.length}` : "";
     $("#nb-recues").textContent = etat.recues.length ? `· ${etat.recues.length}` : "";
     $("#amis").innerHTML = etat.amis.map((a) => ligne(a,
@@ -33,9 +40,13 @@
     $("#envoyees").innerHTML = etat.envoyees.map((a) => ligne(a,
       `<button class="ami-bouton leger" data-retirer="${a.id}">Annuler</button>`, "en attente")).join("")
       || `<p class="vide">Aucune demande envoyée.</p>`;
-    BG.amis.majBadge();
-    if ($("#recherche").value.trim().length >= 2) rechercher();
   }
+  // Dernière liste connue sur cet ordinateur : affichée tout de suite, rafraîchie dès que le serveur répond.
+  try {
+    const c = JSON.parse(localStorage.getItem("bg_page_amis") || "null");
+    if (c && c.moi && c.moi === BG.joueur?.id) afficher({ amis: c.amis || [], recues: c.recues || [], envoyees: c.envoyees || [] });
+  } catch {}
+  if (BG.joueur) setTimeout(charger, 0);
 
   // Recherche de joueurs par pseudo
   let attente = null, numero = 0;

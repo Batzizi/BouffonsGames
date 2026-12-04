@@ -1,5 +1,10 @@
 // Comptes "par ordinateur" : un compte anonyme Supabase par navigateur, relié à un pseudo (modifiable depuis le profil).
 (function () {
+  // Service worker : le site se met à jour tout seul (plus besoin de Ctrl + F5 après une modification).
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    navigator.serviceWorker.register(new URL("../sw.js", document.currentScript.src).href).catch(() => {});
+  }
+
   const { supabaseUrl, supabaseCle } = window.BG_CONFIG;
   const sb = window.supabase.createClient(supabaseUrl, supabaseCle);
   window.BG = { sb, joueur: null };
@@ -36,7 +41,12 @@
   async function chargerJoueur() {
     const { data: { session } } = await sb.auth.getSession();
     let data = null;
-    if (session) data = (await sb.from("joueurs").select("id, pseudo, cree_le, pseudo_change_le").eq("id", session.user.id).maybeSingle()).data;
+    if (session) {
+      const rep = await sb.from("joueurs").select("id, pseudo, cree_le, pseudo_change_le").eq("id", session.user.id).maybeSingle();
+      data = rep.data;
+      // Réseau lent ou coupé : on garde le pseudo connu sur cet ordinateur au lieu d'afficher « déconnecté ».
+      if (rep.error && window.BG.joueur?.id === session.user.id) data = window.BG.joueur;
+    }
     afficherJoueur(data || null);
     // Page qui demande un compte (un jeu) : on propose tout de suite le pseudo.
     if (!data && document.body.dataset.compteRequis !== undefined) ouvrir();
@@ -69,6 +79,8 @@
   // Pseudo déjà connu sur cet ordinateur : on l'affiche tout de suite, la vérification suit.
   try {
     const enCache = JSON.parse(localStorage.getItem("bg_joueur") || "null");
+    // Pseudo déjà connu sur cet ordinateur : les pages s'en servent tout de suite, le serveur confirme ensuite.
+    if (enCache?.id && enCache?.pseudo) window.BG.joueur = enCache;
     if (enCache?.pseudo) {
       badge.querySelector(".initiale").textContent = enCache.pseudo[0].toUpperCase();
       badge.querySelector(".pseudo").textContent = enCache.pseudo;
