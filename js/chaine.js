@@ -15,6 +15,9 @@
   const initiale = (pseudo) => echapper((pseudo || "?")[0].toUpperCase());
   // Certaines personnes n'ont pas de photo : on garde alors un carré gris.
   const vignette = (src) => src ? `<img src="${echapper(src)}" alt="" loading="lazy">` : `<span class="sans-photo"></span>`;
+  const sansInvites = (t) => String(t)
+    .replace(/\s*[([][^)\]]*\b(feat|ft|featuring|with|avec)\b[^)\]]*[)\]]/gi, "")
+    .replace(/\s+[-–]?\s*\b(feat|ft|featuring)\b\.?\s.*$/i, "").trim() || String(t);
   function poserImage(img, src) { if (src) img.src = src; else img.removeAttribute("src"); }
 
   let moi = null;          // { id, pseudo }
@@ -141,7 +144,9 @@
 
     poserImage($("#artiste-image"), dernier.artiste.image);
     $("#artiste-nom").textContent = dernier.artiste.nom;
-    const oeuvres = dernier.oeuvres?.length ? dernier.oeuvres : dernier.exemple ? [dernier.exemple] : [];
+    const brutes = dernier.oeuvres?.length ? dernier.oeuvres : dernier.exemple ? [dernier.exemple] : [];
+    // Les titres « (feat. Ninho & Naps) » donneraient la réponse suivante : on enlève les invités du titre.
+    const oeuvres = partie.jeu === "rap" ? [...new Set(brutes.map(sansInvites))] : brutes;
     $("#artiste-exemple").innerHTML = dernier.source === "depart"
       ? "Point de départ" + (dernier.pseudo ? ` · choisi par ${echapper(dernier.pseudo)}` : " · tiré au hasard")
       : echapper(dernier.pseudo) + (dernier.source === "vote" && !oeuvres.length ? " · validé au vote" : "") +

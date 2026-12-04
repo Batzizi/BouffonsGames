@@ -1,6 +1,9 @@
 // Blind Test : affichage, son et actions. Les morceaux, les réponses et les points sont gérés par la fonction serveur "blind-test".
 (function () {
   const ECOUTE_MS = 20000, REVELATION_MS = 5000;
+  // L'extrait Deezer dure 30 s et commence souvent par de l'instru : on saute les premières secondes
+  // (4 + 20 s d'écoute + 5 s de révélation = 29 s, ça tient dans l'extrait).
+  const SAUT_DEBUT = 4;
   const THEMES = { "rap-fr": "Rap FR", "rap-us": "Rap US", hits: "Hits", melange: "Mélange" };
 
   const $ = (s) => document.querySelector(s);
@@ -129,8 +132,9 @@
     const resteRevelation = p.statut === "revelation" ? new Date(p.fin_phase).getTime() - maintenant() : Infinity;
     if (resteRevelation <= 0) { if (!lecteur.paused) lecteur.pause(); return; }
     lecteur.volume = volume * Math.max(0, Math.min(1, resteRevelation / 1000));
-    const depuis = (maintenant() - new Date(p.debut).getTime()) / 1000;
-    if (depuis < 0 || lecteur.ended || sonBloque) return;
+    const ecoule = (maintenant() - new Date(p.debut).getTime()) / 1000;
+    const depuis = ecoule + SAUT_DEBUT;
+    if (ecoule < 0 || lecteur.ended || sonBloque) return;
     if (lecteur.paused) jouerDepuis(depuis);
     else if (p.statut === "manche" && Math.abs(lecteur.currentTime - depuis) > 1) jouerDepuis(depuis);
   }
