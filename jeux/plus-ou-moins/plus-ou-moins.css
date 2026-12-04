@@ -6,17 +6,8 @@
 .reglage.colonne { display: flex; flex-direction: column; gap: 8px; background: #fff; border-radius: 18px; padding: 12px 8px 8px;
   font-size: 15px; font-weight: 600; text-align: left; }
 .reglage.colonne > span { padding-left: 10px; }
-.choix-theme { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.choix-theme button {
-  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 14px;
-  border: 1.5px solid var(--gris-trait); background: #fff; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--noir);
-  cursor: pointer; transition: border-color .2s, background .2s, transform .15s;
-}
-.choix-theme button b { font-size: 22px; line-height: 1; }
-.choix-theme button:hover:not(:disabled) { border-color: #A9B8FF; }
-.choix-theme button.actif { border-color: #2E6BFF; background: #EEF3FF; box-shadow: 0 0 0 3px rgba(46,107,255,.12); }
-.choix-theme button:disabled { cursor: default; }
-.choix-theme button:disabled:not(.actif) { opacity: .55; }
+.themes-infos { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 4px 4px; }
+.themes-infos span { padding: 6px 11px; border-radius: 999px; border: 1.5px solid var(--gris-trait); font-size: 12.5px; font-weight: 600; color: var(--noir); white-space: nowrap; }
 
 .regles { display: flex; gap: 8px; width: 100%; margin-bottom: 18px; }
 .regles div { flex: 1; background: #fff; border-radius: 14px; padding: 10px 8px; font-size: 12.5px; color: var(--gris-texte); line-height: 1.3; }
@@ -127,7 +118,6 @@
 .record { display: inline-block; margin-top: 6px; font-size: 13px; font-weight: 700; color: #4E7A00; background: #F1FBD6; padding: 5px 12px; border-radius: 999px; }
 
 @media (max-width: 760px) {
-  .choix-theme { grid-template-columns: repeat(3, 1fr); }
   .duel { gap: 8px; }
   .vs { width: 34px; height: 34px; font-size: 12px; }
   .choix { min-height: 180px; padding: 14px 8px 12px; }

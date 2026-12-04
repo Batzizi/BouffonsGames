@@ -2,8 +2,10 @@
 // Chaque famille = une question ; on ne compare que des éléments d'une même famille.
 // Les chiffres approximatifs ne sont comparés que s'ils sont assez éloignés (voir ECART_MIN dans index.ts).
 
-export type Element = { nom: string; valeur: number; affichage: string; detail?: string; emoji?: string };
-export type Famille = { theme: string; question: string; unite: "date" | "nombre"; elements: Element[] };
+export type Element = { nom: string; valeur: number; affichage: string; detail?: string; emoji?: string; image?: string };
+// unite : "nombre" (le plus grand gagne), "date" et "annee" (le plus ancien gagne).
+// rapportMin : écart minimum entre deux chiffres pour cette famille (chiffres approximatifs).
+export type Famille = { theme: string; question: string; unite: "date" | "nombre" | "annee"; elements: Element[]; rapportMin?: number; source?: string };
 
 // ---------------------------------------------------------------- Âge des stars (dates de naissance)
 // Dates des personnalités françaises vérifiées une par une.
@@ -16,7 +18,7 @@ const ne = (nom: string, date: string, emoji: string): Element => {
 const RAP = "🎤", FOOT = "⚽", SPORT = "🏆", ECRAN = "🎬", MUSIQUE = "🎵", NET = "📱", BUSINESS = "💼";
 
 export const AGES: Famille = {
-  theme: "ages",
+  theme: "celebrites",
   question: "Qui est né en premier ?",
   unite: "date",
   elements: [
@@ -117,7 +119,7 @@ const meur = (nom: string, millions: number, detail: string): Element =>
 
 // Montants de base les plus cités (hors bonus).
 export const TRANSFERTS: Famille = {
-  theme: "argent",
+  theme: "foot",
   question: "Quel transfert a coûté le plus cher ?",
   unite: "nombre",
   elements: [
@@ -137,7 +139,7 @@ const prix = (nom: string, euros: number, detail: string, emoji: string): Elemen
 
 // Prix officiels à la sortie en France.
 export const PRIX_SORTIE: Famille = {
-  theme: "argent",
+  theme: "quotidien",
   question: "Qu'est-ce qui coûtait le plus cher à sa sortie en France ?",
   unite: "nombre",
   elements: [
@@ -153,7 +155,7 @@ const bo = (nom: string, milliards: number, annee: string): Element =>
 
 // Recettes mondiales au box-office.
 export const BOX_OFFICE: Famille = {
-  theme: "argent",
+  theme: "films",
   question: "Quel film a rapporté le plus au box-office mondial ?",
   unite: "nombre",
   elements: [
@@ -166,4 +168,253 @@ export const BOX_OFFICE: Famille = {
   ],
 };
 
-export const FAMILLES_FIXES: Famille[] = [AGES, PAYS, VILLES, TRANSFERTS, PRIX_SORTIE, BOX_OFFICE];
+// ================================================================ Nouveaux thèmes
+
+const virgule = (n: number) => String(n).replace(".", ",");
+const el = (nom: string, valeur: number, affichage: string, emoji: string, detail?: string): Element => ({ nom, valeur, affichage, emoji, detail });
+
+// ---------------------------------------------------------------- Foot
+
+export const BALLONS_OR: Famille = {
+  theme: "foot", question: "Qui a gagné le plus de Ballons d'Or ?", unite: "nombre",
+  elements: [
+    ["Messi", 8], ["Cristiano Ronaldo", 5], ["Michel Platini", 3], ["Johan Cruyff", 3], ["Marco van Basten", 3],
+    ["Ronaldo (R9)", 2], ["Franz Beckenbauer", 2], ["Zinédine Zidane", 1], ["Ronaldinho", 1], ["Kaká", 1],
+    ["Karim Benzema", 1], ["Luka Modrić", 1], ["Ousmane Dembélé", 1], ["Harry Kane", 1], ["Jean-Pierre Papin", 1],
+  ].map(([n, v]) => el(n as string, v as number, `${v} Ballon${(v as number) > 1 ? "s" : ""} d'Or`, "🏆")),
+};
+
+const stade = (nom: string, places: number, detail: string) => el(nom, places, `${places.toLocaleString("fr-FR")} places`, "🏟️", detail);
+export const STADES: Famille = {
+  theme: "foot", question: "Quel stade a le plus de places ?", unite: "nombre",
+  elements: [
+    stade("Wembley", 90_000, "Londres"), stade("Stade Azteca", 87_500, "Mexico"), stade("Santiago Bernabéu", 83_000, "Madrid"),
+    stade("Stade de France", 80_700, "Saint-Denis"), stade("Maracanã", 78_800, "Rio"), stade("San Siro", 75_800, "Milan"),
+    stade("Allianz Arena", 75_000, "Munich"), stade("Old Trafford", 74_300, "Manchester"), stade("Vélodrome", 67_400, "Marseille"),
+    stade("Anfield", 61_300, "Liverpool"), stade("Groupama Stadium", 59_200, "Lyon"), stade("Pierre-Mauroy", 50_200, "Lille"),
+    stade("Parc des Princes", 47_900, "Paris"), stade("Geoffroy-Guichard", 42_000, "Saint-Étienne"), stade("Allianz Riviera", 36_200, "Nice"),
+  ],
+};
+
+// ---------------------------------------------------------------- Films
+
+const sortie = (nom: string, annee: number) => el(nom, annee, String(annee), "🎬");
+export const SORTIE_FILMS: Famille = {
+  theme: "films", question: "Quel film est sorti en premier ?", unite: "annee",
+  elements: [
+    sortie("Le Parrain", 1972), sortie("Star Wars (le premier)", 1977), sortie("E.T.", 1982), sortie("Scarface", 1983),
+    sortie("Retour vers le futur", 1985), sortie("Jurassic Park", 1993), sortie("Les Visiteurs", 1993), sortie("Le Roi lion", 1994),
+    sortie("Pulp Fiction", 1994), sortie("La Haine", 1995), sortie("Toy Story", 1995), sortie("Titanic", 1997), sortie("Taxi", 1998),
+    sortie("Matrix", 1999), sortie("Gladiator", 2000), sortie("Shrek", 2001), sortie("Harry Potter à l'école des sorciers", 2001),
+    sortie("Astérix : Mission Cléopâtre", 2002), sortie("The Dark Knight", 2008), sortie("Bienvenue chez les Ch'tis", 2008),
+    sortie("Avatar", 2009), sortie("Inception", 2010), sortie("Intouchables", 2011), sortie("Interstellar", 2014),
+    sortie("Avengers : Endgame", 2019), sortie("Joker", 2019), sortie("Oppenheimer", 2023),
+  ],
+};
+
+const duree = (nom: string, minutes: number) => el(nom, minutes, `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")}`, "⏱️");
+export const DUREE_FILMS: Famille = {
+  theme: "films", question: "Quel film est le plus long ?", unite: "nombre",
+  elements: [
+    duree("Le Seigneur des anneaux : Le Retour du roi", 201), duree("Titanic", 194), duree("Avengers : Endgame", 181),
+    duree("Oppenheimer", 180), duree("Le Parrain", 175), duree("Scarface", 170), duree("Interstellar", 169), duree("Avatar", 162),
+    duree("Gladiator", 155), duree("Pulp Fiction", 154), duree("The Dark Knight", 152), duree("Harry Potter à l'école des sorciers", 152),
+    duree("Inception", 148), duree("Forrest Gump", 142), duree("Matrix", 136), duree("Jurassic Park", 127), duree("Joker", 122),
+    duree("Barbie", 114), duree("Intouchables", 112), duree("La Haine", 98), duree("Shrek", 90), duree("Le Roi lion", 88), duree("Toy Story", 81),
+  ],
+};
+
+// ---------------------------------------------------------------- Célébrités
+
+const taille = (nom: string, cm: number, emoji: string) => el(nom, cm, `${Math.floor(cm / 100)},${String(cm % 100).padStart(2, "0")} m`, emoji);
+export const TAILLES: Famille = {
+  theme: "celebrites", question: "Qui est le plus grand ?", unite: "nombre",
+  elements: [
+    taille("Wembanyama", 221, "🏀"), taille("Shaquille O'Neal", 216, "🏀"), taille("LeBron James", 206, "🏀"), taille("Teddy Riner", 204, "🥋"),
+    taille("Michael Jordan", 198, "🏀"), taille("Dwayne Johnson", 196, "🎬"), taille("Zlatan", 195, "⚽"), taille("Usain Bolt", 195, "🏃"),
+    taille("Omar Sy", 190, "🎬"), taille("Cristiano Ronaldo", 187, "⚽"), taille("Mbappé", 178, "⚽"), taille("Zendaya", 178, "🎬"),
+    taille("Neymar", 175, "⚽"), taille("Rihanna", 173, "🎵"), taille("Messi", 170, "⚽"), taille("Tom Cruise", 170, "🎬"),
+    taille("Beyoncé", 169, "🎵"), taille("Kim Kardashian", 157, "📱"), taille("Lady Gaga", 155, "🎵"), taille("Ariana Grande", 153, "🎵"),
+    taille("Danny DeVito", 147, "🎬"),
+  ],
+};
+
+// ---------------------------------------------------------------- Pays et villes
+
+const km2 = (nom: string, surface: number, emoji: string) =>
+  el(nom, surface, surface >= 1e6 ? `${virgule(Math.round(surface / 1e5) / 10)} M km²` : `${surface.toLocaleString("fr-FR")} km²`, emoji);
+export const SUPERFICIE: Famille = {
+  theme: "geo", question: "Quel pays est le plus grand (en superficie) ?", unite: "nombre",
+  elements: [
+    km2("Russie", 17_100_000, "🇷🇺"), km2("Canada", 9_985_000, "🇨🇦"), km2("Brésil", 8_516_000, "🇧🇷"), km2("Australie", 7_692_000, "🇦🇺"),
+    km2("Inde", 3_287_000, "🇮🇳"), km2("Argentine", 2_780_000, "🇦🇷"), km2("Algérie", 2_382_000, "🇩🇿"), km2("Arabie saoudite", 2_150_000, "🇸🇦"),
+    km2("Mexique", 1_964_000, "🇲🇽"), km2("Mali", 1_240_000, "🇲🇱"), km2("Afrique du Sud", 1_221_000, "🇿🇦"), km2("Égypte", 1_002_000, "🇪🇬"),
+    km2("Nigeria", 924_000, "🇳🇬"), km2("Turquie", 784_000, "🇹🇷"), km2("France métropolitaine", 552_000, "🇫🇷"), km2("Espagne", 506_000, "🇪🇸"),
+    km2("Japon", 378_000, "🇯🇵"), km2("Allemagne", 357_000, "🇩🇪"), km2("Italie", 302_000, "🇮🇹"), km2("Royaume-Uni", 243_000, "🇬🇧"),
+    km2("Sénégal", 197_000, "🇸🇳"), km2("Tunisie", 164_000, "🇹🇳"), km2("Portugal", 92_000, "🇵🇹"), km2("Suisse", 41_300, "🇨🇭"),
+    km2("Belgique", 30_700, "🇧🇪"), km2("Qatar", 11_600, "🇶🇦"), km2("Monaco", 2, "🇲🇨"),
+  ],
+};
+
+const haut = (nom: string, m: number, detail: string) => el(nom, m, `${m} m`, "🏛️", detail);
+export const MONUMENTS: Famille = {
+  theme: "geo", question: "Quel monument est le plus haut ?", unite: "nombre",
+  elements: [
+    haut("Burj Khalifa", 828, "Dubaï"), haut("Tokyo Skytree", 634, "Tokyo"), haut("One World Trade Center", 541, "New York"),
+    haut("Taipei 101", 508, "Taïwan"), haut("Tours Petronas", 452, "Kuala Lumpur"), haut("Empire State Building", 443, "New York, antenne comprise"),
+    haut("Tour Eiffel", 330, "Paris, antennes comprises"), haut("Tour First", 231, "La Défense"), haut("Tour Montparnasse", 210, "Paris"),
+    haut("Cathédrale de Cologne", 157, "Allemagne"), haut("Pyramide de Khéops", 138, "Égypte"), haut("Big Ben", 96, "Londres"),
+    haut("Statue de la Liberté", 93, "New York, socle compris"), haut("Tour de Pise", 56, "Italie"), haut("Arc de Triomphe", 50, "Paris"),
+    haut("Christ Rédempteur", 38, "Rio, socle compris"),
+  ],
+};
+
+// ---------------------------------------------------------------- Fortune des stars (Forbes, mars 2026)
+
+const fortune = (nom: string, md: number, emoji: string) => el(nom, md, `${virgule(md)} Md$`, emoji);
+export const FORTUNES: Famille = {
+  theme: "fortune", question: "Qui est le plus riche ?", unite: "nombre", source: "Forbes, mars 2026",
+  elements: [
+    fortune("Steven Spielberg", 7.1, "🎬"), fortune("George Lucas", 5.2, "🎬"), fortune("Michael Jordan", 4.3, "🏀"), fortune("Oprah Winfrey", 3.2, "📺"),
+    fortune("Jay-Z", 2.8, "🎤"), fortune("Taylor Swift", 2, "🎵"), fortune("Kim Kardashian", 1.9, "📱"), fortune("Magic Johnson", 1.6, "🏀"),
+    fortune("Tiger Woods", 1.5, "⛳"), fortune("LeBron James", 1.4, "🏀"), fortune("Bruce Springsteen", 1.2, "🎸"), fortune("Arnold Schwarzenegger", 1.2, "🎬"),
+    fortune("Roger Federer", 1.1, "🎾"), fortune("James Cameron", 1.1, "🎬"), fortune("Rihanna", 1, "🎵"), fortune("Beyoncé", 1, "🎵"), fortune("Dr. Dre", 1, "🎤"),
+  ],
+};
+
+// ---------------------------------------------------------------- Musique la plus écoutée (Spotify, avril 2026)
+
+const stream = (titre: string, artiste: string, md: number) => el(titre, md, `${virgule(md)} Md d'écoutes`, "🎧", artiste);
+export const STREAMS: Famille = {
+  theme: "musique", question: "Quel son a le plus d'écoutes sur Spotify ?", unite: "nombre", source: "Spotify, avril 2026",
+  elements: [
+    stream("Blinding Lights", "The Weeknd", 5.35), stream("Shape of You", "Ed Sheeran", 4.85), stream("Sweater Weather", "The Neighbourhood", 4.5),
+    stream("Starboy", "The Weeknd", 4.46), stream("As It Was", "Harry Styles", 4.34), stream("Someone You Loved", "Lewis Capaldi", 4.28),
+    stream("Sunflower", "Post Malone", 4.19), stream("One Dance", "Drake", 4.14), stream("Perfect", "Ed Sheeran", 3.9), stream("STAY", "The Kid LAROI & Justin Bieber", 3.85),
+    stream("Believer", "Imagine Dragons", 3.8), stream("Heat Waves", "Glass Animals", 3.71), stream("Yellow", "Coldplay", 3.68),
+    stream("Birds of a Feather", "Billie Eilish", 3.61), stream("Die With A Smile", "Lady Gaga & Bruno Mars", 3.57), stream("Dance Monkey", "Tones and I", 3.42),
+    stream("rockstar", "Post Malone", 3.36), stream("Cruel Summer", "Taylor Swift", 3.3), stream("Señorita", "Shawn Mendes & Camila Cabello", 3.29),
+    stream("Just the Way You Are", "Bruno Mars", 3.2), stream("Don't Start Now", "Dua Lipa", 3.2), stream("Bohemian Rhapsody", "Queen", 3.11),
+    stream("Lucid Dreams", "Juice WRLD", 3.1), stream("In The End", "Linkin Park", 3.09), stream("Wake Me Up", "Avicii", 3.06),
+    stream("Alors on danse", "Stromae", 1),
+  ],
+};
+
+// ---------------------------------------------------------------- Abonnés
+
+const insta = (nom: string, m: number, emoji: string) => el(nom, m, `${m} M d'abonnés`, emoji);
+export const INSTAGRAM: Famille = {
+  theme: "abonnes", question: "Qui a le plus d'abonnés Instagram ?", unite: "nombre", source: "Instagram, novembre 2026",
+  elements: [
+    insta("Cristiano Ronaldo", 679, "⚽"), insta("Messi", 517, "⚽"), insta("Selena Gomez", 403, "🎵"), insta("Dwayne Johnson", 381, "🎬"),
+    insta("Kylie Jenner", 380, "📱"), insta("Ariana Grande", 362, "🎵"), insta("Kim Kardashian", 343, "📱"), insta("Beyoncé", 299, "🎵"),
+    insta("Justin Bieber", 286, "🎵"), insta("Taylor Swift", 272, "🎵"), insta("Neymar", 241, "⚽"), insta("Jennifer Lopez", 240, "🎵"),
+    insta("Miley Cyrus", 205, "🎵"), insta("Real Madrid", 181, "⚽"), insta("Zendaya", 178, "🎬"), insta("Kevin Hart", 172, "🎬"),
+    insta("Cardi B", 160, "🎤"), insta("LeBron James", 153, "🏀"), insta("FC Barcelone", 148, "⚽"), insta("Rihanna", 145, "🎵"),
+  ],
+};
+
+const yt = (nom: string, m: number) => el(nom, m, `${virgule(m)} M d'abonnés`, "▶️");
+export const YOUTUBE: Famille = {
+  theme: "abonnes", question: "Quelle chaîne YouTube a le plus d'abonnés ?", unite: "nombre", source: "Social Blade, 2026",
+  elements: [
+    yt("MrBeast", 523), yt("Tibo InShape", 26.9), yt("Squeezie", 20.2), yt("Gims", 15), yt("Cyprien", 14.6), yt("Norman", 11.5),
+    yt("Soolking", 11.3), yt("Michou", 11), yt("PSG", 10.8), yt("Inoxtag", 9.5), yt("Amixem", 9.4),
+  ],
+};
+
+// ---------------------------------------------------------------- Ventes d'albums de rap français
+
+const album = (nom: string, artiste: string, ventes: number) => el(nom, ventes, `${virgule(Math.round(ventes / 1e4) / 100)} M de ventes`, "💿", artiste);
+export const ALBUMS_RAP: Famille = {
+  theme: "certifs", question: "Quel album de rap français s'est le plus vendu ?", unite: "nombre",
+  elements: [
+    album("L'École du micro d'argent", "IAM", 1_600_000), album("Dans la légende", "PNL", 1_070_000),
+    album("Prose Combat", "MC Solaar", 850_000), album("Suprême NTM", "NTM", 800_000), album("Les Étoiles vagabondes", "Nekfeu", 800_000),
+  ],
+};
+
+// ---------------------------------------------------------------- Voitures (chiffres arrondis)
+
+const prixAuto = (nom: string, euros: number) =>
+  el(nom, euros, euros >= 1e6 ? `≈ ${virgule(euros / 1e6)} M€` : `≈ ${euros.toLocaleString("fr-FR")} €`, "🚗", "prix neuf");
+export const PRIX_VOITURES: Famille = {
+  theme: "voitures", question: "Quelle voiture coûte le plus cher (neuve) ?", unite: "nombre", rapportMin: 1.4,
+  elements: [
+    prixAuto("Bugatti Chiron", 3_000_000), prixAuto("Lamborghini Revuelto", 500_000), prixAuto("Ferrari SF90", 450_000),
+    prixAuto("Rolls-Royce Cullinan", 400_000), prixAuto("Mercedes Classe G", 150_000), prixAuto("Porsche 911", 130_000),
+    prixAuto("Tesla Model 3", 40_000), prixAuto("Volkswagen Golf", 30_000), prixAuto("Peugeot 208", 20_000),
+    prixAuto("Dacia Sandero", 13_000), prixAuto("Citroën Ami", 8_000),
+  ],
+};
+
+const vitesse = (nom: string, kmh: number) => el(nom, kmh, `${kmh} km/h`, "🏁", "vitesse max");
+export const VITESSE: Famille = {
+  theme: "voitures", question: "Quelle voiture va le plus vite ?", unite: "nombre", rapportMin: 1.1,
+  elements: [
+    vitesse("Bugatti Chiron", 420), vitesse("Lamborghini Revuelto", 350), vitesse("Ferrari SF90", 340), vitesse("Porsche 911 Turbo S", 330),
+    vitesse("Tesla Model S Plaid", 322), vitesse("Golf GTI", 250), vitesse("Tesla Model 3", 201), vitesse("Peugeot 208", 190),
+    vitesse("Dacia Sandero", 175), vitesse("Fiat 500", 160), vitesse("Smart Fortwo", 145), vitesse("Citroën Ami", 45),
+  ],
+};
+
+// ---------------------------------------------------------------- Palmarès
+
+const titres = (nom: string, n: number, mot: string, emoji: string) => el(nom, n, `${n} ${mot}${n > 1 ? "s" : ""}`, emoji);
+export const LIGUE_CHAMPIONS: Famille = {
+  theme: "palmares", question: "Quel club a gagné le plus de Ligues des champions ?", unite: "nombre",
+  elements: [
+    ["Real Madrid", 15], ["AC Milan", 7], ["Bayern Munich", 6], ["Liverpool", 6], ["FC Barcelone", 5], ["Ajax", 4],
+    ["Inter Milan", 3], ["Manchester United", 3], ["PSG", 2], ["Chelsea", 2], ["Juventus", 2], ["Benfica", 2], ["FC Porto", 2],
+    ["OM", 1], ["Manchester City", 1], ["Dortmund", 1],
+  ].map(([n, v]) => titres(n as string, v as number, "titre", "🏆")),
+};
+export const COUPES_MONDE: Famille = {
+  theme: "palmares", question: "Quel pays a gagné le plus de Coupes du monde ?", unite: "nombre",
+  elements: [
+    ["Brésil", 5, "🇧🇷"], ["Allemagne", 4, "🇩🇪"], ["Italie", 4, "🇮🇹"], ["Argentine", 3, "🇦🇷"], ["France", 2, "🇫🇷"],
+    ["Espagne", 2, "🇪🇸"], ["Uruguay", 2, "🇺🇾"], ["Angleterre", 1, "🏴"],
+  ].map(([n, v, e]) => titres(n as string, v as number, "étoile", e as string)),
+};
+export const GRAND_CHELEM: Famille = {
+  theme: "palmares", question: "Qui a gagné le plus de titres du Grand Chelem ?", unite: "nombre",
+  elements: [
+    ["Novak Djokovic", 24], ["Serena Williams", 23], ["Rafael Nadal", 22], ["Steffi Graf", 22], ["Roger Federer", 20],
+    ["Pete Sampras", 14], ["Björn Borg", 11], ["Andre Agassi", 8], ["Andy Murray", 3], ["Stan Wawrinka", 3],
+  ].map(([n, v]) => titres(n as string, v as number, "titre", "🎾")),
+};
+export const BAGUES_NBA: Famille = {
+  theme: "palmares", question: "Qui a gagné le plus de titres NBA ?", unite: "nombre",
+  elements: [
+    ["Bill Russell", 11], ["Michael Jordan", 6], ["Kareem Abdul-Jabbar", 6], ["Magic Johnson", 5], ["Kobe Bryant", 5],
+    ["Tim Duncan", 5], ["Shaquille O'Neal", 4], ["Tony Parker", 4], ["Larry Bird", 3], ["Dirk Nowitzki", 1],
+  ].map(([n, v]) => titres(n as string, v as number, "bague", "🏀")),
+};
+
+// ---------------------------------------------------------------- Vues YouTube
+
+const vues = (titre: string, artiste: string, md: number, quand: string) =>
+  el(titre, md, md >= 1 ? `${virgule(md)} Md de vues` : `${Math.round(md * 1000)} M de vues`, "▶️", `${artiste} · ${quand}`);
+export const VUES_YOUTUBE: Famille = {
+  theme: "youtube", question: "Quel clip a le plus de vues sur YouTube ?", unite: "nombre",
+  elements: [
+    vues("Baby Shark Dance", "Pinkfong", 17.49, "oct. 2026"), vues("Wheels on the Bus", "Cocomelon", 9.65, "oct. 2026"),
+    vues("Despacito", "Luis Fonsi", 9.07, "juil. 2026"), vues("See You Again", "Wiz Khalifa", 7.03, "juil. 2026"),
+    vues("Shape of You", "Ed Sheeran", 6.8, "avr. 2026"), vues("Dernière danse", "Indila", 1.125, "avr. 2024"),
+    vues("Ego", "Willy William", 1.046, "avr. 2024"), vues("Papaoutai", "Stromae", 1.04, "avr. 2024"), vues("Djadja", "Aya Nakamura", 0.96, "avr. 2024"),
+    vues("Alors on danse", "Stromae", 0.435, "avr. 2024"),
+  ],
+};
+
+// ---------------------------------------------------------------- Prix du quotidien (ordres de grandeur, 2026)
+
+const prixVie = (nom: string, euros: number, emoji: string) =>
+  el(nom, euros, euros < 20 ? `≈ ${virgule(euros)} €` : `≈ ${euros.toLocaleString("fr-FR")} €`, emoji);
+export const PRIX_QUOTIDIEN: Famille = {
+  theme: "quotidien", question: "Qu'est-ce qui coûte le plus cher ?", unite: "nombre", rapportMin: 1.5,
+  elements: [
+    prixVie("Une baguette", 1.1, "🥖"), prixVie("Un Big Mac", 6, "🍔"), prixVie("Un kebab frites", 9, "🥙"), prixVie("Une place de ciné", 12, "🎟️"),
+    prixVie("Netflix (1 mois)", 15, "📺"), prixVie("Pass Navigo (1 mois)", 90, "🚇"), prixVie("Une PS5", 550, "🎮"), prixVie("Un iPhone neuf", 1000, "📱"),
+    prixVie("Le permis de conduire", 1800, "🚗"), prixVie("Une Citroën Ami", 8000, "🚙"),
+  ],
+};

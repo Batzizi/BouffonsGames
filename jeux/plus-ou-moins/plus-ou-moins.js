@@ -1,7 +1,11 @@
 // Plus ou moins : affichage et actions. Les questions, les réponses et les vies sont gérées par la fonction serveur "plus-ou-moins".
 (function () {
   const QUESTION_MS = 10000, REVELATION_MS = 4000;
-  const THEMES = { melange: "Tout mélangé", rap: "Rap", ages: "Âge des stars", geo: "Pays et villes", argent: "Prix et argent" };
+  const THEMES = {
+    rap: "🎤 Rap", foot: "⚽ Foot", films: "🎬 Films", celebrites: "⭐ Célébrités", geo: "🌍 Pays et villes",
+    fortune: "💰 Fortune des stars", musique: "🎧 Musique", abonnes: "📱 Abonnés", certifs: "💿 Ventes d'albums",
+    voitures: "🏎️ Voitures", palmares: "🏆 Palmarès", youtube: "▶️ Vues YouTube", quotidien: "🛒 Prix",
+  };
   const COEUR = "❤️";
 
   const $ = (s) => document.querySelector(s);
@@ -93,11 +97,10 @@
     $("#salon-joueurs").innerHTML = partie.joueurs.map((j) => `<div class="puce-joueur"><span class="initiale">${initiale(j.pseudo)}</span>${echapper(j.pseudo)}` +
       (j.id === partie.hote ? `<span class="hote">hôte</span>` : "") + `</div>`).join("");
     BG.amis?.blocInviter($("#inviter-amis"), partie.code);
-    document.querySelectorAll("[data-theme]").forEach((b) => { b.classList.toggle("actif", b.dataset.theme === partie.reglages.theme); b.disabled = !hote; });
     const n = partie.joueurs.length;
     $("#salon-info").textContent = !hote ? "En attente que l'hôte lance la partie…"
       : n === 1 ? "Tu es seul : lance pour battre ton record, ou envoie le code à tes potes."
-      : `${n} joueurs · ${THEMES[partie.reglages.theme]}`;
+      : `${n} joueurs · 13 thèmes mélangés`;
     $("#lancer").style.display = hote ? "" : "none";
   }
 
@@ -120,7 +123,7 @@
     arene.classList.toggle("revele", revele);
     arene.classList.toggle("avant", avant);
     arene.classList.toggle("elimine", !!elimine);
-    $("#pastille-question").textContent = `Question ${p.numero_q} · ${THEMES[p.reglages.theme] || ""}`;
+    $("#pastille-question").textContent = [`Question ${p.numero_q}`, THEMES[p.question?.theme], p.question?.source].filter(Boolean).join(" · ");
 
     // Mes vies (un cœur tombe quand j'en perds un)
     const vies = mien?.vies ?? 0;
@@ -181,13 +184,13 @@
     let detail = p.dernier_evenement || "";
     if (solo) {
       // Record personnel, gardé sur cet appareil.
-      const cle = "bg_record_pm_" + p.reglages.theme;
+      const cle = "bg_record_pm";
       let record = 0;
       try { record = Number(localStorage.getItem(cle) || 0); } catch {}
       const nouveau = score > record;
       if (nouveau) try { localStorage.setItem(cle, String(score)); } catch {}
       $("#fin-titre").textContent = `${score} bonne${score > 1 ? "s" : ""} réponse${score > 1 ? "s" : ""}`;
-      $("#fin-detail").innerHTML = `${THEMES[p.reglages.theme]} · ` + (nouveau ? `<span class="record">Nouveau record !</span>` : `Ton record : ${record}`);
+      $("#fin-detail").innerHTML = (nouveau ? `<span class="record">Nouveau record !</span>` : `Ton record : ${record}`);
     } else {
       $("#fin-titre").textContent = mien?.gagne ? "Tu as gagné !" : "Perdu !";
       $("#fin-detail").textContent = detail;
@@ -270,11 +273,7 @@
   bouton("#quitter", "#erreur-salon", async () => { await appel("quitter", { id: partie.id }); quitterVue(); });
   bouton("#rejouer", "#erreur-fin", async () => recevoir((await appel("rejouer", { id: partie.id })).partie));
 
-  document.querySelectorAll("[data-theme]").forEach((b) => b.addEventListener("click", async () => {
-    $("#erreur-salon").textContent = "";
-    try { recevoir((await appel("reglages", { id: partie.id, theme: b.dataset.theme })).partie); }
-    catch (err) { $("#erreur-salon").textContent = err.message; }
-  }));
+  $("#themes-infos").innerHTML = Object.values(THEMES).map((t) => `<span>${t}</span>`).join("");
 
   $("#form-rejoindre").addEventListener("submit", async (e) => {
     e.preventDefault(); $("#erreur-accueil").textContent = "";

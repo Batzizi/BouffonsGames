@@ -1,7 +1,8 @@
 // Fonction serveur du jeu Plus ou moins. Elle seule connaît les chiffres, vérifie les réponses et retire les vies.
 // Les chiffres restent dans pm_secrets jusqu'à la révélation de chaque question.
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { type Element, type Famille, AGES, PAYS, VILLES, TRANSFERTS, PRIX_SORTIE, BOX_OFFICE } from "./donnees.ts";
+import * as D from "./donnees.ts";
+import type { Element, Famille } from "./donnees.ts";
 
 const DECOMPTE_MS = 1200;        // petit temps pour lire les deux cartes avant que le chrono parte
 const QUESTION_SECONDES = 10;
@@ -11,7 +12,6 @@ const GRACE_MS = 200;
 const VIES = 3;
 const MAX_JOUEURS = 12;
 const NB_QUESTIONS = 100;
-const THEMES = ["melange", "rap", "ages", "geo", "argent"];
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -23,7 +23,7 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE
 
 type Joueur = { id: string; pseudo: string; vies: number; score: number; mort_a?: number | null; gagne?: boolean };
 type Carte = { nom: string; image?: string; emoji?: string; detail?: string; valeur: number; affichage: string };
-type Question = { theme: string; texte: string; unite: "date" | "nombre"; a: Carte; b: Carte; bonne: "a" | "b" };
+type Question = { theme: string; texte: string; unite: Famille["unite"]; source?: string; a: Carte; b: Carte; bonne: "a" | "b" };
 
 class ErreurJeu extends Error {}
 const refuser = (message: string): never => { throw new ErreurJeu(message); };
@@ -60,22 +60,30 @@ function ecartSuffisant(f: Famille, x: Element, y: Element, rang: number) {
     const min = rang < 5 ? 3650 : rang < 15 ? 1500 : rang < 30 ? 500 : 90;
     return jours >= min;
   }
+  if (f.unite === "annee") {
+    const min = rang < 5 ? 15 : rang < 15 ? 6 : rang < 30 ? 3 : 1;
+    return Math.abs(x.valeur - y.valeur) >= min;
+  }
   const grand = Math.max(x.valeur, y.valeur), petit = Math.min(x.valeur, y.valeur);
   const rapport = petit <= 0 ? Infinity : grand / petit;
-  const min = rang < 5 ? 1.8 : rang < 15 ? 1.35 : rang < 30 ? 1.18 : 1.1;
+  const min = Math.max(rang < 5 ? 1.8 : rang < 15 ? 1.35 : rang < 30 ? 1.18 : 1.1, f.rapportMin ?? 0);
   return rapport >= min;
+}
+
+// Tous les thèmes, toujours mélangés : on tire un thème au hasard, puis une de ses familles.
+function familles(rap: Famille | null): Record<string, Famille[]> {
+  const toutes = Object.values(D).filter((v): v is Famille => typeof v === "object" && v !== null && Array.isArray((v as any).elements));
+  const parTheme: Record<string, Famille[]> = {};
+  for (const f of toutes) (parTheme[f.theme] ??= []).push(f);
+  if (rap && rap.elements.length >= 4) parTheme.rap = [rap];
+  return parTheme;
 }
 
 const carte = (e: Element): Carte => ({ nom: e.nom, image: (e as any).image, emoji: e.emoji, detail: e.detail, valeur: e.valeur, affichage: e.affichage });
 
-function genererQuestions(theme: string, rap: Famille | null): Question[] {
-  const parTheme: Record<string, Famille[]> = {
-    rap: rap && rap.elements.length >= 4 ? [rap] : [],
-    ages: [AGES],
-    geo: [PAYS, VILLES],
-    argent: [TRANSFERTS, PRIX_SORTIE, BOX_OFFICE],
-  };
-  const themes = theme === "melange" ? Object.keys(parTheme).filter((t) => parTheme[t].length) : [theme];
+function genererQuestions(rap: Famille | null): Question[] {
+  const parTheme = familles(rap);
+  const themes = Object.keys(parTheme);
   const questions: Question[] = [];
   const pairesVues = new Set<string>();
   const recents: string[] = [];          // éléments des 3 dernières questions : on évite de les revoir tout de suite
@@ -93,8 +101,8 @@ function genererQuestions(theme: string, rap: Famille | null): Question[] {
       if (!relache && (pairesVues.has(cle) || recents.includes(x.nom) || recents.includes(y.nom))) continue;
       if (!ecartSuffisant(f, x, y, relache ? 99 : rang)) continue;
       pairesVues.add(cle);
-      const aGagne = f.unite === "date" ? x.valeur < y.valeur : x.valeur > y.valeur;
-      trouvee = { theme: t, texte: f.question, unite: f.unite, a: carte(x), b: carte(y), bonne: aGagne ? "a" : "b" };
+      const aGagne = f.unite === "nombre" ? x.valeur > y.valeur : x.valeur < y.valeur;   // date / année : le plus ancien gagne
+      trouvee = { theme: t, texte: f.question, unite: f.unite, source: f.source, a: carte(x), b: carte(y), bonne: aGagne ? "a" : "b" };
     }
     if (!trouvee) break;
     questions.push(trouvee);
@@ -106,7 +114,7 @@ function genererQuestions(theme: string, rap: Famille | null): Question[] {
 
 // Ce que tout le monde voit pendant la question : sans les chiffres.
 const sansChiffres = (q: Question) => ({
-  theme: q.theme, texte: q.texte,
+  theme: q.theme, texte: q.texte, source: q.source,
   a: { nom: q.a.nom, image: q.a.image, emoji: q.a.emoji, detail: q.a.detail },
   b: { nom: q.b.nom, image: q.b.image, emoji: q.b.emoji, detail: q.b.detail },
 });
@@ -241,23 +249,12 @@ async function traiter(action: string, corps: any, moi: Joueur) {
       return { ok: true };
     }
 
-    case "reglages": {
-      return {
-        partie: await modifier(corps.id, async (x) => {
-          if (x.hote !== moi.id) refuser("Seul l'hôte change les réglages.");
-          if (x.statut !== "salon") refuser("La partie a déjà commencé.");
-          return { reglages: { theme: THEMES.includes(corps.theme) ? corps.theme : x.reglages.theme } };
-        }),
-      };
-    }
-
     case "lancer": {
       const avant = await charger(corps.id);
       if (avant.hote !== moi.id) refuser("Seul l'hôte peut lancer.");
       if (avant.statut !== "salon") refuser("La partie est déjà lancée.");
-      const theme = avant.reglages.theme;
-      const rap = theme === "rap" || theme === "melange" ? await familleRap().catch(() => null) : null;
-      const questions = genererQuestions(theme, rap);
+      const rap = await familleRap().catch(() => null);
+      const questions = genererQuestions(rap);
       if (questions.length < 5) refuser("Impossible de préparer les questions. Réessaie.");
       await admin.from("pm_secrets").update({ questions, choix: {} }).eq("partie_id", avant.id);
       return {
