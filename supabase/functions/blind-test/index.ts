@@ -35,6 +35,20 @@ const RAP_US = [
   "Metro Boomin", "DMX", "Lil Uzi Vert", "Playboi Carti", "Childish Gambino", "Jack Harlow", "Central Cee",
 ];
 const RANG_MAX_US = 3;
+// Titres impossibles à deviner, jamais proposés.
+const TITRES_EXCLUS = /^\s*(intro|outro|interlude|skit|prelude|prélude|prologue|epilogue|épilogue|bonus|instrumental)\b/i;
+const JOURS_SANS_REPETITION = 3;   // un morceau sorti dans une partie récente n'est pas reproposé pendant 3 jours
+
+// Morceaux déjà sortis dans les parties des derniers jours (rempli au lancement d'une partie).
+let dejaJoues = new Set<string>();
+async function chargerDejaJoues() {
+  const depuis = new Date(Date.now() - JOURS_SANS_REPETITION * 864e5).toISOString();
+  const { data: parties } = await admin.from("bt_parties").select("id").gte("maj_le", depuis).limit(200);
+  const ids = (parties ?? []).map((p: any) => p.id);
+  if (!ids.length) return new Set<string>();
+  const { data } = await admin.from("bt_secrets").select("pistes").in("partie_id", ids);
+  return new Set<string>((data ?? []).flatMap((s: any) => (s.pistes ?? []).map((t: any) => String(t.id))));
+}
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -122,7 +136,11 @@ async function morceauxDesArtistes(ids: string[], combien: number, rangMax = 8) 
   const pistes: any[] = [];
   listes.forEach((l, i) => {
     if (l.status !== "fulfilled") return;
-    const candidats = (l.value.data ?? []).filter((t: any) => t.preview && String(t.artist?.id) === choisis[i]);
+    const jouables = (l.value.data ?? []).filter((t: any) => t.preview && String(t.artist?.id) === choisis[i]
+      && !TITRES_EXCLUS.test(String(t.title_short || t.title || "")));
+    // On évite les morceaux sortis récemment ; si l'artiste n'a plus rien de neuf, on les reprend quand même.
+    const neufs = jouables.filter((t: any) => !dejaJoues.has(String(t.id)));
+    const candidats = neufs.length ? neufs : jouables;
     if (!candidats.length) return;
     const biais = rangMax <= 3 ? 2.2 : 1.6;   // top 3 : le n°1 sort environ une fois sur deux
     const rang = Math.min(candidats.length - 1, Math.floor(Math.pow(Math.random(), biais) * Math.min(rangMax, candidats.length)));
@@ -163,7 +181,8 @@ async function morceauxDuTop(combien: number) {
   const pistes: any[] = [];
   for (const t of melanger<any>(top.data ?? [])) {
     const artiste = String(t.artist?.id);
-    if (!t.preview || vus.has(artiste)) continue;
+    if (!t.preview || vus.has(artiste) || TITRES_EXCLUS.test(String(t.title_short || t.title || ""))) continue;
+    if (dejaJoues.has(String(t.id)) && Math.random() < 0.8) continue;
     vus.add(artiste); pistes.push(t);
     if (pistes.length >= combien) break;
   }
@@ -172,6 +191,7 @@ async function morceauxDuTop(combien: number) {
 
 async function choisirPistes(theme: string, manches: number): Promise<Piste[]> {
   const voulu = manches + 3;   // quelques morceaux en réserve si l'un d'eux n'a pas d'extrait
+  dejaJoues = await chargerDejaJoues().catch(() => new Set<string>());
   let complets: any[] = [];
   if (theme === "rap-fr") complets = await morceauxRapFr(voulu);
   else if (theme === "rap-us") complets = await morceauxRapUs(voulu);
