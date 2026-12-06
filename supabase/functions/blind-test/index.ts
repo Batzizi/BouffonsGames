@@ -82,6 +82,13 @@ const HITS_US: [string, string][] = [
 const VERSIONS_EXCLUES = /\b(live|remix|karaok|acoustic|acoustique|instrumental|cover|sped up|slowed|version)\b/i;
 // Titres impossibles à deviner, jamais proposés.
 const TITRES_EXCLUS = /^\s*(intro|outro|interlude|skit|prelude|prélude|prologue|epilogue|épilogue|bonus|instrumental)\b/i;
+// Morceaux retirés à la demande des joueurs : [artiste, titre]. Ils ne sortent plus jamais.
+const MORCEAUX_BANNIS: [string, string][] = [
+  ["Ziak", "Monsieur Loyal"],
+];
+const estBanni = (t: any) => MORCEAUX_BANNIS.some(([artiste, titre]) =>
+  normaliser(String(t?.title_short || t?.title || "")).includes(normaliser(titre))
+  && [t?.artist?.name, ...(t?.contributors ?? []).map((c: any) => c.name)].some((n) => n && normaliser(String(n)) === normaliser(artiste)));
 const PARTIES_SANS_REPETITION = 2;   // un morceau sorti ne peut pas ressortir dans les 2 parties suivantes
 
 // Morceaux sortis dans les 2 dernières parties de l'hôte (y compris la précédente de ce même salon, via « Rejouer »).
@@ -184,7 +191,7 @@ async function morceauxDesArtistes(ids: string[], combien: number, rangMax = 8) 
   listes.forEach((l, i) => {
     if (l.status !== "fulfilled") return;
     const jouables = (l.value.data ?? []).filter((t: any) => t.preview && String(t.artist?.id) === choisis[i]
-      && !TITRES_EXCLUS.test(String(t.title_short || t.title || "")));
+      && !TITRES_EXCLUS.test(String(t.title_short || t.title || "")) && !estBanni(t));
     // On évite les morceaux sortis récemment ; si l'artiste n'a plus rien de neuf, on les reprend quand même.
     const neufs = jouables.filter((t: any) => !dejaJoues.has(String(t.id)));
     const candidats = neufs.length ? neufs : jouables;
@@ -225,7 +232,7 @@ async function morceauxRapUs(combien: number) {
 // Retrouve un morceau de la liste sur Deezer : la version originale, avec un extrait, du bon artiste.
 async function chercherHit([artiste, titre]: [string, string]) {
   const a = normaliser(artiste), ti = normaliser(titre);
-  const bon = (t: any) => t?.preview && !VERSIONS_EXCLUES.test(String(t.title || ""))
+  const bon = (t: any) => t?.preview && !VERSIONS_EXCLUES.test(String(t.title || "")) && !estBanni(t)
     && normaliser(String(t.title_short || t.title || "")).includes(ti)
     && [t.artist?.name, ...(t.contributors ?? []).map((c: any) => c.name)].some((n) => n && (normaliser(String(n)).includes(a) || a.includes(normaliser(String(n)))));
   const precise = await deezer(`/search?q=${encodeURIComponent(`artist:"${artiste}" track:"${titre}"`)}&limit=10`).catch(() => null);
@@ -269,6 +276,7 @@ async function choisirPistes(theme: string, manches: number, hote: string): Prom
   const vus = new Set<string>();
   const pistes: Piste[] = [];
   for (const t of complets) {
+    if (estBanni(t)) continue;
     const p = versPiste(t);
     const cle = p && normaliser(nettoyerTitre(p.titre));
     if (!p || vus.has(cle!)) continue;
