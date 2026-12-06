@@ -251,3 +251,12 @@ body[data-ambiance] footer { border-top-color: rgba(0,0,0,.07); }
   background: rgba(255,255,255,.8); border: 1px solid rgba(255,255,255,.9);
   box-shadow: 0 20px 40px -30px rgba(0,0,0,.25);
 }
+
+/* Présence dans les salons */
+.puce-joueur.absent { opacity: .45; filter: grayscale(1); }
+.puce-joueur .tag-absent { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--gris-texte, #777);
+  background: rgba(0,0,0,.06); padding: 2px 8px; border-radius: 999px; text-decoration: none; }
+.bandeau-salon { position: sticky; top: 0; z-index: 900; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 16px; background: #111; color: #fff; text-decoration: none; font-size: 14px; }
+.bandeau-salon small { opacity: .7; font-size: 12px; }
+.bandeau-salon strong { white-space: nowrap; background: #fff; color: #111; padding: 5px 12px; border-radius: 999px; font-size: 13px; }

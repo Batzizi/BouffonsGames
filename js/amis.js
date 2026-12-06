@@ -189,6 +189,90 @@
     }));
   }
 
+  // ------------------------------------------------------------ Présence dans les salons
+  // La page d'une partie « bat » toutes les 3 s. Un joueur qui a quitté la page apparaît « absent » dans le salon,
+  // et il est retiré au bout de 20 s s'il ne revient pas (l'hôte passe au suivant). Ailleurs sur le site,
+  // un bandeau propose de revenir dans le salon pendant ces 20 s.
+  const DELAI_RETRAIT = 20;
+  let presences = new Map();   // id joueur → présent ?
+  let jeton = null;
+  let battementEnCours = false;
+
+  const codeDeLaPage = () => new URLSearchParams(location.search).get("code");
+
+  async function battre() {
+    const jeu = jeuDeLaPage(), code = codeDeLaPage();
+    if (!moi || !jeu || !code || document.hidden || battementEnCours) return;
+    battementEnCours = true;
+    try {
+      const [{ data }, session] = await Promise.all([
+        sb.rpc("salon_battement", { p_page: jeu, p_code: code }),
+        sb.auth.getSession(),
+      ]);
+      jeton = session?.data?.session?.access_token || jeton;
+      presences = new Map((data || []).map((p) => [p.id, p.present]));
+      marquerAbsents();
+    } catch (err) { /* réseau : on réessaie au prochain battement */ }
+    finally { battementEnCours = false; }
+  }
+
+  // Signale tout de suite qu'on a quitté la page (la requête part même si la page se ferme).
+  function signalerDepart() {
+    const jeu = jeuDeLaPage(), code = codeDeLaPage();
+    if (!moi || !jeu || !code || !jeton) return;
+    try {
+      fetch(`${BG_CONFIG.supabaseUrl}/rest/v1/rpc/salon_quitte`, {
+        method: "POST", keepalive: true,
+        headers: { "Content-Type": "application/json", apikey: BG_CONFIG.supabaseCle, Authorization: "Bearer " + jeton },
+        body: JSON.stringify({ p_page: jeu, p_code: code }),
+      }).catch(() => {});
+    } catch (err) { /* rien */ }
+  }
+
+  function marquerAbsents() {
+    const liste = document.getElementById("salon-joueurs");
+    if (!liste) return;
+    liste.querySelectorAll("[data-joueur]").forEach((el) => {
+      const absent = presences.get(el.dataset.joueur) === false && el.dataset.joueur !== moi?.id;
+      if (el.classList.contains("absent") === absent) return;
+      el.classList.toggle("absent", absent);
+      const tag = el.querySelector(".tag-absent");
+      if (absent && !tag) el.insertAdjacentHTML("beforeend", '<span class="tag-absent" title="A quitté la page du salon">absent</span>');
+      if (!absent && tag) tag.remove();
+    });
+  }
+
+  function suivrePresence() {
+    if (!jeuDeLaPage()) return;
+    const liste = document.getElementById("salon-joueurs");
+    if (liste) new MutationObserver(marquerAbsents).observe(liste, { childList: true });
+    battre();
+    setInterval(battre, 3000);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) signalerDepart(); else battre(); });
+    window.addEventListener("pagehide", signalerDepart);
+  }
+
+  // Bandeau « Tu es dans un salon » sur les autres pages, tant qu'on n'en a pas été retiré.
+  async function bandeauSalon() {
+    let salons;
+    try { salons = (await sb.rpc("mes_salons")).data || []; } catch (err) { return; }
+    const ici = jeuDeLaPage() + ":" + codeDeLaPage();
+    const s = salons.find((x) => x.page + ":" + x.code !== ici);
+    if (!s || s.reste <= 0) return;
+    const fin = Date.now() + s.reste * 1000;
+    const b = document.createElement("a");
+    b.className = "bandeau-salon";
+    b.href = lienPartie(s.page, s.code);
+    document.body.prepend(b);
+    const maj = () => {
+      const reste = Math.ceil((fin - Date.now()) / 1000);
+      if (reste <= 0) { b.remove(); clearInterval(minuteur); return; }
+      b.innerHTML = `<span>Tu es dans un salon ${echapper(NOMS_JEUX[s.page] || "")} · <small>retiré dans ${reste} s</small></span><strong>Revenir →</strong>`;
+    };
+    const minuteur = setInterval(maj, 1000);
+    maj();
+  }
+
   // ------------------------------------------------------------ Démarrage
 
   BG.amis = { lister, chercher, demander, accepter, retirer, inviter, blocInviter, majBadge, enLigne, RACINE };
@@ -201,6 +285,8 @@
     setInterval(signaler, 60 * 1000);
     majBadge();
     ecouterInvitations();
+    suivrePresence();
+    bandeauSalon();
     document.dispatchEvent(new CustomEvent("bg:amis-pret"));
   }
   document.addEventListener("bg:joueur", (e) => demarrer(e.detail));

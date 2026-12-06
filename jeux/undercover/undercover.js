@@ -91,7 +91,7 @@
     if (o.sonTour) c.push("son-tour");
     if (j.elimine) c.push("elimine");
     if (j.role) c.push(j.role);
-    return `<div class="${c.join(" ")}"><span class="initiale">${initiale(j.pseudo)}</span><span class="nom-joueur">${echapper(j.pseudo)}</span>` +
+    return `<div class="${c.join(" ")}" data-joueur="${j.id}"><span class="initiale">${initiale(j.pseudo)}</span><span class="nom-joueur">${echapper(j.pseudo)}</span>` +
       (j.exclu ? `<span class="exclu">exclu</span>` : "") +
       (o.hote ? `<span class="hote">hôte</span>` : "") +
       (o.aVote ? `<span class="vote-fait">a voté</span>` : "") +

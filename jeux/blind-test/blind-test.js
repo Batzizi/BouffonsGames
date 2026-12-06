@@ -146,7 +146,7 @@
   const montrer = (nom) => document.querySelectorAll(".vue").forEach((v) => v.classList.toggle("active", v.id === "vue-" + nom));
 
   function puce(j, o = {}) {
-    return `<div class="puce-joueur"><span class="initiale">${initiale(j.pseudo)}</span>${echapper(j.pseudo)}` +
+    return `<div class="puce-joueur" data-joueur="${j.id}"><span class="initiale">${initiale(j.pseudo)}</span>${echapper(j.pseudo)}` +
       (o.hote ? `<span class="hote">hôte</span>` : "") + `</div>`;
   }
 

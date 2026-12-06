@@ -93,7 +93,7 @@
     montrer("salon");
     const hote = partie.hote === moi.id;
     $("#salon-code").textContent = partie.code;
-    $("#salon-joueurs").innerHTML = partie.joueurs.map((j) => `<div class="puce-joueur"><span class="initiale">${initiale(j.pseudo)}</span>${echapper(j.pseudo)}` +
+    $("#salon-joueurs").innerHTML = partie.joueurs.map((j) => `<div class="puce-joueur" data-joueur="${j.id}"><span class="initiale">${initiale(j.pseudo)}</span>${echapper(j.pseudo)}` +
       (j.id === partie.hote ? `<span class="hote">hôte</span>` : "") + `</div>`).join("");
     BG.amis?.blocInviter($("#inviter-amis"), partie.code);
     const n = partie.joueurs.length;

@@ -96,7 +96,7 @@
     const classes = ["puce-joueur"];
     if (options.sonTour) classes.push("son-tour");
     if (j.elimine) classes.push("elimine");
-    return `<div class="${classes.join(" ")}"><span class="initiale">${initiale(j.pseudo)}</span>${echapper(j.pseudo)}` +
+    return `<div class="${classes.join(" ")}" data-joueur="${j.id}"><span class="initiale">${initiale(j.pseudo)}</span>${echapper(j.pseudo)}` +
       (options.hote ? `<span class="hote">hôte</span>` : "") +
       (j.id === moi.id ? `<span class="moi">toi</span>` : "") + `</div>`;
   }
