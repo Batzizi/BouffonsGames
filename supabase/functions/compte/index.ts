@@ -1,4 +1,4 @@
-// Fonction serveur des comptes : retrouver son compte sur un autre appareil avec pseudo + mot de passe.
+// Fonction serveur des comptes : retrouver son compte sur un autre appareil avec son pseudo (sans mot de passe).
 // Un compte est d'abord anonyme (lié à un navigateur). Avec « proteger », on lui ajoute un identifiant interne
 // (jamais affiché, aucun mail envoyé) et un mot de passe. « adresse » retrouve cet identifiant à partir du pseudo,
 // pour que la page se connecte ensuite avec signInWithPassword.
@@ -36,6 +36,26 @@ Deno.serve(async (req) => {
       const jeton = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
       const { data: { user } } = await admin.auth.getUser(jeton);
       return reponse({ ok: true, protege: !!user?.email });
+    }
+
+    // Connexion par pseudo seul (pas de mot de passe) : on fabrique un lien de connexion à usage unique pour ce compte,
+    // sans envoyer de mail, et la page l'utilise tout de suite (verifyOtp).
+    if (corps.action === "connexion") {
+      const pseudo = String(corps.pseudo ?? "").trim();
+      if (!pseudo) return reponse({ erreur: "Entre ton pseudo." });
+      const { data: joueur } = await admin.from("joueurs").select("id").ilike("pseudo", pseudo.replace(/[%_\\]/g, "\\$&")).maybeSingle();
+      if (!joueur) return reponse({ erreur: "Aucun joueur avec ce pseudo." });
+      const { data: { user } } = await admin.auth.admin.getUserById(joueur.id);
+      if (!user) return reponse({ erreur: "Compte introuvable." });
+      let email = user.email;
+      if (!email) {
+        email = identifiant(user.id);
+        const { error } = await admin.auth.admin.updateUserById(user.id, { email, email_confirm: true });
+        if (error) { console.error(error); return reponse({ erreur: "Connexion impossible pour l'instant. Réessaie." }); }
+      }
+      const { data: lien, error } = await admin.auth.admin.generateLink({ type: "magiclink", email });
+      if (error || !lien?.properties?.hashed_token) { console.error(error); return reponse({ erreur: "Connexion impossible pour l'instant. Réessaie." }); }
+      return reponse({ ok: true, jeton: lien.properties.hashed_token });
     }
 
     if (corps.action === "adresse") {

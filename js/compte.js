@@ -1,5 +1,5 @@
-// Comptes : un pseudo + un mot de passe (obligatoire), pour jouer depuis n'importe quel appareil.
-// Techniquement : compte Supabase créé de façon anonyme, puis protégé par un mot de passe (fonction « compte »).
+// Comptes : juste un pseudo, sans mot de passe. Sur un autre appareil, « J'ai déjà un compte » + son pseudo suffit
+// (la fonction « compte » ouvre une session pour ce pseudo).
 (function () {
   // Service worker : le site se met à jour tout seul (plus besoin de Ctrl + F5 après une modification).
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
@@ -22,15 +22,10 @@
   const champ = $("#champ-pseudo");
   const erreur = $("#erreur-pseudo");
   const valider = $("#valider-pseudo");
-  const champMotDePasse = document.createElement("input");
-  champMotDePasse.type = "password"; champMotDePasse.id = "champ-mdp"; champMotDePasse.minLength = 6; champMotDePasse.maxLength = 72;
-  champMotDePasse.placeholder = "Mot de passe (6 caractères minimum)"; champMotDePasse.autocomplete = "new-password"; champMotDePasse.required = true;
-  champ.autocomplete = "username";
-  champ.insertAdjacentElement("afterend", champMotDePasse);
   const titreFenetre = formulaire.querySelector("h2");
   if (titreFenetre) titreFenetre.textContent = "Crée ton compte";
   const texteFenetre = formulaire.querySelector("p");
-  if (texteFenetre) texteFenetre.textContent = "Choisis ton pseudo et un mot de passe : tu pourras te connecter sur n'importe quel ordi ou téléphone.";
+  if (texteFenetre) texteFenetre.textContent = "Choisis ton pseudo. Sur un autre ordi ou téléphone, il suffira de le retaper pour retrouver ton compte.";
 
   function afficherJoueur(joueur) {
     window.BG.joueur = joueur;
@@ -60,24 +55,14 @@
       if (rep.error && window.BG.joueur?.id === session.user.id) data = window.BG.joueur;
     }
     afficherJoueur(data || null);
-    if (data) verifierMotDePasse(session);
     // Page qui demande un compte (un jeu) : on propose tout de suite le pseudo.
     if (!data && document.body.dataset.compteRequis !== undefined) ouvrir();
   }
 
-  async function proteger(motDePasse) {
-    const { data: r } = await sb.functions.invoke("compte", { body: { action: "proteger", mot_de_passe: motDePasse } });
-    if (!r || r.erreur) throw new Error(r?.erreur || "Impossible d'enregistrer le mot de passe. Réessaie.");
-    // Le serveur ferme les anciennes sessions quand le mot de passe change : on se reconnecte aussitôt avec le nouveau.
-    const { error } = await sb.auth.signInWithPassword({ email: r.adresse, password: motDePasse });
-    if (error) throw new Error("Mot de passe enregistré, mais reconnexion impossible : utilise « J'ai déjà un compte ».");
-  }
-
-  async function creerCompte(pseudo, motDePasse) {
+  async function creerCompte(pseudo) {
     if (!FORMAT_PSEUDO.test(pseudo)) {
       throw new Error("Pseudo : 2 à 20 caractères (lettres, chiffres, point, tiret ou _).");
     }
-    if (motDePasse.length < 6) throw new Error("Le mot de passe doit faire au moins 6 caractères.");
     const { data: libre, error: e1 } = await sb.rpc("pseudo_disponible", { p: pseudo });
     if (e1) throw new Error("Le serveur ne répond pas. Réessaie dans un instant.");
     if (!libre) throw new Error("Ce pseudo est déjà pris.");
@@ -95,44 +80,7 @@
       if (e2.code === "23505") throw new Error("Ce pseudo est déjà pris.");
       throw new Error("Impossible de créer le compte. Réessaie.");
     }
-    try { await proteger(motDePasse); } catch { /* la fenêtre « mot de passe » le redemandera */ }
     return joueur;
-  }
-
-  // ---------- Compte sans mot de passe (créé avant) : on demande d'en choisir un, une seule fois ----------
-  let fenetreMdp = null;
-  async function verifierMotDePasse(session) {
-    let utilisateur = session?.user;
-    if (!utilisateur?.email) utilisateur = (await sb.auth.getUser().catch(() => ({ data: {} }))).data?.user;
-    if (!utilisateur || utilisateur.email || !window.BG.joueur) return;
-    if (!fenetreMdp) {
-      fenetreMdp = document.createElement("div");
-      fenetreMdp.className = "fenetre";
-      fenetreMdp.innerHTML = `<form class="boite" autocomplete="on">
-        <h2>Choisis un mot de passe</h2>
-        <p>Pour que ton compte soit à toi partout (autre ordi, téléphone), il te faut un mot de passe. Tu te connecteras avec ton pseudo <b></b> et ce mot de passe.</p>
-        <input type="text" name="pseudo" autocomplete="username" hidden>
-        <input type="password" name="mdp" minlength="6" maxlength="72" placeholder="Mot de passe (6 caractères minimum)" autocomplete="new-password" required>
-        <input type="password" name="mdp2" minlength="6" maxlength="72" placeholder="Retape-le" autocomplete="new-password" required>
-        <div class="erreur"></div>
-        <button type="submit">Enregistrer</button></form>`;
-      document.body.appendChild(fenetreMdp);
-      const f = fenetreMdp.querySelector("form");
-      f.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const err = f.querySelector(".erreur"), b = f.querySelector("button");
-        err.textContent = "";
-        if (f.mdp.value !== f.mdp2.value) { err.textContent = "Les deux mots de passe ne sont pas pareils."; return; }
-        b.disabled = true; b.textContent = "Un instant…";
-        try { await proteger(f.mdp.value); fenetreMdp.classList.remove("ouverte"); }
-        catch (x) { err.textContent = x.message; }
-        finally { b.disabled = false; b.textContent = "Enregistrer"; }
-      });
-    }
-    fenetreMdp.querySelector("b").textContent = window.BG.joueur.pseudo;
-    fenetreMdp.querySelector("[name=pseudo]").value = window.BG.joueur.pseudo;
-    fenetreMdp.classList.add("ouverte");
-    setTimeout(() => fenetreMdp.querySelector("[name=mdp]").focus(), 50);
   }
 
   // Pseudo déjà connu sur cet ordinateur : on l'affiche tout de suite, la vérification suit.
@@ -159,9 +107,8 @@
   connexion.innerHTML = `
     <button type="button" class="fermer" aria-label="Fermer">×</button>
     <h2>Se connecter</h2>
-    <p>Entre ton pseudo et ton mot de passe.</p>
+    <p>Entre ton pseudo pour retrouver ton compte sur cet appareil.</p>
     <input name="pseudo" maxlength="20" placeholder="Ton pseudo" autocomplete="username" required>
-    <input name="mdp" type="password" placeholder="Mot de passe" autocomplete="current-password" required>
     <div class="erreur"></div>
     <button type="submit">Se connecter</button>
     <button type="button" class="lien-compte retour">Créer un nouveau compte</button>`;
@@ -178,10 +125,10 @@
     const err = connexion.querySelector(".erreur"), bouton = connexion.querySelector("button[type=submit]");
     err.textContent = ""; bouton.disabled = true; bouton.textContent = "Connexion…";
     try {
-      const { data: r } = await sb.functions.invoke("compte", { body: { action: "adresse", pseudo: connexion.pseudo.value } });
+      const { data: r } = await sb.functions.invoke("compte", { body: { action: "connexion", pseudo: connexion.pseudo.value } });
       if (!r || r.erreur) throw new Error(r?.erreur || "Le serveur ne répond pas. Réessaie.");
-      const { error } = await sb.auth.signInWithPassword({ email: r.adresse, password: connexion.mdp.value });
-      if (error) throw new Error(/invalid/i.test(error.message) ? "Mot de passe incorrect." : "Connexion impossible pour l'instant. Réessaie.");
+      const { error } = await sb.auth.verifyOtp({ token_hash: r.jeton, type: "magiclink" });
+      if (error) throw new Error("Connexion impossible pour l'instant. Réessaie.");
       // On repart de zéro sur cet appareil avec le bon compte.
       ["bg_joueur", "bg_bandeau", "bg_page_amis"].forEach((c) => localStorage.removeItem(c));
       location.reload();
@@ -202,9 +149,8 @@
     valider.disabled = true;
     valider.textContent = "Un instant…";
     try {
-      afficherJoueur(await creerCompte(champ.value.trim(), champMotDePasse.value));
+      afficherJoueur(await creerCompte(champ.value.trim()));
       fermer();
-      verifierMotDePasse();
     } catch (err) {
       erreur.textContent = err.message;
     } finally {
@@ -249,12 +195,8 @@
           <div class="aide"></div>
         </div>
         <div class="profil-pseudo profil-appareil">
-          <div class="titre">Jouer sur un autre appareil <button type="button" class="modifier">Choisir un mot de passe</button></div>
-          <form autocomplete="on">
-            <input type="text" name="username" autocomplete="username" hidden>
-            <div class="rangee"><input type="password" minlength="6" maxlength="72" placeholder="Nouveau mot de passe" autocomplete="new-password" aria-label="Mot de passe"><button type="submit">OK</button></div>
-          </form>
-          <div class="aide">Choisis un mot de passe, puis sur l'autre appareil : « Connexion » → « J'ai déjà un compte ».</div>
+          <div class="titre">Jouer sur un autre appareil</div>
+          <div class="aide">Sur l'autre appareil : « Connexion » → « J'ai déjà un compte », puis ton pseudo. C'est tout.</div>
         </div>
         <div class="profil-liens"><a data-lien="amis/">Mes amis</a><a data-lien="classement/">Classement</a></div>
       </div>`;
@@ -294,47 +236,9 @@
     });
     champP.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); bloc.classList.remove("edition"); majAide(); } });
 
-    // Mot de passe pour retrouver son compte ailleurs
-    const appareil = panneau.querySelector(".profil-appareil");
-    const champMdp = appareil.querySelector("input[type=password]");
-    const aideMdp = appareil.querySelector(".aide");
-    appareil.querySelector(".modifier").addEventListener("click", () => {
-      appareil.classList.add("edition");
-      appareil.querySelector("input[name=username]").value = window.BG.joueur?.pseudo || "";
-      setTimeout(() => champMdp.focus(), 30);
-    });
-    appareil.querySelector("form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (champMdp.value.length < 6) { aideMdp.className = "aide erreur"; aideMdp.textContent = "6 caractères minimum."; return; }
-      const bouton = appareil.querySelector("button[type=submit]");
-      bouton.disabled = true;
-      try { await proteger(champMdp.value); }
-      catch (x) { aideMdp.className = "aide erreur"; aideMdp.textContent = x.message; return; }
-      finally { bouton.disabled = false; }
-      champMdp.value = "";
-      appareil.classList.remove("edition");
-      appareil.classList.add("protege");
-      appareil.querySelector(".modifier").textContent = "Changer le mot de passe";
-      aideMdp.className = "aide ok";
-      aideMdp.textContent = `C'est fait ! Ailleurs : « Connexion » → « J'ai déjà un compte », pseudo ${window.BG.joueur?.pseudo} + ce mot de passe.`;
-    });
-    champMdp.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); appareil.classList.remove("edition"); } });
   }
 
-  // Le profil indique si un mot de passe existe déjà.
-  async function majAppareil() {
-    const appareil = panneau?.querySelector(".profil-appareil");
-    if (!appareil) return;
-    const { data: { session } } = await sb.auth.getSession();
-    const protege = !!session?.user?.email;
-    appareil.classList.toggle("protege", protege);
-    appareil.querySelector(".modifier").textContent = protege ? "Changer le mot de passe" : "Choisir un mot de passe";
-    if (!appareil.querySelector(".aide").classList.contains("ok")) {
-      appareil.querySelector(".aide").textContent = protege
-        ? "Mot de passe défini ✓ Sur un autre appareil : « Connexion » → « J'ai déjà un compte »."
-        : "Choisis un mot de passe, puis sur l'autre appareil : « Connexion » → « J'ai déjà un compte ».";
-    }
-  }
+  async function majAppareil() {}
 
   function prochainChangement() {
     const d = window.BG.joueur?.pseudo_change_le;
