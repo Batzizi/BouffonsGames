@@ -277,6 +277,13 @@
 
   BG.amis = { lister, chercher, demander, accepter, retirer, inviter, blocInviter, majBadge, enLigne, RACINE };
 
+  // Groupe d'amis (panneau de l'accueil, invitations de groupe, départ en groupe vers les jeux) : sur toutes les pages.
+  if (!document.querySelector('script[src*="js/groupe.js"]')) {
+    const s = document.createElement("script");
+    s.src = RACINE + "js/groupe.js?v=1";
+    document.head.appendChild(s);
+  }
+
   async function demarrer(joueur) {
     if (!joueur || moi) return;
     moi = joueur;

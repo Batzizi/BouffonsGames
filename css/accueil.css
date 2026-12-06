@@ -183,3 +183,41 @@
 .ba-session span { grid-row: 1 / 3; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.12); font-size: 16px; }
 .ba-session b { font-size: 14px; font-weight: 700; }
 .ba-session small { font-size: 11.5px; color: rgba(255,255,255,.6); }
+
+/* ---------- Groupe d'amis (à droite des amis) ---------- */
+.pile-amis { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.bandeau-groupe { padding-bottom: 14px; }
+@media (min-width: 1320px) {
+  .accueil-corps { grid-template-columns: minmax(0, 1fr) auto; }
+  .colonne-amis { flex-direction: row; align-items: flex-start; }
+  .pile-amis { width: 292px; }
+  .bandeau-groupe { width: 268px; }
+}
+.bandeau-groupe .ba-titre .compteur { font-weight: 650; }
+.bg-toi { font-style: normal; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--gris-texte); margin-left: 3px; }
+.bg-couronne { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #FFE9A8; color: #9A6B00; }
+.bg-actions { display: flex; gap: 4px; opacity: 0; transition: opacity .2s; }
+.ba-ami:hover .bg-actions, .bg-actions:focus-within { opacity: 1; }
+.bg-mini { width: 26px; height: 26px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; padding: 0;
+  font: inherit; font-size: 15px; line-height: 1; background: rgba(0,0,0,.06); color: var(--noir); }
+.bg-mini:hover { background: var(--noir); color: #fff; }
+.bg-attente .avatar { opacity: .45; }
+.bg-info { font-size: 12.5px; line-height: 1.45; color: var(--gris-texte); padding: 10px 10px 0; }
+.bg-dernier { display: block; margin: 10px 8px 0; padding: 9px 12px; border-radius: 14px; background: #F3EEFB; color: #5B2A86; font-size: 12.5px; }
+.bg-dernier:hover { background: #EADFF8; }
+.ba-bouton.clair { background: rgba(0,0,0,.06); color: var(--noir); }
+.ba-bouton.clair:hover { background: rgba(0,0,0,.1); }
+.bg-liste { margin-top: 6px; max-height: 260px; overflow-y: auto; }
+.bg-inviter { flex-shrink: 0; font: inherit; font-size: 12.5px; font-weight: 650; padding: 6px 12px; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--noir); color: #fff; }
+.bg-inviter:disabled, .bg-oui:disabled { opacity: .5; }
+.bg-invitation { display: flex; align-items: center; gap: 10px; margin: 0 4px 8px; padding: 10px; border-radius: 16px; background: #F3EEFB; }
+.bg-invitation .qui { flex: 1; min-width: 0; }
+.bg-invitation strong { display: block; font-size: 14px; font-weight: 650; }
+.bg-invitation small { display: block; font-size: 12px; color: #6B4A8A; }
+.bg-choix { display: flex; gap: 4px; flex-shrink: 0; }
+.bg-oui { font: inherit; font-size: 12.5px; font-weight: 650; padding: 6px 11px; border-radius: 999px; border: 0; cursor: pointer; background: #8E4EC6; color: #fff; }
+.bg-non { width: 28px; height: 28px; border-radius: 50%; border: 0; cursor: pointer; font-size: 16px; background: rgba(0,0,0,.07); color: var(--noir); }
+.bg-erreur { margin: 6px 10px; font-size: 12.5px; font-weight: 600; color: #D93A3F; }
+.bg-quitter { display: block; margin: 10px auto 0; font: inherit; font-size: 12.5px; font-weight: 600; border: 0; background: none; color: var(--gris-texte); cursor: pointer; }
+.bg-quitter:hover { color: #D93A3F; }
