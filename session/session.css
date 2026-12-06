@@ -1,0 +1,96 @@
+/* ================= Session ================= */
+.ss-grille { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; }
+.ss-gauche { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.ss-droite { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 90px; }
+
+/* En-tête : code, joueurs */
+.ss-entete { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; align-items: start; }
+.ss-code { font-family: var(--police-titre); font-size: 44px; font-weight: 800; letter-spacing: .14em; line-height: 1; }
+.ss-entete-droite { display: flex; flex-direction: column; align-items: flex-end; gap: 0; }
+.ss-entete-droite .bouton.lien { margin-top: 4px; padding: 6px 10px; font-size: 13px; }
+.ss-joueurs { grid-column: 1 / -1; justify-content: flex-start; margin: 10px 0 0; }
+
+/* Programme */
+.ss-titre-ligne { display: flex; justify-content: space-between; align-items: baseline; }
+.ss-compte { font-size: 13px; font-weight: 600; color: var(--gris-texte); }
+.ss-programme { list-style: none; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; }
+.ss-etape { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 16px; padding: 8px 10px 8px 8px; border: 1.5px solid transparent;
+  transition: border-color .2s, opacity .2s; }
+.ss-etape.actuelle.en_cours { border-color: #0A0A0A; box-shadow: 0 10px 24px -16px rgba(0,0,0,.45); }
+.ss-etape.finie, .ss-etape.passee { opacity: .78; }
+.ss-num { width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800;
+  background: var(--gris-clair); color: var(--gris-texte); }
+.ss-etape.finie .ss-num { background: #E7F9EE; color: #1F9D55; }
+.ss-etape.en_cours .ss-num { background: #0A0A0A; color: #fff; }
+.ss-vignette { width: 56px; height: 42px; flex-shrink: 0; border-radius: 10px; background: #111 var(--illu) center / cover no-repeat; }
+.ss-nom { flex: 1; min-width: 0; line-height: 1.2; }
+.ss-nom b { display: block; font-family: var(--police-titre); font-size: 16px; font-weight: 750; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ss-nom small { display: block; font-size: 12px; color: var(--gris-texte); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ss-etat { flex-shrink: 0; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; max-width: 46%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ss-etat.en-cours { background: #0A0A0A; color: #fff; }
+.ss-etat.finie { background: #FFF4D6; color: #8A5A00; }
+.ss-etat.passee { background: var(--gris-clair); color: var(--gris-texte); }
+.ss-rejoindre { flex-shrink: 0; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: #0A0A0A; color: #fff; }
+.ss-outils { display: flex; gap: 4px; flex-shrink: 0; }
+.ss-outils button { width: 30px; height: 30px; border: 0; border-radius: 9px; background: var(--gris-clair); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.ss-outils button:hover:not(:disabled) { background: #0A0A0A; color: #fff; }
+.ss-outils button:disabled { opacity: .3; cursor: default; }
+.ss-vide { font-size: 14px; color: var(--gris-texte); background: #fff; border-radius: 16px; padding: 14px; }
+
+/* Catalogue des jeux à ajouter */
+.ss-ajout { margin-top: 18px; }
+.ss-ajout-titre { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; color: var(--gris-texte);
+  text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+.ss-tous { font: inherit; font-size: 12.5px; font-weight: 700; text-transform: none; letter-spacing: 0; border: 0; border-radius: 999px; padding: 6px 12px;
+  background: #0A0A0A; color: #fff; cursor: pointer; }
+.ss-catalogue { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.ss-jeu { position: relative; overflow: hidden; isolation: isolate; height: 74px; border: 0; border-radius: 14px; cursor: pointer; text-align: left; color: #fff;
+  font: inherit; padding: 10px 12px; display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; transition: transform .2s; }
+.ss-jeu::before { content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(to top, rgba(10,10,10,.9), rgba(10,10,10,.15) 70%), #111 var(--illu) center / cover no-repeat; }
+.ss-jeu b { font-family: var(--police-titre); font-size: 14.5px; font-weight: 750; line-height: 1.1; }
+.ss-jeu span { width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%; background: #fff; color: #0A0A0A; display: grid; place-items: center; font-weight: 800; }
+.ss-jeu:hover { transform: translateY(-2px); }
+
+/* Action principale */
+.ss-action { display: flex; flex-direction: column; align-items: center; }
+.ss-info { margin: 8px 0 0; text-align: center; max-width: none; }
+
+/* Annonce « C'est parti » */
+.ss-annonce:empty { display: none; }
+.ss-depart { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; padding: 14px 14px 14px 22px; border-radius: 20px;
+  background: #0A0A0A; color: #fff; font-size: 17px; animation: apparition .3s ease-out; }
+.ss-depart .bouton.plein { background: #fff; color: #0A0A0A; }
+
+/* Classement commun (même style que la page Classement) */
+.ss-classement { background: #0D0D0F; color: #fff; border-radius: var(--rayon); padding: 20px 16px 16px; box-shadow: 0 30px 60px -36px rgba(0,0,0,.55);
+  background-image: radial-gradient(300px 160px at 100% 0%, rgba(245,197,66,.22), transparent 70%), radial-gradient(260px 160px at 0% 100%, rgba(142,78,198,.25), transparent 70%); }
+.ss-classement-haut { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0 4px 14px; }
+.ss-classement-haut h2 { font-family: var(--police-titre); font-size: 21px; font-weight: 750; letter-spacing: -0.03em; }
+.ss-classement-haut span { font-size: 12px; color: rgba(255,255,255,.55); white-space: nowrap; }
+.ss-lignes { display: flex; flex-direction: column; gap: 7px; }
+.ss-ligne { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.07); }
+.ss-ligne .rang { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; flex-shrink: 0;
+  background: rgba(255,255,255,.1); color: rgba(255,255,255,.75); }
+.ss-ligne .nom { flex: 1; min-width: 0; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ss-ligne .toi { margin-left: 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 2px 6px; border-radius: 999px; background: rgba(255,255,255,.14); }
+.ss-ligne .score { font-family: var(--police-titre); font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+.ss-ligne .score small { font-family: var(--police); font-size: 11px; font-weight: 500; color: rgba(255,255,255,.5); margin-left: 3px; }
+.ss-ligne.p1 { --metal: linear-gradient(135deg, #FFF1B8 0%, #F5C542 38%, #D99A1E 70%, #FFE27A 100%); --teinte: 245,197,66; }
+.ss-ligne.p2 { --metal: linear-gradient(135deg, #FFFFFF 0%, #D6DAE0 40%, #8D939B 72%, #EEF0F3 100%); --teinte: 214,218,224; }
+.ss-ligne.p3 { --metal: linear-gradient(135deg, #FFD7B0 0%, #D9894A 40%, #9A5524 72%, #F0B07A 100%); --teinte: 217,137,74; }
+.ss-ligne.p1, .ss-ligne.p2, .ss-ligne.p3 { background: linear-gradient(100deg, rgba(var(--teinte),.2), rgba(var(--teinte),.03) 65%); border-color: rgba(var(--teinte),.45); }
+.ss-ligne.p1 .rang, .ss-ligne.p2 .rang, .ss-ligne.p3 .rang { background: var(--metal); color: #1A1306; }
+.ss-ligne.p1 .score, .ss-ligne.p2 .score, .ss-ligne.p3 .score { background: var(--metal); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ss-ligne .score small { -webkit-text-fill-color: rgba(255,255,255,.5); }
+.ss-regle { font-size: 11.5px; line-height: 1.45; color: rgba(255,255,255,.5); margin: 12px 4px 0; }
+
+@media (max-width: 1000px) {
+  .ss-grille { grid-template-columns: minmax(0, 1fr); }
+  .ss-droite { position: static; }
+}
+@media (max-width: 640px) {
+  .ss-code { font-size: 34px; }
+  .ss-etape { flex-wrap: wrap; }
+  .ss-etat { max-width: 100%; }
+}

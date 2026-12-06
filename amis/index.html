@@ -25,6 +25,10 @@
   .erreur-amis { min-height: 18px; font-size: 13px; color: #E5484D; margin: 4px 2px 0; }
   @media (max-width: 860px) { .colonnes { grid-template-columns: 1fr; } }
   @media (max-width: 640px) { .page { padding: 28px 16px 56px; } }
+  .titre-amis { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+  .titre-amis h1 { margin-bottom: 0; }
+  .bouton-session { font-size: 14px; font-weight: 700; padding: 10px 16px; border-radius: 999px; background: #0D0D0F; color: #fff; }
+  .bouton-session:hover { background: #2a2a2a; }
 </style>
 </head>
 <body data-compte-requis data-ambiance="amis">
@@ -48,7 +52,7 @@
 </script>
 
 <main class="page">
-  <h1>Amis</h1>
+  <div class="titre-amis"><h1>Amis</h1><a class="bouton-session" href="../session/">🏆 Créer une session</a></div>
   <div class="colonnes">
     <div>
       <section class="bloc">

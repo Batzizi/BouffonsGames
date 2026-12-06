@@ -170,3 +170,12 @@
   .carte.teaser { aspect-ratio: auto; min-height: 150px; }
   .carte.teaser .mystere { font-size: 140px; }
 }
+
+/* Bouton « Créer une session » sous le titre des amis */
+.ba-session { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center;
+  margin: 4px 6px 12px; padding: 10px 12px; border-radius: 16px; color: #fff; text-decoration: none;
+  background: radial-gradient(160px 80px at 100% 0%, rgba(245,197,66,.35), transparent 70%), #0D0D0F; transition: transform .2s; }
+.ba-session:hover { transform: translateY(-2px); }
+.ba-session span { grid-row: 1 / 3; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.12); font-size: 16px; }
+.ba-session b { font-size: 14px; font-weight: 700; }
+.ba-session small { font-size: 11.5px; color: rgba(255,255,255,.6); }
