@@ -47,6 +47,7 @@
 [data-jeu="undercover"]   { --illu: url(../img/jeux/undercover.svg); }
 [data-jeu="blind-test"]   { --illu: url(../img/jeux/blind-test.svg); }
 [data-jeu="plus-ou-moins"] { --illu: url(../img/jeux/plus-ou-moins.svg); }
+[data-jeu="gribouille"]    { --illu: url(../img/jeux/gribouille.svg); }
 /* 5e jeu : carte en longueur sous les autres */
 .carte.large { grid-column: 1 / -1; aspect-ratio: 32 / 9; }
 .carte.large::after { background:

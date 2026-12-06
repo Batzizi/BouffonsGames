@@ -242,6 +242,7 @@ body[data-ambiance] footer { border-top-color: rgba(0,0,0,.07); }
 [data-ambiance="undercover"]   { --lueur-1: 142 78 198;  --lueur-2: 255 59 92;  --lueur-3: 74 31 116;   --lueur-4: 46 107 255; }
 [data-ambiance="blind-test"]   { --lueur-1: 18 165 148;  --lueur-2: 46 107 255; --lueur-3: 61 220 180;  --lueur-4: 142 78 198; }
 [data-ambiance="plus-ou-moins"] { --lueur-1: 46 107 255; --lueur-2: 198 244 50; --lueur-3: 91 140 255; --lueur-4: 255 106 74; }
+[data-ambiance="gribouille"]   { --lueur-1: 255 122 182; --lueur-2: 255 228 92; --lueur-3: 111 211 255; --lueur-4: 146 84 222; }
 
 /* Panneaux « verre » posés sur le fond coloré (au lieu des blocs gris) */
 .verre {
