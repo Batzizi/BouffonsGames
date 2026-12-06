@@ -8,7 +8,7 @@
     "casting-acteurs": { nom: "Casting · Acteurs", detail: "Acteurs qui ont joué ensemble", page: "casting", fn: "chaine", jeu: "cinema", jeux: ["cinema", "films"], illu: "casting.webp?v=2" },
     "casting-films":   { nom: "Casting · Films", detail: "Films reliés par un acteur", page: "casting", fn: "chaine", jeu: "films", jeux: ["cinema", "films"], illu: "casting.webp?v=2" },
     undercover:        { nom: "Undercover", detail: "Trouve l'imposteur", page: "undercover", fn: "undercover", illu: "undercover.webp?v=1" },
-    "blind-test":      { nom: "Blind Test", detail: "Artiste et titre", page: "blind-test", fn: "blind-test", illu: "blind-test.webp?v=1" },
+    "blind-test":      { nom: "Blind Test", detail: "Artiste et titre", page: "blind-test", fn: "blind-test", illu: "blind-test.webp?v=2" },
     "plus-ou-moins":   { nom: "Plus ou moins", detail: "10 questions de culture G", page: "plus-ou-moins", fn: "plus-ou-moins", illu: "plus-ou-moins.webp?v=1" },
     gribouille:        { nom: "Gribouille", detail: "Dessine, les autres devinent", page: "gribouille", fn: "gribouille", illu: "gribouille.webp?v=3" },
   };
