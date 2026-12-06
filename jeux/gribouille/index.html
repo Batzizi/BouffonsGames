@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
 <title>Gribouille · Bouffons Games</title>
 <link rel="preload" href="../../fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://khepekzyzomkglswfnky.supabase.co" crossorigin>
 <link rel="stylesheet" href="../../css/commun.css?v=202612061900">
 <link rel="stylesheet" href="../../css/chaine.css?v=202612040135">
-<link rel="stylesheet" href="gribouille.css?v=2">
+<link rel="stylesheet" href="gribouille.css?v=3">
 </head>
 <body data-compte-requis data-ambiance="gribouille">
 
@@ -97,6 +98,11 @@
         <div class="gb-outils verre" id="gb-outils">
           <div class="gb-couleurs" id="gb-couleurs"></div>
           <div class="gb-tailles" id="gb-tailles"></div>
+          <label class="gb-opacite" title="Opacité : baisse-la pour mélanger les couleurs">
+            <span>Opacité</span>
+            <input type="range" id="gb-opacite" min="10" max="100" step="5" value="100" aria-label="Opacité du crayon">
+            <b id="gb-opacite-valeur">100 %</b>
+          </label>
           <div class="gb-actions">
             <button type="button" class="gb-outil actif" data-outil="crayon" title="Crayon (B)"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L15.8 4.8a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M13.5 7l3.5 3.5"/></svg></button>
             <button type="button" class="gb-outil" data-outil="gomme" title="Gomme (E)"><svg viewBox="0 0 24 24"><path d="M8.5 19.5h11"/><path d="M4.6 14.6l8.8-8.8a2 2 0 0 1 2.8 0l3 3a2 2 0 0 1 0 2.8L12 19H8.9z"/><path d="M9.5 9.7l5.8 5.8"/></svg></button>
@@ -152,6 +158,6 @@
 <script src="../../js/config.js"></script>
 <script src="../../js/compte.js"></script>
 <script src="../../js/amis.js"></script>
-<script src="gribouille.js?v=3"></script>
+<script src="gribouille.js?v=4"></script>
 </body>
 </html>

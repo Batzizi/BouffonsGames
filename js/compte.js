@@ -1,4 +1,5 @@
-// Comptes "par ordinateur" : un compte anonyme Supabase par navigateur, relié à un pseudo (modifiable depuis le profil).
+// Comptes : un pseudo + un mot de passe (obligatoire), pour jouer depuis n'importe quel appareil.
+// Techniquement : compte Supabase créé de façon anonyme, puis protégé par un mot de passe (fonction « compte »).
 (function () {
   // Service worker : le site se met à jour tout seul (plus besoin de Ctrl + F5 après une modification).
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
@@ -21,6 +22,13 @@
   const champ = $("#champ-pseudo");
   const erreur = $("#erreur-pseudo");
   const valider = $("#valider-pseudo");
+  const champMotDePasse = document.createElement("input");
+  champMotDePasse.type = "password"; champMotDePasse.id = "champ-mdp"; champMotDePasse.minLength = 6; champMotDePasse.maxLength = 72;
+  champMotDePasse.placeholder = "Mot de passe (6 caractères minimum)"; champMotDePasse.autocomplete = "new-password"; champMotDePasse.required = true;
+  champ.autocomplete = "username";
+  champ.insertAdjacentElement("afterend", champMotDePasse);
+  const texteFenetre = formulaire.querySelector("p");
+  if (texteFenetre) texteFenetre.textContent = "Choisis ton pseudo et un mot de passe : tu pourras te connecter sur n'importe quel ordi ou téléphone.";
 
   function afficherJoueur(joueur) {
     window.BG.joueur = joueur;
@@ -50,14 +58,22 @@
       if (rep.error && window.BG.joueur?.id === session.user.id) data = window.BG.joueur;
     }
     afficherJoueur(data || null);
+    if (data) verifierMotDePasse(session);
     // Page qui demande un compte (un jeu) : on propose tout de suite le pseudo.
     if (!data && document.body.dataset.compteRequis !== undefined) ouvrir();
   }
 
-  async function creerCompte(pseudo) {
+  async function proteger(motDePasse) {
+    const { data: r } = await sb.functions.invoke("compte", { body: { action: "proteger", mot_de_passe: motDePasse } });
+    if (!r || r.erreur) throw new Error(r?.erreur || "Impossible d'enregistrer le mot de passe. Réessaie.");
+    await sb.auth.refreshSession().catch(() => {});
+  }
+
+  async function creerCompte(pseudo, motDePasse) {
     if (!FORMAT_PSEUDO.test(pseudo)) {
-      throw new Error("2 à 20 caractères : lettres, chiffres, point, tiret ou _.");
+      throw new Error("Pseudo : 2 à 20 caractères (lettres, chiffres, point, tiret ou _).");
     }
+    if (motDePasse.length < 6) throw new Error("Le mot de passe doit faire au moins 6 caractères.");
     const { data: libre, error: e1 } = await sb.rpc("pseudo_disponible", { p: pseudo });
     if (e1) throw new Error("Le serveur ne répond pas. Réessaie dans un instant.");
     if (!libre) throw new Error("Ce pseudo est déjà pris.");
@@ -75,7 +91,44 @@
       if (e2.code === "23505") throw new Error("Ce pseudo est déjà pris.");
       throw new Error("Impossible de créer le compte. Réessaie.");
     }
+    try { await proteger(motDePasse); } catch { /* la fenêtre « mot de passe » le redemandera */ }
     return joueur;
+  }
+
+  // ---------- Compte sans mot de passe (créé avant) : on demande d'en choisir un, une seule fois ----------
+  let fenetreMdp = null;
+  async function verifierMotDePasse(session) {
+    let utilisateur = session?.user;
+    if (!utilisateur?.email) utilisateur = (await sb.auth.getUser().catch(() => ({ data: {} }))).data?.user;
+    if (!utilisateur || utilisateur.email || !window.BG.joueur) return;
+    if (!fenetreMdp) {
+      fenetreMdp = document.createElement("div");
+      fenetreMdp.className = "fenetre";
+      fenetreMdp.innerHTML = `<form class="boite" autocomplete="on">
+        <h2>Choisis un mot de passe</h2>
+        <p>Pour que ton compte soit à toi partout (autre ordi, téléphone), il te faut un mot de passe. Tu te connecteras avec ton pseudo <b></b> et ce mot de passe.</p>
+        <input type="text" name="pseudo" autocomplete="username" hidden>
+        <input type="password" name="mdp" minlength="6" maxlength="72" placeholder="Mot de passe (6 caractères minimum)" autocomplete="new-password" required>
+        <input type="password" name="mdp2" minlength="6" maxlength="72" placeholder="Retape-le" autocomplete="new-password" required>
+        <div class="erreur"></div>
+        <button type="submit">Enregistrer</button></form>`;
+      document.body.appendChild(fenetreMdp);
+      const f = fenetreMdp.querySelector("form");
+      f.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const err = f.querySelector(".erreur"), b = f.querySelector("button");
+        err.textContent = "";
+        if (f.mdp.value !== f.mdp2.value) { err.textContent = "Les deux mots de passe ne sont pas pareils."; return; }
+        b.disabled = true; b.textContent = "Un instant…";
+        try { await proteger(f.mdp.value); fenetreMdp.classList.remove("ouverte"); }
+        catch (x) { err.textContent = x.message; }
+        finally { b.disabled = false; b.textContent = "Enregistrer"; }
+      });
+    }
+    fenetreMdp.querySelector("b").textContent = window.BG.joueur.pseudo;
+    fenetreMdp.querySelector("[name=pseudo]").value = window.BG.joueur.pseudo;
+    fenetreMdp.classList.add("ouverte");
+    setTimeout(() => fenetreMdp.querySelector("[name=mdp]").focus(), 50);
   }
 
   // Pseudo déjà connu sur cet ordinateur : on l'affiche tout de suite, la vérification suit.
@@ -101,8 +154,8 @@
   connexion.setAttribute("autocomplete", "on");
   connexion.innerHTML = `
     <button type="button" class="fermer" aria-label="Fermer">×</button>
-    <h2>Retrouver mon compte</h2>
-    <p>Entre ton pseudo et le mot de passe choisi dans ton profil sur ton autre appareil.</p>
+    <h2>Se connecter</h2>
+    <p>Entre ton pseudo et ton mot de passe.</p>
     <input name="pseudo" maxlength="20" placeholder="Ton pseudo" autocomplete="username" required>
     <input name="mdp" type="password" placeholder="Mot de passe" autocomplete="current-password" required>
     <div class="erreur"></div>
@@ -145,8 +198,9 @@
     valider.disabled = true;
     valider.textContent = "Un instant…";
     try {
-      afficherJoueur(await creerCompte(champ.value.trim()));
+      afficherJoueur(await creerCompte(champ.value.trim(), champMotDePasse.value));
       fermer();
+      verifierMotDePasse();
     } catch (err) {
       erreur.textContent = err.message;
     } finally {

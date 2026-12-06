@@ -164,6 +164,7 @@
     const jeDessine = p.dessinateur === moi.id;
     const jAiTrouve = p.trouves?.some((t) => t.id === moi.id);
     if (p.statut === "choix") {
+      zone.classList.remove("long");
       zone.innerHTML = `<span class="attente">${jeDessine ? "Choisis ton mot" : `${echapper(nomDe(p.dessinateur))} choisit un mot…`}</span>`;
       return;
     }
@@ -173,15 +174,22 @@
       zone.innerHTML = `<span class="clair${jAiTrouve ? " trouve" : ""}">${echapper(secret.mot)}</span>`;
       return;
     }
+    // Une case par lettre, groupées par mot (un mot n'est jamais coupé en deux lignes).
     const indice = [...(p.indice || "")];
-    const lettres = indice.filter((c) => c !== " " && c !== "-" && c !== "'").length;
-    const ancien = zone.dataset.indice || "";
-    zone.innerHTML = indice.map((c, i) => {
-      if (c === " ") return `<span class="blanc"></span>`;
-      if (c === "_") return `<span class="lettre vide">_</span>`;
-      if (/[\p{L}\p{N}]/u.test(c)) return `<span class="lettre${[...ancien][i] === "_" ? " devoilee" : ""}">${echapper(c)}</span>`;
-      return `<span class="signe">${echapper(c)}</span>`;
-    }).join("") + `<span class="nb">${lettres}</span>`;
+    const ancien = [...(zone.dataset.indice || "")];
+    const estLettre = (c) => c === "_" || /[\p{L}\p{N}]/u.test(c);
+    const lettres = indice.filter(estLettre).length;
+    const groupes = [];
+    let groupe = "";
+    indice.forEach((c, i) => {
+      if (c === " ") { if (groupe) groupes.push(groupe); groupe = ""; return; }
+      if (c === "_") groupe += `<span class="lettre"></span>`;
+      else if (estLettre(c)) groupe += `<span class="lettre${ancien[i] === "_" ? " devoilee" : ""}">${echapper(c)}</span>`;
+      else groupe += `<span class="signe">${echapper(c)}</span>`;
+    });
+    if (groupe) groupes.push(groupe);
+    zone.classList.toggle("long", lettres > 14);
+    zone.innerHTML = groupes.map((g) => `<span class="groupe">${g}</span>`).join("") + `<span class="nb">${lettres}</span>`;
     zone.dataset.indice = p.indice || "";
   }
 
@@ -311,7 +319,7 @@
   let chargementTour = null;    // pendant le chargement du dessin enregistré, on met de côté ce qui arrive en direct
   let enAttenteDirect = [];
 
-  let outil = "crayon", couleur = "#000000", taille = TAILLES[1];
+  let outil = "crayon", couleur = "#000000", taille = TAILLES[1], opacite = 1;
   let trait = null;             // le trait que je suis en train de faire
   let aDiffuser = [];           // points pas encore envoyés en direct
   let aEnregistrer = [];        // opérations pas encore gardées dans la base
@@ -321,31 +329,49 @@
   function effacerToile() { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H); }
   effacerToile();
 
-  function dessinerTrait(op, depuis = 0) {
+  // Calque transparent posé sur le tableau : le trait en cours y est redessiné en entier à chaque mouvement
+  // (un seul tracé, donc un trait semi-transparent reste uniforme), puis il est posé sur le tableau quand il est fini.
+  const calque = document.createElement("canvas");
+  calque.width = W; calque.height = H; calque.className = "gb-calque";
+  toile.insertAdjacentElement("afterend", calque);
+  const cctx = calque.getContext("2d");
+  let enCours = null, calquePrevu = false;
+
+  function tracer(c, op) {
     const p = op.p;
-    ctx.strokeStyle = op.c; ctx.fillStyle = op.c; ctx.lineWidth = op.w; ctx.lineCap = "round"; ctx.lineJoin = "round";
-    if (p.length === 2 && depuis === 0) { ctx.beginPath(); ctx.arc(p[0], p[1], op.w / 2, 0, Math.PI * 2); ctx.fill(); return; }
-    const debut = Math.max(0, depuis - 2);
-    if (p.length - debut < 4) { if (depuis === 0) { ctx.beginPath(); ctx.arc(p[0], p[1], op.w / 2, 0, Math.PI * 2); ctx.fill(); } return; }
-    ctx.beginPath();
-    ctx.moveTo(p[debut], p[debut + 1]);
-    if (depuis === 0) {
-      // Trait complet : courbe lissée entre les milieux des points
-      for (let i = 2; i < p.length - 2; i += 2) {
-        const mx = (p[i] + p[i + 2]) / 2, my = (p[i + 1] + p[i + 3]) / 2;
-        ctx.quadraticCurveTo(p[i], p[i + 1], mx, my);
-      }
-      ctx.lineTo(p[p.length - 2], p[p.length - 1]);
-    } else {
-      for (let i = debut + 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]);
-    }
-    ctx.stroke();
+    c.save();
+    c.globalAlpha = op.a ?? 1;
+    c.strokeStyle = op.c; c.fillStyle = op.c; c.lineWidth = op.w; c.lineCap = "round"; c.lineJoin = "round";
+    if (p.length < 4) { c.beginPath(); c.arc(p[0], p[1], op.w / 2, 0, Math.PI * 2); c.fill(); c.restore(); return; }
+    c.beginPath();
+    c.moveTo(p[0], p[1]);
+    for (let i = 2; i < p.length - 2; i += 2) c.quadraticCurveTo(p[i], p[i + 1], (p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2);
+    c.lineTo(p[p.length - 2], p[p.length - 1]);
+    c.stroke();
+    c.restore();
+  }
+  function dessinerTrait(op) { tracer(ctx, op); }
+  function majCalque() {
+    if (calquePrevu) return;
+    calquePrevu = true;
+    requestAnimationFrame(() => {
+      calquePrevu = false;
+      cctx.clearRect(0, 0, W, H);
+      if (enCours) tracer(cctx, enCours);
+    });
+  }
+  // Le trait en cours est fini : on le pose sur le tableau.
+  function poserTrait() {
+    if (!enCours) return;
+    tracer(ctx, enCours);
+    enCours = null;
+    cctx.clearRect(0, 0, W, H);
   }
 
   function hexVersRgb(hex) { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
 
   // Pot de peinture : remplit la zone de la même couleur (avec un peu de tolérance pour les bords adoucis).
-  function remplir(x0, y0, hex) {
+  function remplir(x0, y0, hex, a = 1) {
     x0 = Math.max(0, Math.min(W - 1, Math.round(x0))); y0 = Math.max(0, Math.min(H - 1, Math.round(y0)));
     const img = ctx.getImageData(0, 0, W, H), d = img.data;
     const i0 = (y0 * W + x0) * 4;
@@ -364,7 +390,7 @@
       for (let xx = xg; xx < W; xx++) {
         const k = y * W + xx;
         if (vu[k] || !proche(k * 4)) break;
-        vu[k] = 1; d[k * 4] = r; d[k * 4 + 1] = g; d[k * 4 + 2] = b; d[k * 4 + 3] = 255;
+        vu[k] = 1; d[k * 4] += (r - d[k * 4]) * a; d[k * 4 + 1] += (g - d[k * 4 + 1]) * a; d[k * 4 + 2] += (b - d[k * 4 + 2]) * a; d[k * 4 + 3] = 255;
         if (y > 0) { const o = !vu[k - W] && proche((k - W) * 4); if (o && !haut) { pile.push(xx, y - 1); haut = true; } else if (!o) haut = false; }
         if (y < H - 1) { const o = !vu[k + W] && proche((k + W) * 4); if (o && !bas) { pile.push(xx, y + 1); bas = true; } else if (!o) bas = false; }
       }
@@ -374,7 +400,7 @@
     for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
       const k = y * W + x;
       if (copie[k] || !(copie[k - 1] || copie[k + 1] || copie[k - W] || copie[k + W])) continue;
-      d[k * 4] = (d[k * 4] + r) >> 1; d[k * 4 + 1] = (d[k * 4 + 1] + g) >> 1; d[k * 4 + 2] = (d[k * 4 + 2] + b) >> 1;
+      const m = a / 2; d[k * 4] += (r - d[k * 4]) * m; d[k * 4 + 1] += (g - d[k * 4 + 1]) * m; d[k * 4 + 2] += (b - d[k * 4 + 2]) * m;
     }
     ctx.putImageData(img, 0, 0);
   }
@@ -389,22 +415,24 @@
     effacerToile();
     for (const op of opsEffectives()) {
       if (op.t === "e") effacerToile();
-      else if (op.t === "l") dessinerTrait(op);
-      else if (op.t === "f") remplir(op.x, op.y, op.c);
+      else if (op.t === "l") { if (op !== enCours) dessinerTrait(op); }
+      else if (op.t === "f") remplir(op.x, op.y, op.c, op.a ?? 1);
     }
   }
   function appliquer(op) {
+    poserTrait();
     ops.push(op);
     if (op.id) parId.set(op.id, op);
     if (op.t === "u") redessiner();
     else if (op.t === "e") effacerToile();
     else if (op.t === "l") dessinerTrait(op);
-    else if (op.t === "f") remplir(op.x, op.y, op.c);
+    else if (op.t === "f") remplir(op.x, op.y, op.c, op.a ?? 1);
   }
 
   async function changerDeTour() {
     tourAffiche = partie.tour;
     ops = []; parId.clear(); trait = null; aDiffuser = []; aEnregistrer = [];
+    enCours = null; cctx.clearRect(0, 0, W, H);
     effacerToile();
     if (secret.tour !== partie.tour) secret = { tour: partie.tour, propositions: null, mot: null };
     if (!["dessin", "revelation"].includes(partie.statut)) return;
@@ -428,11 +456,14 @@
     if (!partie || m.tour !== partie.tour || partie.dessinateur === moi.id) return;
     if (chargementTour === m.tour) { enAttenteDirect.push(m); return; }
     if (m.k === "seg") {
+      if (enCours && enCours.id !== m.id) poserTrait();
       let op = parId.get(m.id);
-      if (!op) { op = { t: "l", id: m.id, c: m.c, w: m.w, p: [] }; ops.push(op); parId.set(m.id, op); }
-      const depuis = op.p.length;
+      if (!op) { op = { t: "l", id: m.id, c: m.c, w: m.w, p: [] }; if (m.a < 1) op.a = m.a; ops.push(op); parId.set(m.id, op); }
       op.p.push(...m.p);
-      dessinerTrait(op, depuis);
+      enCours = op;
+      majCalque();
+    } else if (m.k === "fin") {
+      if (enCours?.id === m.id) poserTrait();
     } else if (m.k === "op" && m.op && !parId.has(m.op.id)) {
       appliquer(m.op);
     }
@@ -443,7 +474,7 @@
   }
   function envoyerPoints() {
     if (!trait || !aDiffuser.length) return;
-    diffuser({ k: "seg", id: trait.id, c: trait.c, w: trait.w, p: aDiffuser });
+    diffuser({ k: "seg", id: trait.id, c: trait.c, w: trait.w, a: trait.a ?? 1, p: aDiffuser });
     aDiffuser = [];
   }
   setInterval(envoyerPoints, 45);
@@ -473,30 +504,35 @@
     if (!jePeuxDessiner() || (e.pointerType === "mouse" && e.button !== 0)) return;
     e.preventDefault();
     const [x, y] = position(e);
-    if (outil === "pot") return action({ t: "f", id: nouvelId(), x, y, c: couleur });
+    if (outil === "pot") return action(opacite < 1 ? { t: "f", id: nouvelId(), x, y, c: couleur, a: opacite } : { t: "f", id: nouvelId(), x, y, c: couleur });
     toile.setPointerCapture(e.pointerId);
+    poserTrait();
     trait = { t: "l", id: nouvelId(), c: outil === "gomme" ? "#FFFFFF" : couleur, w: outil === "gomme" ? taille * 1.6 : taille, p: [x, y] };
+    if (outil !== "gomme" && opacite < 1) trait.a = opacite;
     ops.push(trait); parId.set(trait.id, trait);
-    dessinerTrait(trait);
+    enCours = trait;
+    majCalque();
     aDiffuser = [x, y];
   });
   toile.addEventListener("pointermove", (e) => {
     bougerViseur(e);
     if (!trait) return;
     const evts = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
-    const depuis = trait.p.length;
+    const avant = trait.p.length;
     for (const ev of evts.length ? evts : [e]) {
       const [x, y] = position(ev);
       const px = trait.p[trait.p.length - 2], py = trait.p[trait.p.length - 1];
       if (Math.abs(x - px) + Math.abs(y - py) < 3) continue;
       trait.p.push(x, y); aDiffuser.push(x, y);
     }
-    if (trait.p.length > depuis) dessinerTrait(trait, depuis);
+    if (trait.p.length > avant) majCalque();
   });
   function finirTrait() {
     if (!trait) return;
     envoyerPoints();
+    diffuser({ k: "fin", id: trait.id });
     aEnregistrer.push({ ...trait, p: [...trait.p] });
+    if (enCours === trait) poserTrait();
     trait = null;
   }
   toile.addEventListener("pointerup", finirTrait);
@@ -513,11 +549,11 @@
       viseurPrevu = false;
       const r = tableau.getBoundingClientRect();
       const d = Math.max(4, (outil === "gomme" ? taille * 1.6 : taille) * (r.width / W));
-      const reglage = `${d}|${outil}|${couleur}`;
+      const reglage = `${d}|${outil}|${couleur}|${opacite}`;
       if (reglage !== viseurReglage) {
         viseurReglage = reglage;
         viseur.style.width = viseur.style.height = d + "px";
-        viseur.style.background = outil === "gomme" ? "rgba(255,255,255,.6)" : couleur + "55";
+        viseur.style.background = outil === "gomme" ? "rgba(255,255,255,.6)" : couleur + Math.round(opacite * 85).toString(16).padStart(2, "0");
       }
       viseur.style.transform = `translate3d(${viseurPos[0] - r.left - d / 2}px, ${viseurPos[1] - r.top - d / 2}px, 0)`;
     });
@@ -543,6 +579,18 @@
     taille = Number(b.dataset.t);
     document.querySelectorAll(".gb-taille").forEach((x) => x.classList.toggle("actif", x === b));
   });
+  const curseurOpacite = $("#gb-opacite");
+  function majOpacite() {
+    opacite = Number(curseurOpacite.value) / 100;
+    $("#gb-opacite-valeur").textContent = curseurOpacite.value + " %";
+    curseurOpacite.style.setProperty("--c", couleur);
+    curseurOpacite.style.setProperty("--p", curseurOpacite.value + "%");
+    viseurReglage = "";
+  }
+  curseurOpacite.addEventListener("input", majOpacite);
+  $("#gb-couleurs").addEventListener("click", majOpacite);
+  majOpacite();
+
   function annuler() { if (jePeuxDessiner() && opsEffectives().length) action({ t: "u", id: nouvelId() }); }
   $("#gb-annuler").addEventListener("click", annuler);
   $("#gb-effacer").addEventListener("click", () => { if (jePeuxDessiner() && opsEffectives().length) action({ t: "e", id: nouvelId() }); });

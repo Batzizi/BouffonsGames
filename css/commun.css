@@ -17,6 +17,7 @@ header { view-transition-name: entete; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
 
 :root {
+  color-scheme: only light;   /* pas de « mode sombre forcé » du navigateur : le site reste tel quel partout */
   --fond: #FFFFFF;
   --gris-clair: #F5F5F7;
   --gris-trait: #E8E8ED;
@@ -140,6 +141,7 @@ body.connecte .badge { display: flex; }
 .fenetre.mode-connexion #form-pseudo { display: none; }
 .fenetre.mode-connexion .connexion-compte { display: block; }
 .connexion-compte input { margin-bottom: 10px; }
+.boite input + input { margin-top: 10px; }
 .profil-liens { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .profil-liens a { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 600;
   padding: 11px; border-radius: 14px; border: 1px solid var(--gris-trait); transition: background .2s; }
