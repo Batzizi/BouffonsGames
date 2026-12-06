@@ -185,14 +185,12 @@
 .ba-session small { font-size: 11.5px; color: rgba(255,255,255,.6); }
 
 /* ---------- Groupe d'amis (à droite des amis) ---------- */
-.pile-amis { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.bandeau-groupe { padding-bottom: 14px; }
-@media (min-width: 1320px) {
-  .accueil-corps { grid-template-columns: minmax(0, 1fr) auto; }
-  .colonne-amis { flex-direction: row; align-items: flex-start; }
-  .pile-amis { width: 292px; }
-  .bandeau-groupe { width: 268px; }
+/* La colonne de droite (amis, groupe, session) défile toute seule si elle dépasse l'écran */
+@media (min-width: 1101px) {
+  .colonne-amis { max-height: calc(100vh - 100px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .colonne-amis .bandeau-amis { max-height: none; overflow: visible; }
 }
+.bandeau-groupe { padding-bottom: 14px; }
 .bandeau-groupe .ba-titre .compteur { font-weight: 650; }
 .bg-toi { font-style: normal; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--gris-texte); margin-left: 3px; }
 .bg-couronne { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #FFE9A8; color: #9A6B00; }
