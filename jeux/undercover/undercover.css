@@ -78,7 +78,7 @@
 
 /* Annonce en grand */
 .annonce { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px;
-  background: rgba(10,12,20,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  background: rgba(10,12,20,.72);
   opacity: 0; pointer-events: none; transition: opacity .25s; }
 .annonce.visible { opacity: 1; pointer-events: auto; cursor: pointer; }
 .annonce-carte { --accent: #111; width: min(460px, 100%); background: #fff; border-radius: 32px; padding: 34px 28px 30px; text-align: center;

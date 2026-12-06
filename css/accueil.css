@@ -31,7 +31,7 @@
   display: grid; place-items: center; transition: transform .3s;
 }
 /* Illustration du jeu (img/jeux/<jeu>.svg), assombrie en bas pour le texte */
-.carte.dispo::after {
+.carte.dispo::after { will-change: transform;
   content: ""; position: absolute; inset: 0; z-index: -1;
   background:
     linear-gradient(to top, rgba(10,10,10,.94) 0%, rgba(10,10,10,.55) 30%, rgba(10,10,10,0) 58%),
@@ -59,8 +59,7 @@
 .info {
   display: inline-flex; align-items: center; gap: 6px;
   font-size: 13px; font-weight: 550; padding: 6px 12px; border-radius: 999px;
-  background: rgba(255,255,255,.14); color: #fff;
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  background: rgba(20,20,22,.55); color: #fff;
 }
 
 /* Jeu n°4 : teaser */
@@ -69,7 +68,6 @@
     repeating-linear-gradient(135deg, rgba(0,0,0,.03) 0 12px, transparent 12px 24px),
     rgba(255,255,255,.55);
   border: 1.5px dashed rgba(0,0,0,.16); color: var(--noir);
-  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
 }
 .carte.teaser .etiquette { background: #fff; color: var(--gris-texte); border: 1px solid var(--gris-trait); }
 .carte.teaser .mystere {
@@ -87,8 +85,7 @@
 .bandeau-amis {
   position: sticky; top: 85px;
   max-height: calc(100vh - 110px); overflow-y: auto; overscroll-behavior: contain;
-  background: rgba(255,255,255,.62); border: 1px solid rgba(255,255,255,.8);
-  backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%);
+  background: rgba(255,255,255,.82); border: 1px solid rgba(255,255,255,.9);
   border-radius: 24px; padding: 18px 10px 12px;
   box-shadow: 0 20px 40px -30px rgba(0,0,0,.25);
   scrollbar-width: thin;
@@ -140,15 +137,15 @@
   flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%;
   display: grid; place-items: center;
   background: var(--noir); color: #fff;
-  box-shadow: 0 0 0 0 rgba(142,78,198,.45);
-  animation: ba-appel 2.2s ease-out infinite;
+  position: relative;
   transition: transform .2s, background .2s;
 }
-.ba-rejoindre:hover { transform: scale(1.08); background: #8E4EC6; animation: none; }
-@keyframes ba-appel {
-  0% { box-shadow: 0 0 0 0 rgba(142,78,198,.45); }
-  70%, 100% { box-shadow: 0 0 0 9px rgba(142,78,198,0); }
-}
+/* Onde autour du bouton : un anneau qui grandit et s'efface (transform + opacity, sans repeindre la page) */
+.ba-rejoindre::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 3px rgba(142,78,198,.5);
+  animation: ba-appel 2.2s ease-out infinite; pointer-events: none; }
+.ba-rejoindre:hover::after { animation: none; opacity: 0; }
+.ba-rejoindre:hover { transform: scale(1.08); background: #8E4EC6; }
+@keyframes ba-appel { 0% { transform: scale(1); opacity: 1; } 70%, 100% { transform: scale(1.55); opacity: 0; } }
 
 .ba-vide { font-size: 13px; line-height: 1.5; color: var(--gris-texte); padding: 4px 10px 8px; }
 .ba-vide a { color: var(--noir); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }

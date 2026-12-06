@@ -298,7 +298,7 @@
     const restant = new Date(partie.fin_phase).getTime() - maintenant();
     $("#barre").style.transform = `scaleX(${Math.max(0, Math.min(1, restant / total))})`;
     $("#barre").classList.toggle("urgent", restant < 5000);
-    $("#secondes").textContent = Math.max(0, Math.ceil(restant / 1000)) + " s";
+    BG.texte("#secondes", Math.max(0, Math.ceil(restant / 1000)) + " s");
     if (restant < -800 && tempsEnvoye !== partie.version) {
       tempsEnvoye = partie.version;
       appel("temps", { id: partie.id }).then((r) => recevoir(r.partie)).catch(() => setTimeout(() => { tempsEnvoye = null; }, 2000));

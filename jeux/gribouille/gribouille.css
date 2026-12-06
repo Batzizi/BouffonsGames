@@ -1,5 +1,5 @@
 /* ================= Gribouille ================= */
-.scene:has(#vue-jeu.active) { padding-top: 24px; }
+body[data-vue="jeu"] .scene { padding-top: 24px; }
 .panneau.large { max-width: 620px; }
 
 /* ---------- Salon ---------- */
@@ -68,15 +68,15 @@
   box-shadow: 0 24px 50px -30px rgba(0,0,0,.35), 0 0 0 1px rgba(0,0,0,.06); }
 #toile { display: block; width: 100%; height: 100%; touch-action: none; }
 .gb-tableau.peut-dessiner #toile { cursor: none; }
-.gb-tableau .viseur { position: absolute; pointer-events: none; border-radius: 50%; border: 1.5px solid rgba(0,0,0,.55);
-  box-shadow: 0 0 0 1px rgba(255,255,255,.8); transform: translate(-50%, -50%); display: none; }
+.gb-tableau .viseur { position: absolute; left: 0; top: 0; pointer-events: none; border-radius: 50%; border: 1.5px solid rgba(0,0,0,.55);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.8); display: none; will-change: transform; }
 .gb-tableau.peut-dessiner:hover .viseur { display: block; }
 .gb-tableau.pot #toile { cursor: crosshair; }
 .gb-tableau.pot .viseur { display: none !important; }
 
 /* Voile par-dessus le tableau : choix du mot, révélation */
 .gb-voile { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: #fff;
-  background: rgba(13,13,15,.78); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  background: rgba(13,13,15,.86);
   opacity: 0; pointer-events: none; transition: opacity .3s; }
 .gb-voile.visible { opacity: 1; pointer-events: auto; }
 .gb-voile h2 { font-family: var(--police-titre); font-size: clamp(22px, 2.6vw, 30px); font-weight: 750; letter-spacing: -0.03em; margin-bottom: 18px; }
@@ -124,7 +124,7 @@
 .gb-dessine-info { text-align: center; font-size: 14px; font-weight: 600; color: var(--gris-texte); min-height: 20px; }
 
 /* Tchat */
-.gb-tchat { grid-area: tchat; display: flex; flex-direction: column; height: 0; min-height: 100%; overflow: hidden; padding: 8px; }
+.gb-tchat { contain: paint; grid-area: tchat; display: flex; flex-direction: column; height: 0; min-height: 100%; overflow: hidden; padding: 8px; }
 .gb-messages { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding: 4px 4px 8px; }
 .gb-msg { font-size: 14px; line-height: 1.35; padding: 5px 9px; border-radius: 10px; overflow-wrap: anywhere; animation: apparition .25s ease-out; }
 .gb-msg b { font-weight: 700; }

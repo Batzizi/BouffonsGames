@@ -220,10 +220,10 @@
     const restant = avant ? total : fin - t;
     $("#barre").style.transform = `scaleX(${Math.max(0, Math.min(1, restant / total))})`;
     $("#barre").classList.toggle("urgent", p.statut === "question" && restant < 3000);
-    $("#secondes").textContent = Math.max(0, Math.ceil(restant / 1000)) + " s";
+    BG.texte("#secondes", Math.max(0, Math.ceil(restant / 1000)) + " s");
     const mien = p.joueurs.find((j) => j.id === moi.id);
-    $("#phase").textContent = p.statut === "revelation" ? "Question suivante…" : avant ? "Prêt ?"
-      : monChoix.choix ? "Réponse envoyée, attends les autres…" : "Choisis une carte !";
+    BG.texte("#phase", p.statut === "revelation" ? "Question suivante…" : avant ? "Prêt ?"
+      : monChoix.choix ? "Réponse envoyée, attends les autres…" : "Choisis une carte !");
 
     if (t > fin + 400 && tempsEnvoye !== p.version) {
       const version = p.version;

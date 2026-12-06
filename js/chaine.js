@@ -210,7 +210,7 @@
     const barre = $("#barre");
     barre.style.transform = `scaleX(${Math.max(0, Math.min(1, restant / total))})`;
     barre.classList.toggle("urgent", restant < 5000);
-    $("#secondes").textContent = Math.max(0, Math.ceil(restant / 1000)) + " s";
+    BG.texte("#secondes", Math.max(0, Math.ceil(restant / 1000)) + " s");
     // Temps écoulé : n'importe quel joueur prévient le serveur, qui vérifie lui-même l'heure.
     if (restant < -800 && tempsEnvoye !== partie.version) {
       tempsEnvoye = partie.version;

@@ -294,9 +294,9 @@
     const restant = avantDebut ? total : fin - t;
     $("#barre").style.transform = `scaleX(${Math.max(0, Math.min(1, restant / total))})`;
     $("#barre").classList.toggle("urgent", p.statut === "manche" && restant < 5000);
-    $("#secondes").textContent = Math.max(0, Math.ceil(restant / 1000)) + " s";
-    $("#phase").textContent = p.statut === "revelation" ? (p.manche < p.nb_manches ? "Morceau suivant…" : "Résultats…")
-      : avantDebut ? "Écoute bien…" : "Trouve l'artiste et le titre !";
+    BG.texte("#secondes", Math.max(0, Math.ceil(restant / 1000)) + " s");
+    BG.texte("#phase", p.statut === "revelation" ? (p.manche < p.nb_manches ? "Morceau suivant…" : "Résultats…")
+      : avantDebut ? "Écoute bien…" : "Trouve l'artiste et le titre !");
 
     // Temps écoulé : on demande la suite au serveur. S'il répond que c'est trop tôt (horloges un peu décalées)
     // ou si la demande échoue, on redemande une seconde plus tard, jusqu'à ce que la partie avance.

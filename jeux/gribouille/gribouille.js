@@ -118,7 +118,11 @@
 
   // ------------------------------------------------------------ Affichage
 
-  const montrer = (nom) => document.querySelectorAll(".vue").forEach((v) => v.classList.toggle("active", v.id === "vue-" + nom));
+  const montrer = (nom) => {
+    if (document.body.dataset.vue === nom) return;
+    document.body.dataset.vue = nom;
+    document.querySelectorAll(".vue").forEach((v) => v.classList.toggle("active", v.id === "vue-" + nom));
+  };
 
   function rendu() {
     if (!partie) return montrer("accueil");
@@ -268,16 +272,18 @@
 
   // ------------------------------------------------------------ Chrono (10 fois par seconde)
 
-  let tempsEnvoye = "";
+  let tempsEnvoye = "", dernierArc = "", dernierUrgent = null;
   setInterval(() => {
     const p = partie;
     if (!p || !["choix", "dessin", "revelation"].includes(p.statut) || !p.fin_phase) return;
     const t = maintenant(), fin = heure(p.fin_phase);
     const total = p.statut === "choix" ? CHOIX_MS : p.statut === "revelation" ? REVELATION_MS : p.reglages.secondes * 1000;
     const restant = Math.max(0, fin - t);
-    $("#gb-arc").style.strokeDashoffset = String(119.4 * (1 - Math.min(1, restant / total)));
-    $("#gb-secondes").textContent = Math.ceil(restant / 1000);
-    $("#gb-chrono").classList.toggle("urgent", p.statut === "dessin" && restant < 10000);
+    const arc = (119.4 * (1 - Math.min(1, restant / total))).toFixed(1);
+    if (arc !== dernierArc) { dernierArc = arc; $("#gb-arc").style.strokeDashoffset = arc; }
+    BG.texte("#gb-secondes", Math.ceil(restant / 1000));
+    const urgent = p.statut === "dessin" && restant < 10000;
+    if (urgent !== dernierUrgent) { dernierUrgent = urgent; $("#gb-chrono").classList.toggle("urgent", urgent); }
     if (p.statut === "dessin" && p.dessinateur === moi.id && restant <= 0) finirTrait();
 
     // Une échéance est passée : on prévient le serveur (une seule fois par état).
@@ -293,7 +299,7 @@
   // ------------------------------------------------------------ Dessin
 
   const toile = $("#toile");
-  const ctx = toile.getContext("2d", { willReadFrequently: true });
+  const ctx = toile.getContext("2d");
   const tableau = $("#gb-tableau");
   const viseur = document.createElement("div");
   viseur.className = "viseur";
@@ -497,13 +503,24 @@
   toile.addEventListener("pointercancel", finirTrait);
   toile.addEventListener("lostpointercapture", finirTrait);
 
+  let viseurPos = null, viseurPrevu = false, viseurReglage = "";
   function bougerViseur(e) {
-    const r = tableau.getBoundingClientRect();
-    const d = (outil === "gomme" ? taille * 1.6 : taille) * (r.width / W);
-    viseur.style.width = viseur.style.height = Math.max(4, d) + "px";
-    viseur.style.left = e.clientX - r.left + "px";
-    viseur.style.top = e.clientY - r.top + "px";
-    viseur.style.background = outil === "gomme" ? "rgba(255,255,255,.6)" : couleur + "55";
+    if (!tableau.classList.contains("peut-dessiner")) return;
+    viseurPos = [e.clientX, e.clientY];
+    if (viseurPrevu) return;
+    viseurPrevu = true;
+    requestAnimationFrame(() => {
+      viseurPrevu = false;
+      const r = tableau.getBoundingClientRect();
+      const d = Math.max(4, (outil === "gomme" ? taille * 1.6 : taille) * (r.width / W));
+      const reglage = `${d}|${outil}|${couleur}`;
+      if (reglage !== viseurReglage) {
+        viseurReglage = reglage;
+        viseur.style.width = viseur.style.height = d + "px";
+        viseur.style.background = outil === "gomme" ? "rgba(255,255,255,.6)" : couleur + "55";
+      }
+      viseur.style.transform = `translate3d(${viseurPos[0] - r.left - d / 2}px, ${viseurPos[1] - r.top - d / 2}px, 0)`;
+    });
   }
 
   // Outils

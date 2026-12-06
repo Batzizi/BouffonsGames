@@ -49,9 +49,7 @@ header {
   position: sticky; top: 0; z-index: 10;
   display: flex; align-items: center; justify-content: space-between;
   padding: 16px var(--marge);
-  background: rgba(255,255,255,.8);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  background: rgba(255,255,255,.96);
   border-bottom: 1px solid rgba(0,0,0,.06);
 }
 .logo { display: flex; align-items: center; gap: 10px; font-family: var(--police-titre); font-weight: 700; font-size: 18px; letter-spacing: -0.03em; }
@@ -150,7 +148,7 @@ body.connecte .badge { display: flex; }
 body.connecte #bouton-connexion { display: none; }
 
 .fenetre { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px;
-  background: rgba(0,0,0,.25); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  background: rgba(0,0,0,.38);
   opacity: 0; pointer-events: none; transition: opacity .25s; }
 .fenetre.ouverte { opacity: 1; pointer-events: auto; }
 .boite { position: relative; width: 100%; max-width: 400px; background: #fff; border-radius: 28px;
@@ -231,7 +229,7 @@ body[data-ambiance]::before {
     radial-gradient(44vw 40vw at 100% 48%, rgb(var(--lueur-3) / .24), transparent 70%),
     radial-gradient(42vw 34vw at 30% 104%, rgb(var(--lueur-4) / .20), transparent 70%);
 }
-body[data-ambiance] header { background: rgba(243,240,234,.72); border-bottom-color: rgba(0,0,0,.07); }
+body[data-ambiance] header { background: rgba(245,243,238,.96); border-bottom-color: rgba(0,0,0,.07); }
 body[data-ambiance] footer { border-top-color: rgba(0,0,0,.07); }
 
 [data-ambiance="accueil"]      { --lueur-1: 255 106 43;  --lueur-2: 142 78 198; --lueur-3: 46 107 255;  --lueur-4: 229 72 77; }
@@ -246,7 +244,6 @@ body[data-ambiance] footer { border-top-color: rgba(0,0,0,.07); }
 
 /* Panneaux « verre » posés sur le fond coloré (au lieu des blocs gris) */
 .verre {
-  background: rgba(255,255,255,.62); border: 1px solid rgba(255,255,255,.85);
-  backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%);
+  background: rgba(255,255,255,.8); border: 1px solid rgba(255,255,255,.9);
   box-shadow: 0 20px 40px -30px rgba(0,0,0,.25);
 }

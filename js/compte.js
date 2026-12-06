@@ -8,6 +8,8 @@
   const { supabaseUrl, supabaseCle } = window.BG_CONFIG;
   const sb = window.supabase.createClient(supabaseUrl, supabaseCle);
   window.BG = { sb, joueur: null };
+  // Écrit un texte seulement s'il a changé (les chronos tournent 5 à 10 fois par seconde : inutile de tout redessiner).
+  window.BG.texte = (sel, t) => { const el = typeof sel === "string" ? document.querySelector(sel) : sel; if (el && el.textContent !== String(t)) el.textContent = t; };
 
   const FORMAT_PSEUDO = /^[A-Za-z0-9À-ÿ_.\-]{2,20}$/;
 
