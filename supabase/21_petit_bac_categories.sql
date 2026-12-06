@@ -104,3 +104,5 @@ begin
       '    when v_jeu = ''petit-bac'' then exists (select 1 from public.pb_parties where id = p_partie and hote = auth.uid())' || chr(10) || '    else false end;');
   end if;
 end $$;
+
+-- STOP : 3 secondes pour finir (au lieu de 5), appliqué le 7 décembre 2026 dans public.petit_bac.

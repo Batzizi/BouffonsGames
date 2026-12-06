@@ -395,7 +395,7 @@
 
     const reste = Math.max(0, fin - t);
     const nbCat = (p.categories || []).length || 5;
-    const total = p.statut === "ecriture" ? (p.stop_par ? 5000 : (p.reglages?.secondes || 60) * 1000) : p.statut === "vote" ? Math.min(90, 25 + 4 * nbCat) * 1000 : 8000;
+    const total = p.statut === "ecriture" ? (p.stop_par ? 3000 : (p.reglages?.secondes || 60) * 1000) : p.statut === "vote" ? Math.min(90, 25 + 4 * nbCat) * 1000 : 8000;
     $("#barre").style.width = Math.min(100, (reste / total) * 100) + "%";
     $("#barre").classList.toggle("urgent", p.statut === "ecriture" && (reste < 10000 || !!p.stop_par));
     $("#secondes").textContent = Math.ceil(reste / 1000) + " s";
