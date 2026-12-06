@@ -4,13 +4,13 @@
 // À la fin de chaque partie, la base ajoute les points de session (déclencheur session_noter).
 (function () {
   const JEUX = {
-    "roland-gamos":    { nom: "Roland Gamos", detail: "Feats de rap", page: "roland-gamos", fn: "chaine", jeu: "rap", jeux: ["rap"], illu: "roland-gamos" },
-    "casting-acteurs": { nom: "Casting · Acteurs", detail: "Acteurs qui ont joué ensemble", page: "casting", fn: "chaine", jeu: "cinema", jeux: ["cinema", "films"], illu: "casting" },
-    "casting-films":   { nom: "Casting · Films", detail: "Films reliés par un acteur", page: "casting", fn: "chaine", jeu: "films", jeux: ["cinema", "films"], illu: "casting" },
-    undercover:        { nom: "Undercover", detail: "Trouve l'imposteur", page: "undercover", fn: "undercover", illu: "undercover" },
-    "blind-test":      { nom: "Blind Test", detail: "Artiste et titre", page: "blind-test", fn: "blind-test", illu: "blind-test" },
-    "plus-ou-moins":   { nom: "Plus ou moins", detail: "10 questions de culture G", page: "plus-ou-moins", fn: "plus-ou-moins", illu: "plus-ou-moins" },
-    gribouille:        { nom: "Gribouille", detail: "Dessine, les autres devinent", page: "gribouille", fn: "gribouille", illu: "gribouille" },
+    "roland-gamos":    { nom: "Roland Gamos", detail: "Feats de rap", page: "roland-gamos", fn: "chaine", jeu: "rap", jeux: ["rap"], illu: "roland-gamos.svg" },
+    "casting-acteurs": { nom: "Casting · Acteurs", detail: "Acteurs qui ont joué ensemble", page: "casting", fn: "chaine", jeu: "cinema", jeux: ["cinema", "films"], illu: "casting.svg" },
+    "casting-films":   { nom: "Casting · Films", detail: "Films reliés par un acteur", page: "casting", fn: "chaine", jeu: "films", jeux: ["cinema", "films"], illu: "casting.svg" },
+    undercover:        { nom: "Undercover", detail: "Trouve l'imposteur", page: "undercover", fn: "undercover", illu: "undercover.svg" },
+    "blind-test":      { nom: "Blind Test", detail: "Artiste et titre", page: "blind-test", fn: "blind-test", illu: "blind-test.svg" },
+    "plus-ou-moins":   { nom: "Plus ou moins", detail: "10 questions de culture G", page: "plus-ou-moins", fn: "plus-ou-moins", illu: "plus-ou-moins.svg" },
+    gribouille:        { nom: "Gribouille", detail: "Dessine, les autres devinent", page: "gribouille", fn: "gribouille", illu: "gribouille.webp" },
   };
 
   const $ = (s) => document.querySelector(s);
@@ -149,7 +149,7 @@
       const fini = e.statut === "finie" || e.statut === "passee";
       return `<li class="ss-etape ${e.statut}${i === session.etape ? " actuelle" : ""}" data-i="${i}">
         <span class="ss-num">${fini ? "✓" : i + 1}</span>
-        <span class="ss-vignette" style="--illu:url(../img/jeux/${info.illu}.svg)"></span>
+        <span class="ss-vignette" style="--illu:url(../img/jeux/${info.illu})"></span>
         <span class="ss-nom"><b>${echapper(info.nom)}</b><small>${echapper(info.detail || "")}</small></span>
         ${etiquetteEtape(e)}
         ${e.statut === "en_cours" && e.code ? `<a class="ss-rejoindre" href="${lienJeu(e)}">Rejoindre →</a>` : ""}
@@ -241,7 +241,7 @@
     catch (err) { $("#erreur-session").textContent = err.message; }
   }
   $("#ss-catalogue").innerHTML = Object.entries(JEUX).map(([id, j]) =>
-    `<button type="button" class="ss-jeu" data-ajouter="${id}" style="--illu:url(../img/jeux/${j.illu}.svg)"><b>${echapper(j.nom)}</b><span>+</span></button>`).join("");
+    `<button type="button" class="ss-jeu" data-ajouter="${id}" style="--illu:url(../img/jeux/${j.illu})"><b>${echapper(j.nom)}</b><span>+</span></button>`).join("");
   $("#ss-catalogue").addEventListener("click", (e) => {
     const b = e.target.closest("[data-ajouter]");
     if (b) changerSuite([...suiteActuelle(), b.dataset.ajouter]);
