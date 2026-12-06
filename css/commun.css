@@ -218,6 +218,8 @@ footer {
   background: var(--noir); color: #fff; transition: background .2s, opacity .2s; }
 .ami-bouton.leger { background: var(--gris-clair); color: var(--noir); }
 .ami-bouton.fait { background: var(--gris-clair); color: #2F9E5B; cursor: default; }
+.ami-nom small.ami-detail { display: block; font-size: 11px; font-weight: 500; color: var(--gris-texte); }
+.inviter-espace { height: 12px; }
 .ami-bouton:disabled:not(.fait) { opacity: .5; cursor: default; }
 
 /* ================= Ambiance : fond chaud + lueurs colorées, une palette par page ================= */

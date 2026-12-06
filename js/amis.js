@@ -123,28 +123,68 @@
   // ------------------------------------------------------------ Bloc « Inviter tes amis » des salons
 
   const invites = new Set();   // "code:amiId" déjà invités depuis cette page
+  const TABLE_JEU = { "roland-gamos": "rg_parties", casting: "rg_parties", undercover: "uc_parties", "blind-test": "bt_parties",
+    "plus-ou-moins": "pm_parties", gribouille: "gb_parties" };
+
+  // Joueurs présents dans le salon (pour proposer de les ajouter en ami, et ne pas inviter ceux qui y sont déjà).
+  async function joueursDuSalon(jeu, code) {
+    const table = TABLE_JEU[jeu];
+    if (!table) return [];
+    const { data } = await sb.from(table).select("joueurs").eq("code", code).maybeSingle();
+    return (data?.joueurs || []).filter((j) => j?.id && j.id !== moi.id);
+  }
 
   async function blocInviter(conteneur, code) {
     if (!conteneur || !moi) return;
     const jeu = jeuDeLaPage();
-    if (conteneur.dataset.code === code && Date.now() - Number(conteneur.dataset.maj || 0) < 8000) return;
+    if (conteneur.dataset.code === code && Date.now() - Number(conteneur.dataset.maj || 0) < 3000) return;
     conteneur.dataset.code = code;
     conteneur.dataset.maj = Date.now();
-    const { amis } = await lister();
-    if (!amis.length) {
-      conteneur.innerHTML = `<div class="inviter-titre">Inviter tes amis</div>` +
-        `<p class="inviter-vide">Tu n'as pas encore d'amis sur le site. <a href="${RACINE}amis/">Ajoute-les ici</a>.</p>`;
-      return;
-    }
-    conteneur.innerHTML = `<div class="inviter-titre">Inviter tes amis</div>` + amis.map((a) => {
-      const deja = invites.has(code + ":" + a.id);
-      return `<div class="ami-ligne"><span class="initiale">${initiale(a.pseudo)}</span>` +
-        `<span class="ami-nom">${echapper(a.pseudo)}${a.enLigne ? '<i class="point-en-ligne" title="En ligne"></i>' : ""}</span>` +
-        `<button type="button" class="ami-bouton${deja ? " fait" : ""}" data-inviter="${a.id}" ${deja ? "disabled" : ""}>${deja ? "Invité ✓" : "Inviter"}</button></div>`;
-    }).join("");
+    const [{ amis, recues, envoyees }, presents] = await Promise.all([lister(), joueursDuSalon(jeu, code).catch(() => [])]);
+    const dansSalon = new Set(presents.map((j) => j.id));
+    const idsAmis = new Set(amis.map((a) => a.id));
+    const recuesIds = new Set(recues.map((a) => a.id)), envoyeesIds = new Set(envoyees.map((a) => a.id));
+
+    // Joueurs du salon qui ne sont pas encore mes amis : bouton pour les ajouter.
+    const inconnus = presents.filter((j) => !idsAmis.has(j.id));
+    const blocSalon = inconnus.length ? `<div class="inviter-titre">Ajouter en ami</div>` + inconnus.map((j) => {
+      const bouton = envoyeesIds.has(j.id)
+        ? `<button type="button" class="ami-bouton fait" disabled>Demande envoyée ✓</button>`
+        : recuesIds.has(j.id)
+          ? `<button type="button" class="ami-bouton" data-accepter="${j.id}">Accepter</button>`
+          : `<button type="button" class="ami-bouton" data-ajouter="${j.id}">+ Ajouter</button>`;
+      return `<div class="ami-ligne"><span class="initiale">${initiale(j.pseudo)}</span>` +
+        `<span class="ami-nom">${echapper(j.pseudo)}<small class="ami-detail">dans le salon</small></span>${bouton}</div>`;
+    }).join("") : "";
+
+    const blocAmis = !amis.length
+      ? `<div class="inviter-titre">Inviter tes amis</div>` +
+        `<p class="inviter-vide">Tu n'as pas encore d'amis sur le site. ${inconnus.length ? "Ajoute ceux du salon ci-dessus, ou " : ""}<a href="${RACINE}amis/">cherche-les ici</a>.</p>`
+      : `<div class="inviter-titre">Inviter tes amis</div>` + amis.map((a) => {
+        const present = dansSalon.has(a.id);
+        const deja = invites.has(code + ":" + a.id);
+        const bouton = present
+          ? `<button type="button" class="ami-bouton fait" disabled>Dans le salon ✓</button>`
+          : `<button type="button" class="ami-bouton${deja ? " fait" : ""}" data-inviter="${a.id}" ${deja ? "disabled" : ""}>${deja ? "Invité ✓" : "Inviter"}</button>`;
+        return `<div class="ami-ligne"><span class="initiale">${initiale(a.pseudo)}</span>` +
+          `<span class="ami-nom">${echapper(a.pseudo)}${a.enLigne ? '<i class="point-en-ligne" title="En ligne"></i>' : ""}</span>${bouton}</div>`;
+      }).join("");
+
+    conteneur.innerHTML = blocSalon + (blocSalon ? '<div class="inviter-espace"></div>' : "") + blocAmis;
+
     conteneur.querySelectorAll("[data-inviter]").forEach((b) => b.addEventListener("click", async () => {
       b.disabled = true; b.textContent = "…";
       try { await inviter(b.dataset.inviter, jeu, code); invites.add(code + ":" + b.dataset.inviter); b.textContent = "Invité ✓"; b.classList.add("fait"); }
+      catch (err) { b.disabled = false; b.textContent = "Réessayer"; }
+    }));
+    conteneur.querySelectorAll("[data-ajouter]").forEach((b) => b.addEventListener("click", async () => {
+      b.disabled = true; b.textContent = "…";
+      try { await demander(b.dataset.ajouter); b.textContent = "Demande envoyée ✓"; b.classList.add("fait"); }
+      catch (err) { b.textContent = err.message === "Demande déjà envoyée." ? "Demande envoyée ✓" : "Réessayer"; b.disabled = err.message === "Demande déjà envoyée."; }
+    }));
+    conteneur.querySelectorAll("[data-accepter]").forEach((b) => b.addEventListener("click", async () => {
+      b.disabled = true; b.textContent = "…";
+      try { await accepter(b.dataset.accepter); b.textContent = "Amis ✓"; b.classList.add("fait"); majBadge(); }
       catch (err) { b.disabled = false; b.textContent = "Réessayer"; }
     }));
   }
