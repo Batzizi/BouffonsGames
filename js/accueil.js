@@ -31,7 +31,6 @@
     zone.innerHTML =
       `<div class="ba-titre"><h2>Amis</h2></div>
        <p class="ba-vide">Choisis un pseudo pour voir tes amis en ligne et les inviter en un clic.</p>
-       <a class="ba-session" href="./session/"><span>🏆</span><b>Créer une session</b><small>Plusieurs jeux, un classement commun</small></a>
        <button type="button" class="ba-bouton" id="ba-pseudo">Choisir mon pseudo</button>`;
     document.getElementById("ba-pseudo").addEventListener("click", () => BG.ouvrirPseudo());
   }
@@ -73,7 +72,6 @@
       `<div class="ba-titre"><h2>Amis</h2>
          <span class="ba-titre-droite">${amis.length ? `<span class="compteur"><i></i>${presents.length}</span>` : ""}
          <a class="ba-ajouter" href="./amis/" title="Ajouter un ami" aria-label="Ajouter un ami">${iconeAjouter}</a></span></div>
-       <a class="ba-session" href="./session/"><span>🏆</span><b>Créer une session</b><small>Plusieurs jeux, un classement commun</small></a>
        ${demandes}${liste}
        ${amis.length ? '<a class="ba-pied" href="./amis/">Gérer mes amis →</a>' : ""}`;
   }
