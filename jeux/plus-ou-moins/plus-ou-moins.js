@@ -114,6 +114,10 @@
     visuel.classList.toggle("portrait", c?.forme === "portrait");
     el.querySelector(".nom").textContent = c?.nom || "";
     el.querySelector(".detail").textContent = c?.detail || "";
+    // Fond de la carte : la même image floutée ; sans image, l'emoji en grand filigrane.
+    el.classList.toggle("avec-image", !!c?.image);
+    if (c?.image) el.style.setProperty("--img", `url("${String(c.image).replace(/"/g, "%22")}")`); else el.style.removeProperty("--img");
+    el.querySelector(".filigrane").textContent = c?.image ? "" : (c?.emoji || "");
   }
 
   function renduJeu() {

@@ -46,6 +46,28 @@
 #choix-b { background: linear-gradient(150deg, #FF9A5C, #E5484D); }
 .choix::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0) 45%); }
+.choix { overflow: hidden; isolation: isolate; justify-content: flex-end; }
+.choix > * { position: relative; z-index: 2; }
+.choix > .touche { position: absolute; z-index: 3; }
+/* Fond : l'image floutée teinte la carte, un voile bleu / orange par-dessus */
+.choix .flou { position: absolute; inset: -30px; z-index: 0; background: var(--img) center / cover; filter: blur(22px) saturate(1.3);
+  opacity: 0; transform: scale(1.1); transition: opacity .4s; pointer-events: none; }
+.choix.avec-image .flou { opacity: .6; }
+.choix .voile { position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s; }
+.choix.avec-image .voile { opacity: 1; }
+#choix-a .voile { background: linear-gradient(180deg, rgba(46,107,255,.12), rgba(35,70,200,.78)); }
+#choix-b .voile { background: linear-gradient(180deg, rgba(255,120,80,.12), rgba(229,72,77,.78)); }
+.choix::after { z-index: 1; }
+/* Sans image : l'emoji en grand, en filigrane dans le coin */
+.choix .filigrane { position: absolute; z-index: 1; right: -16px; top: -24px; font-size: 160px; line-height: 1; opacity: .2;
+  transform: rotate(-12deg); filter: grayscale(1); pointer-events: none; }
+/* L'image nette flotte au milieu, légèrement inclinée */
+.choix.avec-image .visuel { transform: rotate(var(--penche, 0deg)); transition: transform .3s cubic-bezier(.2,.8,.2,1); margin-bottom: auto; margin-top: 4px;
+  box-shadow: 0 18px 32px -14px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.35); }
+#choix-a { --penche: -2deg; } #choix-b { --penche: 2deg; }
+.choix.avec-image:hover:not(:disabled) .visuel { transform: rotate(0deg) scale(1.03); }
+.choix .visuel.photo:not(.cadre):not(.drapeau):not(.affiche):not(.pochette) { width: 120px; height: 120px; }
+.choix:not(.avec-image) .visuel { margin-bottom: auto; margin-top: 14px; }
 .choix:hover:not(:disabled) { transform: translateY(-4px); }
 .choix:active:not(:disabled) { transform: scale(.98); }
 .choix:disabled { cursor: default; }
@@ -54,9 +76,9 @@
   background: rgba(255,255,255,.16); background-size: cover; background-position: center; box-shadow: 0 0 0 3px rgba(255,255,255,.35); }
 .choix .visuel.photo { font-size: 0; }
 /* Photo d'objet ou de lieu : rectangle large ; drapeau : format 3:2 */
-.choix .visuel.cadre { width: 210px; max-width: 100%; height: 132px; border-radius: 14px; background-color: rgba(255,255,255,.9);
+.choix .visuel.cadre { width: 78%; max-width: 280px; height: auto; aspect-ratio: 16 / 10; border-radius: 14px; background-color: rgba(255,255,255,.9);
   box-shadow: 0 14px 30px -12px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.3); margin-bottom: 4px; }
-.choix .visuel.drapeau { width: 150px; height: 100px; border-radius: 10px; box-shadow: 0 10px 24px -10px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.35); margin-bottom: 4px; }
+.choix .visuel.drapeau { width: 62%; max-width: 200px; height: auto; aspect-ratio: 3 / 2; border-radius: 10px; box-shadow: 0 10px 24px -10px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.35); margin-bottom: 4px; }
 /* Affiche de film : format portrait 2:3 */
 .choix .visuel.affiche { width: 120px; height: 180px; border-radius: 10px; box-shadow: 0 14px 30px -12px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.25); margin-bottom: 4px; }
 /* Personnalité : portrait (photo principale de sa page Wikipédia), cadré sur le visage */
@@ -64,7 +86,7 @@
   box-shadow: 0 14px 30px -12px rgba(0,0,0,.6), 0 0 0 3px rgba(255,255,255,.35); margin-bottom: 4px; }
 /* Pochette d'album : grande et carrée, comme un vrai disque */
 .choix .visuel.pochette { width: 150px; height: 150px; border-radius: 12px; box-shadow: 0 14px 30px -12px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.25); margin-bottom: 4px; }
-.choix .nom { font-family: var(--police-titre); font-size: clamp(19px, 2vw, 24px); font-weight: 750; letter-spacing: -0.03em; line-height: 1.1; }
+.choix .nom { max-width: 100%; overflow-wrap: anywhere; hyphens: auto; font-family: var(--police-titre); font-size: clamp(19px, 2vw, 24px); font-weight: 750; letter-spacing: -0.03em; line-height: 1.1; }
 .choix .detail { font-size: 13px; color: rgba(255,255,255,.75); min-height: 1em; }
 .choix .valeur { font-family: var(--police-titre); font-size: clamp(20px, 2.2vw, 26px); font-weight: 800; letter-spacing: -0.03em;
   padding: 5px 14px; border-radius: 12px; background: rgba(10,15,30,.35); display: none; }
@@ -73,7 +95,7 @@
 /* Mon choix pendant la question */
 .duel.repondu .choix:not(.mien) { opacity: .55; }
 .choix.mien { box-shadow: inset 0 0 0 3px #fff, 0 0 0 4px rgba(255,255,255,.18), 0 18px 34px -22px rgba(0,0,0,.8); transform: translateY(-3px); }
-.choix.mien::before { content: "Ton choix"; position: absolute; right: 12px; top: 10px; font-size: 11px; font-weight: 700;
+.choix.mien::before { z-index: 3; content: "Ton choix"; position: absolute; right: 12px; top: 10px; font-size: 11px; font-weight: 700;
   background: #fff; color: #0A0F1E; padding: 3px 8px; border-radius: 999px; }
 
 /* Révélation */
@@ -132,8 +154,11 @@
   .choix { min-height: 180px; padding: 14px 8px 12px; }
   .choix .visuel { width: 64px; height: 64px; font-size: 36px; }
   .choix .visuel.pochette { width: 104px; height: 104px; border-radius: 10px; }
-  .choix .visuel.cadre { width: 100%; height: 88px; border-radius: 10px; }
-  .choix .visuel.drapeau { width: 96px; height: 64px; border-radius: 8px; }
+  .choix .visuel.cadre { width: 92%; border-radius: 10px; }
+  .choix .visuel.drapeau { width: 80%; border-radius: 8px; }
+  .choix .visuel.photo:not(.cadre):not(.drapeau):not(.affiche):not(.pochette) { width: 80px; height: 80px; }
+  .choix .filigrane { font-size: 110px; }
+  .choix .nom { font-size: 16px; }
   .choix .visuel.affiche { width: 80px; height: 120px; border-radius: 8px; }
   .choix .visuel.portrait { width: 92px; height: 116px; border-radius: 14px; }
   .choix .touche { display: none; }
