@@ -4,7 +4,7 @@
   const sb = BG.sb;
   // Racine du site (dossier parent de /js/), pour construire les liens d'invitation.
   const RACINE = new URL("..", document.currentScript.src).href;
-  const NOMS_JEUX = { "roland-gamos": "Roland Gamos", casting: "Casting", undercover: "Undercover", "blind-test": "Blind Test", "plus-ou-moins": "Plus ou moins", gribouille: "Gribouille", session: "une session" };
+  const NOMS_JEUX = { "roland-gamos": "Roland Gamos", casting: "Casting", undercover: "Undercover", "blind-test": "Blind Test", "plus-ou-moins": "Plus ou moins", gribouille: "Gribouille", "chrono-mots": "Chrono Mots", session: "une session" };
   const EN_LIGNE_MS = 2 * 60 * 1000;
 
   const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -135,12 +135,12 @@
     return (data?.joueurs || []).filter((j) => j?.id && j.id !== moi.id);
   }
 
-  async function blocInviter(conteneur, code, jeu = jeuDeLaPage()) {
+  async function blocInviter(conteneur, code, jeu = jeuDeLaPage(), joueurs = null) {
     if (!conteneur || !moi) return;
     if (conteneur.dataset.code === code && Date.now() - Number(conteneur.dataset.maj || 0) < 3000) return;
     conteneur.dataset.code = code;
     conteneur.dataset.maj = Date.now();
-    const [{ amis, recues, envoyees }, presents] = await Promise.all([lister(), joueursDuSalon(jeu, code).catch(() => [])]);
+    const [{ amis, recues, envoyees }, presents] = await Promise.all([lister(), joueurs ? joueurs.filter((j) => j.id !== moi.id) : joueursDuSalon(jeu, code).catch(() => [])]);
     const dansSalon = new Set(presents.map((j) => j.id));
     const idsAmis = new Set(amis.map((a) => a.id));
     const recuesIds = new Set(recues.map((a) => a.id)), envoyeesIds = new Set(envoyees.map((a) => a.id));
@@ -243,7 +243,7 @@
   }
 
   function suivrePresence() {
-    if (!jeuDeLaPage()) return;
+    if (!jeuDeLaPage() || jeuDeLaPage() === "chrono-mots") return;
     const liste = document.getElementById("salon-joueurs");
     if (liste) new MutationObserver(marquerAbsents).observe(liste, { childList: true });
     battre();

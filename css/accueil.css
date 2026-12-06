@@ -48,6 +48,7 @@
 [data-jeu="blind-test"]   { --illu: url(../img/jeux/blind-test.webp?v=2); }
 [data-jeu="plus-ou-moins"] { --illu: url(../img/jeux/plus-ou-moins.webp?v=1); }
 [data-jeu="gribouille"]    { --illu: url(../img/jeux/gribouille.webp?v=3); }
+[data-jeu="chrono-mots"]   { --illu: url(../img/jeux/chrono-mots.webp); }
 /* 5e jeu : carte en longueur sous les autres */
 .carte.large { grid-column: 1 / -1; aspect-ratio: 32 / 9; }
 .carte.large::after { background:

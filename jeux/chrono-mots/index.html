@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<title>Chrono Mots · Bouffons Games</title>
+<link rel="preload" href="../../fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://khepekzyzomkglswfnky.supabase.co" crossorigin>
+<link rel="stylesheet" href="../../css/commun.css?v=202612062130">
+<link rel="stylesheet" href="../../css/chaine.css?v=202612040135">
+<link rel="stylesheet" href="../../css/chrono-mots.css">
+</head>
+<body data-compte-requis data-ambiance="chrono-mots">
+
+<header>
+  <a href="../../" class="logo"><span class="pastille">B</span>Bouffons Games</a>
+  <nav>
+    <a href="../../" aria-current="page">Jeux</a>
+    <a href="../../classement/">Classement</a>
+    <a href="../../amis/" data-nav="amis">Amis</a>
+    <a href="#" class="connexion" id="bouton-connexion">Connexion</a>
+    <span class="badge" id="badge-joueur"><span class="initiale"></span><span class="pseudo"></span></span>
+  </nav>
+</header>
+<script>
+  // Pseudo déjà connu : affiché avant tout le reste, pour que l'en-tête ne bouge pas.
+  try { const j = JSON.parse(localStorage.getItem("bg_joueur") || "null"); if (j && j.pseudo) {
+    document.body.classList.add("connecte");
+    document.querySelector("#badge-joueur .initiale").textContent = j.pseudo[0].toUpperCase();
+    document.querySelector("#badge-joueur .pseudo").textContent = j.pseudo; } } catch (e) {}
+</script>
+
+<main class="scene">
+  <section class="vue active" id="vue-accueil">
+    <div class="panneau centre">
+      <div class="etiquette noire"><i></i>Devinettes</div>
+      <h1>Chrono Mots</h1>
+      <p class="sous-titre">Fais deviner un maximum de mots en 60 secondes. Deux manches : description libre, puis un seul mot. À deux ou en équipes !</p>
+      <button class="bouton plein grand" id="creer">Créer une partie</button>
+      <div class="ou"><span>ou rejoins avec un code</span></div>
+      <form class="rejoindre" id="form-rejoindre" autocomplete="off">
+        <input id="champ-code" aria-label="Code de la partie" maxlength="4" pattern="[A-Za-z]{4}" placeholder="CODE" required spellcheck="false">
+        <button class="bouton plein" type="submit">Rejoindre</button>
+      </form>
+    </div>
+  </section>
+  <section class="vue" id="vue-salon">
+    <div class="panneau centre">
+      <div class="etiquette">Code de la partie</div>
+      <div class="code" id="salon-code"></div>
+      <button class="bouton leger petit" id="copier">Copier le lien d’invitation</button>
+      <p id="salon-info" class="sous-titre"></p>
+      <form id="reglages" class="cm-reglages" hidden>
+        <div class="cm-reglages-ligne">
+          <label>Mode <select id="mode"><option value="2">Duo coopératif</option><option value="4">2 contre 2</option></select></label>
+          <label>Cartes <select id="taille"><option>20</option><option>30</option><option>40</option><option>50</option></select></label>
+        </div>
+        <fieldset>
+          <legend>Thèmes</legend>
+          <label><input type="checkbox" name="theme" value="Football"> Football</label>
+          <label><input type="checkbox" name="theme" value="Manga et Anime"> Manga et Anime</label>
+          <label><input type="checkbox" name="theme" value="Objets du quotidien"> Objets du quotidien</label>
+          <label><input type="checkbox" name="theme" value="League of Legends"> League of Legends</label>
+        </fieldset>
+        <button class="bouton leger petit" id="tous" type="button">Mélanger les quatre thèmes</button>
+      </form>
+      <div id="composition" class="cm-composition"></div>
+      <button class="bouton leger petit" id="melanger" hidden>Répartir au hasard</button>
+      <div class="inviter-amis" id="inviter-amis"></div>
+      <button class="bouton plein grand" id="lancer" hidden>Lancer la partie</button>
+      <button class="bouton lien" id="quitter">Quitter</button>
+    </div>
+  </section>
+  <section class="vue" id="vue-partie">
+    <div class="panneau centre cm-partie">
+      <div class="etiquette noire"><i></i><span id="manche"></span></div>
+      <h1 id="titre-tour"></h1>
+      <p class="sous-titre" id="regle"></p>
+      <div id="temps" class="cm-temps" hidden>
+        <div id="secondes" class="cm-secondes" aria-label="Secondes restantes"></div>
+        <div class="minuteur" aria-hidden="true"><div class="barre" id="barre"></div></div>
+      </div>
+      <div class="cm-carte" id="carte" hidden>
+        <div id="theme" hidden></div>
+        <div id="mot" hidden></div>
+      </div>
+      <input id="reponse" aria-label="Ta réponse" placeholder="Écris ta réponse…" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" hidden>
+      <p id="evenement" class="cm-evenement" role="status"></p>
+      <p id="scores" class="cm-scores"></p>
+      <div class="cm-actions">
+        <button class="bouton plein" id="commencer" hidden>Démarrer le tour</button>
+        <button class="bouton leger" id="sauter-tour" hidden>Passer le tour de l’équipe absente</button>
+        <button class="bouton leger" id="passer" hidden>Passer</button>
+        <button class="bouton leger petit" id="son" aria-pressed="false">Couper le son</button>
+        <button class="bouton lien" id="quitter-partie">Quitter</button>
+      </div>
+    </div>
+  </section>
+  <section class="vue" id="vue-fin">
+    <div class="panneau centre cm-bilan">
+      <div class="etiquette noire"><i></i>Résultats</div>
+      <h1 id="resultat"></h1>
+      <div id="bilan" class="cm-composition"></div>
+      <button id="rejouer" class="bouton plein grand" hidden>Rejouer avec les mêmes</button>
+      <p class="sous-titre" id="attente-rejouer" hidden>L’hôte peut relancer une partie.</p>
+      <button class="bouton lien" id="retour-jeux">Retour aux jeux</button>
+    </div>
+  </section>
+  <p class="erreur cm-erreur" id="message" role="status"></p>
+</main>
+
+<div class="fenetre" id="fenetre-pseudo">
+  <form class="boite" id="form-pseudo" autocomplete="off">
+    <button type="button" class="fermer" id="fermer-pseudo" aria-label="Fermer">×</button>
+    <h2>Choisis ton pseudo</h2>
+    <p>Ton compte est lié à cet ordinateur. Tu pourras le changer plus tard depuis ton profil.</p>
+    <input id="champ-pseudo" maxlength="20" placeholder="Ton pseudo" required>
+    <div class="erreur" id="erreur-pseudo"></div>
+    <button type="submit" id="valider-pseudo">C'est parti</button>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../../js/config.js"></script>
+<script src="../../js/compte.js"></script>
+<script src="../../js/amis.js?v=chrono-mots-1"></script>
+<script src="../../js/chrono-mots.js"></script>
+</body>
+</html>
