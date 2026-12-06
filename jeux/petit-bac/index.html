@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<title>Petit Bac Express · Bouffons Games</title>
+<link rel="preload" href="../../fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://khepekzyzomkglswfnky.supabase.co" crossorigin>
+<link rel="stylesheet" href="../../css/commun.css?v=202612062130">
+<link rel="stylesheet" href="../../css/chaine.css?v=202612040135">
+<link rel="stylesheet" href="petit-bac.css?v=1">
+</head>
+<body data-compte-requis data-ambiance="petit-bac">
+
+<header>
+  <a href="../../" class="logo"><span class="pastille">B</span>Bouffons Games</a>
+  <nav>
+    <a href="../../" aria-current="page">Jeux</a>
+    <a href="../../classement/">Classement</a>
+    <a href="../../amis/" data-nav="amis">Amis</a>
+    <a href="#" class="connexion" id="bouton-connexion">Connexion</a>
+    <span class="badge" id="badge-joueur"><span class="initiale"></span><span class="pseudo"></span></span>
+  </nav>
+</header>
+<script>
+  try { const j = JSON.parse(localStorage.getItem("bg_joueur") || "null"); if (j && j.pseudo) {
+    document.body.classList.add("connecte");
+    document.querySelector("#badge-joueur .initiale").textContent = j.pseudo[0].toUpperCase();
+    document.querySelector("#badge-joueur .pseudo").textContent = j.pseudo; } } catch (e) {}
+</script>
+
+<main class="scene">
+
+  <!-- ---------- Accueil du jeu ---------- -->
+  <section class="vue" id="vue-accueil">
+    <div class="panneau centre">
+      <div class="etiquette noire"><i></i>Rapidité</div>
+      <h1>Petit Bac Express</h1>
+      <p class="sous-titre">Une lettre tombe, 5 catégories à remplir : rappeur, footballeur, perso de manga… Le premier qui a tout rempli peut dire STOP, et les autres n'ont plus que 5 secondes. Ensuite on vérifie les réponses ensemble.</p>
+      <button class="bouton plein grand" id="creer">Créer une partie</button>
+      <div class="ou"><span>ou rejoins avec un code</span></div>
+      <form class="rejoindre" id="form-rejoindre" autocomplete="off">
+        <input id="champ-code" maxlength="4" placeholder="CODE" spellcheck="false">
+        <button class="bouton plein" type="submit">Rejoindre</button>
+      </form>
+      <div class="erreur" id="erreur-accueil"></div>
+    </div>
+  </section>
+
+  <!-- ---------- Salon ---------- -->
+  <section class="vue" id="vue-salon">
+    <div class="panneau centre large">
+      <div class="etiquette">Code de la partie</div>
+      <div class="code" id="salon-code"></div>
+      <button class="bouton leger petit" id="copier-lien">Copier le lien d'invitation</button>
+      <div class="liste-joueurs" id="salon-joueurs"></div>
+      <div class="inviter-amis" id="inviter-amis"></div>
+
+      <div class="reglages-pb">
+        <div class="reglage-pb">
+          <span>Manches</span>
+          <div class="pastilles" id="reglage-manches"></div>
+        </div>
+        <div class="reglage-pb colonne">
+          <span>Catégories <small id="nb-categories"></small></span>
+          <div class="categories" id="reglage-categories"></div>
+        </div>
+        <div class="reglage-pb colonne" id="bloc-perso">
+          <span>Tes catégories <small>(3 max)</small></span>
+          <div class="perso" id="reglage-perso"></div>
+        </div>
+      </div>
+      <div class="regles">
+        <div><strong>60 s</strong> par manche</div>
+        <div><strong>2 pts</strong> réponse unique, 1 si doublon</div>
+        <div><strong>+1</strong> pour le STOP sans faute</div>
+      </div>
+      <p class="sous-titre" id="salon-info"></p>
+      <button class="bouton plein grand" id="lancer">Lancer la partie</button>
+      <button class="bouton lien" id="quitter">Quitter</button>
+      <div class="erreur" id="erreur-salon"></div>
+    </div>
+  </section>
+
+  <!-- ---------- Partie ---------- -->
+  <section class="vue" id="vue-jeu">
+    <div class="grille-jeu">
+      <div class="colonne-principale">
+        <div class="tete-manche">
+          <div class="lettre" id="lettre"><span></span></div>
+          <div>
+            <div class="petit-titre" id="titre-manche"></div>
+            <div class="consigne" id="consigne"></div>
+          </div>
+        </div>
+
+        <!-- Écriture -->
+        <form class="feuille" id="feuille" autocomplete="off"></form>
+        <button class="bouton-stop" id="stop" type="button">STOP !</button>
+        <div class="alerte-stop" id="alerte-stop"></div>
+
+        <!-- Vote -->
+        <div class="revue" id="revue"></div>
+        <button class="bouton plein grand" id="pret" type="button">J'ai fini de vérifier</button>
+
+        <!-- Résultats de la manche -->
+        <div class="resultat-manche" id="resultat-manche"></div>
+
+        <div class="minuteur"><div class="barre" id="barre"></div></div>
+        <div class="statut-tour"><span id="phase"></span><span class="secondes" id="secondes"></span></div>
+        <div class="erreur" id="erreur-jeu"></div>
+        <div class="evenement" id="evenement"></div>
+      </div>
+
+      <aside class="colonne-cote">
+        <div class="bloc">
+          <div class="petit-titre">Joueurs</div>
+          <div class="scores" id="scores"></div>
+        </div>
+        <div class="bloc">
+          <div class="petit-titre">Lettres jouées</div>
+          <div class="lettres-jouees" id="lettres-jouees"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ---------- Fin ---------- -->
+  <section class="vue" id="vue-fin">
+    <div class="panneau centre large">
+      <div class="etiquette noire"><i></i>Partie terminée</div>
+      <h1 id="fin-titre"></h1>
+      <p class="sous-titre" id="fin-detail"></p>
+      <div class="scores fin" id="fin-classement"></div>
+      <div class="trouvaille" id="fin-trouvaille"></div>
+      <button class="bouton plein grand" id="rejouer">Rejouer avec les mêmes</button>
+      <a class="bouton lien" href="../../">Retour aux jeux</a>
+      <div class="erreur" id="erreur-fin"></div>
+    </div>
+  </section>
+
+</main>
+
+<div class="fenetre" id="fenetre-pseudo">
+  <form class="boite" id="form-pseudo" autocomplete="off">
+    <button type="button" class="fermer" id="fermer-pseudo" aria-label="Fermer">×</button>
+    <h2>Choisis ton pseudo</h2>
+    <p>Ton compte est lié à cet ordinateur. Tu pourras le changer plus tard depuis ton profil.</p>
+    <input id="champ-pseudo" maxlength="20" placeholder="Ton pseudo" required>
+    <div class="erreur" id="erreur-pseudo"></div>
+    <button type="submit" id="valider-pseudo">C'est parti</button>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../../js/config.js"></script>
+<script src="../../js/compte.js"></script>
+<script src="../../js/amis.js?v=petit-bac-1"></script>
+<script src="../../js/bandeau-session.js?v=1"></script>
+<script src="petit-bac.js?v=1"></script>
+</body>
+</html>

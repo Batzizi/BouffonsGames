@@ -28,6 +28,7 @@
   .tableau[data-jeu="blind-test"]   { --illu: url(../img/jeux/blind-test.webp?v=2); }
   .tableau[data-jeu="plus-ou-moins"] { --illu: url(../img/jeux/plus-ou-moins.webp?v=1); }
   .tableau[data-jeu="gribouille"]    { --illu: url(../img/jeux/gribouille.webp?v=3); }
+  .tableau[data-jeu="petit-bac"]     { --illu: url(../img/jeux/petit-bac.webp?v=1); }
   .banniere { position: relative; height: 200px; padding: 22px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
   .banniere::before { content: ""; position: absolute; inset: 0; z-index: -1;
     background: linear-gradient(to top, #0D0D0F 0%, rgba(13,13,15,.7) 30%, rgba(13,13,15,0) 70%), var(--illu) center / cover no-repeat;
@@ -113,6 +114,7 @@
     <section class="tableau" data-jeu="blind-test"><div class="banniere"><div><h2>Blind Test</h2><span class="detail">Musique · À partir de 2 joueurs</span></div><a class="jouer" href="../jeux/blind-test/" aria-label="Jouer au Blind Test"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="lignes"></div><div class="mon-rang"></div></section>
     <section class="tableau" data-jeu="plus-ou-moins"><div class="banniere"><div><h2>Plus ou moins</h2><span class="detail">Culture G · À partir de 2 joueurs</span></div><a class="jouer" href="../jeux/plus-ou-moins/" aria-label="Jouer à Plus ou moins"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="lignes"></div><div class="mon-rang"></div></section>
     <section class="tableau" data-jeu="gribouille"><div class="banniere"><div><h2>Gribouille</h2><span class="detail">Dessin · À partir de 2 joueurs</span></div><a class="jouer" href="../jeux/gribouille/" aria-label="Jouer à Gribouille"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="lignes"></div><div class="mon-rang"></div></section>
+    <section class="tableau" data-jeu="petit-bac"><div class="banniere"><div><h2>Petit Bac Express</h2><span class="detail">Rapidité · À partir de 2 joueurs</span></div><a class="jouer" href="../jeux/petit-bac/" aria-label="Jouer au Petit Bac Express"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="lignes"></div><div class="mon-rang"></div></section>
   </div>
 </main>
 
@@ -132,7 +134,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/config.js"></script>
 <script src="../js/compte.js"></script>
-<script src="../js/amis.js?v=202612062130"></script>
+<script src="../js/amis.js?v=petit-bac-1"></script>
 <script>
   // Top 5 de chaque jeu, mis à jour toutes les 30 secondes.
   (function () {
