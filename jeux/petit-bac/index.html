@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://khepekzyzomkglswfnky.supabase.co" crossorigin>
 <link rel="stylesheet" href="../../css/commun.css?v=202612062130">
 <link rel="stylesheet" href="../../css/chaine.css?v=202612040135">
-<link rel="stylesheet" href="petit-bac.css?v=1">
+<link rel="stylesheet" href="petit-bac.css?v=2">
 </head>
 <body data-compte-requis data-ambiance="petit-bac">
 
@@ -38,7 +38,7 @@
     <div class="panneau centre">
       <div class="etiquette noire"><i></i>Rapidité</div>
       <h1>Petit Bac Express</h1>
-      <p class="sous-titre">Une lettre tombe, 5 catégories à remplir : rappeur, footballeur, perso de manga… Le premier qui a tout rempli peut dire STOP, et les autres n'ont plus que 5 secondes. Ensuite on vérifie les réponses ensemble.</p>
+      <p class="sous-titre">Une lettre tombe, une case par catégorie : prénom, pays, rappeur, perso de manga… L'hôte choisit les catégories et peut ajouter les siennes. Le premier qui a tout rempli peut dire STOP, et les autres n'ont plus que 5 secondes. Ensuite on vérifie les réponses ensemble.</p>
       <button class="bouton plein grand" id="creer">Créer une partie</button>
       <div class="ou"><span>ou rejoins avec un code</span></div>
       <form class="rejoindre" id="form-rejoindre" autocomplete="off">
@@ -59,21 +59,25 @@
       <div class="inviter-amis" id="inviter-amis"></div>
 
       <div class="reglages-pb">
-        <div class="reglage-pb">
-          <span>Manches</span>
-          <div class="pastilles" id="reglage-manches"></div>
-        </div>
+        <div class="reglage-pb"><span>Manches</span><div class="pastilles" id="reglage-manches"></div></div>
+        <div class="reglage-pb"><span>Temps par manche</span><div class="pastilles" id="reglage-secondes"></div></div>
+        <div class="reglage-pb"><span>Catégories par manche</span><div class="pastilles" id="reglage-par-manche"></div></div>
+        <div class="reglage-pb"><span>Lettres difficiles <small>(K, Q, W, X, Y, Z)</small></span><div class="pastilles" id="reglage-difficiles"></div></div>
         <div class="reglage-pb colonne">
           <span>Catégories <small id="nb-categories"></small></span>
-          <div class="categories" id="reglage-categories"></div>
+          <div class="themes-cat" id="reglage-categories"></div>
         </div>
         <div class="reglage-pb colonne" id="bloc-perso">
-          <span>Tes catégories <small>(3 max)</small></span>
+          <span>Tes catégories à toi <small>(12 max)</small></span>
           <div class="perso" id="reglage-perso"></div>
+          <form class="ajout-perso" id="form-perso" autocomplete="off">
+            <input id="champ-perso" maxlength="30" placeholder="Ex. : Perso de One Piece" spellcheck="false">
+            <button type="submit" class="bouton plein">+ Ajouter</button>
+          </form>
         </div>
       </div>
       <div class="regles">
-        <div><strong>60 s</strong> par manche</div>
+        <div><strong id="regle-temps">60 s</strong> par manche</div>
         <div><strong>2 pts</strong> réponse unique, 1 si doublon</div>
         <div><strong>+1</strong> pour le STOP sans faute</div>
       </div>
@@ -159,6 +163,6 @@
 <script src="../../js/compte.js"></script>
 <script src="../../js/amis.js?v=petit-bac-1"></script>
 <script src="../../js/bandeau-session.js?v=1"></script>
-<script src="petit-bac.js?v=1"></script>
+<script src="petit-bac.js?v=2"></script>
 </body>
 </html>

@@ -11,6 +11,7 @@
     "blind-test":      { nom: "Blind Test", detail: "Artiste et titre", page: "blind-test", fn: "blind-test", illu: "blind-test.webp?v=2" },
     "plus-ou-moins":   { nom: "Plus ou moins", detail: "10 questions de culture G", page: "plus-ou-moins", fn: "plus-ou-moins", illu: "plus-ou-moins.webp?v=1" },
     gribouille:        { nom: "Gribouille", detail: "Dessine, les autres devinent", page: "gribouille", fn: "gribouille", illu: "gribouille.webp?v=3" },
+    "petit-bac":       { nom: "Petit Bac Express", detail: "Une lettre, tes catégories, STOP !", page: "petit-bac", rpc: "petit_bac", illu: "petit-bac.webp?v=1" },
   };
 
   const $ = (s) => document.querySelector(s);
@@ -104,9 +105,18 @@
     const info = JEUX[etape.jeu];
     const corps = { action: "creer" };
     if (info.jeu) Object.assign(corps, { jeu: info.jeu, jeux: info.jeux });
-    const { data, error } = await BG.sb.functions.invoke(info.fn, { body: corps });
-    if (error || !data?.partie) throw new Error(data?.erreur || "Impossible de créer la partie. Réessaie.");
-    recevoir(await rpc("session_lancer_etape", { p_id: session.id, p_partie: data.partie.id, p_code: data.partie.code }));
+    let creee;
+    if (info.rpc) {
+      // Jeux entièrement dans la base (Petit Bac) : la fonction SQL renvoie directement la partie.
+      const { data, error } = await BG.sb.rpc(info.rpc, { action: "creer", p_code: null, options: {} });
+      if (error || !data?.id) throw new Error(error?.message || "Impossible de créer la partie. Réessaie.");
+      creee = data;
+    } else {
+      const { data, error } = await BG.sb.functions.invoke(info.fn, { body: corps });
+      if (error || !data?.partie) throw new Error(data?.erreur || "Impossible de créer la partie. Réessaie.");
+      creee = data.partie;
+    }
+    recevoir(await rpc("session_lancer_etape", { p_id: session.id, p_partie: creee.id, p_code: creee.code }));
   }
 
   // ------------------------------------------------------------ Affichage
@@ -247,7 +257,7 @@
     if (b) changerSuite([...suiteActuelle(), b.dataset.ajouter]);
   });
   $("#ss-tous").addEventListener("click", () => {
-    const tous = ["roland-gamos", "casting-acteurs", "undercover", "blind-test", "plus-ou-moins", "gribouille"];
+    const tous = ["roland-gamos", "casting-acteurs", "undercover", "blind-test", "plus-ou-moins", "gribouille", "petit-bac"];
     changerSuite([...suiteActuelle(), ...tous]);
   });
   $("#ss-programme").addEventListener("click", (e) => {

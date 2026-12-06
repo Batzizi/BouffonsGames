@@ -145,3 +145,23 @@
   .reglage-pb { flex-wrap: wrap; }
 }
 .champ-perso::placeholder { font-weight: 400; color: #A0A0A8; }
+
+/* ---------- Catégories rangées par thème, catégories perso ---------- */
+.themes-cat { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
+.nom-theme { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--gris-texte); margin-bottom: 6px; }
+.perso-puce { display: inline-flex; align-items: center; gap: 6px; cursor: default; }
+.retirer-perso { font: inherit; font-size: 15px; line-height: 1; width: 20px; height: 20px; border-radius: 50%; border: 0; cursor: pointer;
+  display: grid; place-items: center; background: rgba(0,0,0,.08); color: var(--noir); padding: 0; }
+.retirer-perso:hover { background: var(--noir); color: #fff; }
+.ajout-perso { display: flex; gap: 8px; margin-top: 4px; }
+.ajout-perso input { flex: 1; min-width: 0; font: inherit; font-size: 14px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--gris-trait); background: #FAFAFA; }
+.ajout-perso input:focus { outline: none; border-color: var(--noir); background: #fff; }
+.ajout-perso .bouton { padding: 10px 16px; font-size: 14px; white-space: nowrap; }
+.reglage-pb .pastilles { flex-wrap: wrap; justify-content: flex-end; }
+
+/* Beaucoup de catégories : la feuille passe sur deux colonnes sur grand écran */
+@media (min-width: 900px) {
+  .feuille.longue { grid-template-columns: 1fr 1fr; }
+  .feuille.longue .case { grid-template-columns: 130px minmax(0, 1fr); }
+  .feuille.longue .case .nom-cat { font-size: 12.5px; }
+}

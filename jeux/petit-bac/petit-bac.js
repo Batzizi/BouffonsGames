@@ -1,8 +1,20 @@
 // Petit Bac Express : affichage et actions. Les règles, les réponses cachées et les points sont gérés par la
 // fonction SQL public.petit_bac(action, code, options).
 (function () {
-  const CATEGORIES = ["Rappeur", "Footballeur", "Perso de manga", "Marque", "Ville ou pays", "Film ou série",
-    "YouTubeur ou streamer", "Champion LoL", "Bouffe", "Un truc dans une chambre"];
+  // Catégories proposées dans le salon, rangées par thème. L'hôte coche celles qu'il veut et peut ajouter les siennes.
+  const THEMES = [
+    ["Les classiques", ["Prénom", "Nom de famille", "Ville", "Pays", "Ville ou pays", "Capitale", "Animal", "Fruit ou légume", "Métier", "Objet",
+      "Couleur", "Sport", "Marque", "Partie du corps", "Vêtement", "Moyen de transport", "Instrument de musique", "Fleur ou plante", "Boisson", "Bouffe"]],
+    ["Ciné, musique, stars", ["Film", "Série", "Film ou série", "Dessin animé", "Acteur ou actrice", "Chanteur ou chanteuse", "Rappeur", "Rappeur US",
+      "Groupe de musique", "Titre de chanson", "Célébrité", "Personnage historique", "Super-héros ou méchant", "Personnage de Disney", "Livre ou BD"]],
+    ["Geek", ["Perso de manga", "Anime", "Jeu vidéo", "Perso de jeu vidéo", "Pokémon", "Champion LoL", "YouTubeur ou streamer", "Appli ou site web",
+      "Perso de Harry Potter", "Perso de Game of Thrones", "Perso des Simpson"]],
+    ["Sport", ["Footballeur", "Club de foot", "Sportif (pas foot)", "Basketteur", "Marque de voiture", "Pilote de F1"]],
+    ["Pour rigoler", ["Un truc dans une chambre", "Un truc dans une cuisine", "Un truc qu'on emmène à la plage", "Insulte gentille",
+      "Excuse pour être en retard", "Un truc qui pue", "Un cadeau nul", "Nom de chien", "Mot en anglais", "Un truc qu'on dit à sa mère",
+      "Une raison de quitter quelqu'un", "Un truc qui fait peur", "Une phobie"]],
+  ];
+  const PROPOSEES = new Set(THEMES.flatMap(([, liste]) => liste));
   const GRACE_MS = 1600;
 
   const $ = (s) => document.querySelector(s);
@@ -93,22 +105,31 @@
       (j.id === partie.hote ? `<span class="hote">hôte</span>` : "") + `</div>`).join("");
     BG.amis?.blocInviter($("#inviter-amis"), partie.code);
 
-    $("#reglage-manches").innerHTML = [5, 8, 10].map((n) =>
-      `<button type="button" class="pastille${r.manches === n ? " actif" : ""}" data-manches="${n}" ${hote ? "" : "disabled"}>${n}</button>`).join("");
+    const pastilles = (zone, valeurs, actuelle, cle, texte = (v) => v) => {
+      $(zone).innerHTML = valeurs.map((v) =>
+        `<button type="button" class="pastille${actuelle === v ? " actif" : ""}" data-cle="${cle}" data-v="${v}" ${hote ? "" : "disabled"}>${texte(v)}</button>`).join("");
+    };
+    pastilles("#reglage-manches", [3, 5, 8, 10], r.manches ?? 5, "manches");
+    pastilles("#reglage-secondes", [60, 90, 120, 180], r.secondes ?? 60, "secondes", (v) => v + " s");
+    pastilles("#reglage-par-manche", [5, 8, 0], r.par_manche ?? 5, "par_manche", (v) => (v ? v : "Toutes"));
+    pastilles("#reglage-difficiles", [false, true], !!r.difficiles, "difficiles", (v) => (v ? "Oui" : "Non"));
+
     const choisies = new Set(r.categories || []);
-    $("#reglage-categories").innerHTML = CATEGORIES.map((c) =>
-      `<button type="button" class="categorie${choisies.has(c) ? " actif" : ""}" data-categorie="${echapper(c)}" ${hote ? "" : "disabled"}>${echapper(c)}</button>`).join("");
+    const autres = [...choisies].filter((c) => !PROPOSEES.has(c));
+    const groupes = autres.length ? [...THEMES, ["Autres", autres]] : THEMES;
+    $("#reglage-categories").innerHTML = groupes.map(([theme, liste]) => `<div class="theme-cat"><div class="nom-theme">${echapper(theme)}</div><div class="categories">` +
+      liste.map((c) => `<button type="button" class="categorie${choisies.has(c) ? " actif" : ""}" data-categorie="${echapper(c)}" ${hote ? "" : "disabled"}>${echapper(c)}</button>`).join("") +
+      `</div></div>`).join("");
     const perso = r.perso || [];
     const total = choisies.size + perso.length;
-    $("#nb-categories").textContent = `· ${total} choisies, 5 tirées par manche`;
-    // Les champs « tes catégories » : on ne les réécrit pas pendant que l'hôte tape dedans.
-    const zone = $("#reglage-perso");
-    if (!zone.contains(document.activeElement)) {
-      zone.innerHTML = hote
-        ? [0, 1, 2].map((i) => `<input class="champ-perso" maxlength="30" placeholder="Ex. : Insulte gentille" value="${echapper(perso[i] || "")}">`).join("")
-        : (perso.length ? perso.map((c) => `<span class="categorie actif">${echapper(c)}</span>`).join("") : `<span class="vide">Aucune</span>`);
-    }
+    const parManche = r.par_manche ?? 5;
+    $("#nb-categories").textContent = `· ${total} choisie${total > 1 ? "s" : ""}, ` + (parManche && parManche < total ? `${parManche} tirées au hasard par manche` : "toutes à chaque manche");
+    $("#reglage-perso").innerHTML = (perso.length ? perso.map((c, i) =>
+      `<span class="categorie actif perso-puce">${echapper(c)}${hote ? `<button type="button" class="retirer-perso" data-i="${i}" aria-label="Retirer ${echapper(c)}">×</button>` : ""}</span>`).join("")
+      : `<span class="vide">${hote ? "Ajoute tes propres catégories, par exemple « Perso de One Piece »." : "Aucune"}</span>`);
+    $("#form-perso").style.display = hote ? "" : "none";
     $("#bloc-perso").style.display = hote || perso.length ? "" : "none";
+    $("#regle-temps").textContent = `${r.secondes ?? 60} s`;
 
     const n = partie.joueurs.length;
     $("#salon-info").textContent = !hote ? "En attente que l'hôte lance la partie…"
@@ -118,22 +139,40 @@
 
   async function configurer(changements) {
     const r = partie.reglages || {};
-    const options = { manches: r.manches, categories: r.categories, perso: r.perso, ...changements };
+    const options = { manches: r.manches, secondes: r.secondes, par_manche: r.par_manche, difficiles: r.difficiles,
+      categories: r.categories, perso: r.perso, ...changements };
     $("#erreur-salon").textContent = "";
     try { recevoir(await appel("configurer", options)); } catch (err) { $("#erreur-salon").textContent = err.message; renduSalon(); }
   }
-  $("#reglage-manches").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-manches]"); if (!b || b.disabled) return;
-    configurer({ manches: Number(b.dataset.manches) });
-  });
+  for (const zone of ["#reglage-manches", "#reglage-secondes", "#reglage-par-manche", "#reglage-difficiles"]) {
+    $(zone).addEventListener("click", (e) => {
+      const b = e.target.closest("[data-cle]"); if (!b || b.disabled) return;
+      const v = b.dataset.cle === "difficiles" ? b.dataset.v === "true" : Number(b.dataset.v);
+      configurer({ [b.dataset.cle]: v });
+    });
+  }
   $("#reglage-categories").addEventListener("click", (e) => {
     const b = e.target.closest("[data-categorie]"); if (!b || b.disabled) return;
-    const liste = new Set(partie.reglages?.categories || []);
-    liste.has(b.dataset.categorie) ? liste.delete(b.dataset.categorie) : liste.add(b.dataset.categorie);
-    configurer({ categories: [...liste] });
+    const liste = [...(partie.reglages?.categories || [])];
+    const i = liste.indexOf(b.dataset.categorie);
+    if (i >= 0) liste.splice(i, 1); else liste.push(b.dataset.categorie);
+    b.classList.toggle("actif", i < 0);   // tout de suite à l'écran, sans attendre le serveur
+    configurer({ categories: liste });
   });
-  $("#reglage-perso").addEventListener("change", () => {
-    const perso = [...document.querySelectorAll(".champ-perso")].map((i) => i.value.trim()).filter((v) => v.length >= 2);
+  $("#form-perso").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const champ = $("#champ-perso"), v = champ.value.trim().replace(/\s+/g, " ");
+    if (v.length < 2) return;
+    const perso = partie.reglages?.perso || [];
+    if (perso.length >= 12) { $("#erreur-salon").textContent = "12 catégories perso au maximum."; return; }
+    if (perso.some((c) => c.toLowerCase() === v.toLowerCase())) { champ.value = ""; return; }
+    champ.value = "";
+    configurer({ perso: [...perso, v] });
+  });
+  $("#reglage-perso").addEventListener("click", (e) => {
+    const b = e.target.closest(".retirer-perso"); if (!b) return;
+    const perso = [...(partie.reglages?.perso || [])];
+    perso.splice(Number(b.dataset.i), 1);
     configurer({ perso });
   });
 
@@ -145,6 +184,7 @@
     const cle = cleFeuille();
     if (feuilleDe === cle) return;
     feuilleDe = cle; dernierEnvoi = "";
+    $("#feuille").classList.toggle("longue", partie.categories.length > 6);
     let gardees = [];
     try { gardees = JSON.parse(sessionStorage.getItem(cle) || "[]"); } catch {}
     $("#feuille").innerHTML = partie.categories.map((c, i) =>
@@ -346,7 +386,8 @@
     }
 
     const reste = Math.max(0, fin - t);
-    const total = p.statut === "ecriture" ? (p.stop_par ? 5000 : 60000) : p.statut === "vote" ? 45000 : 8000;
+    const nbCat = (p.categories || []).length || 5;
+    const total = p.statut === "ecriture" ? (p.stop_par ? 5000 : (p.reglages?.secondes || 60) * 1000) : p.statut === "vote" ? Math.min(90, 25 + 4 * nbCat) * 1000 : 8000;
     $("#barre").style.width = Math.min(100, (reste / total) * 100) + "%";
     $("#barre").classList.toggle("urgent", p.statut === "ecriture" && (reste < 10000 || !!p.stop_par));
     $("#secondes").textContent = Math.ceil(reste / 1000) + " s";
