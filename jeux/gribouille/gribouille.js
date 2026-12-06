@@ -147,10 +147,10 @@
     pastilles($("#reglage-secondes"), [60, 80, 100, 120], p.reglages.secondes, "secondes", " s");
     const n = p.joueurs.length;
     $("#salon-info").textContent = !hote ? "En attente que l'hôte lance la partie…"
-      : n < 2 ? "Il faut au moins 2 joueurs : envoie le code ou invite tes amis."
+      : n < 2 ? "Seul : mode test (tu dessines et tu peux écrire ton mot pour essayer). Ça ne compte pas au classement."
       : `${n} joueurs · chacun dessinera ${p.reglages.manches} fois`;
     $("#lancer").style.display = hote ? "" : "none";
-    $("#lancer").disabled = n < 2;
+    $("#lancer").textContent = n < 2 ? "Tester seul" : "Lancer la partie";
   }
 
   function nomDe(id) { return partie?.joueurs.find((j) => j.id === id)?.pseudo ?? "Quelqu'un"; }
@@ -242,6 +242,7 @@
       ? (jAiTrouve ? "Bien joué ! Attends que les autres trouvent…" : `${nomDe(p.dessinateur)} dessine… devine dans le tchat !`) : "";
     const champ = $("#gb-champ");
     champ.placeholder = p.statut !== "dessin" ? "Écris un message…"
+      : jeDessine && p.joueurs.length === 1 ? "Écris ton mot pour tester…"
       : jeDessine ? "Parle avec ceux qui ont trouvé…" : jAiTrouve ? "Parle avec ceux qui ont trouvé…" : "Ta réponse…";
     if (montrerTchatEquipe !== (jeDessine || jAiTrouve)) renduTchat();
   }
@@ -252,7 +253,7 @@
     const tries = [...p.joueurs].sort((a, b) => b.score - a.score);
     const mien = p.joueurs.find((j) => j.id === moi.id);
     const egalite = p.joueurs.filter((j) => j.gagne).length > 1;
-    $("#fin-titre").textContent = mien?.gagne ? (egalite ? "Égalité !" : "Tu as gagné !") : `${mien ? 1 + tries.filter((x) => x.score > mien.score).length : "?"}e place`;
+    $("#fin-titre").textContent = p.joueurs.length === 1 ? `${mien?.score ?? 0} points` : mien?.gagne ? (egalite ? "Égalité !" : "Tu as gagné !") : `${mien ? 1 + tries.filter((x) => x.score > mien.score).length : "?"}e place`;
     $("#fin-detail").textContent = p.dernier_evenement || "";
     // Ex æquo : même marche du podium.
     const place = (j) => 1 + tries.filter((x) => x.score > j.score).length;
@@ -633,7 +634,7 @@
       b.disabled = true; $(zoneErreur).textContent = "";
       if (texteAttente) b.textContent = texteAttente;
       try { await faire(); } catch (err) { $(zoneErreur).textContent = err.message; }
-      finally { b.disabled = false; b.textContent = texte; if (partie?.statut === "salon") renduSalon(); }
+      finally { b.disabled = false; if (b.textContent === texteAttente) b.textContent = texte; if (partie?.statut === "salon") renduSalon(); }
     });
   }
   bouton("#creer", "#erreur-accueil", async () => suivre((await appel("creer")).partie));

@@ -152,16 +152,17 @@ async function commencerDessin(x: any, mot: string) {
 function finDuTour(x: any, mot: string | null, raison?: string) {
   const gains: Record<string, number> = {};
   for (const t of x.trouves) gains[t.id] = t.points;
-  const devineurs = x.joueurs.filter((j: Joueur) => j.id !== x.dessinateur).length;
+  const solo = x.joueurs.length === 1;
+  const devineurs = solo ? 1 : x.joueurs.filter((j: Joueur) => j.id !== x.dessinateur).length;
   const total = x.trouves.reduce((n: number, t: any) => n + t.points, 0);
   const pourDessinateur = devineurs ? Math.round(total / devineurs) : 0;
-  if (pourDessinateur && x.dessinateur) gains[x.dessinateur] = pourDessinateur;
+  if (!solo && pourDessinateur && x.dessinateur) gains[x.dessinateur] = pourDessinateur;
   const joueurs = x.joueurs.map((j: Joueur) => ({ ...j, score: j.score + (gains[j.id] ?? 0) }));
   const nb = x.trouves.length;
   return {
     statut: "revelation", joueurs, indice: mot, prochain_indice: null, fin_phase: dans(REVELATION_SECONDES * 1000),
     revelation: { mot, gains, raison: raison ?? null, dessinateur: x.dessinateur },
-    dernier_evenement: raison ?? (!mot ? "Tour passé." : nb === 0 ? `Personne n'a trouvé ! C'était « ${mot} ».`
+    dernier_evenement: raison ?? (!mot ? "Tour passé." : solo ? (nb ? `Trouvé : « ${mot} » !` : `Temps écoulé : c'était « ${mot} ».`) : nb === 0 ? `Personne n'a trouvé ! C'était « ${mot} ».`
       : nb === devineurs ? `Tout le monde a trouvé « ${mot} » !` : `${nb} sur ${devineurs} ont trouvé « ${mot} ».`),
   };
 }
@@ -170,7 +171,7 @@ function finDuTour(x: any, mot: string | null, raison?: string) {
 async function suite(x: any) {
   let rang = x.rang_dessin + 1, manche = x.manche;
   if (rang >= x.joueurs.length) { rang = 0; manche++; }
-  if (manche > (x.reglages?.manches ?? 3) || x.joueurs.length < 2) return finir(x);
+  if (manche > (x.reglages?.manches ?? 3) || x.joueurs.length < 1) return finir(x);
   return nouveauTour(x, rang, manche);
 }
 function finir(x: any) {
@@ -261,17 +262,17 @@ async function traiter(action: string, corps: any, moi: Joueur) {
       const avant = await charger(corps.id);
       if (avant.hote !== moi.id) refuser("Seul l'hôte peut lancer.");
       if (avant.statut !== "salon") refuser("La partie est déjà lancée.");
-      if (avant.joueurs.length < 2) refuser("Il faut au moins 2 joueurs pour dessiner et deviner.");
       await admin.from("gb_messages").delete().eq("partie_id", avant.id);
       await admin.from("gb_dessins").delete().eq("partie_id", avant.id);
       await admin.from("gb_secrets").update({ mot: null, propositions: [], deja_vus: [] }).eq("partie_id", avant.id);
       const partie = await modifier(avant.id, async (x) => {
         if (x.statut !== "salon") refuser("La partie est déjà lancée.");
-        if (x.joueurs.length < 2) refuser("Il faut au moins 2 joueurs pour dessiner et deviner.");
         const joueurs = x.joueurs.map((j: Joueur) => ({ id: j.id, pseudo: j.pseudo, score: 0, gagne: false }));
         return { ...(await nouveauTour({ ...x, joueurs, tour: 0 }, 0, 1)), joueurs, numero: x.numero + 1 };
       });
-      await message(partie, `C'est parti ! ${partie.reglages.manches} manches, ${partie.reglages.secondes} s pour dessiner.`);
+      await message(partie, partie.joueurs.length === 1
+        ? `Mode solo (test) : dessine, puis écris ton mot dans le tchat pour essayer. ${partie.reglages.manches} manches, ${partie.reglages.secondes} s.`
+        : `C'est parti ! ${partie.reglages.manches} manches, ${partie.reglages.secondes} s pour dessiner.`);
       return { partie };
     }
 
@@ -311,7 +312,8 @@ async function traiter(action: string, corps: any, moi: Joueur) {
       const resultat = comparer(texte, s.mot ?? "");
       const contientLeMot = !!s.mot && simple(s.mot).length >= 4 && simple(texte).includes(simple(s.mot));
       // Le dessinateur et ceux qui ont trouvé parlent entre eux, sans pouvoir donner la réponse.
-      if (avant.dessinateur === moi.id || dejaTrouve) {
+      const solo = avant.joueurs.length === 1;
+      if ((avant.dessinateur === moi.id && !solo) || dejaTrouve) {
         if (resultat !== "non" || contientLeMot) refuser("Chut, pas de réponse dans le tchat !");
         await message(avant, texte, "equipe", moi);
         return { ok: true };
@@ -329,7 +331,7 @@ async function traiter(action: string, corps: any, moi: Joueur) {
         if (x.statut !== "dessin" || x.tour !== avant.tour || x.trouves.some((t: any) => t.id === moi.id)) return null;
         points = pointsTrouve(temps(x.debut), temps(x.fin_phase), x.trouves.length);
         const trouves = [...x.trouves, { id: moi.id, points }];
-        const devineurs = x.joueurs.filter((j: Joueur) => j.id !== x.dessinateur);
+        const devineurs = x.joueurs.length === 1 ? x.joueurs : x.joueurs.filter((j: Joueur) => j.id !== x.dessinateur);
         const y = { ...x, trouves, dernier_evenement: `${moi.pseudo} a trouvé !` };
         if (devineurs.every((j: Joueur) => trouves.some((t: any) => t.id === j.id))) return { trouves, ...finDuTour(y, s.mot) };
         return { trouves, dernier_evenement: y.dernier_evenement };
