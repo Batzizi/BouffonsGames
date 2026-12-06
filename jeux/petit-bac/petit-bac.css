@@ -160,7 +160,7 @@
 .reglage-pb .pastilles { flex-wrap: wrap; justify-content: flex-end; }
 
 /* Beaucoup de catégories : la feuille passe sur deux colonnes sur grand écran */
-@media (min-width: 900px) {
+@media (min-width: 1240px) {
   .feuille.longue { grid-template-columns: 1fr 1fr; }
   .feuille.longue .case { grid-template-columns: 130px minmax(0, 1fr); }
   .feuille.longue .case .nom-cat { font-size: 12.5px; }
