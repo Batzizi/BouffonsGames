@@ -153,7 +153,9 @@
     clearTimeout(envoi);
     dernierEssai = null;
     messageJeu = "";
-    if (avant?.phase === "jeu" || etat.phase === "jeu") reponse.value = "";
+    const memeTour = avant?.phase === "jeu" && etat.phase === "jeu" &&
+      avant.tour === etat.tour && avant.manche === etat.manche;
+    if (!memeTour || etat.evenement !== "passe") reponse.value = "";
     if (!avant) return;
 
     if (etat.phase === "fin") {
@@ -370,7 +372,7 @@
       if (requete || performance.now() >= echeance || valeur !== reponse.value.trim()) return;
       dernierEssai = valeur;
       await appeler("repondre", { version: etat.version, texte: valeur });
-      if (reponse.value.trim() !== valeur) planifierReponse();
+      if (reponse.value.trim() !== valeur || dernierEssai !== valeur) planifierReponse();
     };
     envoi = setTimeout(envoyer, 230);
   }
