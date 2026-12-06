@@ -10,7 +10,7 @@
     undercover:        { nom: "Undercover", detail: "Trouve l'imposteur", page: "undercover", fn: "undercover", illu: "undercover.svg" },
     "blind-test":      { nom: "Blind Test", detail: "Artiste et titre", page: "blind-test", fn: "blind-test", illu: "blind-test.svg" },
     "plus-ou-moins":   { nom: "Plus ou moins", detail: "10 questions de culture G", page: "plus-ou-moins", fn: "plus-ou-moins", illu: "plus-ou-moins.svg" },
-    gribouille:        { nom: "Gribouille", detail: "Dessine, les autres devinent", page: "gribouille", fn: "gribouille", illu: "gribouille.webp" },
+    gribouille:        { nom: "Gribouille", detail: "Dessine, les autres devinent", page: "gribouille", fn: "gribouille", illu: "gribouille.webp?v=2" },
   };
 
   const $ = (s) => document.querySelector(s);
