@@ -99,7 +99,7 @@ const ville = (nom: string, habitants: number): Element =>
 // Population de la commune elle-même (Insee), pas de l'agglomération.
 export const VILLES: Famille = {
   theme: "geo",
-  question: "Quelle ville a le plus d'habitants ? (la commune, pas l'agglo)",
+  question: "Quelle ville a le plus d'habitants ?",
   unite: "nombre",
   elements: [
     ville("Marseille", 873_000), ville("Lyon", 522_000), ville("Toulouse", 504_000),
@@ -276,7 +276,7 @@ export const TAILLES: Famille = {
 const km2 = (nom: string, surface: number, emoji: string) =>
   el(nom, surface, surface >= 1e6 ? `${virgule(Math.round(surface / 1e5) / 10)} M km²` : `${surface.toLocaleString("fr-FR")} km²`, emoji);
 export const SUPERFICIE: Famille = {
-  theme: "geo", question: "Quel pays est le plus grand (en superficie) ?", unite: "nombre",
+  theme: "geo", question: "Quel pays a la plus grande superficie ?", unite: "nombre",
   elements: [
     km2("Russie", 17_100_000, "🇷🇺"), km2("Canada", 9_985_000, "🇨🇦"), km2("Brésil", 8_516_000, "🇧🇷"), km2("Australie", 7_692_000, "🇦🇺"),
     km2("Inde", 3_287_000, "🇮🇳"), km2("Argentine", 2_780_000, "🇦🇷"), km2("Algérie", 2_382_000, "🇩🇿"), km2("Arabie saoudite", 2_150_000, "🇸🇦"),
