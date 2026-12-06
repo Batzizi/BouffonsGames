@@ -432,12 +432,15 @@
   document.addEventListener("pointerdown", reveillerAudio);
   document.addEventListener("keydown", reveillerAudio);
   document.addEventListener("bg:amis", () => actualiserInvitations(true));
-  document.addEventListener("bg:joueur", ({ detail }) => {
-    if (!detail && etat) viderSalon();
-    if (detail && invitation && !etat && !requete && new URL(location.href).searchParams.has("code")) {
+  function reprendre(joueur) {
+    if (!joueur && etat) viderSalon();
+    if (joueur && invitation && !etat && !requete && new URL(location.href).searchParams.has("code")) {
       appeler("rejoindre", {}, invitation);
     }
-  });
+  }
+
+  document.addEventListener("bg:joueur", ({ detail }) => reprendre(detail));
+  window.BG?.pret?.then(() => reprendre(BG.joueur));
   window.addEventListener("online", demanderEtat);
   window.addEventListener("pagehide", () => { audio?.suspend().catch(() => {}); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) demanderEtat(); });
