@@ -7,8 +7,6 @@
   const NOM_JEU = { rap: "Roland Gamos", cinema: "Casting", films: "Casting", undercover: "Undercover", "blind-test": "Blind Test", "plus-ou-moins": "Plus ou moins", gribouille: "Gribouille" };
   const PAGE_JEU = { rap: "roland-gamos", cinema: "casting", films: "casting", undercover: "undercover", "blind-test": "blind-test", "plus-ou-moins": "plus-ou-moins", gribouille: "gribouille" };
   const COULEURS = ["#FF6A2B", "#E5484D", "#8E4EC6", "#2E6BFF", "#12A594", "#D9822B", "#0A0A0A"];
-  const PARTIE_ACTIVE_MS = 10 * 60 * 1000;   // une partie qui a bougé dans les 10 dernières minutes
-  const SALON_ACTIF_MS = 30 * 60 * 1000;     // un salon en attente reste rejoignable 30 minutes
 
   const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const couleur = (p) => { let h = 0; for (const c of String(p)) h = (h * 31 + c.codePointAt(0)) >>> 0; return COULEURS[h % COULEURS.length]; };
@@ -82,34 +80,13 @@
 
   // ---------------------------------------------------------------- Données
 
-  // Pour chaque joueur : la partie (non finie, active récemment) où il se trouve.
-  // Un salon reste ouvert tant que personne ne l'a lancé, même s'il n'a pas bougé depuis un moment.
+  // Pour chaque ami : le salon ou la partie où il se trouve VRAIMENT en ce moment (page du jeu ouverte il y a
+  // moins de 12 s, d'après les battements des pages de salon). Dès qu'il revient au menu, il redevient « En ligne ».
   async function partiesDesAmis() {
-    const depuis = new Date(Date.now() - PARTIE_ACTIVE_MS).toISOString();
-    const depuisSalon = new Date(Date.now() - SALON_ACTIF_MS).toISOString();
-    const cols = "code, statut, joueurs, maj_le";
-    const [chaine, uc, bt, pm, gb] = await Promise.all([
-      BG.sb.from("rg_parties").select(cols + ", jeu").neq("statut", "finie").gte("maj_le", depuisSalon),
-      BG.sb.from("uc_parties").select(cols).neq("statut", "finie").gte("maj_le", depuisSalon),
-      BG.sb.from("bt_parties").select(cols).neq("statut", "finie").gte("maj_le", depuisSalon),
-      BG.sb.from("pm_parties").select(cols).neq("statut", "finie").gte("maj_le", depuisSalon),
-      BG.sb.from("gb_parties").select(cols).neq("statut", "finie").gte("maj_le", depuisSalon),
-    ]);
-    const parties = [
-      ...(chaine.data || []).map((p) => ({ ...p, max: 8 })),
-      ...(uc.data || []).map((p) => ({ ...p, jeu: "undercover", max: 12 })),
-      ...(bt.data || []).map((p) => ({ ...p, jeu: "blind-test", max: 12 })),
-      ...(pm.data || []).map((p) => ({ ...p, jeu: "plus-ou-moins", max: 12 })),
-      ...(gb.data || []).map((p) => ({ ...p, jeu: "gribouille", max: 12 })),
-    ].filter((p) => p.statut === "salon" || p.maj_le >= depuis)     // partie lancée : active dans les 10 dernières min
-     .sort((a, b) => new Date(a.maj_le) - new Date(b.maj_le));   // la plus récente gagne
+    const { data, error } = await BG.sb.rpc("amis_activite");
+    if (error) throw error;
     const ou = {};
-    for (const p of parties) {
-      const ids = (p.joueurs || []).map((j) => j?.id).filter(Boolean);
-      const infos = { jeu: p.jeu, code: p.code, salon: p.statut === "salon", nb: ids.length, max: p.max,
-        moiDedans: ids.includes(BG.joueur.id) };
-      for (const id of ids) ou[id] = infos;
-    }
+    for (const a of data || []) ou[a.id] = { jeu: a.jeu, code: a.code, salon: a.salon, nb: a.nb, max: a.max, moiDedans: a.moiDedans };
     return ou;
   }
 
@@ -191,5 +168,7 @@
   document.addEventListener("bg:amis", charger);
   BG.pret.then(() => { charger(); demarrerDirect(); });
   setInterval(() => { if (!document.hidden) charger(); }, 15 * 1000);
+  // Où sont les amis : vérifié toutes les 4 s (une seule petite requête).
+  setInterval(() => { if (!document.hidden && dernier) rafraichirParties(); }, 4 * 1000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) charger(); });
 })();
