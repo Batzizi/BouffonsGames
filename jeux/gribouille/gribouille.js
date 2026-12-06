@@ -252,10 +252,12 @@
     const tries = [...p.joueurs].sort((a, b) => b.score - a.score);
     const mien = p.joueurs.find((j) => j.id === moi.id);
     const egalite = p.joueurs.filter((j) => j.gagne).length > 1;
-    $("#fin-titre").textContent = mien?.gagne ? (egalite ? "Égalité !" : "Tu as gagné !") : `${tries.findIndex((j) => j.id === moi.id) + 1}e place`;
+    $("#fin-titre").textContent = mien?.gagne ? (egalite ? "Égalité !" : "Tu as gagné !") : `${mien ? 1 + tries.filter((x) => x.score > mien.score).length : "?"}e place`;
     $("#fin-detail").textContent = p.dernier_evenement || "";
+    // Ex æquo : même marche du podium.
+    const place = (j) => 1 + tries.filter((x) => x.score > j.score).length;
     $("#fin-podium").innerHTML = tries.slice(0, 3).map((j, i) =>
-      `<div class="gb-marche p${i + 1}"><span class="initiale">${initiale(j.pseudo)}</span><span class="pseudo">${echapper(j.pseudo)}</span><span class="socle">${j.score}</span></div>`).join("");
+      `<div class="gb-marche p${Math.min(3, place(j))}" style="order:${[2, 1, 3][i]}"><span class="initiale">${initiale(j.pseudo)}</span><span class="pseudo">${echapper(j.pseudo)}</span><span class="socle">${j.score}</span></div>`).join("");
     renduJoueurs($("#fin-liste"), p, true);
     const hote = p.hote === moi.id;
     $("#rejouer").style.display = hote ? "" : "none";

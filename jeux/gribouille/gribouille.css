@@ -149,9 +149,9 @@
 .gb-marche .pseudo { font-weight: 700; font-size: 15px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gb-marche .socle { width: 100%; border-radius: 16px 16px 6px 6px; display: grid; place-items: center; font-family: var(--police-titre); font-size: 20px; font-weight: 800;
   background: var(--metal); color: #1A1306; }
-.gb-marche.p1 { --metal: linear-gradient(135deg, #FFF1B8 0%, #F5C542 38%, #D99A1E 70%, #FFE27A 100%); order: 2; }
-.gb-marche.p2 { --metal: linear-gradient(135deg, #FFFFFF 0%, #D6DAE0 40%, #8D939B 72%, #EEF0F3 100%); order: 1; }
-.gb-marche.p3 { --metal: linear-gradient(135deg, #FFD7B0 0%, #D9894A 40%, #9A5524 72%, #F0B07A 100%); order: 3; }
+.gb-marche.p1 { --metal: linear-gradient(135deg, #FFF1B8 0%, #F5C542 38%, #D99A1E 70%, #FFE27A 100%); }
+.gb-marche.p2 { --metal: linear-gradient(135deg, #FFFFFF 0%, #D6DAE0 40%, #8D939B 72%, #EEF0F3 100%); }
+.gb-marche.p3 { --metal: linear-gradient(135deg, #FFD7B0 0%, #D9894A 40%, #9A5524 72%, #F0B07A 100%); }
 .gb-marche.p1 .socle { height: 96px; } .gb-marche.p2 .socle { height: 70px; } .gb-marche.p3 .socle { height: 50px; }
 .gb-fin-liste { width: 100%; display: flex; flex-direction: column; gap: 6px; margin-bottom: 22px; }
 .gb-fin-liste .gb-joueur { text-align: left; }
