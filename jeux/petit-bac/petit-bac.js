@@ -25,6 +25,7 @@
   const bonneLettre = (t, l) => !!simple(t) && (simple(t)[0] === l.toLowerCase() || sansArticle(t)[0] === l.toLowerCase());
 
   let moi = null, partie = null, canal = null, sondage = null;
+  let toutesVisibles = false;   // salon : toutes les catégories affichées, ou seulement les classiques
   let tempsEnvoye = null, feuilleDe = null, minuteurSauvegarde = null, dernierEnvoi = "";
 
   // ------------------------------------------------------------ Serveur
@@ -115,11 +116,17 @@
     pastilles("#reglage-difficiles", [false, true], !!r.difficiles, "difficiles", (v) => (v ? "Oui" : "Non"));
 
     const choisies = new Set(r.categories || []);
+    // Par défaut on ne montre que les classiques (et les catégories déjà cochées ailleurs) ; « + Plus de catégories » ouvre le reste.
     const autres = [...choisies].filter((c) => !PROPOSEES.has(c));
-    const groupes = autres.length ? [...THEMES, ["Autres", autres]] : THEMES;
-    $("#reglage-categories").innerHTML = groupes.map(([theme, liste]) => `<div class="theme-cat"><div class="nom-theme">${echapper(theme)}</div><div class="categories">` +
-      liste.map((c) => `<button type="button" class="categorie${choisies.has(c) ? " actif" : ""}" data-categorie="${echapper(c)}" ${hote ? "" : "disabled"}>${echapper(c)}</button>`).join("") +
-      `</div></div>`).join("");
+    const [classiques, ...reste] = THEMES;
+    const cocheesAilleurs = reste.flatMap(([, liste]) => liste).filter((c) => choisies.has(c)).concat(autres);
+    const puce = (c) => `<button type="button" class="categorie${choisies.has(c) ? " actif" : ""}" data-categorie="${echapper(c)}" ${hote ? "" : "disabled"}>${echapper(c)}</button>`;
+    const groupe = (theme, liste) => `<div class="theme-cat"><div class="nom-theme">${echapper(theme)}</div><div class="categories">${liste.map(puce).join("")}</div></div>`;
+    let html = groupe(classiques[0], classiques[1]);
+    if (toutesVisibles) html += reste.map(([theme, liste]) => groupe(theme, liste)).join("") + (autres.length ? groupe("Autres", autres) : "");
+    else if (cocheesAilleurs.length) html += groupe("Aussi choisies", cocheesAilleurs);
+    html += `<button type="button" class="plus-categories" id="plus-categories">${toutesVisibles ? "− Moins de catégories" : "+ Plus de catégories <small>(ciné, geek, sport, pour rigoler…)</small>"}</button>`;
+    $("#reglage-categories").innerHTML = html;
     const perso = r.perso || [];
     const total = choisies.size + perso.length;
     const parManche = r.par_manche ?? 5;
@@ -152,6 +159,7 @@
     });
   }
   $("#reglage-categories").addEventListener("click", (e) => {
+    if (e.target.closest("#plus-categories")) { toutesVisibles = !toutesVisibles; renduSalon(); return; }
     const b = e.target.closest("[data-categorie]"); if (!b || b.disabled) return;
     const liste = [...(partie.reglages?.categories || [])];
     const i = liste.indexOf(b.dataset.categorie);
