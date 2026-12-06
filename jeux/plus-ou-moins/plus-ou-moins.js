@@ -111,6 +111,7 @@
     visuel.classList.toggle("cadre", c?.forme === "photo");
     visuel.classList.toggle("drapeau", c?.forme === "drapeau");
     visuel.classList.toggle("affiche", c?.forme === "affiche");
+    visuel.classList.toggle("portrait", c?.forme === "portrait");
     el.querySelector(".nom").textContent = c?.nom || "";
     el.querySelector(".detail").textContent = c?.detail || "";
   }

@@ -432,7 +432,7 @@ export const PRIX_QUOTIDIEN: Famille = {
 };
 
 // ================================================================ Photos
-// Seulement des objets, des lieux et des drapeaux : pas de photos de personnes.
+// Objets, lieux, drapeaux, et les personnalités (PERSONNES, plus bas), comme dans Casting.
 // IMAGES_WIKI : nom de l'élément → titre de la page Wikipédia (fr) dont on prend la photo principale.
 
 export const IMAGES_WIKI: Record<string, string> = {
@@ -466,6 +466,54 @@ export const IMAGES_WIKI: Record<string, string> = {
   "MacBook Air M1": "MacBook Air", "Une baguette": "Baguette (pain)", "Un café au comptoir": "Expresso", "Un Big Mac": "Big Mac",
   "Un kebab frites": "Kebab", "Une place de ciné": "Salle de cinéma", "Pass Navigo (1 mois)": "Passe Navigo", "Des AirPods 4": "AirPods",
   "Une PS5": "PlayStation 5", "Un iPhone neuf": "iPhone 17", "Le permis de conduire": "Permis de conduire en France",
+};
+
+// PERSONNES : nom affiché → titre de la page Wikipédia (fr) de la personne. Sa photo principale (fichier libre de
+// Wikimedia Commons, comme pour Casting) s'affiche sur la carte, en portrait.
+export const PERSONNES: Record<string, string> = {
+  "Booba": "Booba", "Rohff": "Rohff", "Kaaris": "Kaaris", "La Fouine": "La Fouine", "Damso": "Damso", "Nekfeu": "Nekfeu",
+  "Orelsan": "Orelsan", "Gims": "Gims", "Aya Nakamura": "Aya Nakamura", "Lacrim": "Lacrim", "MC Solaar": "MC Solaar",
+  "Oxmo Puccino": "Oxmo Puccino", "JoeyStarr": "JoeyStarr", "Eminem": "Eminem", "Jay-Z": "Jay-Z",
+  "Kanye West": "Kanye West", "Snoop Dogg": "Snoop Dogg", "50 Cent": "50 Cent", "Kendrick Lamar": "Kendrick Lamar",
+  "Post Malone": "Post Malone", "Nicki Minaj": "Nicki Minaj", "Lil Wayne": "Lil Wayne", "Dr. Dre": "Dr. Dre", "Cardi B": "Cardi B",
+  "Soolking": "Soolking", "Jul": "Jul (rappeur)", "Ninho": "Ninho", "Niska": "Niska", "SCH": "SCH (rappeur)",
+  "Soprano": "Soprano (rappeur)", "Akhenaton": "Akhenaton (rappeur)", "Vald": "Vald", "Drake": "Drake (rappeur)",
+  "2Pac": "Tupac Shakur", "Messi": "Lionel Messi", "Messi au PSG": "Lionel Messi", "Cristiano Ronaldo": "Cristiano Ronaldo",
+  "Cristiano Ronaldo au Real": "Cristiano Ronaldo", "Neymar": "Neymar", "Neymar au PSG": "Neymar", "Mbappé": "Kylian Mbappé",
+  "Kylian Mbappé": "Kylian Mbappé", "Mbappé au PSG": "Kylian Mbappé", "Mbappé au Real": "Kylian Mbappé", "Benzema": "Karim Benzema",
+  "Karim Benzema": "Karim Benzema", "Zidane": "Zinédine Zidane", "Zinédine Zidane": "Zinédine Zidane", "Zidane au Real": "Zinédine Zidane",
+  "Griezmann": "Antoine Griezmann", "Griezmann au Barça": "Antoine Griezmann", "Giroud": "Olivier Giroud", "Pogba": "Paul Pogba",
+  "Pogba à Manchester United": "Paul Pogba", "Ronaldinho": "Ronaldinho", "Ronaldinho au Barça": "Ronaldinho",
+  "Zlatan": "Zlatan Ibrahimović", "Haaland": "Erling Haaland", "Erling Haaland": "Erling Haaland",
+  "Haaland à Manchester City": "Erling Haaland", "Dembélé": "Ousmane Dembélé", "Ousmane Dembélé": "Ousmane Dembélé",
+  "Kanté": "N'Golo Kanté", "Ribéry": "Franck Ribéry", "Franck Ribéry": "Franck Ribéry", "Lewandowski": "Robert Lewandowski",
+  "Robert Lewandowski": "Robert Lewandowski", "Modrić": "Luka Modrić", "Luka Modrić": "Luka Modrić", "Vinícius Jr": "Vinícius Júnior",
+  "Bellingham": "Jude Bellingham", "Ronaldo (R9)": "Ronaldo Luís Nazário de Lima", "Ronaldo (R9) à l'Inter": "Ronaldo Luís Nazário de Lima",
+  "João Félix à l'Atlético": "João Félix", "Bale au Real": "Gareth Bale", "Higuaín à la Juventus": "Gonzalo Higuaín", "Kaká": "Kaká",
+  "Kaká au Real": "Kaká", "Xavi": "Xavi Hernández", "Thierry Henry": "Thierry Henry", "Didier Deschamps": "Didier Deschamps",
+  "Lamine Yamal": "Lamine Yamal", "Michel Platini": "Michel Platini", "Johan Cruyff": "Johan Cruyff",
+  "Marco van Basten": "Marco van Basten", "Franz Beckenbauer": "Franz Beckenbauer", "Harry Kane": "Harry Kane",
+  "Jean-Pierre Papin": "Jean-Pierre Papin", "Andrés Iniesta": "Andrés Iniesta", "David Beckham": "David Beckham",
+  "LeBron James": "LeBron James", "Michael Jordan": "Michael Jordan", "Teddy Riner": "Teddy Riner", "Usain Bolt": "Usain Bolt",
+  "Serena Williams": "Serena Williams", "Rafael Nadal": "Rafael Nadal", "Roger Federer": "Roger Federer",
+  "Novak Djokovic": "Novak Djokovic", "Shaquille O'Neal": "Shaquille O'Neal", "Tiger Woods": "Tiger Woods",
+  "Carlos Alcaraz": "Carlos Alcaraz", "Venus Williams": "Venus Williams", "Jannik Sinner": "Jannik Sinner", "Andy Murray": "Andy Murray",
+  "Alexander Zverev": "Alexander Zverev", "Kobe Bryant": "Kobe Bryant", "Magic Johnson": "Magic Johnson", "Tim Duncan": "Tim Duncan",
+  "Stephen Curry": "Stephen Curry", "Tony Parker": "Tony Parker", "Kevin Durant": "Kevin Durant",
+  "Giannis Antetokounmpo": "Giannis Antetokounmpo", "Nikola Jokić": "Nikola Jokić", "Jalen Brunson": "Jalen Brunson",
+  "Wembanyama": "Victor Wembanyama", "Beyoncé": "Beyoncé", "Rihanna": "Rihanna", "Taylor Swift": "Taylor Swift",
+  "Michael Jackson": "Michael Jackson", "Lady Gaga": "Lady Gaga", "Bruno Mars": "Bruno Mars", "The Weeknd": "The Weeknd",
+  "Billie Eilish": "Billie Eilish", "Justin Bieber": "Justin Bieber", "Ed Sheeran": "Ed Sheeran", "Dua Lipa": "Dua Lipa",
+  "Stromae": "Stromae", "Ariana Grande": "Ariana Grande", "Selena Gomez": "Selena Gomez", "Jennifer Lopez": "Jennifer Lopez",
+  "Miley Cyrus": "Miley Cyrus", "Omar Sy": "Omar Sy", "Jamel Debbouze": "Jamel Debbouze", "Kev Adams": "Kev Adams",
+  "Cyril Hanouna": "Cyril Hanouna", "Leonardo DiCaprio": "Leonardo DiCaprio", "Brad Pitt": "Brad Pitt", "Tom Cruise": "Tom Cruise",
+  "Will Smith": "Will Smith", "Dwayne Johnson": "Dwayne Johnson", "Kim Kardashian": "Kim Kardashian", "Zendaya": "Zendaya",
+  "Danny DeVito": "Danny DeVito", "Steven Spielberg": "Steven Spielberg", "George Lucas": "George Lucas",
+  "Arnold Schwarzenegger": "Arnold Schwarzenegger", "Kevin Hart": "Kevin Hart", "Kylie Jenner": "Kylie Jenner", "Squeezie": "Squeezie",
+  "Tibo InShape": "Tibo InShape", "Inoxtag": "Inoxtag", "Amixem": "Amixem", "Elon Musk": "Elon Musk", "Jeff Bezos": "Jeff Bezos",
+  "Mark Zuckerberg": "Mark Zuckerberg", "Bill Gates": "Bill Gates", "Steve Jobs": "Steve Jobs", "Bernard Arnault": "Bernard Arnault",
+  "Jensen Huang": "Jensen Huang", "Warren Buffett": "Warren Buffett", "Xavier Niel": "Xavier Niel", "Madonna": "Madonna",
+  "Angèle": "Angèle (chanteuse)", "Cyprien": "Cyprien Iov", "Norman": "Norman Thavaud", "Michou": "Michou (vidéaste)",
 };
 
 // Drapeaux (codes ISO pour flagcdn).

@@ -24,7 +24,7 @@ const CORS = {
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
 type Joueur = { id: string; pseudo: string; score: number; gagne?: boolean };
-type Carte = { nom: string; image?: string; forme?: "pochette" | "photo" | "drapeau" | "affiche"; film?: [string, number]; emoji?: string; detail?: string; valeur: number; affichage: string; album?: [string, string]; son?: [string, string]; wiki?: string; drapeau?: string };
+type Carte = { nom: string; image?: string; forme?: "pochette" | "photo" | "drapeau" | "affiche" | "portrait"; portrait?: boolean; film?: [string, number]; emoji?: string; detail?: string; valeur: number; affichage: string; album?: [string, string]; son?: [string, string]; wiki?: string; drapeau?: string };
 type Question = { theme: string; texte: string; unite: Famille["unite"]; source?: string; a: Carte; b: Carte; bonne: "a" | "b" };
 
 class ErreurJeu extends Error {}
@@ -103,7 +103,7 @@ function familles(rap: Famille | null): Record<string, Famille[]> {
 }
 
 const carte = (e: Element): Carte => ({ nom: e.nom, image: e.image, emoji: e.emoji, detail: e.detail, valeur: e.valeur, affichage: e.affichage, album: e.album, son: e.son,
-  wiki: e.image ? undefined : D.IMAGES_WIKI[e.nom], drapeau: e.image ? undefined : D.DRAPEAUX[e.nom], film: e.image ? undefined : D.FILMS_TMDB[e.nom] });
+  wiki: e.image ? undefined : D.IMAGES_WIKI[e.nom] ?? D.PERSONNES[e.nom], portrait: !e.image && !!D.PERSONNES[e.nom], drapeau: e.image ? undefined : D.DRAPEAUX[e.nom], film: e.image ? undefined : D.FILMS_TMDB[e.nom] });
 
 function genererQuestions(rap: Famille | null): Question[] {
   const parTheme = familles(rap);
@@ -160,7 +160,7 @@ async function pochette(c: Carte): Promise<string | null> {
   pochettesVues.set(cle, image);
   return image;
 }
-// Photos d'objets et de lieux : photo principale de la page Wikipédia (fichiers libres de Wikimedia Commons), gardée en cache dans pm_images.
+// Photos d'objets, de lieux et de personnalités : photo principale de la page Wikipédia (fichiers libres de Wikimedia Commons), gardée en cache dans pm_images.
 const WIKI = "https://fr.wikipedia.org/w/api.php";
 const ENTETES_WIKI = { "User-Agent": "BouffonsGames/1.0 (https://batzizi.github.io/BouffonsGames/)", "Api-User-Agent": "BouffonsGames/1.0" };
 const RECHERCHER_DE_NOUVEAU_MS = 3 * 86_400_000;   // une page sans photo est retentée après 3 jours
@@ -213,7 +213,7 @@ async function photosWiki(titres: string[]): Promise<Record<string, string | nul
 
 // Remplit petit à petit le cache avec les photos jamais cherchées, sans ralentir la partie.
 async function prechaufferPhotos() {
-  const tous = [...new Set(Object.values(D.IMAGES_WIKI))];
+  const tous = [...new Set([...Object.values(D.IMAGES_WIKI), ...Object.values(D.PERSONNES)])];
   const { data } = await admin.from("pm_images").select("cle").like("cle", "wiki:%");
   const connus = new Set((data ?? []).map((d) => d.cle.slice(5)));
   const manquants = tous.filter((t) => !connus.has(t)).slice(0, 40);
@@ -262,7 +262,8 @@ async function ajouterImages(questions: Question[]) {
   ]);
   for (const c of cartes) {
     if (c.drapeau) { c.image = `https://flagcdn.com/w320/${c.drapeau}.png`; c.forme = "drapeau"; }
-    else if (c.wiki && photos[c.wiki]) { c.image = photos[c.wiki]!; c.forme = "photo"; }
+    else if (c.wiki && photos[c.wiki]) { c.image = photos[c.wiki]!; c.forme = c.portrait ? "portrait" : "photo"; }
+    delete c.portrait;
     delete c.album; delete c.son; delete c.wiki; delete c.drapeau; delete c.film;
   }
 }
