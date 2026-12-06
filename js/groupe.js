@@ -176,10 +176,12 @@
     rendre();
   }
 
+  // N'écrit le panneau que s'il a changé (sinon un clic en cours tomberait sur un bouton remplacé).
+  function poser(html) { if (zone.dataset.html !== html) { zone.innerHTML = html; zone.dataset.html = html; } }
   function rendre() {
     if (!zone) return;
     if (!moi) {
-      zone.innerHTML = `<div class="ba-titre"><h2>Groupe</h2></div><p class="ba-vide">Choisis un pseudo pour jouer en groupe avec tes amis.</p>`;
+      poser(`<div class="ba-titre"><h2>Groupe</h2></div><p class="ba-vide">Choisis un pseudo pour jouer en groupe avec tes amis.</p>`);
       return;
     }
     const g = etat.groupe;
@@ -190,9 +192,9 @@
     const err = messageErreur ? `<p class="bg-erreur">${echapper(messageErreur)}</p>` : "";
 
     if (!g) {
-      zone.innerHTML = `<div class="ba-titre"><h2>Groupe</h2></div>${invitations}${err}
+      poser(`<div class="ba-titre"><h2>Groupe</h2></div>${invitations}${err}
         <p class="ba-vide">Invite tes amis une seule fois : quand le chef lance un jeu, tout le groupe le suit direct.</p>
-        <button type="button" class="ba-bouton" data-action="creer">Créer un groupe</button>`;
+        <button type="button" class="ba-bouton" data-action="creer">Créer un groupe</button>`);
       return;
     }
     const chef = g.chef === moi.id;
@@ -221,7 +223,7 @@
     const dernier = l && Date.now() - new Date(l.le).getTime() < 30 * 60 * 1000
       ? `<a class="bg-dernier" href="${echapper(lien(l.jeu, l.code))}">Dernier jeu : <b>${echapper(NOMS_JEUX[l.jeu] || l.jeu)}</b> · ${echapper(l.code)} →</a>` : "";
 
-    zone.innerHTML = `<div class="ba-titre"><h2>Groupe</h2><span class="compteur">${g.membres.length}/12</span></div>
+    poser(`<div class="ba-titre"><h2>Groupe</h2><span class="compteur">${g.membres.length}/12</span></div>
       ${invitations}${err}
       ${membres}${enAttente}
       <p class="bg-info">${chef ? (g.membres.length > 1 ? "Lance un jeu : tout le groupe te suit." : "Invite tes amis, puis lance un jeu : ils te suivront.")
@@ -229,7 +231,7 @@
       ${dernier}
       <button type="button" class="ba-bouton${ouvertInviter ? " clair" : ""}" data-action="inviter">${ouvertInviter ? "Fermer" : "+ Inviter des amis"}</button>
       ${liste}
-      <button type="button" class="bg-quitter" data-action="quitter">Quitter le groupe</button>`;
+      <button type="button" class="bg-quitter" data-action="quitter">Quitter le groupe</button>`);
   }
 
   if (zone) {

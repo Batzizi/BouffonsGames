@@ -280,7 +280,7 @@
   // Groupe d'amis (panneau de l'accueil, invitations de groupe, départ en groupe vers les jeux) : sur toutes les pages.
   if (!document.querySelector('script[src*="js/groupe.js"]')) {
     const s = document.createElement("script");
-    s.src = RACINE + "js/groupe.js?v=1";
+    s.src = RACINE + "js/groupe.js?v=2";
     document.head.appendChild(s);
   }
 

@@ -211,11 +211,12 @@
 .bg-inviter { flex-shrink: 0; font: inherit; font-size: 12.5px; font-weight: 650; padding: 6px 12px; border-radius: 999px; border: 0; cursor: pointer;
   background: var(--noir); color: #fff; }
 .bg-inviter:disabled, .bg-oui:disabled { opacity: .5; }
-.bg-invitation { display: flex; align-items: center; gap: 10px; margin: 0 4px 8px; padding: 10px; border-radius: 16px; background: #F3EEFB; }
+.bg-invitation { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 4px 8px; padding: 10px; border-radius: 16px; background: #F3EEFB; }
 .bg-invitation .qui { flex: 1; min-width: 0; }
 .bg-invitation strong { display: block; font-size: 14px; font-weight: 650; }
 .bg-invitation small { display: block; font-size: 12px; color: #6B4A8A; }
-.bg-choix { display: flex; gap: 4px; flex-shrink: 0; }
+.bg-choix { display: flex; gap: 6px; flex-basis: 100%; }
+.bg-choix .bg-oui { flex: 1; padding: 8px 11px; }
 .bg-oui { font: inherit; font-size: 12.5px; font-weight: 650; padding: 6px 11px; border-radius: 999px; border: 0; cursor: pointer; background: #8E4EC6; color: #fff; }
 .bg-non { width: 28px; height: 28px; border-radius: 50%; border: 0; cursor: pointer; font-size: 16px; background: rgba(0,0,0,.07); color: var(--noir); }
 .bg-erreur { margin: 6px 10px; font-size: 12.5px; font-weight: 600; color: #D93A3F; }
