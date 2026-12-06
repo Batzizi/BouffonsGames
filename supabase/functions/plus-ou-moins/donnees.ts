@@ -8,7 +8,8 @@ export type Element = { nom: string; valeur: number; affichage: string; detail?:
 // unite : "nombre" (le plus grand gagne), "date" et "annee" (le plus ancien gagne).
 // rapportMin : écart minimum entre deux chiffres pour cette famille (chiffres approximatifs).
 // piegeZero : un élément à 0 peut affronter un élément jusqu'à cette valeur (ex. « aucun Ballon d'Or » contre 1 ou 2).
-export type Famille = { theme: string; question: string; unite: "date" | "nombre" | "annee"; elements: Element[]; rapportMin?: number; source?: string; piegeZero?: number };
+// bandes : écarts permis (rapport grand/petit) pour les 4 étapes [début, milieu, fin, secours], à la place du calcul automatique.
+export type Famille = { theme: string; question: string; unite: "date" | "nombre" | "annee"; elements: Element[]; rapportMin?: number; source?: string; piegeZero?: number; bandes?: [number, number][] };
 
 // ---------------------------------------------------------------- Âge des stars (dates de naissance)
 // Dates des personnalités françaises vérifiées une par une.
@@ -124,8 +125,13 @@ export const TRANSFERTS: Famille = {
   theme: "foot",
   question: "Quel transfert a coûté le plus cher ?",
   unite: "nombre",
-  piegeZero: 130,
+  piegeZero: 130, rapportMin: 1.08,
   elements: [
+    meur("Coutinho au Barça", 120, "Liverpool → Barça, 2018"), meur("Dembélé au Barça", 105, "Dortmund → Barça, 2017"),
+    meur("Lukaku à Chelsea", 113, "Inter → Chelsea, 2021"), meur("Hazard au Real", 100, "Chelsea → Real, 2019"),
+    meur("Grealish à Manchester City", 117, "Aston Villa → Man City, 2021"), meur("Bellingham au Real", 103, "Dortmund → Real, 2023"),
+    meur("Enzo Fernández à Chelsea", 121, "Benfica → Chelsea, 2023"), meur("Van Dijk à Liverpool", 85, "Southampton → Liverpool, 2018"),
+    meur("Zlatan au Barça", 69, "Inter → Barça, 2009"), meur("Figo au Real", 60, "Barça → Real, 2000"),
     meur("Neymar au PSG", 222, "Barça → PSG, 2017"), meur("Mbappé au PSG", 180, "Monaco → PSG, 2018"),
     meur("João Félix à l'Atlético", 127, "Benfica → Atlético, 2019"), meur("Griezmann au Barça", 120, "Atlético → Barça, 2019"),
     meur("Pogba à Manchester United", 105, "Juventus → Man United, 2016"), meur("Bale au Real", 101, "Tottenham → Real, 2013"),
@@ -149,7 +155,10 @@ export const PRIX_SORTIE: Famille = {
     prix("PS5", 499, "2020", "🎮"), prix("PS4", 399, "2013", "🎮"), prix("Nintendo Switch", 330, "2017", "🎮"),
     prix("Nintendo Switch 2", 470, "2025", "🎮"), prix("Xbox Series S", 300, "2020", "🎮"), prix("Steam Deck", 419, "2022", "🎮"),
     prix("iPhone 16 Pro", 1229, "2024", "📱"), prix("AirPods Pro 2", 299, "2022", "🎧"),
-    prix("MacBook Air M1", 1129, "2020", "💻"),
+    prix("MacBook Air M1", 1129, "2020", "💻"), prix("PS3", 599, "2007", "🎮"), prix("Xbox One", 499, "2013", "🎮"),
+    prix("Xbox Series X", 499, "2020", "🎮"), prix("Xbox 360", 399, "2005", "🎮"), prix("Wii", 249, "2006", "🎮"), prix("Wii U", 299, "2012", "🎮"),
+    prix("Nintendo DS", 149, "2005", "🎮"), prix("PS5 Pro", 799, "2024", "🎮"), prix("PS Vita", 249, "2012", "🎮"), prix("Meta Quest 3", 549, "2023", "🥽"),
+    prix("Apple Vision Pro", 3999, "2024", "🥽"), prix("iPhone X", 1159, "2017", "📱"), prix("AirPods (1re génération)", 179, "2016", "🎧"),
   ],
 };
 
@@ -167,6 +176,10 @@ export const BOX_OFFICE: Famille = {
     bo("Spider-Man : No Way Home", 1.92, "2021"), bo("Vice-versa 2", 1.7, "2024"), bo("Jurassic World", 1.67, "2015"),
     bo("Le Roi lion (2019)", 1.66, "2019"), bo("Top Gun : Maverick", 1.5, "2022"), bo("Barbie", 1.45, "2023"),
     bo("La Reine des neiges 2", 1.45, "2019"), bo("Super Mario Bros, le film", 1.36, "2023"), bo("Black Panther", 1.35, "2018"),
+    bo("Avengers", 1.52, "2012"), bo("Fast & Furious 7", 1.52, "2015"), bo("Avengers : L'Ère d'Ultron", 1.4, "2015"),
+    bo("Harry Potter et les Reliques de la Mort, 2e partie", 1.34, "2011"), bo("Deadpool & Wolverine", 1.34, "2024"),
+    bo("La Reine des neiges", 1.29, "2013"), bo("Iron Man 3", 1.21, "2013"), bo("Les Minions", 1.16, "2015"), bo("Aquaman", 1.15, "2018"),
+    bo("Skyfall", 1.11, "2012"), bo("Toy Story 4", 1.07, "2019"), bo("Vaiana 2", 1.06, "2024"), bo("Le Monde de Dory", 1.03, "2016"),
     bo("Joker", 1.08, "2019"), bo("Oppenheimer", 0.98, "2023"), bo("Lucy", 0.46, "2014"), bo("Intouchables", 0.43, "2011"),
   ],
 };
@@ -233,16 +246,28 @@ export const DUREE_FILMS: Famille = {
 
 // ---------------------------------------------------------------- Célébrités
 
+// Tailles : seulement des duels serrés (2 à 6 cm d'écart), sinon la réponse saute aux yeux.
 const taille = (nom: string, cm: number, emoji: string) => el(nom, cm, `${Math.floor(cm / 100)},${String(cm % 100).padStart(2, "0")} m`, emoji);
 export const TAILLES: Famille = {
-  theme: "celebrites", question: "Qui est le plus grand ?", unite: "nombre", rapportMin: 1.02,
+  theme: "celebrites", question: "Qui est le plus grand ?", unite: "nombre",
+  bandes: [[1.011, 1.036], [1.011, 1.03], [1.011, 1.024], [1.011, 1.045]],
   elements: [
-    taille("Wembanyama", 224, "🏀"), taille("Shaquille O'Neal", 216, "🏀"), taille("LeBron James", 206, "🏀"), taille("Teddy Riner", 204, "🥋"),
-    taille("Michael Jordan", 198, "🏀"), taille("Dwayne Johnson", 196, "🎬"), taille("Zlatan", 195, "⚽"), taille("Usain Bolt", 195, "🏃"),
-    taille("Omar Sy", 190, "🎬"), taille("Cristiano Ronaldo", 187, "⚽"), taille("Mbappé", 178, "⚽"), taille("Zendaya", 178, "🎬"),
-    taille("Neymar", 175, "⚽"), taille("Rihanna", 173, "🎵"), taille("Messi", 170, "⚽"), taille("Tom Cruise", 170, "🎬"),
-    taille("Beyoncé", 169, "🎵"), taille("Kim Kardashian", 157, "📱"), taille("Lady Gaga", 155, "🎵"), taille("Ariana Grande", 153, "🎵"),
-    taille("Danny DeVito", 147, "🎬"),
+    taille("Wembanyama", 224, "🏀"), taille("Shaquille O'Neal", 216, "🏀"), taille("Kevin Durant", 211, "🏀"), taille("LeBron James", 206, "🏀"),
+    taille("Teddy Riner", 204, "🥋"), taille("Thibaut Courtois", 199, "⚽"), taille("Michael Jordan", 198, "🏀"), taille("Dwayne Johnson", 196, "🎬"),
+    taille("Zlatan", 195, "⚽"), taille("Haaland", 194, "⚽"), taille("Snoop Dogg", 193, "🎤"), taille("Jason Momoa", 193, "🎬"),
+    taille("Olivier Giroud", 192, "⚽"), taille("Paul Pogba", 191, "⚽"), taille("Omar Sy", 190, "🎬"), taille("Chris Hemsworth", 190, "🎬"),
+    taille("Will Smith", 188, "🎬"), taille("Thierry Henry", 188, "⚽"), taille("Novak Djokovic", 188, "🎾"), taille("Elon Musk", 188, "💼"),
+    taille("Cristiano Ronaldo", 187, "⚽"), taille("Keanu Reeves", 186, "🎬"), taille("Zidane", 185, "⚽"), taille("Rafael Nadal", 185, "🎾"),
+    taille("Leonardo DiCaprio", 183, "🎬"), taille("Drake", 182, "🎤"), taille("Brad Pitt", 180, "🎬"), taille("Taylor Swift", 180, "🎵"),
+    taille("Nicole Kidman", 180, "🎬"), taille("Zendaya", 178, "🎬"), taille("Mbappé", 178, "⚽"), taille("Timothée Chalamet", 178, "🎬"),
+    taille("Johnny Depp", 178, "🎬"), taille("Naomi Campbell", 177, "📸"), taille("Griezmann", 176, "⚽"), taille("Neymar", 175, "⚽"),
+    taille("Justin Bieber", 175, "🎵"), taille("Serena Williams", 175, "🎾"), taille("Rihanna", 173, "🎵"), taille("Dua Lipa", 173, "🎵"),
+    taille("Eminem", 173, "🎤"), taille("Ed Sheeran", 173, "🎵"), taille("Tom Holland", 173, "🎬"), taille("Mark Zuckerberg", 171, "💼"),
+    taille("Messi", 170, "⚽"), taille("Tom Cruise", 170, "🎬"), taille("Beyoncé", 169, "🎵"), taille("Angelina Jolie", 169, "🎬"),
+    taille("N'Golo Kanté", 168, "⚽"), taille("Margot Robbie", 168, "🎬"), taille("Kylie Jenner", 168, "📱"), taille("Bruno Mars", 165, "🎵"),
+    taille("Selena Gomez", 165, "🎵"), taille("Jamel Debbouze", 165, "🎬"), taille("Emma Watson", 165, "🎬"), taille("Jennifer Lopez", 164, "🎵"),
+    taille("Billie Eilish", 161, "🎵"), taille("Scarlett Johansson", 160, "🎬"), taille("Kim Kardashian", 157, "📱"), taille("Shakira", 157, "🎵"),
+    taille("Lady Gaga", 155, "🎵"), taille("Ariana Grande", 153, "🎵"), taille("Danny DeVito", 147, "🎬"),
   ],
 };
 
@@ -259,7 +284,11 @@ export const SUPERFICIE: Famille = {
     km2("Nigeria", 924_000, "🇳🇬"), km2("Turquie", 784_000, "🇹🇷"), km2("France métropolitaine", 552_000, "🇫🇷"), km2("Espagne", 506_000, "🇪🇸"),
     km2("Japon", 378_000, "🇯🇵"), km2("Allemagne", 357_000, "🇩🇪"), km2("Italie", 302_000, "🇮🇹"), km2("Royaume-Uni", 243_000, "🇬🇧"),
     km2("Sénégal", 197_000, "🇸🇳"), km2("Tunisie", 164_000, "🇹🇳"), km2("Portugal", 92_000, "🇵🇹"), km2("Suisse", 41_300, "🇨🇭"),
-    km2("Belgique", 30_700, "🇧🇪"),
+    km2("Belgique", 30_700, "🇧🇪"), km2("Chine", 9_597_000, "🇨🇳"), km2("États-Unis", 9_834_000, "🇺🇸"), km2("Kazakhstan", 2_725_000, "🇰🇿"),
+    km2("RD Congo", 2_345_000, "🇨🇩"), km2("Iran", 1_648_000, "🇮🇷"), km2("Pérou", 1_285_000, "🇵🇪"), km2("Colombie", 1_142_000, "🇨🇴"),
+    km2("Maroc", 447_000, "🇲🇦"), km2("Suède", 450_000, "🇸🇪"), km2("Cameroun", 475_000, "🇨🇲"), km2("Thaïlande", 513_000, "🇹🇭"),
+    km2("Norvège", 385_000, "🇳🇴"), km2("Pologne", 313_000, "🇵🇱"), km2("Côte d'Ivoire", 322_000, "🇨🇮"), km2("Grèce", 132_000, "🇬🇷"),
+    km2("Irlande", 70_300, "🇮🇪"), km2("Pays-Bas", 41_900, "🇳🇱"), km2("Danemark", 42_900, "🇩🇰"),
   ],
 };
 
@@ -334,6 +363,7 @@ export const YOUTUBE: Famille = {
   elements: [
     yt("Tibo InShape", 26.9), yt("Squeezie", 20.2), yt("Gims", 15), yt("Cyprien", 14.6), yt("Norman", 11.5),
     yt("Soolking", 11.3), yt("Michou", 11), yt("PSG", 10.8), yt("Inoxtag", 9.5), yt("Amixem", 9.4),
+    yt("Furious Jumper", 10.1), yt("Lama Faché", 9.8),
   ],
 };
 
@@ -341,8 +371,10 @@ export const YOUTUBE: Famille = {
 
 const album = (nom: string, artiste: string, ventes: number): Element => ({ ...el(nom, ventes, `${virgule(Math.round(ventes / 1e4) / 100)} M de ventes`, "💿", artiste), album: [artiste, nom] });
 export const ALBUMS_RAP: Famille = {
-  theme: "certifs", question: "Quel album de rap français s'est le plus vendu ?", unite: "nombre",
+  theme: "certifs", question: "Quel album de rap français s'est le plus vendu ?", unite: "nombre", rapportMin: 1.15,
   elements: [
+    album("Dans ma bulle", "Diam's", 1_000_000), album("Ceinture noire", "Gims", 1_100_000), album("La fête est finie", "Orelsan", 1_050_000),
+    album("Première consultation", "Doc Gynéco", 1_000_000), album("Subliminal", "Maître Gims", 1_000_000),
     album("L'École du micro d'argent", "IAM", 1_600_000), album("Dans la légende", "PNL", 1_070_000),
     album("Prose Combat", "MC Solaar", 850_000), album("Suprême NTM", "NTM", 800_000), album("Les Étoiles vagabondes", "Nekfeu", 800_000),
   ],
@@ -358,6 +390,9 @@ export const PRIX_VOITURES: Famille = {
     prixAuto("Ferrari SF90", 450_000), prixAuto("Rolls-Royce Cullinan", 400_000), prixAuto("Lamborghini Urus", 250_000),
     prixAuto("Mercedes Classe G", 150_000), prixAuto("BMW M3", 100_000), prixAuto("Tesla Model 3", 40_000), prixAuto("Volkswagen Golf", 30_000),
     prixAuto("Peugeot 208", 20_000), prixAuto("Dacia Sandero", 13_000), prixAuto("Citroën Ami", 8_000),
+    prixAuto("Bugatti Chiron", 2_500_000), prixAuto("Aston Martin DB12", 230_000), prixAuto("Porsche 911 Carrera", 130_000),
+    prixAuto("Range Rover", 130_000), prixAuto("Audi RS6", 140_000), prixAuto("Tesla Model Y", 45_000), prixAuto("Audi A3", 35_000),
+    prixAuto("Toyota Yaris", 23_000), prixAuto("Renault Clio", 20_000), prixAuto("Fiat 500", 17_000), prixAuto("Mercedes Classe A", 38_000),
   ],
 };
 
@@ -367,12 +402,16 @@ export const VITESSE: Famille = {
   elements: [
     vitesse("Bugatti Chiron", 420), vitesse("Lamborghini Revuelto", 350), vitesse("Ferrari SF90", 340), vitesse("Porsche 911 Turbo S", 330),
     vitesse("Tesla Model S Plaid", 322), vitesse("Golf GTI", 250), vitesse("Tesla Model 3", 201), vitesse("Peugeot 208", 190),
-    vitesse("Dacia Sandero", 175), vitesse("Fiat 500", 160), vitesse("Smart Fortwo", 145),
+    vitesse("Dacia Sandero", 175), vitesse("Fiat 500", 160), vitesse("Smart Fortwo", 145), vitesse("Citroën Ami", 45),
+    vitesse("McLaren 720S", 341), vitesse("Audi R8", 331), vitesse("Renault Clio", 180), vitesse("Toyota Yaris", 175),
+    vitesse("BMW M3", 290), vitesse("Mercedes Classe G", 220), vitesse("Renault Twingo", 151),
   ],
 };
 
 // ---------------------------------------------------------------- Palmarès
 
+// Petits palmarès (1 à 7 titres) : 4 contre 3 ou 2 contre 1 restent de vraies questions.
+const PETITS_NOMBRES: [number, number][] = [[1.2, 2], [1.2, 2], [1.14, 1.75], [1.14, 2.5]];
 const titres = (nom: string, n: number, mot: string, emoji: string) => el(nom, n, `${n} ${mot}${n > 1 ? "s" : ""}`, emoji);
 export const LIGUE_CHAMPIONS: Famille = {
   theme: "palmares", question: "Quel club a gagné le plus de Ligues des champions ?", unite: "nombre",
@@ -383,7 +422,7 @@ export const LIGUE_CHAMPIONS: Famille = {
   ].map(([n, v]) => titres(n as string, v as number, "titre", "🏆")),
 };
 export const COUPES_MONDE: Famille = {
-  theme: "palmares", question: "Quel pays a gagné le plus de Coupes du monde ?", unite: "nombre",
+  theme: "palmares", question: "Quel pays a gagné le plus de Coupes du monde ?", unite: "nombre", bandes: PETITS_NOMBRES,
   elements: [
     ["Brésil", 5, "🇧🇷"], ["Allemagne", 4, "🇩🇪"], ["Italie", 4, "🇮🇹"], ["Argentine", 3, "🇦🇷"], ["France", 2, "🇫🇷"],
     ["Espagne", 2, "🇪🇸"], ["Uruguay", 2, "🇺🇾"], ["Angleterre", 1, "🏴"],
@@ -413,7 +452,7 @@ export const VUES_YOUTUBE: Famille = {
   elements: [
     vues("Baby Shark Dance", "Pinkfong", 17.49, "oct. 2026"), vues("Wheels on the Bus", "Cocomelon", 9.65, "oct. 2026"),
     vues("Despacito", "Luis Fonsi", 9.07, "juil. 2026"), vues("See You Again", "Wiz Khalifa", 7.03, "juil. 2026"),
-    vues("Shape of You", "Ed Sheeran", 6.8, "avr. 2026"), vues("Dernière danse", "Indila", 1.125, "avr. 2024"),
+    vues("Shape of You", "Ed Sheeran", 6.83, "oct. 2026"), vues("Axel F", "Crazy Frog", 6.25, "oct. 2026"), vues("Dernière danse", "Indila", 1.125, "avr. 2024"),
     vues("Ego", "Willy William", 1.046, "avr. 2024"), vues("Papaoutai", "Stromae", 1.04, "avr. 2024"), vues("Djadja", "Aya Nakamura", 0.96, "avr. 2024"),
   ],
 };
@@ -427,8 +466,166 @@ export const PRIX_QUOTIDIEN: Famille = {
   elements: [
     prixVie("Une baguette", 1.1, "🥖"), prixVie("Un café au comptoir", 2, "☕"), prixVie("Un Big Mac", 6, "🍔"), prixVie("Un kebab frites", 9, "🥙"),
     prixVie("Une place de ciné", 12, "🎟️"), prixVie("Netflix (1 mois)", 15, "📺"), prixVie("Pass Navigo (1 mois)", 90, "🚇"),
-    prixVie("Des AirPods 4", 150, "🎧"), prixVie("Une PS5", 550, "🎮"), prixVie("Un iPhone neuf", 1000, "📱"), prixVie("Le permis de conduire", 1800, "🚗"),
+    prixVie("Des AirPods 4", 150, "🎧"), prixVie("Un ticket de métro à Paris", 2.5, "🎫"), prixVie("Un menu Best Of chez McDo", 10, "🍟"),
+    prixVie("Une pinte à Paris", 8, "🍺"), prixVie("Un plein d'essence", 85, "⛽"), prixVie("Un abonnement salle de sport (1 mois)", 30, "🏋️"),
+    prixVie("Une paire d'Air Force 1", 120, "👟"), prixVie("Le SMIC net (1 mois)", 1430, "💶"), prixVie("Un Kinder Bueno", 1.5, "🍫"),
+    prixVie("Un billet Paris-Marseille en TGV", 70, "🚄"), prixVie("Une PS5", 550, "🎮"), prixVie("Un iPhone neuf", 1000, "📱"), prixVie("Le permis de conduire", 1800, "🚗"),
   ],
+};
+
+// ================================================================ Questions ajoutées (décembre 2026)
+
+// ---------------------------------------------------------------- Pays et villes
+const km = (nom: string, longueur: number) => el(nom, longueur, `${longueur.toLocaleString("fr-FR")} km`, "🌊");
+export const FLEUVES: Famille = {
+  theme: "geo", question: "Quel fleuve est le plus long ?", unite: "nombre",
+  elements: [
+    km("Nil", 6650), km("Yangzi Jiang", 6300), km("Ienisseï", 5540), km("Fleuve Jaune", 5460), km("Congo", 4700), km("Mékong", 4350),
+    km("Niger", 4180), km("Volga", 3530), km("Danube", 2850), km("Gange", 2525), km("Rhin", 1230), km("Loire", 1010), km("Rhône", 810),
+    km("Seine", 777), km("Tamise", 346),
+  ],
+};
+const sommet = (nom: string, m: number, detail: string) => el(nom, m, `${m.toLocaleString("fr-FR")} m`, "🏔️", detail);
+export const MONTAGNES: Famille = {
+  theme: "geo", question: "Quel sommet est le plus haut ?", unite: "nombre",
+  elements: [
+    sommet("Everest", 8849, "Népal / Chine"), sommet("K2", 8611, "Pakistan / Chine"), sommet("Kangchenjunga", 8586, "Népal / Inde"),
+    sommet("Aconcagua", 6961, "Argentine"), sommet("Denali", 6190, "Alaska"), sommet("Kilimandjaro", 5895, "Tanzanie"), sommet("Elbrouz", 5642, "Russie"),
+    sommet("Mont Blanc", 4806, "France / Italie"), sommet("Cervin", 4478, "Suisse / Italie"), sommet("Mont Fuji", 3776, "Japon"),
+    sommet("Teide", 3715, "Canaries"), sommet("Pic du Midi de Bigorre", 2877, "Pyrénées"), sommet("Mont Ventoux", 1910, "Provence"),
+    sommet("Puy de Dôme", 1465, "Auvergne"),
+  ],
+};
+const ile = (nom: string, surface: number, emoji: string) =>
+  el(nom, surface, surface >= 1e6 ? `${virgule(Math.round(surface / 1e4) / 100)} M km²` : `${surface.toLocaleString("fr-FR")} km²`, emoji);
+export const ILES: Famille = {
+  theme: "geo", question: "Quelle île est la plus grande ?", unite: "nombre",
+  elements: [
+    ile("Groenland", 2_166_000, "🇬🇱"), ile("Nouvelle-Guinée", 786_000, "🏝️"), ile("Bornéo", 743_000, "🏝️"), ile("Madagascar", 587_000, "🇲🇬"),
+    ile("Sumatra", 473_000, "🏝️"), ile("Honshu", 228_000, "🇯🇵"), ile("Grande-Bretagne", 209_000, "🇬🇧"), ile("Cuba", 105_000, "🇨🇺"),
+    ile("Islande", 103_000, "🇮🇸"), ile("Sicile", 25_700, "🇮🇹"), ile("Sardaigne", 24_100, "🇮🇹"), ile("Chypre", 9_250, "🇨🇾"),
+    ile("Corse", 8_680, "🏝️"), ile("Majorque", 3_640, "🇪🇸"), ile("La Réunion", 2_510, "🏝️"), ile("Martinique", 1_130, "🏝️"), ile("Tahiti", 1_045, "🏝️"),
+  ],
+};
+
+// ---------------------------------------------------------------- Foot
+const buts = (nom: string, n: number) => el(nom, n, `${n} buts`, "🇫🇷");
+export const BUTS_BLEUS: Famille = {
+  theme: "foot", question: "Qui a marqué le plus de buts avec l'équipe de France ?", unite: "nombre",
+  elements: [
+    buts("Olivier Giroud", 57), buts("Thierry Henry", 51), buts("Antoine Griezmann", 44), buts("Michel Platini", 41), buts("Karim Benzema", 37),
+    buts("David Trezeguet", 34), buts("Zinédine Zidane", 31), buts("Just Fontaine", 30), buts("Jean-Pierre Papin", 30), buts("Youri Djorkaeff", 28),
+    buts("Sylvain Wiltord", 26), buts("Eric Cantona", 20), buts("Franck Ribéry", 16), buts("Robert Pirès", 14),
+  ],
+};
+// Sans le PSG : son total change chaque saison.
+export const CHAMPIONS_FRANCE: Famille = {
+  theme: "foot", question: "Quel club a été le plus de fois champion de France ?", unite: "nombre",
+  elements: [
+    ["AS Saint-Étienne", 10], ["OM", 9], ["FC Nantes", 8], ["AS Monaco", 8], ["OL", 7], ["Girondins de Bordeaux", 6], ["Stade de Reims", 6],
+    ["OGC Nice", 4], ["LOSC", 4], ["FC Sochaux", 2], ["FC Sète", 2], ["RC Lens", 1], ["Montpellier", 1], ["RC Strasbourg", 1], ["AJ Auxerre", 1],
+  ].map(([n, v]) => el(n as string, v as number, `${v} titre${(v as number) > 1 ? "s" : ""}`, "🏆")),
+};
+
+// ---------------------------------------------------------------- Films
+const oscars = (nom: string, n: number, annee: string) => el(nom, n, `${n} Oscar${n > 1 ? "s" : ""}`, "🏆", annee);
+export const OSCARS: Famille = {
+  theme: "films", question: "Quel film a gagné le plus d'Oscars ?", unite: "nombre",
+  elements: [
+    oscars("Ben-Hur", 11, "1959"), oscars("Titanic", 11, "1997"), oscars("Le Seigneur des anneaux : Le Retour du roi", 11, "2003"),
+    oscars("West Side Story", 10, "1961"), oscars("Le Patient anglais", 9, "1996"), oscars("Le Dernier Empereur", 9, "1987"),
+    oscars("Autant en emporte le vent", 8, "1939"), oscars("Amadeus", 8, "1984"), oscars("Slumdog Millionaire", 8, "2008"), oscars("Gandhi", 8, "1982"),
+    oscars("Oppenheimer", 7, "2023"), oscars("Everything Everywhere All at Once", 7, "2022"), oscars("La La Land", 6, "2016"),
+    oscars("Forrest Gump", 6, "1994"), oscars("Gladiator", 5, "2000"), oscars("The Artist", 5, "2011"), oscars("Le Silence des agneaux", 5, "1991"),
+    oscars("Parasite", 4, "2019"), oscars("Le Parrain", 3, "1972"), oscars("Joker", 2, "2019"),
+  ],
+};
+const entrees = (nom: string, millions: number, annee: string) => el(nom, millions, `${virgule(millions)} M d'entrées`, "🎟️", annee);
+export const ENTREES_FRANCE: Famille = {
+  theme: "films", question: "Quel film a fait le plus d'entrées en France ?", unite: "nombre", rapportMin: 1.08,
+  elements: [
+    entrees("Titanic", 21.8, "1998"), entrees("Bienvenue chez les Ch'tis", 20.5, "2008"), entrees("Intouchables", 19.4, "2011"),
+    entrees("La Grande Vadrouille", 17.3, "1966"), entrees("Avatar", 14.8, "2009"), entrees("Astérix : Mission Cléopâtre", 14.6, "2002"),
+    entrees("Les Visiteurs", 13.8, "1993"), entrees("Qu'est-ce qu'on a fait au Bon Dieu ?", 12.4, "2014"), entrees("Un p'tit truc en plus", 10.8, "2024"),
+    entrees("Taxi 2", 10.3, "2000"), entrees("Le Roi lion", 10.1, "1994"), entrees("Harry Potter à l'école des sorciers", 9.4, "2001"),
+    entrees("Le Dîner de cons", 9.2, "1998"), entrees("Les Choristes", 8.6, "2004"), entrees("Avengers : Endgame", 7, "2019"), entrees("Joker", 5.6, "2019"),
+  ],
+};
+
+// ---------------------------------------------------------------- Musique
+const sorti = (titre: string, artiste: string, annee: number): Element => ({ ...el(titre, annee, String(annee), "🎵", artiste), son: [artiste, titre] });
+export const SORTIE_SONS: Famille = {
+  theme: "musique", question: "Quel son est sorti en premier ?", unite: "annee",
+  elements: [
+    sorti("Hey Jude", "The Beatles", 1968), sorti("Imagine", "John Lennon", 1971), sorti("Bohemian Rhapsody", "Queen", 1975),
+    sorti("Hotel California", "Eagles", 1977), sorti("Billie Jean", "Michael Jackson", 1983), sorti("Mistral gagnant", "Renaud", 1985),
+    sorti("Smells Like Teen Spirit", "Nirvana", 1991), sorti("I Will Always Love You", "Whitney Houston", 1992), sorti("Wonderwall", "Oasis", 1995),
+    sorti("...Baby One More Time", "Britney Spears", 1998), sorti("Still D.R.E.", "Dr. Dre", 1999), sorti("Lose Yourself", "Eminem", 2002),
+    sorti("In Da Club", "50 Cent", 2003), sorti("Crazy in Love", "Beyoncé", 2003), sorti("Gasolina", "Daddy Yankee", 2004),
+    sorti("Umbrella", "Rihanna", 2007), sorti("Single Ladies", "Beyoncé", 2008), sorti("Alors on danse", "Stromae", 2009),
+    sorti("Je veux", "Zaz", 2010), sorti("Rolling in the Deep", "Adele", 2010), sorti("Gangnam Style", "PSY", 2012),
+    sorti("Get Lucky", "Daft Punk", 2013), sorti("Papaoutai", "Stromae", 2013), sorti("Dernière danse", "Indila", 2013),
+    sorti("Uptown Funk", "Mark Ronson", 2014), sorti("Despacito", "Luis Fonsi", 2017), sorti("Shape of You", "Ed Sheeran", 2017),
+    sorti("Djadja", "Aya Nakamura", 2018), sorti("Blinding Lights", "The Weeknd", 2019), sorti("Bad Guy", "Billie Eilish", 2019),
+    sorti("As It Was", "Harry Styles", 2022), sorti("Flowers", "Miley Cyrus", 2023), sorti("Espresso", "Sabrina Carpenter", 2024),
+  ],
+};
+
+// ---------------------------------------------------------------- Ventes d'albums dans le monde (estimations)
+const vente = (nom: string, artiste: string, millions: number): Element => ({ ...el(nom, millions, `≈ ${millions} M de ventes`, "💿", artiste), album: [artiste, nom] });
+export const ALBUMS_MONDE: Famille = {
+  theme: "certifs", question: "Quel album s'est le plus vendu dans le monde ?", unite: "nombre", rapportMin: 1.25,
+  elements: [
+    vente("Thriller", "Michael Jackson", 70), vente("Back in Black", "AC/DC", 50), vente("The Dark Side of the Moon", "Pink Floyd", 45),
+    vente("The Bodyguard", "Whitney Houston", 45), vente("Bat Out of Hell", "Meat Loaf", 43), vente("Rumours", "Fleetwood Mac", 40),
+    vente("Come On Over", "Shania Twain", 40), vente("Grease", "John Travolta", 38), vente("Bad", "Michael Jackson", 35),
+    vente("Jagged Little Pill", "Alanis Morissette", 33), vente("Falling into You", "Céline Dion", 32), vente("Hotel California", "Eagles", 32),
+    vente("21", "Adele", 31), vente("Let's Talk About Love", "Céline Dion", 31), vente("Nevermind", "Nirvana", 30),
+    vente("Appetite for Destruction", "Guns N' Roses", 30), vente("Brothers in Arms", "Dire Straits", 30),
+  ],
+};
+
+// ---------------------------------------------------------------- Fortune : les sportifs les mieux payés (Forbes 2025, sur 12 mois)
+const gains = (nom: string, m: number, emoji: string) => el(nom, m, `${virgule(m)} M$`, emoji, "gains sur 1 an");
+export const SPORTIFS_PAYES: Famille = {
+  theme: "fortune", question: "Quel sportif a gagné le plus d'argent en un an ?", unite: "nombre", source: "Forbes 2025",
+  elements: [
+    gains("Cristiano Ronaldo", 275, "⚽"), gains("Stephen Curry", 156, "🏀"), gains("Tyson Fury", 146, "🥊"), gains("Dak Prescott", 137, "🏈"),
+    gains("Messi", 135, "⚽"), gains("LeBron James", 133.8, "🏀"), gains("Juan Soto", 114, "⚾"), gains("Karim Benzema", 104, "⚽"),
+    gains("Shohei Ohtani", 102.5, "⚾"), gains("Kevin Durant", 101.4, "🏀"),
+  ],
+};
+
+// ---------------------------------------------------------------- Palmarès
+export const TITRES_F1: Famille = {
+  theme: "palmares", question: "Quel pilote a gagné le plus de titres de champion du monde de F1 ?", unite: "nombre", bandes: PETITS_NOMBRES,
+  elements: [
+    ["Michael Schumacher", 7], ["Juan Manuel Fangio", 5], ["Alain Prost", 4], ["Sebastian Vettel", 4], ["Ayrton Senna", 3], ["Niki Lauda", 3],
+    ["Nelson Piquet", 3], ["Jackie Stewart", 3], ["Mika Häkkinen", 2], ["Jim Clark", 2], ["Kimi Räikkönen", 1], ["Jenson Button", 1],
+    ["Nico Rosberg", 1], ["Nigel Mansell", 1],
+  ].map(([n, v]) => titres(n as string, v as number, "titre", "🏎️")),
+};
+export const TOUR_DE_FRANCE: Famille = {
+  theme: "palmares", question: "Qui a gagné le plus de Tours de France ?", unite: "nombre", bandes: PETITS_NOMBRES,
+  elements: [
+    ["Bernard Hinault", 5], ["Eddy Merckx", 5], ["Jacques Anquetil", 5], ["Miguel Indurain", 5], ["Chris Froome", 4], ["Greg LeMond", 3],
+    ["Louison Bobet", 3], ["Laurent Fignon", 2], ["Alberto Contador", 2], ["Bernard Thévenet", 2], ["Bradley Wiggins", 1], ["Vincenzo Nibali", 1],
+    ["Egan Bernal", 1], ["Geraint Thomas", 1],
+  ].map(([n, v]) => titres(n as string, v as number, "victoire", "🚴")),
+};
+export const EUROS: Famille = {
+  theme: "palmares", question: "Quel pays a gagné le plus d'Euros de foot ?", unite: "nombre", bandes: PETITS_NOMBRES,
+  elements: [
+    ["Espagne", 4, "🇪🇸"], ["Allemagne", 3, "🇩🇪"], ["France", 2, "🇫🇷"], ["Italie", 2, "🇮🇹"], ["Portugal", 1, "🇵🇹"], ["Pays-Bas", 1, "🇳🇱"],
+    ["Grèce", 1, "🇬🇷"], ["Danemark", 1, "🇩🇰"],
+  ].map(([n, v, e]) => titres(n as string, v as number, "titre", e as string)),
+};
+export const OR_OLYMPIQUE: Famille = {
+  theme: "palmares", question: "Qui a gagné le plus de médailles d'or aux JO ?", unite: "nombre",
+  elements: [
+    ["Michael Phelps", 23], ["Katie Ledecky", 9], ["Carl Lewis", 9], ["Usain Bolt", 8], ["Simone Biles", 7], ["Teddy Riner", 5],
+    ["Martin Fourcade", 5], ["Léon Marchand", 4], ["Tony Estanguet", 3], ["Marie-José Pérec", 3],
+  ].map(([n, v]) => el(n as string, v as number, `${v} médaille${(v as number) > 1 ? "s" : ""} d'or`, "🥇")),
 };
 
 // ================================================================ Photos
@@ -466,6 +663,25 @@ export const IMAGES_WIKI: Record<string, string> = {
   "MacBook Air M1": "MacBook Air", "Une baguette": "Baguette (pain)", "Un café au comptoir": "Expresso", "Un Big Mac": "Big Mac",
   "Un kebab frites": "Kebab", "Une place de ciné": "Salle de cinéma", "Pass Navigo (1 mois)": "Passe Navigo", "Des AirPods 4": "AirPods",
   "Une PS5": "PlayStation 5", "Un iPhone neuf": "iPhone 17", "Le permis de conduire": "Permis de conduire en France",
+  "PS3": "PlayStation 3", "Xbox One": "Xbox One", "Xbox Series X": "Xbox Series X et Series S", "Xbox 360": "Xbox 360", "Wii": "Wii",
+  "Wii U": "Wii U", "Nintendo DS": "Nintendo DS", "PS5 Pro": "PlayStation 5", "PS Vita": "PlayStation Vita", "Meta Quest 3": "Meta Quest 3",
+  "Apple Vision Pro": "Apple Vision Pro", "iPhone X": "iPhone X", "AirPods (1re génération)": "AirPods",
+  "Un ticket de métro à Paris": "Métro de Paris", "Un menu Best Of chez McDo": "McDonald's", "Une pinte à Paris": "Bière",
+  "Un plein d'essence": "Station-service", "Un abonnement salle de sport (1 mois)": "Salle de sport", "Une paire d'Air Force 1": "Nike Air Force 1",
+  "Un Kinder Bueno": "Kinder Bueno", "Un billet Paris-Marseille en TGV": "TGV",
+  // Voitures ajoutées
+  "Aston Martin DB12": "Aston Martin DB12", "Porsche 911 Carrera": "Porsche 911 (992)", "Range Rover": "Range Rover", "Audi RS6": "Audi RS6",
+  "Tesla Model Y": "Tesla Model Y", "Audi A3": "Audi A3", "Toyota Yaris": "Toyota Yaris", "Renault Clio": "Renault Clio V", "Mercedes Classe A": "Mercedes-Benz Classe A",
+  "McLaren 720S": "McLaren 720S", "Audi R8": "Audi R8", "Renault Twingo": "Renault Twingo",
+  // Fleuves, sommets, îles
+  "Nil": "Nil", "Yangzi Jiang": "Yangzi Jiang", "Ienisseï": "Ienisseï", "Fleuve Jaune": "Fleuve Jaune", "Congo": "Congo (fleuve)", "Mékong": "Mékong",
+  "Niger": "Niger (fleuve)", "Volga": "Volga", "Danube": "Danube", "Gange": "Gange", "Rhin": "Rhin", "Loire": "Loire (fleuve)", "Rhône": "Rhône (fleuve)",
+  "Seine": "Seine", "Tamise": "Tamise", "Everest": "Everest", "K2": "K2", "Kangchenjunga": "Kangchenjunga", "Aconcagua": "Aconcagua",
+  "Denali": "Denali", "Kilimandjaro": "Kilimandjaro", "Elbrouz": "Elbrouz", "Mont Blanc": "Mont Blanc", "Cervin": "Cervin", "Mont Fuji": "Mont Fuji",
+  "Teide": "Teide", "Pic du Midi de Bigorre": "Pic du Midi de Bigorre", "Mont Ventoux": "Mont Ventoux", "Puy de Dôme": "Puy de Dôme",
+  "Groenland": "Groenland", "Nouvelle-Guinée": "Nouvelle-Guinée", "Bornéo": "Bornéo", "Madagascar": "Madagascar", "Sumatra": "Sumatra",
+  "Honshu": "Honshū", "Grande-Bretagne": "Grande-Bretagne", "Cuba": "Cuba", "Islande": "Islande", "Sicile": "Sicile", "Sardaigne": "Sardaigne",
+  "Chypre": "Chypre (pays)", "Corse": "Corse", "Majorque": "Majorque", "La Réunion": "La Réunion", "Martinique": "Martinique", "Tahiti": "Tahiti",
 };
 
 // PERSONNES : nom affiché → titre de la page Wikipédia (fr) de la personne. Sa photo principale (fichier libre de
@@ -524,7 +740,7 @@ export const DRAPEAUX: Record<string, string> = {
   "Kenya": "ke", "Colombie": "co", "Corée du Sud": "kr", "Espagne": "es", "Algérie": "dz", "Argentine": "ar", "Canada": "ca", "Maroc": "ma",
   "Pologne": "pl", "Arabie saoudite": "sa", "Côte d'Ivoire": "ci", "Cameroun": "cm", "Australie": "au", "Mali": "ml", "Sénégal": "sn",
   "Pays-Bas": "nl", "Tunisie": "tn", "Belgique": "be", "Portugal": "pt", "Grèce": "gr", "Suisse": "ch", "France métropolitaine": "fr",
-  "Uruguay": "uy", "Angleterre": "gb-eng",
+  "Uruguay": "uy", "Angleterre": "gb-eng", "Kazakhstan": "kz", "Pérou": "pe", "Suède": "se", "Norvège": "no", "Irlande": "ie", "Danemark": "dk",
 };
 
 // Affiches de films (TMDB) : nom de la carte → [titre original pour la recherche, année de sortie].
@@ -545,4 +761,48 @@ export const FILMS_TMDB: Record<string, [string, number]> = {
   "La Reine des neiges 2": ["Frozen II", 2019], "Super Mario Bros, le film": ["The Super Mario Bros. Movie", 2023],
   "Black Panther": ["Black Panther", 2018], "Lucy": ["Lucy", 2014],
   "Le Seigneur des anneaux : Le Retour du roi": ["The Lord of the Rings: The Return of the King", 2003], "Forrest Gump": ["Forrest Gump", 1994],
+  "Ben-Hur": ["Ben-Hur", 1959], "West Side Story": ["West Side Story", 1961], "Le Patient anglais": ["The English Patient", 1996],
+  "Le Dernier Empereur": ["The Last Emperor", 1987], "Autant en emporte le vent": ["Gone with the Wind", 1939], "Amadeus": ["Amadeus", 1984],
+  "Slumdog Millionaire": ["Slumdog Millionaire", 2008], "Gandhi": ["Gandhi", 1982], "Everything Everywhere All at Once": ["Everything Everywhere All at Once", 2022],
+  "La La Land": ["La La Land", 2016], "The Artist": ["The Artist", 2011], "Le Silence des agneaux": ["The Silence of the Lambs", 1991],
+  "Parasite": ["Parasite", 2019], "La Grande Vadrouille": ["La Grande Vadrouille", 1966],
+  "Qu'est-ce qu'on a fait au Bon Dieu ?": ["Qu'est-ce qu'on a fait au Bon Dieu ?", 2014], "Un p'tit truc en plus": ["Un p'tit truc en plus", 2024],
+  "Taxi 2": ["Taxi 2", 2000], "Le Dîner de cons": ["Le Dîner de cons", 1998], "Les Choristes": ["Les Choristes", 2004],
+  "Avengers": ["The Avengers", 2012], "Fast & Furious 7": ["Furious 7", 2015], "Avengers : L'Ère d'Ultron": ["Avengers: Age of Ultron", 2015],
+  "Harry Potter et les Reliques de la Mort, 2e partie": ["Harry Potter and the Deathly Hallows: Part 2", 2011],
+  "Deadpool & Wolverine": ["Deadpool & Wolverine", 2024], "La Reine des neiges": ["Frozen", 2013], "Iron Man 3": ["Iron Man 3", 2013],
+  "Les Minions": ["Minions", 2015], "Aquaman": ["Aquaman", 2018], "Skyfall": ["Skyfall", 2012], "Toy Story 4": ["Toy Story 4", 2019],
+  "Vaiana 2": ["Moana 2", 2024], "Le Monde de Dory": ["Finding Dory", 2016],
 };
+
+// Thème Rap : seulement ces artistes (la base du Roland Gamos contient aussi des chanteurs et des groupes). Noms simplifiés.
+const simplifier = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+export const RAPPEURS = new Set([
+  // France / Belgique / Suisse
+  "Jul", "Ninho", "GIMS", "Maître Gims", "Booba", "PNL", "Damso", "Niska", "Lacrim", "Soprano", "Djadja & Dinaz", "SCH", "Nekfeu", "Naps", "Orelsan",
+  "Koba LaD", "Black M", "Sexion d'Assaut", "PLK", "Gazo", "Maes", "Werenoi", "Kaaris", "La Fouine", "Sofiane", "MHD", "Alonzo", "Soolking", "SDM",
+  "Mister You", "Zola", "Niro", "Tiakola", "Lartiste", "Bigflo & Oli", "Vald", "Hamza", "Freeze Corleone", "Heuss L'enfoiré", "Rohff", "IAM",
+  "Kery James", "Leto", "Josman", "Laylow", "Jok'air", "Kekra", "Timal", "Dinos", "Lomepal", "Médine", "Oxmo Puccino", "MC Solaar", "Diam's",
+  "Kalash", "Kalash Criminel", "Hornet La Frappe", "Rim'K", "113", "Youssoupha", "Sadek", "Moha La Squale", "Guy2Bezbar", "Zkr", "Bouss",
+  "Ziak", "Gradur", "Ademo", "N.O.S", "Nessbeal", "Sinik", "Kenza Farah", "Jok'Air", "Rsko", "L2B", "Favé", "Ninho & Jul",
+  "Booba & Kaaris", "Big Flo & Oli", "Lefa", "Dosseh", "Seth Gueko", "Sneazzy", "Georgio", "Népal", "Alpha Wann", "Disiz", "Disiz la Peste",
+  "Stomy Bugsy", "Doc Gynéco", "Suprême NTM", "NTM", "Joeystarr", "Akhenaton", "Sniper", "Fonky Family", "Psy 4 de la Rime", "Tunisiano",
+  "Keblack", "Naza", "Kendji Girac & Soolking", "Dadju & Ninho", "Hatik", "Bosh", "Gambi", "Jazzy Bazz", "Caballero & JeanJass", "Damso & Hamza",
+  "Shay", "Aya Nakamura & Ninho", "Morad", "Leto & Ninho", "Tayc & Ninho", "4Keus", "Sch & Jul", "Landy", "Elams", "Mig", "Le Rat Luciano",
+  "Rémy", "Ninho", "Zed", "Fianso", "Benash", "Djadja", "Dinaz", "So La Lune", "Luv Resval", "La Feve", "Kerchak", "Werenoi & Ninho",
+  // États-Unis / Royaume-Uni / Canada
+  "Drake", "Eminem", "Snoop Dogg", "50 Cent", "Nicki Minaj", "Wiz Khalifa", "Kendrick Lamar", "Lil Wayne", "Kanye West", "Ye", "Dr. Dre", "Future",
+  "JAY Z", "Jay-Z", "Tyga", "Iggy Azalea", "Travis Scott", "Migos", "J. Cole", "T.I.", "Cardi B", "Ice Cube", "A$AP Rocky", "Lil Jon", "The Game",
+  "Rick Ross", "Lil Nas X", "Childish Gambino", "Big Sean", "Young Thug", "21 Savage", "Post Malone", "Juice WRLD", "XXXTENTACION", "Lil Baby",
+  "Lil Uzi Vert", "Playboi Carti", "Metro Boomin", "Pop Smoke", "Polo G", "Roddy Ricch", "DaBaby", "Megan Thee Stallion", "Doja Cat",
+  "Busta Rhymes", "Nas", "The Notorious B.I.G.", "Notorious B.I.G.", "2Pac", "Tupac", "Wu-Tang Clan", "OutKast", "Ludacris", "Nelly",
+  "Missy Elliott", "Macklemore", "Macklemore & Ryan Lewis", "Logic", "Mac Miller", "Tyler, The Creator", "Lil Peep", "Kid Cudi", "NF", "Gunna",
+  "Don Toliver", "Offset", "Quavo", "Chief Keef", "Tory Lanez", "Stormzy", "Dave", "Central Cee", "Cypress Hill", "Run-D.M.C.", "Beastie Boys",
+  "Coolio", "Fat Joe", "Pitbull", "Flo Rida", "Wale", "Meek Mill", "Lil Durk", "NLE Choppa", "Lil Tecca", "Jack Harlow", "Ice Spice",
+  "GloRilla", "Latto", "Saweetie", "Kodak Black", "YoungBoy Never Broke Again", "Trippie Redd", "Lil Pump", "6ix9ine", "Ski Mask the Slump God",
+  "A Boogie Wit da Hoodie", "Swae Lee", "Rae Sremmurd", "French Montana", "Desiigner", "Lil Yachty", "Denzel Curry", "JID", "Vince Staples",
+  "Joey Bada$$", "ScHoolboy Q", "Anderson .Paak", "Pusha T", "Common", "Mos Def", "Method Man", "Redman", "DMX", "Ja Rule", "Mase", "Diddy",
+  "P. Diddy", "Puff Daddy", "Bow Wow", "Soulja Boy", "Chamillionaire", "Young Jeezy", "Jeezy", "Lil Kim", "Eve", "Salt-N-Pepa", "Queen Latifah",
+  "LL Cool J", "Skepta", "AJ Tracey", "Headie One", "Aitch", "Little Simz", "Sfera Ebbasta", "Capo Plaza", "Ghali", "Capital Bra", "Apache 207",
+].map(simplifier));
+

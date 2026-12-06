@@ -42,12 +42,13 @@ function fans(n: number) {
   return `${Math.round(n / 1000)} k fans`;
 }
 async function familleRap(): Promise<Famille> {
+  // La base du Roland Gamos contient aussi des chanteurs, DJ et groupes (venus des feats) : on ne garde que les rappeurs.
   const { data } = await admin.from("chaine_elements").select("nom, popularite, image").eq("jeu", "rap")
-    .gte("popularite", 500_000).not("image", "is", null).order("popularite", { ascending: false }).limit(150);
+    .gte("popularite", 300_000).not("image", "is", null).order("popularite", { ascending: false }).limit(800);
   const vus = new Set<string>();
   const elements: Element[] = [];
   for (const e of data ?? []) {
-    if (vus.has(e.nom)) continue;
+    if (vus.has(e.nom) || !D.RAPPEURS.has(simple(e.nom))) continue;
     vus.add(e.nom);
     elements.push({ nom: e.nom, valeur: Number(e.popularite), affichage: fans(Number(e.popularite)), image: e.image } as any);
   }
@@ -69,9 +70,14 @@ function facteurEchelle(f: Famille) {
 // Plus on avance dans les 10 questions, plus c'est serré. « relache » sert de secours quand un thème n'a plus de paire.
 function fourchette(f: Famille, x: Element, y: Element, rang: number, relache: boolean): [number, number] {
   const etape = relache ? 3 : rang < 3 ? 0 : rang < 6 ? 1 : 2;
-  if (f.unite === "date") return ([[730, 2920], [180, 1095], [20, 400], [20, 2920]] as [number, number][])[etape];   // en jours
-  if (f.unite === "annee") return ([[3, 10], [1, 4], [1, 2], [1, 10]] as [number, number][])[etape];
-  let [min, max] = ([[1.2, 1.8], [1.1, 1.45], [1.02, 1.25], [1.02, 2.2]] as [number, number][])[etape];
+  if (f.unite === "date") return ([[365, 1825], [120, 900], [20, 365], [20, 2555]] as [number, number][])[etape];   // en jours
+  if (f.unite === "annee") return ([[2, 6], [1, 4], [1, 2], [1, 8]] as [number, number][])[etape];
+  if (f.bandes) {
+    let [min, max] = f.bandes[etape];
+    if (x.approx || y.approx) { min = Math.max(min, 1.5); max = Math.max(max, 2.4); }
+    return [min, max];
+  }
+  let [min, max] = ([[1.15, 1.6], [1.08, 1.35], [1.02, 1.2], [1.02, 2]] as [number, number][])[etape];
   const k = facteurEchelle(f);
   min = Math.exp(Math.log(min) * k); max = Math.exp(Math.log(max) * k);
   if (f.rapportMin) {
@@ -105,7 +111,24 @@ function familles(rap: Famille | null): Record<string, Famille[]> {
 const carte = (e: Element): Carte => ({ nom: e.nom, image: e.image, emoji: e.emoji, detail: e.detail, valeur: e.valeur, affichage: e.affichage, album: e.album, son: e.son,
   wiki: e.image ? undefined : D.IMAGES_WIKI[e.nom] ?? D.PERSONNES[e.nom], portrait: !e.image && !!D.PERSONNES[e.nom], drapeau: e.image ? undefined : D.DRAPEAUX[e.nom], film: e.image ? undefined : D.FILMS_TMDB[e.nom] });
 
-function genererQuestions(rap: Famille | null): Question[] {
+// Questions posées dans la dernière partie de chaque joueur du salon : elles ne ressortent pas dans la suivante.
+// Une « question » = une famille + un élément (ex. « Qui est le plus grand ? » + Omar Sy).
+const cleQuestion = (texte: string, nom: string) => texte + "|" + nom;
+async function questionsRecentes(joueurs: Joueur[]): Promise<Set<string>> {
+  const ids = new Set<string>();
+  await Promise.all(joueurs.map(async (j) => {
+    const { data } = await admin.from("pm_parties").select("id").contains("joueurs", [{ id: j.id }]).gt("numero", 0)
+      .order("maj_le", { ascending: false }).limit(1);
+    for (const p of data ?? []) ids.add(p.id);
+  }));
+  if (!ids.size) return new Set();
+  const { data } = await admin.from("pm_secrets").select("questions").in("partie_id", [...ids]);
+  const cles = new Set<string>();
+  for (const s of data ?? []) for (const q of (s.questions ?? []) as Question[]) { cles.add(cleQuestion(q.texte, q.a.nom)); cles.add(cleQuestion(q.texte, q.b.nom)); }
+  return cles;
+}
+
+function genererQuestions(rap: Famille | null, recentes: Set<string> = new Set()): Question[] {
   const parTheme = familles(rap);
   // 10 thèmes différents par partie (on en a 13), dans un ordre au hasard.
   const ordre = melanger(Object.keys(parTheme));
@@ -121,6 +144,7 @@ function genererQuestions(rap: Famille | null): Question[] {
         if (!x || !y) continue;
         const relache = essai > 200;   // plus rien de neuf : on accepte un écart plus petit
         if (!relache && (vus.has(x.nom) || vus.has(y.nom))) continue;
+        if (!relache && (recentes.has(cleQuestion(f.question, x.nom)) || recentes.has(cleQuestion(f.question, y.nom)))) continue;
         if (!ecartSuffisant(f, x, y, rang, relache)) continue;
         const aGagne = f.unite === "nombre" ? x.valeur > y.valeur : x.valeur < y.valeur;   // date / année : le plus ancien gagne
         trouvee = { theme: t, texte: f.question, unite: f.unite, source: f.source, a: carte(x), b: carte(y), bonne: aGagne ? "a" : "b" };
@@ -396,8 +420,8 @@ async function traiter(action: string, corps: any, moi: Joueur) {
       const avant = await charger(corps.id);
       if (avant.hote !== moi.id) refuser("Seul l'hôte peut lancer.");
       if (avant.statut !== "salon") refuser("La partie est déjà lancée.");
-      const rap = await familleRap().catch(() => null);
-      const questions = genererQuestions(rap);
+      const [rap, recentes] = await Promise.all([familleRap().catch(() => null), questionsRecentes(avant.joueurs).catch(() => new Set<string>())]);
+      const questions = genererQuestions(rap, recentes);
       if (questions.length < NB_QUESTIONS) refuser("Impossible de préparer les questions. Réessaie.");
       await ajouterImages(questions);
       // @ts-ignore EdgeRuntime existe dans les fonctions Supabase
