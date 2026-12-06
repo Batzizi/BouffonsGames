@@ -127,28 +127,67 @@
     return false;
   }
 
-  let enCours = false;
+  let enCours = false, aRefaire = false, dernier = null;
   async function charger() {
     if (!BG.joueur) { rendreInvite(); return; }
-    if (!BG.amis?.lister || enCours) return;
+    if (!BG.amis?.lister) return;
+    if (enCours) { aRefaire = true; return; }   // une mise à jour arrive pendant le chargement : on recharge juste après
     enCours = true;
     try {
       const [{ amis, recues }, ou] = await Promise.all([BG.amis.lister(), partiesDesAmis().catch(() => ({}))]);
       amis.forEach((a) => { a.partie = a.enLigne ? ou[a.id] || null : null; });
-      rendre({ amis, recues });
-      garder({ amis, recues });
+      dernier = { amis, recues };
+      rendre(dernier);
+      garder(dernier);
     } catch (e) {
       // Serveur injoignable : on garde l'affichage précédent.
-    } finally { enCours = false; }
+    } finally {
+      enCours = false;
+      if (aRefaire) { aRefaire = false; charger(); }
+    }
+  }
+
+  // Un salon vient d'être créé, rejoint ou lancé : on ne recharge que les parties (la liste d'amis ne change pas).
+  let enCoursParties = false, partiesARefaire = false;
+  async function rafraichirParties() {
+    if (!dernier) return charger();
+    if (enCoursParties) { partiesARefaire = true; return; }
+    enCoursParties = true;
+    try {
+      const ou = await partiesDesAmis();
+      const maintenantEnLigne = (a) => a.enLigne || !!ou[a.id];   // dans une partie toute fraîche = forcément en ligne
+      dernier.amis.forEach((a) => { a.enLigne = maintenantEnLigne(a); a.partie = a.enLigne ? ou[a.id] || null : null; });
+      rendre(dernier);
+    } catch (e) {} finally {
+      enCoursParties = false;
+      if (partiesARefaire) { partiesARefaire = false; rafraichirParties(); }
+    }
+  }
+
+  // Écoute en direct les tables des parties : dès qu'un ami crée un salon, la flèche « Rejoindre » apparaît (au lieu d'attendre 15 s).
+  let minuterie = null, ecoute = false;
+  const bientot = () => { clearTimeout(minuterie); minuterie = setTimeout(rafraichirParties, 150); };
+  function ecouterParties() {
+    if (ecoute || !BG.joueur) return;
+    ecoute = true;
+    let canal = BG.sb.channel("accueil-parties");
+    for (const table of ["rg_parties", "uc_parties", "bt_parties", "pm_parties", "gb_parties"]) {
+      canal = canal
+        .on("postgres_changes", { event: "INSERT", schema: "public", table }, bientot)
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table, filter: "statut=eq.salon" }, bientot)
+        .on("postgres_changes", { event: "DELETE", schema: "public", table }, bientot);
+    }
+    canal.subscribe();
   }
 
   BG.accueil = { rendre, rendreInvite, charger };
+  const demarrerDirect = () => { if (BG.joueur) ecouterParties(); };
   if (!document.body.classList.contains("connecte")) rendreInvite();
   else if (BG.joueur) { depuisCache(); charger(); }
-  document.addEventListener("bg:joueur", charger);
+  document.addEventListener("bg:joueur", () => { charger(); demarrerDirect(); });
   document.addEventListener("bg:amis-pret", charger);
   document.addEventListener("bg:amis", charger);
-  BG.pret.then(charger);
+  BG.pret.then(() => { charger(); demarrerDirect(); });
   setInterval(() => { if (!document.hidden) charger(); }, 15 * 1000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) charger(); });
 })();
