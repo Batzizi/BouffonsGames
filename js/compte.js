@@ -27,6 +27,8 @@
   champMotDePasse.placeholder = "Mot de passe (6 caractères minimum)"; champMotDePasse.autocomplete = "new-password"; champMotDePasse.required = true;
   champ.autocomplete = "username";
   champ.insertAdjacentElement("afterend", champMotDePasse);
+  const titreFenetre = formulaire.querySelector("h2");
+  if (titreFenetre) titreFenetre.textContent = "Crée ton compte";
   const texteFenetre = formulaire.querySelector("p");
   if (texteFenetre) texteFenetre.textContent = "Choisis ton pseudo et un mot de passe : tu pourras te connecter sur n'importe quel ordi ou téléphone.";
 
@@ -66,7 +68,9 @@
   async function proteger(motDePasse) {
     const { data: r } = await sb.functions.invoke("compte", { body: { action: "proteger", mot_de_passe: motDePasse } });
     if (!r || r.erreur) throw new Error(r?.erreur || "Impossible d'enregistrer le mot de passe. Réessaie.");
-    await sb.auth.refreshSession().catch(() => {});
+    // Le serveur ferme les anciennes sessions quand le mot de passe change : on se reconnecte aussitôt avec le nouveau.
+    const { error } = await sb.auth.signInWithPassword({ email: r.adresse, password: motDePasse });
+    if (error) throw new Error("Mot de passe enregistré, mais reconnexion impossible : utilise « J'ai déjà un compte ».");
   }
 
   async function creerCompte(pseudo, motDePasse) {
@@ -304,15 +308,15 @@
       if (champMdp.value.length < 6) { aideMdp.className = "aide erreur"; aideMdp.textContent = "6 caractères minimum."; return; }
       const bouton = appareil.querySelector("button[type=submit]");
       bouton.disabled = true;
-      const { data: r } = await sb.functions.invoke("compte", { body: { action: "proteger", mot_de_passe: champMdp.value } });
-      bouton.disabled = false;
-      if (!r || r.erreur) { aideMdp.className = "aide erreur"; aideMdp.textContent = r?.erreur || "Le serveur ne répond pas. Réessaie."; return; }
+      try { await proteger(champMdp.value); }
+      catch (x) { aideMdp.className = "aide erreur"; aideMdp.textContent = x.message; return; }
+      finally { bouton.disabled = false; }
       champMdp.value = "";
       appareil.classList.remove("edition");
       appareil.classList.add("protege");
       appareil.querySelector(".modifier").textContent = "Changer le mot de passe";
       aideMdp.className = "aide ok";
-      aideMdp.textContent = `C'est fait ! Sur l'autre appareil : « Connexion » → « J'ai déjà un compte », pseudo ${window.BG.joueur?.pseudo} + ce mot de passe.`;
+      aideMdp.textContent = `C'est fait ! Ailleurs : « Connexion » → « J'ai déjà un compte », pseudo ${window.BG.joueur?.pseudo} + ce mot de passe.`;
     });
     champMdp.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); appareil.classList.remove("edition"); } });
   }

@@ -28,7 +28,8 @@ Deno.serve(async (req) => {
       if (mdp.length < 6 || mdp.length > 72) return reponse({ erreur: "Le mot de passe doit faire au moins 6 caractères." });
       const { error } = await admin.auth.admin.updateUserById(user.id, { email: identifiant(user.id), password: mdp, email_confirm: true });
       if (error) { console.error(error); return reponse({ erreur: "Impossible d'enregistrer le mot de passe. Réessaie." }); }
-      return reponse({ ok: true });
+      // Changer le mot de passe ferme les sessions ouvertes : la page se reconnecte tout de suite avec cette adresse.
+      return reponse({ ok: true, adresse: identifiant(user.id) });
     }
 
     if (corps.action === "etat") {
