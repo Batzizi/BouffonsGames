@@ -121,7 +121,7 @@
         }
       }
       relancer = Boolean(data.erreur && !secondeTentative && data.phase === "salon" &&
-        ["pret", "pion", "reglages", "demarrer", "quitter"].includes(action));
+        ["pion", "reglages", "demarrer", "quitter"].includes(action));
       if ((action !== "etat" || data.erreur) && !relancer) afficherErreur(data.erreur ?? "");
       if (action !== "etat" && !data.erreur && ["offrir","contre-offre","accepter-offre","refuser-offre","acheter","refuser"].includes(action)) fermer();
       if (dernierRendu !== etat?.revision || precedent?.code !== etat?.code || precedent?.phase !== etat?.phase) {
@@ -168,29 +168,36 @@
   function dessinerSalon() {
     const membres = Object.entries(etat.membres);
     const moi = etat.membres[etat.moi];
-    $("duree").value = etat.duree;
-    $("duree").disabled = etat.hote !== etat.moi;
+    const hote = etat.hote === etat.moi;
     texte("salon-code", etat.code);
-    texte("pret", moi.pret ? "Annuler prêt" : "Prêt");
-    $("pret").setAttribute("aria-pressed", String(moi.pret));
-    $("demarrer").hidden = etat.hote !== etat.moi;
-    $("demarrer").disabled = membres.length < 2 || membres.some(([,m]) => !m.pret);
+    document.querySelectorAll("#duree .pastille").forEach((p) => {
+      p.classList.toggle("actif", Number(p.dataset.duree) === Number(etat.duree));
+      p.disabled = !hote;
+    });
+    // Joueurs : même présentation que dans les autres jeux (pastille + pseudo + hôte).
     $("salon-joueurs").replaceChildren(...membres.map(([id,m]) => {
-      const ligne = el("div", null, "fortune-membre" + (m.pret ? " pret" : ""));
-      const jeton = el("span", null, "fortune-jeton");
-      jeton.append(pion(m.pion));
-      ligne.append(jeton, el("strong", m.pseudo + (id === etat.moi ? " (toi)" : "")),
-        ...(id === etat.hote ? [el("span", "Hôte", "fortune-tag")] : []),
-        el("span", m.pret ? "✓ Prêt" : "En attente", "fortune-etat"));
-      return ligne;
+      const puce = el("div", null, "puce-joueur");
+      puce.dataset.joueur = id;
+      const tete = el("span", null, "initiale fortune-tete");
+      tete.append(pion(m.pion));
+      puce.append(tete, document.createTextNode(m.pseudo));
+      if (id === etat.hote) puce.append(el("span", "hôte", "hote"));
+      if (id === etat.moi) puce.append(el("span", "toi", "moi"));
+      return puce;
     }));
     $("pions").replaceChildren(...Object.entries(noms).map(([id,titre]) => {
-      const b = bouton(titre, "pion", {pion:id}, membres.some(([uid,m]) => uid !== etat.moi && m.pion === id), true);
+      const pris = membres.some(([uid,m]) => uid !== etat.moi && m.pion === id);
+      const b = bouton("", "pion", {pion:id}, pris, true);
       b.className = "fortune-choix-pion";
-      b.prepend(pion(id));
+      b.title = titre + (pris ? " (déjà pris)" : "");
+      b.setAttribute("aria-label", titre);
+      b.append(pion(id));
       b.setAttribute("aria-pressed", String(moi.pion === id));
       return b;
     }));
+    $("demarrer").hidden = !hote;
+    $("demarrer").disabled = membres.length < 2;
+    texte("salon-info", membres.length < 2 ? "2 joueurs minimum" : hote ? "" : "En attente de l’hôte…");
     const cle = etat.code + membres.map(([id]) => id).join(",");
     if (cle !== cleAmis && BG.amis) {
       cleAmis = cle;
@@ -609,8 +616,8 @@
 
   $("creer").onclick=()=>appeler("creer");
   $("rejoindre").onsubmit=e=>{e.preventDefault();appeler("rejoindre",{},$("code-saisi").value.trim().toUpperCase());};
-  $("duree").onchange=()=>appeler("reglages",{duree:Number($("duree").value)});
-  for(const id of ["pret","demarrer"]) $(id).onclick=()=>appeler(id);
+  $("duree").onclick=e=>{const p=e.target.closest("[data-duree]");if(p&&!p.disabled)appeler("reglages",{duree:Number(p.dataset.duree)});};
+  $("demarrer").onclick=()=>appeler("demarrer");
   $("copier").onclick=async()=>{
     try {await navigator.clipboard.writeText(location.href);texte("copier","Lien copié !");}
     catch {afficherErreur("Copie le lien depuis la barre d’adresse.");}
