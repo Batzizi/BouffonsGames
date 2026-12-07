@@ -5,7 +5,7 @@
   const JEUX = {
     "roland-gamos": "Roland Gamos", casting: "Casting", undercover: "Undercover", "blind-test": "Blind Test",
     "plus-ou-moins": "Plus ou moins", gribouille: "Gribouille", "petit-bac": "Petit Bac", motus: "Motus",
-    "nom-de-code": "Code Name", "loup-garou": "Loup-garou", memes: "Jeu des mèmes", "bombe-des-mots": "Jeu de la bombe", "puissance-4": "Puissance 4",
+    "nom-de-code": "Code Name", "loup-garou": "Loup-garou", memes: "Jeu des mèmes", "bombe-des-mots": "Jeu de la bombe", "puissance-4": "Puissance 4", "ile-de-fortune": "Île-de-Fortune",
   };
   // Profil d'un ami : profil/?id=<son id>. Sinon, c'est mon profil.
   const cible = (new URLSearchParams(location.search).get("id") || "").toLowerCase();

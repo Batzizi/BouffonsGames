@@ -434,21 +434,33 @@
       a.push(bouton("Mes propriétés",mesBiens,{},false,true));
       if (phase==="avant" && moiActif) {
         a.push(bouton(bonus ? "Relancer les dés" : "Lancer les dés","lancer",{},bloque));
-        if (etat.premier) a.push(bouton("Échanger",()=>choixOffre(false),{},bloque,true));
+        a.push(bouton("Échanger",()=>choixOffre(false),{},bloque,true));
         if (joueurs[moi].prison) {
           a.push(bouton("Payer 50 M","liberer",{},bloque,true));
           if (joueurs[moi].liberte.length) a.push(bouton("Utiliser une carte de sortie","carte-liberte",{},bloque,true));
         }
       }
       if (phase==="achat" && moiActif) a.push(bouton("Voir la proposition",()=>fiche(etat.case,true),{},bloque));
-      if (phase==="gestion" && moiActif) a.push(bouton("Finir le tour","terminer",{},bloque));
-      if (phase==="dette" && etat.dette.joueur===moi) a.push(bouton("Déclarer faillite",()=>demanderFaillite(),{},bloque,true));
+      if (phase==="gestion" && moiActif) {
+        a.push(bouton("Finir le tour","terminer",{},bloque));
+        a.push(bouton("Échanger",()=>choixOffre(false),{},bloque,true));
+      }
+      if (phase==="dette" && etat.dette.joueur===moi) {
+        // Sans action avant la fin du temps, le jeu vend et hypothèque automatiquement (faillite seulement si ça ne suffit pas).
+        const info=el("p","Il te manque "+argent(etat.dette.montant-joueurs[moi].solde)+". Vends, hypothèque ou échange. Sinon le jeu vendra pour toi · ");
+        const reste=el("span",""); reste.dataset.delai=""; info.append(reste);
+        a.unshift(info);
+        a.push(bouton("Vendre et payer automatiquement","liquider",{},bloque));
+        a.push(bouton("Échanger",()=>choixOffre(false),{},bloque,true));
+        a.push(bouton("Déclarer faillite",()=>demanderFaillite(),{},bloque,true));
+      }
       if (phase==="offre" && etat.offre) a.push(bouton("Voir l’offre",voirOffre,{},false,true));
     }
     if (phase==="enchere") {
       const e=etat.enchere;
       a.unshift(el("p",catalogue.cases[e.case].nom+" · "+(e.meneur ? argent(e.mise)+" par "+nom(e.meneur) : "Mise initiale 10 M")
-        +" · En lice : "+e.joueurs.map(nom).join(", ")));
+        +" · En lice : "+e.joueurs.map(nom).join(", ")+" · "));
+      const reste=el("span",""); reste.dataset.delai=""; a[0].append(reste);
       if (e.joueurs.includes(moi) && e.meneur!==moi) {
         for (const increment of e.meneur ? [10,50,100] : [10])
           a.push(bouton("+"+argent(increment),"encherir",{increment},bloque || joueurs[moi].solde<e.mise+increment));
@@ -554,7 +566,13 @@
     const d=delai(etat.limite);
     document.querySelectorAll("[data-delai]").forEach(n=>{n.textContent=d+" s restantes";});
     const cle=etat.limite+":"+d;
-    if (d>=1&&d<=10&&cle!==dernierBip) { dernierBip=cle; son("alerte"); }
+    // Bip des dernières secondes seulement pour le joueur concerné par le minuteur
+    const concerne = etat.phase==="enchere" ? etat.enchere?.joueurs.includes(etat.moi)
+      : etat.phase==="dette" ? etat.dette?.joueur===etat.moi
+      : etat.phase==="offre" ? etat.offre?.vers===etat.moi
+      : etat.phase==="ordre" ? etat.tirage?.includes(etat.moi) && !etat.jets?.[etat.moi]
+      : etat.actif===etat.moi;
+    if (concerne&&d>=1&&d<=10&&cle!==dernierBip) { dernierBip=cle; son("alerte"); }
   }
 
   $("creer").onclick=()=>appeler("creer");
