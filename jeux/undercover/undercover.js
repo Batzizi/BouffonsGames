@@ -205,6 +205,7 @@
   function renduJeu() {
     montrer("jeu");
     const p = partie;
+    $("#vue-jeu").dataset.phase = p.statut;
     const moiJ = p.joueurs.find((j) => j.id === moi.id);
     const vivant = moiJ && !moiJ.elimine;
     const courant = p.joueurs[p.tour];
@@ -262,11 +263,14 @@
         const indice = derniersIndices.get(j.id) ?? derniersIndices.get(j.pseudo);
         return `<button class="cible${choix === j.id ? " choisie" : ""}" data-cible="${j.id}" aria-pressed="${choix === j.id}" ${!vivant || dejaVote ? "disabled" : ""}>` +
           `<span class="initiale" aria-hidden="true">${initiale(j.pseudo)}</span><span class="candidat"><strong>${echapper(j.pseudo)}</strong>` +
-          `<span class="indice-du-candidat">${indice ? "« " + echapper(indice) + " »" : "Aucun indice"}</span></span></button>`;
+          `<span class="indice-du-candidat">${indice ? "« " + echapper(indice) + " »" : "Aucun indice"}</span></span></button>`;
       }).join("");
       const vivants = p.joueurs.filter((j) => !j.elimine).length;
+      const progression = $("#progression-vote");
+      progression.max = Math.max(1, vivants);
+      progression.value = p.ont_vote.length;
       $("#vote-info").textContent = !vivant ? `Éliminé (${p.ont_vote.length}/${vivants})`
-        : dejaVote ? `A voté (${p.ont_vote.length}/${vivants})` : `${p.ont_vote.length}/${vivants} ont voté`;
+        : dejaVote ? `Ton vote est enregistré (${p.ont_vote.length}/${vivants})` : `${p.ont_vote.length}/${vivants} ont voté`;
     }
 
     // Vote d'exclusion d'un joueur inactif
