@@ -62,7 +62,15 @@
     canalGroupe = null; groupeEcoute = id;
     if (!id) return;
     canalGroupe = sb.channel("groupe-" + id)
-      .on("postgres_changes", { event: "*", schema: "public", table: "groupes", filter: "id=eq." + id }, rafraichir)
+      .on("postgres_changes", { event: "*", schema: "public", table: "groupes", filter: "id=eq." + id }, (e) => {
+        // Le chef vient de lancer un jeu : on part tout de suite, sans attendre de recharger tout le groupe.
+        const l = e.new?.lancement;
+        if (l && etat.groupe && JSON.stringify(l) !== JSON.stringify(etat.groupe.lancement)) {
+          etat.groupe = { ...etat.groupe, lancement: l };
+          suivreLancement();
+        }
+        rafraichir();
+      })
       .on("postgres_changes", { event: "*", schema: "public", table: "groupe_membres", filter: "groupe_id=eq." + id }, rafraichir)
       .subscribe();
   }
@@ -103,7 +111,7 @@
 
   // Chef : dès qu'une partie est ouverte sur la page (le code apparaît dans l'adresse), on l'annonce au groupe.
   let annonceEnCours = "";
-  setInterval(() => {
+  function annoncer() {
     const g = etat.groupe;
     if (!moi || !g || g.chef !== moi.id || (g.membres || []).length < 2) return;
     const { jeu, code } = ici();
@@ -114,7 +122,11 @@
     annonceEnCours = cle;
     rpc("groupe_lancer", { p_jeu: jeu, p_code: code }).then(recevoir).catch(() => {})
       .finally(() => setTimeout(() => { if (annonceEnCours === cle) annonceEnCours = ""; }, 3000));
-  }, 1000);
+  }
+  setInterval(annoncer, 250);
+  // Le code de la partie arrive dans l'adresse (history.replaceState) : on prévient le groupe sans attendre.
+  const remplacer = history.replaceState.bind(history);
+  history.replaceState = (...args) => { remplacer(...args); setTimeout(annoncer, 0); };
 
   // Membres : un nouveau jeu lancé par le chef → on y va. Si on est déjà en pleine partie ailleurs, on propose seulement.
   const CLE_VU = "bg_groupe_lancement_vu";
@@ -148,7 +160,7 @@
       (enPartie ? `<button class="notif-non" type="button">Plus tard</button>` : "") + `</div></div>`;
     carte.querySelector(".notif-non")?.addEventListener("click", () => carte.remove());
     zoneNotifs().appendChild(carte);
-    if (!enPartie) setTimeout(() => { location.href = lien(l.jeu, l.code); }, 1400);
+    if (!enPartie) location.href = lien(l.jeu, l.code);
   }
 
   // ------------------------------------------------------------ Actions
@@ -219,16 +231,11 @@
       : `<p class="ba-vide">${(amisCache || []).length ? "Tous tes amis sont déjà invités." : `Pas encore d'amis. <a href="${RACINE}amis/">Ajoute-les ici</a>.`}</p>`;
 
     const nomChef = g.membres.find((m) => m.id === g.chef)?.pseudo || "Le chef";
-    const l = g.lancement;
-    const dernier = l && Date.now() - new Date(l.le).getTime() < 30 * 60 * 1000
-      ? `<a class="bg-dernier" href="${echapper(lien(l.jeu, l.code))}">Dernier jeu : <b>${echapper(NOMS_JEUX[l.jeu] || l.jeu)}</b> · ${echapper(l.code)} →</a>` : "";
 
     poser(`<div class="ba-titre"><h2>Groupe</h2><span class="compteur">${g.membres.length}/12</span></div>
       ${invitations}${err}
       ${membres}${enAttente}
-      <p class="bg-info">${chef ? (g.membres.length > 1 ? "Lance un jeu, le groupe suit." : "")
-        : `Tu suis ${echapper(nomChef)}.`}</p>
-      ${dernier}
+      <p class="bg-info">${chef ? "" : `Tu suis ${echapper(nomChef)}.`}</p>
       <button type="button" class="ba-bouton${ouvertInviter ? " clair" : ""}" data-action="inviter">${ouvertInviter ? "Fermer" : "+ Inviter des amis"}</button>
       ${liste}
       <button type="button" class="bg-quitter" data-action="quitter">Quitter le groupe</button>`);
