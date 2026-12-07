@@ -124,13 +124,12 @@
   const ecrire = (c) => `rgba(${c[0]},${c[1]},${c[2]},${c[3]})`;
 
   function fondSombre(v) {
-    if (/var\(--noir\)/.test(v)) return "var(--s-accent)";
+    if (/var\(--noir\)/.test(v)) return null;   // les blocs et boutons noirs restent noirs
     const c = couleur(v); if (!c || c[3] === 0) return null;
     const L = lum(c), S = sat(c);
     if (L > 0.88 && S < 0.12) return avecAlpha(L > 0.97 ? "var(--s-surface)" : "var(--s-surface2)", c[3]);
     if (L > 0.82) return avecAlpha(`color-mix(in srgb, ${ecrire([...c.slice(0, 3), 1])} 16%, var(--s-surface))`, c[3]);   // pastel -> teinte sombre
     if (L < 0.15 && c[3] < 0.3) return `rgba(255,255,255,${Math.min(0.22, c[3] * 1.6 + 0.02).toFixed(3)})`;                 // voile noir de survol
-    if (L < 0.12 && S < 0.1 && c[3] > 0.9) return "var(--s-accent)";                                                     // bouton noir
     return null;
   }
   function texteSombre(v) {
