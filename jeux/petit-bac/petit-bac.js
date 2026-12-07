@@ -15,6 +15,8 @@
       "Une raison de quitter quelqu'un", "Un truc qui fait peur", "Une phobie"]],
   ];
   const PROPOSEES = new Set(THEMES.flatMap(([, liste]) => liste));
+  // Une couleur par case de la feuille (même palette que la roue).
+  const TEINTES = ["#FFB800", "#FF6B4A", "#FF4F9A", "#8E5BFF", "#2E6BFF", "#12B5A6", "#5BC236"];
   const GRACE_MS = 1600;
 
   const $ = (s) => document.querySelector(s);
@@ -192,12 +194,11 @@
     const cle = cleFeuille();
     if (feuilleDe === cle) return;
     feuilleDe = cle; dernierEnvoi = "";
-    $("#feuille").classList.toggle("longue", partie.categories.length > 6);
     let gardees = [];
     try { gardees = JSON.parse(sessionStorage.getItem(cle) || "[]"); } catch {}
     $("#feuille").innerHTML = partie.categories.map((c, i) =>
-      `<label class="case"><span class="nom-cat">${echapper(c)}</span>` +
-      `<input data-i="${i}" maxlength="40" spellcheck="false" autocapitalize="words" value="${echapper(gardees[i] || "")}"><i class="ok" aria-hidden="true"></i></label>`).join("");
+      `<label class="case" style="--c:${TEINTES[i % TEINTES.length]}"><span class="nom-cat"><b>${i + 1}</b>${echapper(c)}</span>` +
+      `<input data-i="${i}" maxlength="40" spellcheck="false" autocapitalize="words" placeholder="${echapper(partie.lettre || "")}…" value="${echapper(gardees[i] || "")}"><i class="ok" aria-hidden="true"></i></label>`).join("");
     marquerCases();
   }
 
@@ -257,7 +258,7 @@
     const vue = $("#vue-jeu");
     vue.dataset.statut = p.statut;
     $("#titre-manche").textContent = `Manche ${p.manche} sur ${p.reglages?.manches || 5}`;
-    $("#lettre span").textContent = p.lettre || "?";
+    if (!(p.statut === "ecriture" && maintenant() < new Date(p.debut).getTime())) $("#lettre span").textContent = p.lettre || "?";
     $("#erreur-jeu").textContent = "";
     $("#evenement").textContent = p.dernier_evenement || "";
     $("#lettres-jouees").innerHTML = (p.lettres_jouees || []).map((l) => `<span class="${l === p.lettre ? "actuelle" : ""}">${l}</span>`).join("");
@@ -288,7 +289,7 @@
   function renduRevue() {
     const p = partie;
     const n = p.joueurs.length;
-    $("#consigne").textContent = n > 1 ? "Clique sur une réponse qui ne compte pas pour la contester. Refusée si plus de la moitié des autres la contestent."
+    $("#consigne").textContent = n > 1 ? "Une réponse ne compte pas ? Clique sur sa croix ✕. Elle est refusée si plus de la moitié des autres la refusent."
       : "Vérifie tes réponses.";
     $("#revue").innerHTML = (p.revue || []).map((cat, ci) => `<div class="revue-cat"><div class="nom-cat">${echapper(cat.nom)}</div>` +
       cat.reponses.map((r) => {
@@ -300,8 +301,8 @@
         return `<div class="revue-ligne ${etat}${r.j === moi.id ? " mienne" : ""}">` +
           `<span class="qui">${echapper(pseudo(r.j))}</span><span class="rep">${r.r ? echapper(r.r) : "—"}</span>` +
           (etat === "hors-lettre" ? `<span class="motif">mauvaise lettre</span>` : "") +
-          (peutContester ? `<button type="button" class="contester${moiContre ? " actif" : ""}" data-cat="${ci}" data-joueur="${r.j}">👎 ${contre.length || ""}</button>`
-            : contre.length ? `<span class="motif">👎 ${contre.length}</span>` : "") + `</div>`;
+          (peutContester ? `<button type="button" class="contester${moiContre ? " actif" : ""}" data-cat="${ci}" data-joueur="${r.j}" title="${moiContre ? "Annuler mon refus" : "Refuser cette réponse"}" aria-label="Refuser"><span class="x">✕</span>${contre.length ? `<span class="nb">${contre.length}</span>` : ""}</button>`
+            : contre.length ? `<span class="motif">✕ ${contre.length}</span>` : "") + `</div>`;
       }).join("") + `</div>`).join("");
     const fini = (p.ont_fini || []).includes(moi.id);
     $("#pret").disabled = fini;
@@ -363,6 +364,73 @@
     $("#rejouer").style.display = p.hote === moi.id ? "" : "none";
   }
 
+
+  // ------------------------------------------------------------ La roue des lettres (début de manche)
+
+  const LETTRES_ROUE = "ABCDEFGHIJLMNOPRSTUV";
+  const roue = { cle: null, depart: 0, fin: 0, angle: 0, segment: -1, finie: false };
+  let audio = null;
+  function son(freq, duree, type = "square", volume = 0.05) {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === "suspended") audio.resume();
+      const o = audio.createOscillator(), g = audio.createGain(), t0 = audio.currentTime;
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(volume, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + duree);
+      o.connect(g).connect(audio.destination); o.start(t0); o.stop(t0 + duree + 0.02);
+    } catch { /* pas de son, tant pis */ }
+  }
+  // Le navigateur n'autorise le son qu'après un premier clic : on prépare l'audio dès qu'on touche la page.
+  document.addEventListener("pointerdown", () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {} }, { once: true });
+
+  function lancerRoue(p, debut) {
+    const cle = `${p.id}:${p.manche}`;
+    if (roue.cle === cle) return;
+    const lettres = (LETTRES_ROUE + (p.reglages?.difficiles ? "KQWXYZ" : "")).split("").sort();
+    const n = lettres.length, pas = 360 / n;
+    const cible = Math.max(0, lettres.indexOf(p.lettre));
+    Object.assign(roue, { cle, n, pas, depart: maintenant(), fin: Math.max(maintenant() + 900, debut - 450), segment: -1, finie: false,
+      angle: -(cible * pas) - 360 * 5 });
+    const couleurs = lettres.map((_, i) => TEINTES[i % TEINTES.length]);
+    const degrade = couleurs.map((c, i) => `${c} ${i * pas}deg ${(i + 1) * pas}deg`).join(", ");
+    const voile = $("#roue-voile");
+    voile.innerHTML = `<div class="roue-boite"><div class="roue-titre">Manche ${p.manche} · tirage de la lettre</div>` +
+      `<div class="roue-cadre"><div class="roue-fleche"></div><div class="roue" id="roue" style="background:conic-gradient(from ${-pas / 2}deg, ${degrade})">` +
+      lettres.map((l, i) => `<span style="transform:translate(-50%,-50%) rotate(${i * pas}deg) translateY(-118px)">${l}</span>`).join("") +
+      `</div><div class="roue-centre" id="roue-centre">?</div></div></div>`;
+    voile.classList.add("visible");
+    requestAnimationFrame(tournerRoue);
+  }
+
+  function tournerRoue() {
+    if (!roue.cle) return;
+    const el = $("#roue");
+    if (!el) return;
+    const t = maintenant();
+    const prog = Math.min(1, (t - roue.depart) / (roue.fin - roue.depart));
+    const facile = 1 - Math.pow(1 - prog, 4);           // part vite, ralentit doucement
+    const angle = roue.angle * facile;
+    el.style.transform = `rotate(${angle}deg)`;
+    // Un « tic » à chaque lettre qui passe sous la flèche
+    const segment = Math.floor((-angle + roue.pas / 2) / roue.pas);
+    if (segment !== roue.segment) { if (roue.segment !== -1) son(1700, 0.025, "square", 0.035); roue.segment = segment; }
+    if (prog >= 1 && !roue.finie) {
+      roue.finie = true;
+      const centre = $("#roue-centre");
+      centre.textContent = partie?.lettre || "?";
+      centre.classList.add("trouvee");
+      son(660, 0.16, "triangle", 0.12); setTimeout(() => son(990, 0.3, "triangle", 0.12), 110);
+    }
+    if (prog < 1) requestAnimationFrame(tournerRoue);
+  }
+
+  function fermerRoue() {
+    roue.cle = null;
+    const voile = $("#roue-voile");
+    voile.classList.remove("visible");
+    setTimeout(() => { if (!roue.cle) voile.innerHTML = ""; }, 400);
+  }
+
   // ------------------------------------------------------------ Chrono
 
   setInterval(() => {
@@ -374,9 +442,7 @@
     const lettre = $("#lettre");
 
     if (p.statut === "ecriture" && t < debut) {
-      // Roulette : les lettres défilent jusqu'à la vraie.
-      lettre.classList.add("roule");
-      lettre.querySelector("span").textContent = "ABCDEFGHIJLMNOPRSTV"[Math.floor(t / 70) % 19];
+      lancerRoue(p, debut);
       $("#phase").textContent = "Tirage de la lettre…";
       $("#secondes").textContent = "";
       $("#barre").style.width = "100%";
@@ -384,10 +450,11 @@
       $("#stop").disabled = true;
       return;
     }
-    if (lettre.classList.contains("roule")) {
-      lettre.classList.remove("roule");
-      lettre.querySelector("span").textContent = p.lettre;
-      lettre.classList.add("tombe"); setTimeout(() => lettre.classList.remove("tombe"), 600);
+    if (roue.cle) fermerRoue();
+    if (lettre.dataset.lettre !== p.lettre) {
+      lettre.dataset.lettre = p.lettre || "";
+      lettre.querySelector("span").textContent = p.lettre || "?";
+      lettre.classList.remove("tombe"); void lettre.offsetWidth; lettre.classList.add("tombe");
       const premier = document.querySelector("#feuille input");
       document.querySelectorAll("#feuille input").forEach((i) => { i.disabled = false; });
       premier?.focus();

@@ -106,3 +106,5 @@ begin
 end $$;
 
 -- STOP : 3 secondes pour finir (au lieu de 5), appliqué le 7 décembre 2026 dans public.petit_bac.
+
+-- Roue des lettres : 4 secondes de tirage avant l'écriture (au lieu de 3), appliqué dans public.pb_nouvelle_manche.
