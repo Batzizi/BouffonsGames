@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<base href="../">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<title>Bouffons Games</title>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://khepekzyzomkglswfnky.supabase.co" crossorigin>
+<link rel="stylesheet" href="css/commun.css?v=202612062130">
+<link rel="stylesheet" href="css/accueil.css?v=motus-2">
+<link rel="stylesheet" href="css/accueil-essai.css?v=1">
+</head>
+<body class="accueil essai" data-ambiance="accueil">
+
+<header>
+  <a href="./" class="logo"><span class="pastille">B</span>Bouffons Games</a>
+  <nav>
+    <a href="essai/" aria-current="page">Jeux</a>
+    <a href="./classement/">Classement</a>
+    <a href="./amis/" data-nav="amis">Amis</a>
+    <a href="#" class="connexion" id="bouton-connexion">Connexion</a>
+    <span class="badge" id="badge-joueur"><span class="initiale"></span><span class="pseudo"></span></span>
+  </nav>
+</header>
+<script>
+  // Pseudo déjà connu : affiché avant tout le reste, pour que l'en-tête ne bouge pas.
+  try { const j = JSON.parse(localStorage.getItem("bg_joueur") || "null"); if (j && j.pseudo) {
+    document.body.classList.add("connecte");
+    document.querySelector("#badge-joueur .initiale").textContent = j.pseudo[0].toUpperCase();
+    document.querySelector("#badge-joueur .pseudo").textContent = j.pseudo; } } catch (e) {}
+</script>
+
+<main class="accueil-corps">
+  <!-- ---------- Accueil : message + sessions ---------- -->
+  <section class="hero">
+    <div class="hero-texte">
+      <span class="hero-sur"><i></i>9 jeux · entre potes · direct dans le navigateur</span>
+      <h1>Salut<span id="hero-pseudo"></span>, on joue à quoi&nbsp;?</h1>
+      <p>Choisis un jeu, partage le code du salon, et tes potes te rejoignent en deux secondes. Rien à installer.</p>
+      <div class="hero-actions">
+        <a class="hero-btn principal" href="essai/#les-jeux">Choisir un jeu</a>
+        <a class="hero-btn" href="./classement/">Voir le classement</a>
+      </div>
+    </div>
+    <a class="hero-session" href="./session/">
+      <span class="hs-tete"><span class="hs-icone" aria-hidden="true">🏆</span><span class="hs-etiquette">Mode soirée</span></span>
+      <b>Créer une session</b>
+      <span class="hs-texte">Enchaîne plusieurs jeux avec la même bande, et un classement commun du début à la fin.</span>
+      <ol class="hs-etapes">
+        <li><i>1</i>Choisis tes jeux</li>
+        <li><i>2</i>Invite tes potes</li>
+        <li><i>3</i>Un seul classement</li>
+      </ol>
+      <span class="hs-go">Lancer une session <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a>
+  </section>
+
+  <!-- ---------- Les jeux ---------- -->
+  <section class="zone-jeux" id="les-jeux">
+    <div class="zone-titre"><h2>Les jeux</h2><span>Clique sur un jeu pour ouvrir un salon</span></div>
+    <div class="jeux">
+    <a href="jeux/roland-gamos/" class="carte dispo" data-jeu="roland-gamos">
+      <div class="infos"></div>
+      <div><div class="nom"></div><div class="detail"></div></div>
+      <span class="fleche"><svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a>
+    <a href="jeux/casting/" class="carte dispo" data-jeu="casting">
+      <div class="infos"></div>
+      <div><div class="nom"></div><div class="detail"></div></div>
+      <span class="fleche"><svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a>
+    <a href="jeux/undercover/" class="carte dispo" data-jeu="undercover">
+      <div class="infos"></div>
+      <div><div class="nom"></div><div class="detail"></div></div>
+      <span class="fleche"><svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a>
+    <a href="jeux/blind-test/" class="carte dispo" data-jeu="blind-test">
+      <div class="infos"></div>
+      <div><div class="nom"></div><div class="detail"></div></div>
+      <span class="fleche"><svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a>
+    <a href="jeux/plus-ou-moins/" class="carte dispo" data-jeu="plus-ou-moins">
+      <div class="infos"></div>
+      <div><div class="nom"></div><div class="detail"></div></div>
+      <span class="fleche"><svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a>
+    <a href="jeux/gribouille/" class="carte dispo" data-jeu="gribouille">
+      <div class="infos"></div>
+      <div><div class="nom"></div><div class="detail"></div></div>
+      <span class="fleche"><svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a>
+    <a href="jeux/chrono-mots/" class="carte dispo" data-jeu="chrono-mots">
+      <div class="infos"></div>
+      <div><div class="nom"></div><div class="detail"></div></div>
+      <span class="fleche"><svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a>
+    <a href="jeux/petit-bac/" class="carte dispo" data-jeu="petit-bac">
+      <div class="infos"></div>
+      <div><div class="nom"></div><div class="detail"></div></div>
+      <span class="fleche"><svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a>
+    <a href="jeux/motus/" class="carte dispo" data-jeu="motus">
+      <div class="infos"></div>
+      <div><div class="nom"></div><div class="detail"></div></div>
+      <span class="fleche"><svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a>
+      </div>
+  </section>
+
+  <!-- ---------- Bandeau des amis (rempli par js/accueil.js) ---------- -->
+  <div class="colonne-amis">
+    <aside class="bandeau-amis" id="bandeau-amis" aria-label="Amis"></aside>
+    <!-- Groupe d'amis : rempli par js/groupe.js -->
+    <aside class="bandeau-amis bandeau-groupe" id="bandeau-groupe" aria-label="Groupe"></aside>
+  </div>
+</main>
+
+<footer>
+  <span>Bouffons Games</span>
+  <span>2026</span>
+</footer>
+
+<div class="fenetre" id="fenetre-pseudo">
+  <form class="boite" id="form-pseudo" autocomplete="off">
+    <button type="button" class="fermer" id="fermer-pseudo" aria-label="Fermer">×</button>
+    <h2>Choisis ton pseudo</h2>
+    <p>Ton compte est lié à cet ordinateur. Tu pourras le changer plus tard depuis ton profil.</p>
+    <input id="champ-pseudo" maxlength="20" placeholder="Ton pseudo" required>
+    <div class="erreur" id="erreur-pseudo"></div>
+    <button type="submit" id="valider-pseudo">C'est parti</button>
+  </form>
+</div>
+
+<script>
+  // Fiches des jeux : un seul endroit pour les textes des cartes.
+  window.BG_JEUX = {
+    "roland-gamos": { nom: "Roland Gamos", detail: "Culture rap · Duel de feats", joueurs: "2 à 8 joueurs" },
+    casting: { nom: "Casting", detail: "Cinéma · Duel d'acteurs", joueurs: "2 à 8 joueurs" },
+    undercover: { nom: "Undercover", detail: "Bluff · Trouve l'imposteur", joueurs: "3 à 12 joueurs" },
+    "blind-test": { nom: "Blind Test", detail: "Musique · Trouve l'artiste et le titre", joueurs: "1 à 12 joueurs" },
+    "plus-ou-moins": { nom: "Plus ou moins", detail: "Culture G · 13 thèmes, devine qui a le plus", joueurs: "1 à 12 joueurs" },
+    gribouille: { nom: "Gribouille", detail: "Dessin · Dessine, les autres devinent", joueurs: "2 à 12 joueurs" },
+    "chrono-mots": { nom: "Chrono Mots", detail: "Devinettes · Fais deviner un maximum de mots", joueurs: "2 ou 4 joueurs" },
+    "motus": { nom: "Motus", detail: "Duel de mots · 6 essais, le premier qui trouve gagne", joueurs: "1v1, 2v2 ou jusqu'à 6" },
+    "petit-bac": { nom: "Petit Bac Express", detail: "Rapidité · Une lettre, tes catégories, le premier dit STOP", joueurs: "1 à 10 joueurs" },
+  };
+  document.querySelectorAll(".carte.dispo").forEach((c) => {
+    const j = BG_JEUX[c.dataset.jeu];
+    c.querySelector(".nom").textContent = j.nom;
+    c.querySelector(".detail").textContent = j.detail;
+    c.querySelector(".infos").innerHTML =
+      '<span class="info"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="2.6" stroke="currentColor" stroke-width="1.6"/><path d="M1.5 13.5c.5-2.6 2.3-4 4.5-4s4 1.4 4.5 4M11 2.8a2.4 2.4 0 0 1 0 4.6M12.5 9.7c1.2.6 1.9 1.9 2.1 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>' + j.joueurs + "</span>";
+  });
+</script>
+<script>
+  // Prénom dans le message d'accueil (si un pseudo est déjà choisi)
+  try { const j = JSON.parse(localStorage.getItem("bg_joueur") || "null"); if (j && j.pseudo) document.getElementById("hero-pseudo").textContent = " " + j.pseudo; } catch (e) {}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/compte.js?v=202612061900"></script>
+<script src="js/amis.js?v=motus-1"></script>
+<script src="js/accueil.js?v=motus-1"></script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+/* ================= Accueil — version d'essai (page /essai/ uniquement) =================
+   Se charge APRÈS accueil.css et ne fait que l'affiner : mêmes classes, même JS. */
+
+body.essai {
+  --essai-ombre: 0 1px 2px rgba(16,16,20,.04), 0 12px 32px -18px rgba(16,16,20,.22);
+  --essai-ombre-forte: 0 2px 4px rgba(16,16,20,.06), 0 28px 48px -24px rgba(16,16,20,.45);
+  --essai-trait: rgba(16,16,20,.07);
+  --essai-vert: #2FB26A;
+}
+
+/* ---------- En-tête : onglet actif bien visible ---------- */
+body.essai nav a[aria-current="page"] { background: rgba(10,10,10,.07); color: var(--noir); font-weight: 600; }
+body.essai nav a { transition: background .2s, color .2s; }
+
+/* ---------- Mise en page ---------- */
+body.essai .accueil-corps {
+  grid-template-columns: minmax(0, 1fr) 304px; column-gap: 28px; row-gap: 32px;
+  padding-top: 28px;
+}
+body.essai .hero { grid-column: 1 / -1; }
+
+/* ---------- Message d'accueil + bloc session ---------- */
+.hero {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: stretch;
+}
+.hero-texte {
+  position: relative; overflow: hidden;
+  padding: 36px 36px 32px; border-radius: 28px;
+  background: rgba(255,255,255,.78); border: 1px solid rgba(255,255,255,.95);
+  box-shadow: var(--essai-ombre);
+  display: flex; flex-direction: column; justify-content: center;
+}
+.hero-sur {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12.5px; font-weight: 600; color: #6E6E73;
+  padding: 6px 12px; border-radius: 999px; background: rgba(10,10,10,.05);
+}
+.hero-sur i { width: 7px; height: 7px; border-radius: 50%; background: var(--essai-vert); box-shadow: 0 0 0 3px rgba(47,178,106,.18); }
+.hero h1 {
+  font-family: var(--police-titre); font-weight: 760; letter-spacing: -0.045em; line-height: 1.02;
+  font-size: clamp(30px, 3.4vw, 46px); margin: 16px 0 12px; max-width: 16ch;
+}
+.hero-texte p { font-size: 16px; line-height: 1.55; color: #5F5F66; max-width: 46ch; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.hero-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 12px 20px; border-radius: 999px; font-size: 14.5px; font-weight: 600;
+  background: rgba(10,10,10,.06); color: var(--noir);
+  transition: background .2s, transform .2s;
+}
+.hero-btn:hover { background: rgba(10,10,10,.1); }
+.hero-btn.principal { background: var(--noir); color: #fff; }
+.hero-btn.principal:hover { background: #26262A; transform: translateY(-1px); }
+
+/* Bloc « Créer une session » : sombre, doré, se distingue du reste */
+.hero-session {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 26px 26px 22px; border-radius: 28px; color: #fff;
+  background:
+    radial-gradient(260px 180px at 100% 0%, rgba(245,197,66,.42), transparent 70%),
+    radial-gradient(220px 160px at 0% 100%, rgba(142,78,198,.35), transparent 70%),
+    #0D0D0F;
+  box-shadow: var(--essai-ombre-forte);
+  transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s;
+}
+.hero-session:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(16,16,20,.08), 0 36px 56px -26px rgba(16,16,20,.55); }
+.hs-tete { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.hs-icone { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,.12); font-size: 18px; }
+.hs-etiquette { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #F5C542;
+  padding: 4px 10px; border-radius: 999px; background: rgba(245,197,66,.14); }
+.hero-session b { font-family: var(--police-titre); font-size: 26px; font-weight: 750; letter-spacing: -0.035em; line-height: 1.05; }
+.hs-texte { font-size: 14px; line-height: 1.5; color: rgba(255,255,255,.68); max-width: 36ch; }
+.hs-etapes { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.hs-etapes li { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 550;
+  padding: 6px 11px 6px 6px; border-radius: 999px; background: rgba(255,255,255,.08); color: rgba(255,255,255,.88); }
+.hs-etapes i { font-style: normal; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 11px; font-weight: 700; background: rgba(255,255,255,.14); }
+.hs-go { margin-top: auto; padding-top: 10px; align-self: flex-start; display: inline-flex; align-items: center; gap: 8px;
+  font-size: 14px; font-weight: 650; padding: 11px 18px; border-radius: 999px; background: #F5C542; color: #1A1400;
+  transition: gap .25s, background .2s; }
+.hero-session:hover .hs-go { gap: 12px; background: #FFD45E; }
+
+/* ---------- Titre de la zone des jeux ---------- */
+.zone-jeux { min-width: 0; scroll-margin-top: 90px; }
+.zone-titre { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 4px 14px; }
+.zone-titre h2 { font-family: var(--police-titre); font-size: 22px; font-weight: 720; letter-spacing: -0.035em; }
+.zone-titre span { font-size: 13px; color: var(--gris-texte); }
+
+/* ---------- Cartes : 3 par ligne, un peu moins hautes, toutes pareilles ---------- */
+body.essai .jeux { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+body.essai .carte {
+  aspect-ratio: 4 / 3.15; border-radius: 22px; padding: 16px 18px 18px;
+}
+body.essai .carte.dispo { box-shadow: var(--essai-ombre); }
+body.essai .carte.dispo::after {
+  background:
+    linear-gradient(to top, rgba(8,8,10,.92) 0%, rgba(8,8,10,.62) 26%, rgba(8,8,10,.12) 52%, rgba(8,8,10,0) 64%),
+    var(--illu, none) center / cover no-repeat;
+}
+body.essai .carte .nom { font-size: clamp(20px, 1.75vw, 25px); font-weight: 720; letter-spacing: -0.035em; padding-right: 46px; }
+body.essai .carte .detail {
+  font-size: 13px; line-height: 1.35; margin-top: 5px; padding-right: 46px; color: rgba(255,255,255,.72);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+/* Nombre de joueurs : pastille discrète, en verre dépoli */
+body.essai .info {
+  font-size: 11.5px; font-weight: 600; padding: 5px 10px 5px 8px; gap: 5px;
+  background: rgba(10,10,12,.32); color: rgba(255,255,255,.92);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,.14);
+}
+/* Flèche : petit rond translucide, qui devient blanc au survol */
+body.essai .carte.dispo .fleche {
+  right: 16px; bottom: 18px; width: 36px; height: 36px;
+  background: rgba(255,255,255,.16); color: #fff; border: 1px solid rgba(255,255,255,.22);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transition: transform .3s cubic-bezier(.2,.8,.2,1), background .25s, color .25s;
+}
+body.essai .carte.dispo .fleche svg { width: 15px; height: 15px; }
+body.essai .carte.dispo:hover { transform: translateY(-5px); box-shadow: var(--essai-ombre-forte); }
+body.essai .carte.dispo:hover::after { transform: scale(1.06); }
+body.essai .carte.dispo:hover .fleche { background: #fff; color: var(--noir); transform: translateX(2px); }
+body.essai .carte.dispo:focus-visible { outline: 3px solid var(--noir); outline-offset: 3px; }
+
+/* ---------- Colonne de droite : Amis + Groupe ---------- */
+body.essai .colonne-amis { top: 84px; gap: 14px; padding-top: 0; }
+/* Aligne le haut des panneaux avec le haut des cartes (sous le titre « Les jeux ») */
+@media (min-width: 1101px) { body.essai .colonne-amis { margin-top: 41px; } }
+body.essai .bandeau-amis {
+  background: rgba(255,255,255,.86); border: 1px solid rgba(255,255,255,.95);
+  border-radius: 22px; padding: 16px 8px 10px; box-shadow: var(--essai-ombre);
+}
+body.essai .ba-titre { padding: 0 10px 8px; }
+body.essai .ba-titre h2 { font-size: 17px; }
+body.essai .ba-section { font-size: 10.5px; padding: 10px 10px 4px; color: #A8A8AE; }
+body.essai .ba-ami { gap: 10px; padding: 6px 8px; border-radius: 12px; }
+body.essai .ba-ami strong { font-size: 13.5px; }
+body.essai .ba-ami small { font-size: 11.5px; }
+body.essai .avatar {
+  width: 32px; height: 32px; font-size: 13px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 1px 2px rgba(0,0,0,.12);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--c, #0A0A0A) 82%, #fff), var(--c, #0A0A0A));
+}
+body.essai .avatar .statut { width: 10px; height: 10px; right: -1px; bottom: -1px; border-width: 2px; background: var(--essai-vert); }
+body.essai .ba-ami.en-ligne small { color: #23874F; }
+/* Hors ligne : nettement plus effacé */
+body.essai .ba-ami.absent { opacity: .62; }
+body.essai .ba-ami.absent .avatar { filter: grayscale(1); opacity: .55; }
+body.essai .ba-ami.absent:hover { opacity: 1; }
+body.essai .ba-rejoindre { width: 30px; height: 30px; }
+body.essai .ba-pied { font-size: 12.5px; padding: 8px 10px 2px; }
+body.essai .ba-bouton { font-size: 13.5px; padding: 10px; transition: background .2s, transform .2s; }
+body.essai .ba-bouton:hover { transform: translateY(-1px); }
+
+/* Groupe actif : liseré violet, chef mis en avant */
+body.essai .bandeau-groupe:has(.bg-couronne) {
+  border-color: rgba(142,78,198,.22);
+  background: linear-gradient(180deg, rgba(243,238,251,.92), rgba(255,255,255,.88) 120px);
+}
+body.essai .bandeau-groupe:has(.bg-couronne) .ba-titre h2::after {
+  content: "actif"; margin-left: 8px; vertical-align: 3px;
+  font-family: var(--police); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  padding: 3px 7px; border-radius: 999px; background: #8E4EC6; color: #fff;
+}
+body.essai .bandeau-groupe .ba-ami:has(.bg-couronne) { background: rgba(255,233,168,.38); }
+body.essai .bandeau-groupe .ba-ami:has(.bg-couronne) .avatar { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #E8B520; }
+body.essai .bg-couronne { width: 22px; height: 22px; }
+body.essai .bg-info { font-size: 12px; padding: 8px 10px 0; }
+body.essai .bg-dernier {
+  display: block;
+  margin: 10px 8px 0; padding: 10px 12px; border-radius: 14px;
+  background: #fff; border: 1px solid rgba(142,78,198,.22); color: #5B2A86; font-size: 12.5px;
+  transition: border-color .2s, background .2s;
+}
+body.essai .bg-dernier:hover { background: #F7F2FD; border-color: rgba(142,78,198,.45); }
+/* « + Inviter des amis » : bouton contour, plus léger que le noir plein */
+body.essai .bandeau-groupe .ba-bouton[data-action="inviter"]:not(.clair) {
+  background: transparent; color: #6B2FA8; box-shadow: inset 0 0 0 1.5px rgba(142,78,198,.45);
+}
+body.essai .bandeau-groupe .ba-bouton[data-action="inviter"]:not(.clair):hover { background: rgba(142,78,198,.08); }
+body.essai .bandeau-groupe .ba-bouton[data-action="creer"] { background: #8E4EC6; }
+body.essai .bandeau-groupe .ba-bouton[data-action="creer"]:hover { background: #7A3FB0; }
+
+/* ---------- Écrans plus petits ---------- */
+@media (max-width: 1280px) {
+  body.essai .jeux { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.essai .carte { aspect-ratio: 16 / 10; }
+}
+@media (max-width: 1100px) {
+  body.essai .accueil-corps { grid-template-columns: 1fr; }
+  body.essai .jeux { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body.essai .carte { aspect-ratio: 4 / 3.15; }
+  body.essai .colonne-amis { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+}
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr; }
+  body.essai .jeux { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  body.essai .accueil-corps { row-gap: 22px; }
+  .hero-texte { padding: 26px 22px 24px; border-radius: 24px; }
+  .hero-texte p { font-size: 15px; }
+  .hero-session { padding: 22px 20px 20px; border-radius: 24px; }
+  .zone-titre span { display: none; }
+  body.essai .jeux { grid-template-columns: 1fr; gap: 12px; }
+  body.essai .carte { aspect-ratio: 16 / 9; padding: 16px; }
+  body.essai .carte .nom { font-size: 24px; }
+  body.essai .colonne-amis { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.essai .carte.dispo, body.essai .carte.dispo::after, .hero-session, .hero-btn { transition: none; }
+}
