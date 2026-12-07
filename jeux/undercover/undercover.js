@@ -2,6 +2,7 @@
 (function () {
   const DUREES = { indices: 40, choix: 20, vote: 60, devine: 30, exclusion: 20 };
   const MAX_TOURS = 3;
+  const INDICE_PASSE = "… (pas d'indice)";
   const NOMS_ROLE = { civil: "Civil", undercover: "Undercover", mrwhite: "Mr White" };
 
   const $ = (s) => document.querySelector(s);
@@ -10,7 +11,7 @@
 
   let moi = null, partie = null, canal = null, sondage = null;
   let monMot = null;          // { mot, mr_white } pour la distribution en cours
-  let motNumero = null;       // numéro de lancement pour lequel on a lu le mot
+  let lectureMot = null;       // partie et distribution en cours de chargement
   let tempsEnvoye = null;
   let monVote = {};           // { manche: cibleId }
 
@@ -37,7 +38,17 @@
 
   function recevoir(nouvelle) {
     if (!nouvelle) return;
-    if (partie && nouvelle.id === partie.id && nouvelle.version < partie.version) return;
+    if (partie && nouvelle.id === partie.id) {
+      if (nouvelle.version < partie.version) return;
+      if (nouvelle.version === partie.version) { lireMonMot(); return; }
+    }
+    if (!partie || partie.id !== nouvelle.id || partie.numero !== nouvelle.numero || nouvelle.statut === "salon") {
+      monMot = null;
+      lectureMot = null;
+      monVote = {};
+      $("#carte-mot").setAttribute("aria-pressed", "false");
+      $("#historique-indices").open = false;
+    }
     partie = nouvelle;
     rendu();
     montrerAnnonce();
@@ -46,10 +57,20 @@
 
   // Chacun ne peut lire que son propre mot (règle de sécurité côté base).
   async function lireMonMot() {
-    if (!partie || partie.statut === "salon" || motNumero === partie.numero) return;
-    const numero = partie.numero;
-    const { data } = await BG.sb.from("uc_mots").select("mot, mr_white, manche_distrib").eq("partie_id", partie.id).maybeSingle();
-    if (data && data.manche_distrib === numero) { monMot = data; motNumero = numero; $("#carte-mot").classList.add("cache"); rendu(); }
+    if (!partie || partie.statut === "salon" || partie.statut === "finie" || monMot) return;
+    const { id, numero } = partie;
+    const cle = `${id}:${numero}`;
+    if (lectureMot === cle) return;
+    lectureMot = cle;
+    try {
+      const { data } = await BG.sb.from("uc_mots").select("mot, mr_white, manche_distrib").eq("partie_id", id).maybeSingle();
+      if (lectureMot === cle && data && data.manche_distrib === numero) {
+        monMot = data;
+        afficherCarte();
+      }
+    } finally {
+      if (lectureMot === cle) lectureMot = null;
+    }
   }
 
   function suivre(p) {
@@ -77,7 +98,7 @@
 
   function quitterVue() {
     arreterSuivi();
-    partie = null; monMot = null; motNumero = null;
+    partie = null; monMot = null; lectureMot = null;
     history.replaceState(null, "", location.pathname);
     montrer("accueil");
   }
@@ -127,6 +148,60 @@
     $("#lancer").disabled = !ok;
   }
 
+  function afficherCarte() {
+    const carte = $("#carte-mot");
+    const ouverte = !!monMot && carte.getAttribute("aria-pressed") === "true";
+    carte.disabled = !monMot;
+    $("#mot-titre").textContent = ouverte ? (monMot.mr_white ? "Tu joues sans mot" : "Ton mot secret") : "Ta carte privée";
+    $("#mot").textContent = ouverte ? (monMot.mr_white ? "Mr White" : monMot.mot) : "";
+    $("#mot-aide").textContent = ouverte ? "Masquer ma carte" : monMot ? "Révéler ma carte" : "Distribution en cours…";
+  }
+
+  function afficherSaisie(zone, champ, actif) {
+    const nouveauTour = actif && !zone.classList.contains("visible");
+    zone.classList.toggle("visible", actif);
+    if (nouveauTour) {
+      champ.value = "";
+      if (window.matchMedia("(pointer: fine)").matches) champ.focus({ preventScroll: true });
+    }
+  }
+
+  function cartesIndices(indices, marquerDernier = false) {
+    return indices.map((indice, position) => {
+      const passe = indice.texte === INDICE_PASSE;
+      const classe = passe ? " passe" : marquerDernier && position === indices.length - 1 ? " recent" : "";
+      const auteur = echapper(indice.pseudo) + (indice.joueur === moi.id ? " · toi" : "");
+      return `<li class="indice${classe}"><strong class="texte">${passe ? "Tour passé" : echapper(indice.texte)}</strong><span class="qui">${auteur}</span></li>`;
+    }).join("");
+  }
+
+  function afficherIndices(p) {
+    const tour = p.sous_tour || 1;
+    const actuels = [];
+    const passes = new Map();
+    for (const indice of p.indices || []) {
+      const manche = Number(indice.manche);
+      const sousTour = Number(indice.tour) || 1;
+      if (manche === Number(p.manche) && sousTour === Number(tour)) {
+        actuels.push(indice);
+      } else {
+        const cle = `${manche}:${sousTour}`;
+        if (!passes.has(cle)) passes.set(cle, { manche, tour: sousTour, indices: [] });
+        passes.get(cle).indices.push(indice);
+      }
+    }
+    $("#indices").innerHTML = cartesIndices(actuels, true);
+    $("#indices-vides").hidden = actuels.length > 0;
+    const remis = actuels.filter((indice) => indice.texte !== INDICE_PASSE).length;
+    $("#nombre-indices").textContent = `${remis} reçu${remis > 1 ? "s" : ""}`;
+
+    const groupes = [...passes.values()].sort((a, b) => b.manche - a.manche || b.tour - a.tour);
+    $("#historique-indices").hidden = groupes.length === 0;
+    $("#anciens-indices").innerHTML = groupes.map((g) =>
+      `<section><h3>Manche ${g.manche} · Tour ${g.tour}</h3><ul class="grille-indices">${cartesIndices(g.indices)}</ul></section>`
+    ).join("");
+  }
+
   function renduJeu() {
     montrer("jeu");
     const p = partie;
@@ -134,36 +209,24 @@
     const vivant = moiJ && !moiJ.elimine;
     const courant = p.joueurs[p.tour];
 
-    // Mon mot
-    if (monMot) {
-      $("#mot-titre").textContent = monMot.mr_white ? "Ton rôle" : "Ton mot secret";
-      $("#mot").textContent = monMot.mr_white ? "Tu es Mr White 🕵️" : monMot.mot;
-      $("#mot-aide").textContent = monMot.mr_white ? "Pas de mot : bluffe et devine celui des civils" : "Appuie pour afficher / cacher";
-    }
-
-    // Phase
+    afficherCarte();
+    $("#repere-tour").textContent = `Manche ${p.manche} · Tour ${p.sous_tour || 1}/${MAX_TOURS}`;
+    $("#jeu-code").textContent = p.code;
+    $("#total-joueurs").textContent = p.joueurs.length;
+    const aMoi = courant?.id === moi.id;
+    const doitParler = p.statut === "indices" && aMoi;
+    const doitDeviner = p.statut === "devine" && aMoi;
     const phase = $("#phase");
-    phase.className = "";
-    const tourTxt = `Tour ${p.sous_tour || 1}/${MAX_TOURS}`;
-    if (p.statut === "indices") {
-      const aMoi = courant?.id === moi.id;
-      phase.textContent = (aMoi ? "À toi !" : `${courant?.pseudo} donne son indice…`) + ` · ${tourTxt}`;
-      if (aMoi) phase.className = "a-toi";
-    } else if (p.statut === "choix") {
-      phase.textContent = `Tour ${p.sous_tour || 1}/${MAX_TOURS} · voter ou continuer ?`;
-    } else if (p.statut === "vote") {
-      phase.textContent = `Manche ${p.manche} · vote`;
-    } else if (p.statut === "exclusion") {
-      phase.textContent = `Vote d'exclusion · ${p.exclusion?.pseudo} est inactif`;
-    } else if (p.statut === "devine") {
-      phase.textContent = courant?.id === moi.id ? "Devine le mot des civils !" : `${courant?.pseudo} tente de deviner le mot…`;
-    }
-
-    // Indice
-    const zoneIndice = $("#zone-indice");
-    const doitParler = p.statut === "indices" && courant?.id === moi.id;
-    if (doitParler && !zoneIndice.classList.contains("visible")) { $("#champ-indice").value = ""; setTimeout(() => $("#champ-indice").focus(), 50); }
-    zoneIndice.classList.toggle("visible", doitParler);
+    phase.classList.toggle("a-toi", doitParler || doitDeviner);
+    let libelle = "";
+    if (p.statut === "indices") libelle = aMoi ? "À toi de donner un indice" : `${courant?.pseudo || "Un joueur"} donne son indice…`;
+    if (p.statut === "choix") libelle = "Fin du tour d’indices";
+    if (p.statut === "vote") libelle = "Vote en cours";
+    if (p.statut === "exclusion") libelle = "Vote d’exclusion";
+    if (p.statut === "devine") libelle = aMoi ? "Devine le mot des civils !" : `${courant?.pseudo || "Mr White"} tente de deviner le mot…`;
+    if (phase.textContent !== libelle) phase.textContent = libelle;
+    afficherSaisie($("#zone-indice"), $("#champ-indice"), doitParler);
+    afficherSaisie($("#zone-devine"), $("#champ-devine"), doitDeviner);
 
     // Choix : voter ou refaire un tour
     const enChoix = p.statut === "choix";
@@ -173,6 +236,7 @@
       const monChoix = choix[moi.id];
       document.querySelectorAll("[data-choix]").forEach((b) => {
         b.classList.toggle("choisie", b.dataset.choix === monChoix);
+        b.setAttribute("aria-pressed", String(b.dataset.choix === monChoix));
         b.disabled = !vivant || !!monChoix;
       });
       const nb = p.joueurs.filter((j) => !j.elimine).length;
@@ -188,9 +252,18 @@
     if (enVote) {
       const choix = monVote[p.manche];
       const dejaVote = p.ont_vote.includes(moi.id);
-      $("#cibles").innerHTML = p.joueurs.filter((j) => !j.elimine && j.id !== moi.id).map((j) =>
-        `<button class="cible${choix === j.id ? " choisie" : ""}" data-cible="${j.id}" ${!vivant || dejaVote ? "disabled" : ""}>` +
-        `<span class="initiale">${initiale(j.pseudo)}</span>${echapper(j.pseudo)}</button>`).join("");
+      const derniersIndices = new Map();
+      for (const indice of p.indices || []) {
+        if (Number(indice.manche) === Number(p.manche) && indice.texte !== INDICE_PASSE) {
+          derniersIndices.set(indice.joueur || indice.pseudo, indice.texte);
+        }
+      }
+      $("#cibles").innerHTML = p.joueurs.filter((j) => !j.elimine && j.id !== moi.id).map((j) => {
+        const indice = derniersIndices.get(j.id) ?? derniersIndices.get(j.pseudo);
+        return `<button class="cible${choix === j.id ? " choisie" : ""}" data-cible="${j.id}" aria-pressed="${choix === j.id}" ${!vivant || dejaVote ? "disabled" : ""}>` +
+          `<span class="initiale" aria-hidden="true">${initiale(j.pseudo)}</span><span class="candidat"><strong>${echapper(j.pseudo)}</strong>` +
+          `<span class="indice-du-candidat">${indice ? "« " + echapper(indice) + " »" : "Aucun indice"}</span></span></button>`;
+      }).join("");
       const vivants = p.joueurs.filter((j) => !j.elimine).length;
       $("#vote-info").textContent = !vivant ? `Éliminé (${p.ont_vote.length}/${vivants})`
         : dejaVote ? `A voté (${p.ont_vote.length}/${vivants})` : `${p.ont_vote.length}/${vivants} ont voté`;
@@ -207,18 +280,13 @@
       $("#exclusion-titre").textContent = cibleMoi ? "Tu sembles inactif !" : `${ex.pseudo} ne joue plus. On l'exclut ?`;
       document.querySelectorAll("[data-exclure]").forEach((b) => {
         b.classList.toggle("choisie", b.dataset.exclure === monChoix);
+        b.setAttribute("aria-pressed", String(b.dataset.exclure === monChoix));
         b.disabled = !vivant || !!monChoix;
       });
       const nb = p.joueurs.filter((j) => !j.elimine && j.id !== ex.cible).length;
       $("#exclusion-info").textContent = cibleMoi ? "Appuie sur « Je suis là ! » pour rester."
         : `${ex.oui.length} pour, ${ex.non.length} contre (${ex.oui.length + ex.non.length}/${nb})`;
     }
-
-    // Devinette Mr White
-    const zoneDevine = $("#zone-devine");
-    const doitDeviner = p.statut === "devine" && courant?.id === moi.id;
-    if (doitDeviner && !zoneDevine.classList.contains("visible")) setTimeout(() => $("#champ-devine").focus(), 50);
-    zoneDevine.classList.toggle("visible", doitDeviner);
 
     $("#evenement").textContent = p.dernier_evenement || "";
 
@@ -228,15 +296,7 @@
       aChoisi: enChoix && !!(p.choix || {})[j.id],
     })).join("");
 
-    // Indices, manche et tour les plus récents en haut
-    const groupes = {};
-    for (const ind of p.indices) (groupes[`${ind.manche}:${ind.tour || 1}`] ??= []).push(ind);
-    const cles = Object.keys(groupes).sort((a, b) => { const [ma, ta] = a.split(":").map(Number), [mb, tb] = b.split(":").map(Number); return mb - ma || tb - ta; });
-    $("#indices").innerHTML = cles.map((c) => {
-      const [m, t] = c.split(":");
-      return `<div class="manche">Manche ${m} · tour ${t}</div>` + groupes[c].map((i) =>
-        `<div class="indice"><span class="qui">${echapper(i.pseudo)}</span><span class="texte">${echapper(i.texte)}</span></div>`).join("");
-    }).join("") || `<div class="indice"><span class="qui">Pas encore d'indice</span></div>`;
+    afficherIndices(p);
   }
 
   function renduFin() {
@@ -309,16 +369,23 @@
 
   function erreurJeu(message) { $("#erreur-jeu").textContent = message || ""; }
 
-  $("#carte-mot").addEventListener("click", () => $("#carte-mot").classList.toggle("cache"));
+  $("#panneau-joueurs").open = window.matchMedia("(min-width: 1061px)").matches;
+  $("#carte-mot").addEventListener("click", (e) => {
+    const carte = e.currentTarget;
+    carte.setAttribute("aria-pressed", String(carte.getAttribute("aria-pressed") !== "true"));
+    afficherCarte();
+  });
 
   $("#zone-indice").addEventListener("submit", async (e) => {
     e.preventDefault();
     const champ = $("#champ-indice");
-    if (!champ.value.trim()) return;
-    champ.disabled = true; erreurJeu("");
+    if (champ.disabled || !champ.value.trim()) return;
+    const envoyer = e.currentTarget.querySelector("button");
+    champ.disabled = envoyer.disabled = true;
+    erreurJeu("");
     try { recevoir((await appel("indice", { id: partie.id, texte: champ.value })).partie); champ.value = ""; }
     catch (err) { erreurJeu(err.message); }
-    finally { champ.disabled = false; }
+    finally { champ.disabled = envoyer.disabled = false; }
   });
 
   $("#cibles").addEventListener("click", async (e) => {
@@ -357,11 +424,13 @@
   $("#zone-devine").addEventListener("submit", async (e) => {
     e.preventDefault();
     const champ = $("#champ-devine");
-    if (!champ.value.trim()) return;
-    champ.disabled = true; erreurJeu("");
+    if (champ.disabled || !champ.value.trim()) return;
+    const envoyer = e.currentTarget.querySelector("button");
+    champ.disabled = envoyer.disabled = true;
+    erreurJeu("");
     try { recevoir((await appel("deviner", { id: partie.id, mot: champ.value })).partie); champ.value = ""; }
     catch (err) { erreurJeu(err.message); }
-    finally { champ.disabled = false; }
+    finally { champ.disabled = envoyer.disabled = false; }
   });
 
   function bouton(sel, zoneErreur, action) {

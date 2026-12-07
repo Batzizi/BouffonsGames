@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://khepekzyzomkglswfnky.supabase.co" crossorigin>
 <link rel="stylesheet" href="../../css/commun.css?v=chef-1">
 <link rel="stylesheet" href="../../css/chaine.css?v=202612040135">
-<link rel="stylesheet" href="undercover.css?v=3">
+<link rel="stylesheet" href="undercover.css?v=table-1">
 </head>
 <body data-compte-requis data-ambiance="undercover">
 
@@ -81,69 +81,87 @@
     </div>
   </section>
 
-  <section class="vue" id="vue-jeu">
-    <div class="grille-jeu">
-      <div class="colonne-principale">
-        <button class="carte-mot cache" id="carte-mot" type="button" aria-label="Afficher ou cacher mon mot">
-          <div class="petit-titre" id="mot-titre">Ton mot secret</div>
-          <div class="mot"><span class="vrai" id="mot"></span><span class="masque" aria-hidden="true"></span></div>
-          <div class="mot-aide" id="mot-aide">Appuie pour afficher / cacher</div>
+  <section class="vue" id="vue-jeu" aria-labelledby="titre-partie">
+    <div class="plateau-uc">
+      <div class="centre-jeu">
+        <div class="entete-jeu">
+          <h1 id="titre-partie">Undercover</h1>
+          <span class="repere-tour" id="repere-tour"></span>
+        </div>
+
+        <button class="carte-mot" id="carte-mot" type="button" aria-pressed="false" disabled>
+          <span class="carte-libelle" id="mot-titre">Ta carte privée</span>
+          <span class="mot"><span id="mot"></span><span class="masque" aria-hidden="true">••••••</span></span>
+          <span class="mot-aide" id="mot-aide">Distribution en cours…</span>
         </button>
 
-        <div class="minuteur"><div class="barre" id="barre"></div></div>
-        <div class="statut-tour"><span id="phase"></span><span class="secondes" id="secondes"></span></div>
-
-        <!-- Indice -->
-        <form class="zone-saisie" id="zone-indice" autocomplete="off">
-          <input id="champ-indice" maxlength="40" placeholder="Ton indice (un mot ou deux)…" spellcheck="false">
-        </form>
-
-        <!-- Fin d'un tour d'indices : voter ou refaire un tour -->
-        <div class="zone-choix" id="zone-choix">
-          <div class="petit-titre" id="choix-titre">On vote ou on refait un tour ?</div>
-          <div class="boutons-choix">
-            <button type="button" class="cible" data-choix="voter">🗳️ Voter maintenant</button>
-            <button type="button" class="cible" data-choix="encore">🔁 Encore un tour d'indices</button>
+        <section class="table-indices" aria-labelledby="titre-indices">
+          <div class="statut-tour">
+            <span id="phase" role="status"></span>
+            <span class="secondes" id="secondes" role="timer" aria-label="Temps restant"></span>
           </div>
-          <div class="vote-info" id="choix-info"></div>
-        </div>
+          <div class="minuteur" aria-hidden="true"><div class="barre" id="barre"></div></div>
 
-        <!-- Vote -->
-        <div class="zone-vote-uc" id="zone-vote">
-          <div class="petit-titre">Qui est l'imposteur ?</div>
-          <div class="cibles" id="cibles"></div>
-          <div class="vote-info" id="vote-info"></div>
-        </div>
+          <form class="zone-saisie" id="zone-indice" autocomplete="off">
+            <input id="champ-indice" aria-label="Ton indice" maxlength="40" placeholder="Ton indice en un ou deux mots…" enterkeyhint="send" spellcheck="false">
+            <button type="submit" class="envoyer">Envoyer</button>
+          </form>
 
-        <!-- Vote d'exclusion d'un joueur inactif -->
-        <div class="zone-choix" id="zone-exclusion">
-          <div class="petit-titre" id="exclusion-titre"></div>
-          <div class="boutons-choix" id="exclusion-boutons">
-            <button type="button" class="cible" data-exclure="oui">🚪 L'exclure</button>
-            <button type="button" class="cible" data-exclure="non">🤝 Le garder</button>
+          <div class="zone-choix" id="zone-choix">
+            <h2 class="question" id="choix-titre">On vote ou on refait un tour ?</h2>
+            <div class="boutons-choix">
+              <button type="button" class="cible" data-choix="voter">Voter maintenant</button>
+              <button type="button" class="cible" data-choix="encore">Encore un tour d’indices</button>
+            </div>
+            <div class="vote-info" id="choix-info"></div>
           </div>
-          <button type="button" class="bouton plein grand" id="je-suis-la">🙋 Je suis là !</button>
-          <div class="vote-info" id="exclusion-info"></div>
-        </div>
 
-        <!-- Devinette de Mr White -->
-        <form class="zone-saisie" id="zone-devine" autocomplete="off">
-          <input id="champ-devine" maxlength="40" placeholder="Le mot des civils, c'est…" spellcheck="false">
-        </form>
+          <div class="zone-vote-uc" id="zone-vote">
+            <h2 class="question">Qui est l’imposteur ?</h2>
+            <div class="cibles" id="cibles"></div>
+            <div class="vote-info" id="vote-info"></div>
+          </div>
 
-        <div class="erreur" id="erreur-jeu"></div>
-        <div class="evenement" id="evenement"></div>
+          <div class="zone-choix" id="zone-exclusion">
+            <h2 class="question" id="exclusion-titre"></h2>
+            <div class="boutons-choix" id="exclusion-boutons">
+              <button type="button" class="cible" data-exclure="oui">L’exclure</button>
+              <button type="button" class="cible" data-exclure="non">Le garder</button>
+            </div>
+            <button type="button" class="bouton plein grand" id="je-suis-la">Je suis là !</button>
+            <div class="vote-info" id="exclusion-info"></div>
+          </div>
+
+          <form class="zone-saisie" id="zone-devine" autocomplete="off">
+            <input id="champ-devine" aria-label="Le mot des civils" maxlength="40" placeholder="Le mot des civils…" enterkeyhint="send" spellcheck="false">
+            <button type="submit" class="envoyer">Proposer</button>
+          </form>
+          <div class="erreur" id="erreur-jeu" role="alert"></div>
+
+          <div class="entete-indices">
+            <h2 id="titre-indices">Indices du tour</h2>
+            <span id="nombre-indices"></span>
+          </div>
+          <ul class="grille-indices" id="indices" aria-labelledby="titre-indices"></ul>
+          <p class="indices-vides" id="indices-vides">En attente du premier indice…</p>
+
+          <details class="historique-indices" id="historique-indices" hidden>
+            <summary>Tours précédents</summary>
+            <div id="anciens-indices"></div>
+          </details>
+        </section>
       </div>
 
-      <aside class="colonne-cote">
-        <div class="bloc">
-          <div class="petit-titre">Joueurs</div>
+      <aside class="rail-joueurs">
+        <details class="panneau-lateral" id="panneau-joueurs" open>
+          <summary>Joueurs <span class="total-joueurs" id="total-joueurs"></span></summary>
           <div class="liste-joueurs verticale" id="jeu-joueurs"></div>
-        </div>
-        <div class="bloc">
-          <div class="petit-titre">Indices</div>
-          <div class="indices" id="indices"></div>
-        </div>
+        </details>
+      </aside>
+
+      <aside class="panneau-lateral rail-partie" aria-label="Informations sur la partie">
+        <dl><dt>Code du salon</dt><dd id="jeu-code"></dd></dl>
+        <div class="derniere-action"><h2>Dernière action</h2><p id="evenement"></p></div>
       </aside>
     </div>
   </section>
@@ -190,6 +208,6 @@
     <div class="annonce-fin" id="annonce-fin"></div>
   </div>
 </div>
-<script src="undercover.js?v=textes-1"></script>
+<script src="undercover.js?v=table-1"></script>
 </body>
 </html>
