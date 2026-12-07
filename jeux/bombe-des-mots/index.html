@@ -4,110 +4,129 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="only light">
-<title>La Bombe des Mots · Bouffons Games</title>
+<title>La Bombe des mots · Bouffons Games</title>
 <link rel="preload" href="../../fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://khepekzyzomkglswfnky.supabase.co" crossorigin>
-<link rel="stylesheet" href="../../css/commun.css?v=202612062130">
+<link rel="stylesheet" href="../../css/commun.css?v=chef-1">
 <link rel="stylesheet" href="../../css/chaine.css?v=202612040135">
-<link rel="stylesheet" href="../../css/bombe-des-mots.css">
+<link rel="stylesheet" href="../../css/jeux-commun.css?v=1">
+<link rel="stylesheet" href="bombe-des-mots.css?v=1">
 </head>
 <body data-compte-requis data-ambiance="bombe-des-mots">
 
 <header>
-  <a href="../../" class="logo"><span class="pastille">B</span>Bouffons Games</a>
+  <a href="../../" class="logo"><span class="pastille">B</span><span class="logo-nom">Bouffons<span> Games</span></span></a>
   <nav>
-    <a href="../../" aria-current="page">Jeux</a>
-    <a href="../../classement/">Classement</a>
-    <a href="../../amis/" data-nav="amis">Amis</a>
+    <span class="nav-onglets"><a href="../../" aria-current="page"><svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx="1.6" stroke="currentColor" stroke-width="1.6"/><rect x="9" y="2" width="5" height="5" rx="1.6" stroke="currentColor" stroke-width="1.6"/><rect x="2" y="9" width="5" height="5" rx="1.6" stroke="currentColor" stroke-width="1.6"/><rect x="9" y="9" width="5" height="5" rx="1.6" stroke="currentColor" stroke-width="1.6"/></svg><span>Jeux</span></a>
+    <a href="../../classement/"><svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M5 2.5h6v3.2a3 3 0 0 1-6 0zM5 3.6H2.8c0 2 .9 3 2.4 3.2M11 3.6h2.2c0 2-.9 3-2.4 3.2M8 8.7v2.6M5.5 13.5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Classement</span></a>
+    <a href="../../amis/" data-nav="amis"><svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="2.6" stroke="currentColor" stroke-width="1.6"/><path d="M1.5 13.5c.5-2.6 2.3-4 4.5-4s4 1.4 4.5 4M11 2.8a2.4 2.4 0 0 1 0 4.6M12.5 9.7c1.2.6 1.9 1.9 2.1 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Amis</span></a></span>
     <a href="#" class="connexion" id="bouton-connexion">Connexion</a>
     <span class="badge" id="badge-joueur"><span class="initiale"></span><span class="pseudo"></span></span>
   </nav>
 </header>
 <script>
-  // Pseudo déjà connu : affiché avant tout le reste, pour que l'en-tête ne bouge pas.
   try { const j = JSON.parse(localStorage.getItem("bg_joueur") || "null"); if (j && j.pseudo) {
     document.body.classList.add("connecte");
-    document.querySelector("#badge-joueur .initiale").textContent = j.pseudo[0].toUpperCase();
+    const i = document.querySelector("#badge-joueur .initiale"); i.textContent = j.pseudo[0].toUpperCase();
+    if (j.avatar) { i.classList.add("a-photo"); i.style.backgroundImage = "url(\"" + j.avatar + "\")"; }
     document.querySelector("#badge-joueur .pseudo").textContent = j.pseudo; } } catch (e) {}
 </script>
 
 <main class="scene">
-  <section class="vue active" id="vue-accueil">
-    <div class="panneau centre bm-entree">
-      <div class="etiquette noire"><i></i>2 à 8 joueurs</div>
-      <h1>La Bombe des Mots</h1>
-      <p class="sous-titre">Trouve un mot qui commence par la syllabe pour passer la bombe. Place tes 10 lettres pour gagner une vie.</p>
+
+  <!-- ---------- Accueil du jeu ---------- -->
+  <section class="vue" id="vue-accueil">
+    <div class="panneau centre">
+      <div class="etiquette noire"><i></i>Rapidité</div>
+      <h1>La Bombe des mots</h1>
+      <p class="sous-titre">Une syllabe s'affiche sur la bombe : tape vite un mot qui la contient, puis la bombe passe au suivant. Si elle t'explose dans les mains, tu perds une vie. Le dernier en vie gagne.</p>
       <button class="bouton plein grand" id="creer">Créer une partie</button>
       <div class="ou"><span>ou rejoins avec un code</span></div>
-      <form class="rejoindre" id="rejoindre" autocomplete="off">
-        <input id="code-saisi" aria-label="Code de la partie" maxlength="4" pattern="[A-Za-z]{4}" placeholder="CODE" required spellcheck="false">
+      <form class="rejoindre" id="form-rejoindre" autocomplete="off">
+        <input id="champ-code" maxlength="4" placeholder="CODE" spellcheck="false">
         <button class="bouton plein" type="submit">Rejoindre</button>
       </form>
+      <div class="erreur" id="erreur-accueil"></div>
     </div>
   </section>
+
+  <!-- ---------- Salon ---------- -->
   <section class="vue" id="vue-salon">
-    <div class="panneau centre">
+    <div class="panneau centre large">
       <div class="etiquette">Code de la partie</div>
       <div class="code" id="salon-code"></div>
-      <button class="bouton leger petit" id="copier">Copier le lien d’invitation</button>
-      <p class="sous-titre" id="salon-info"></p>
+      <button class="bouton leger petit" id="copier-lien">Copier le lien d'invitation</button>
       <div class="liste-joueurs" id="salon-joueurs"></div>
       <div class="inviter-amis" id="inviter-amis"></div>
-      <button class="bouton plein grand" id="lancer" hidden>Lancer la partie</button>
-      <button class="bouton lien" data-quitter>Quitter</button>
-    </div>
-  </section>
-  <section class="vue" id="vue-jeu">
-    <div class="bm-titre">
-      <h1>La Bombe des Mots</h1>
-      <button class="bouton leger petit" data-quitter>Quitter la partie</button>
-    </div>
-    <div class="bm-grille">
-      <div class="bm-arene">
-        <div class="bm-cercle" id="plateau">
-          <div class="bm-orbite" aria-hidden="true"></div>
-          <div class="bm-aiguille" id="aiguille" aria-hidden="true"></div>
-          <div class="bm-bombe" id="bombe">
-            <div class="bm-meche" aria-hidden="true"></div>
-            <strong id="prefixe"></strong>
-          </div>
-          <ul class="bm-joueurs" id="joueurs" aria-label="Joueurs et vies restantes"></ul>
-        </div>
-        <p class="bm-tour" id="tour" role="status"></p>
-        <form class="bm-reponse" id="repondre" autocomplete="off">
-          <input id="mot" aria-label="Ton mot" maxlength="40" autocapitalize="off" spellcheck="false" required>
-          <button type="submit" class="bouton" id="valider">Valider</button>
-        </form>
-        <p id="evenement" class="bm-evenement" role="status"></p>
+
+      <div class="reglages">
+        <div class="reglage"><span>Vies</span><div class="pastilles" id="reglage-vies"></div></div>
+        <div class="reglage"><span>Difficulté des syllabes</span><div class="pastilles" id="reglage-difficulte"></div></div>
       </div>
-      <aside class="panneau bm-lettres">
-        <h2>Tes lettres</h2>
-        <p class="etiquette" id="progression"></p>
-        <ol id="tuiles" class="bm-tuiles"></ol>
-        <p>Place les 10 lettres pour gagner une vie.</p>
-        <strong class="bm-bonus"><span aria-hidden="true">♥</span> +1 vie</strong>
-      </aside>
+      <div class="regles">
+        <div><strong>💣</strong> mèche secrète</div>
+        <div><strong>🔤</strong> le mot doit contenir la syllabe</div>
+        <div><strong>+1 ❤️</strong> en utilisant les lettres A à V</div>
+      </div>
+
+      <p class="sous-titre" id="salon-info"></p>
+      <button class="bouton plein grand" id="lancer">Lancer la partie</button>
+      <button class="bouton lien" id="quitter">Quitter</button>
+      <div class="erreur" id="erreur-salon"></div>
     </div>
   </section>
+
+  <!-- ---------- Partie ---------- -->
+  <section class="vue" id="vue-jeu">
+    <div class="bb-jeu">
+      <div class="arene" id="arene">
+        <div class="sieges" id="sieges"></div>
+        <div class="centre">
+          <div class="fleche" id="fleche"><i></i></div>
+          <div class="bombe" id="bombe">
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <defs><radialGradient id="bb-corps" cx="38%" cy="34%" r="70%"><stop offset="0" stop-color="#5B5670"/><stop offset=".55" stop-color="#26232F"/><stop offset="1" stop-color="#0E0C13"/></radialGradient></defs>
+              <path class="meche" d="M128 46 C 140 28, 158 26, 166 14" fill="none" stroke="#C9A36B" stroke-width="6" stroke-linecap="round"/>
+              <rect x="112" y="40" width="30" height="22" rx="6" transform="rotate(35 127 51)" fill="#3A3646"/>
+              <circle cx="100" cy="112" r="74" fill="url(#bb-corps)"/>
+              <ellipse cx="72" cy="80" rx="18" ry="11" fill="#fff" opacity=".16" transform="rotate(-30 72 80)"/>
+            </svg>
+            <span class="etincelle"></span>
+            <div class="syllabe" id="syllabe"></div>
+          </div>
+        </div>
+      </div>
+      <form class="zone-mot" id="form-mot" autocomplete="off">
+        <input id="champ-mot" maxlength="40" spellcheck="false" autocapitalize="off" autocorrect="off">
+        <div class="raison" id="raison"></div>
+      </form>
+      <div class="lettres" id="lettres" title="Utilise toutes ces lettres pour gagner une vie"></div>
+      <div class="erreur" id="erreur-jeu"></div>
+    </div>
+  </section>
+
+  <!-- ---------- Fin ---------- -->
   <section class="vue" id="vue-fin">
-    <div class="panneau centre">
-      <div class="etiquette noire"><i></i>Fin de partie</div>
-      <h1 id="resultat"></h1>
-      <p id="bilan" role="status"></p>
-      <button class="bouton plein grand" id="rejouer" hidden>Rejouer</button>
-      <button class="bouton lien" data-quitter>Quitter</button>
+    <div class="panneau centre large">
+      <div class="etiquette noire"><i></i>Partie terminée</div>
+      <h1 id="fin-titre"></h1>
+      <p class="sous-titre" id="fin-detail"></p>
+      <p class="fin-exemple" id="fin-exemple"></p>
+      <div id="fin-classement"></div>
+      <button class="bouton plein grand" id="rejouer">Rejouer avec les mêmes</button>
       <a class="bouton lien" href="../../">Retour aux jeux</a>
+      <div class="erreur" id="erreur-fin"></div>
     </div>
   </section>
-  <p class="erreur bm-erreur" id="message" role="status"></p>
+
 </main>
 
 <div class="fenetre" id="fenetre-pseudo">
   <form class="boite" id="form-pseudo" autocomplete="off">
     <button type="button" class="fermer" id="fermer-pseudo" aria-label="Fermer">×</button>
     <h2>Choisis ton pseudo</h2>
-    <p>Ton compte est lié à cet ordinateur. Tu pourras le changer plus tard depuis ton profil.</p>
+    <p>Lié à cet appareil, modifiable dans ton profil.</p>
     <input id="champ-pseudo" maxlength="20" placeholder="Ton pseudo" required>
     <div class="erreur" id="erreur-pseudo"></div>
     <button type="submit" id="valider-pseudo">C'est parti</button>
@@ -116,8 +135,11 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../../js/config.js"></script>
-<script src="../../js/compte.js"></script>
-<script src="../../js/amis.js?v=bombe-des-mots-1"></script>
-<script src="../../js/bombe-des-mots.js"></script>
+<script src="../../js/compte.js?v=profil-1"></script>
+<script src="../../js/amis.js?v=bombe-3"></script>
+<script src="../../js/bandeau-session.js?v=textes-1"></script>
+<script src="../../js/podium.js?v=2"></script>
+<script src="../../js/partie-commune.js?v=1"></script>
+<script src="bombe-des-mots.js?v=1"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
   const sb = BG.sb;
   // Racine du site (dossier parent de /js/), pour construire les liens d'invitation.
   const RACINE = new URL("..", document.currentScript.src).href;
-  const NOMS_JEUX = { "roland-gamos": "Roland Gamos", casting: "Casting", undercover: "Undercover", "blind-test": "Blind Test", "plus-ou-moins": "Plus ou moins", gribouille: "Gribouille", "chrono-mots": "Chrono Mots", "bombe-des-mots": "La Bombe des Mots", "petit-bac": "Petit Bac Express", motus: "Motus", "nom-de-code": "Nom de code", "loup-garou": "Loup-garou", telephone: "Téléphone dessiné", memes: "Jeu des mèmes", session: "une session" };
+  const NOMS_JEUX = { "roland-gamos": "Roland Gamos", casting: "Casting", undercover: "Undercover", "blind-test": "Blind Test", "plus-ou-moins": "Plus ou moins", gribouille: "Gribouille", "chrono-mots": "Chrono Mots", "bombe-des-mots": "La Bombe des mots", "petit-bac": "Petit Bac Express", motus: "Motus", "nom-de-code": "Nom de code", "loup-garou": "Loup-garou", telephone: "Téléphone dessiné", memes: "Jeu des mèmes", session: "une session" };
   const EN_LIGNE_MS = 2 * 60 * 1000;
 
   const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -126,7 +126,8 @@
   const invites = new Set();   // "code:amiId" déjà invités depuis cette page
   const TABLE_JEU = { session: "sessions", "roland-gamos": "rg_parties", casting: "rg_parties", undercover: "uc_parties", "blind-test": "bt_parties",
     "plus-ou-moins": "pm_parties", gribouille: "gb_parties", "petit-bac": "pb_parties", motus: "mo_parties",
-    "nom-de-code": "nc_parties", "loup-garou": "lg_parties", telephone: "tl_parties", memes: "me_parties" };
+    "nom-de-code": "nc_parties", "loup-garou": "lg_parties", telephone: "tl_parties", memes: "me_parties",
+    "bombe-des-mots": "bb_parties" };
 
   // Joueurs présents dans le salon (pour proposer de les ajouter en ami, et ne pas inviter ceux qui y sont déjà).
   async function joueursDuSalon(jeu, code) {
@@ -244,7 +245,7 @@
   }
 
   function suivrePresence() {
-    if (!jeuDeLaPage() || ["chrono-mots", "bombe-des-mots"].includes(jeuDeLaPage())) return;
+    if (!jeuDeLaPage() || ["chrono-mots"].includes(jeuDeLaPage())) return;
     const liste = document.getElementById("salon-joueurs");
     if (liste) new MutationObserver(marquerAbsents).observe(liste, { childList: true });
     battre();
@@ -281,7 +282,7 @@
   // Groupe d'amis (panneau de l'accueil, invitations de groupe, départ en groupe vers les jeux) : sur toutes les pages.
   if (!document.querySelector('script[src*="js/groupe.js"]')) {
     const s = document.createElement("script");
-    s.src = RACINE + "js/groupe.js?v=chef-1";
+    s.src = RACINE + "js/groupe.js?v=bombe-3";
     document.head.appendChild(s);
   }
 

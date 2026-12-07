@@ -14,6 +14,7 @@
     "petit-bac":       { nom: "Petit Bac Express", detail: "Une lettre, tes catégories, STOP !", page: "petit-bac", rpc: "petit_bac", illu: "petit-bac.webp?v=1" },
     "nom-de-code":     { nom: "Nom de code", detail: "Deux équipes, des indices, un assassin", page: "nom-de-code", rpc: "nom_de_code", illu: "nom-de-code.webp?v=1" },
     "loup-garou":      { nom: "Loup-garou", detail: "Les loups contre le village", page: "loup-garou", rpc: "loup_garou", illu: "loup-garou.webp?v=1" },
+    "bombe-des-mots":  { nom: "La Bombe des mots", detail: "Un mot avec la syllabe, vite !", page: "bombe-des-mots", rpc: "bombe", illu: "bombe-des-mots.webp?v=2" },
     memes:             { nom: "Jeu des mèmes", detail: "La meilleure légende gagne", page: "memes", rpc: "memes", illu: "memes.webp?v=1" },
   };
 

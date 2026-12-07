@@ -1,0 +1,78 @@
+/* ================= La Bombe des mots ================= */
+[data-ambiance="bombe-des-mots"] { --lueur-1: 255 106 43; --lueur-2: 229 72 77; --lueur-3: 255 200 61; --lueur-4: 142 78 198; }
+
+.bb-jeu { width: 100%; max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+
+/* ---------- L'arène : sièges en cercle autour de la bombe ---------- */
+.arene { position: relative; width: 100%; aspect-ratio: 16 / 10; min-height: 420px; border-radius: 32px; overflow: hidden;
+  background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.95), rgba(255,255,255,.7) 60%, rgba(255,255,255,.45));
+  border: 1px solid rgba(255,255,255,.9); box-shadow: 0 30px 60px -40px rgba(0,0,0,.35); }
+.sieges { position: absolute; inset: 0; }
+.siege { position: absolute; transform: translate(-50%, -50%); width: 150px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  text-align: center; transition: opacity .3s; z-index: 2; }
+.avatar-siege { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--noir); color: #fff;
+  font-family: var(--police-titre); font-size: 22px; font-weight: 800; box-shadow: 0 0 0 4px #fff, 0 10px 20px -10px rgba(0,0,0,.5);
+  transition: transform .25s, box-shadow .25s; }
+.siege.actif .avatar-siege { transform: scale(1.15); box-shadow: 0 0 0 4px #fff, 0 0 0 8px #FF8A3D, 0 14px 28px -10px rgba(255,106,43,.7); }
+.siege.moi .nom-siege { text-decoration: underline; text-underline-offset: 3px; }
+.siege.mort { opacity: .35; }
+.nom-siege { font-size: 14px; font-weight: 750; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vies { display: flex; gap: 3px; min-height: 14px; }
+.coeur { width: 14px; height: 13px; display: block;
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath fill='%23E5484D' d='M12 21.6 2.9 12.9A6 6 0 0 1 12 4.5a6 6 0 0 1 9.1 8.4z'/%3E%3C/svg%3E"); }
+.saisie { min-height: 26px; font-family: var(--police-titre); font-size: 19px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase;
+  max-width: 190px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.saisie mark, .dernier mark, .fin-exemple mark { background: #FFE27A; color: inherit; border-radius: 4px; padding: 0 1px; }
+.dernier { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dernier.ok { background: #E3F7F1; color: #12A594; }
+.dernier.ko { background: #FFE9E9; color: #E5484D; text-decoration: line-through; }
+.siege.actif .dernier { display: none; }
+.siege.valide .avatar-siege { animation: valide .5s ease-out; }
+@keyframes valide { 30% { box-shadow: 0 0 0 4px #fff, 0 0 0 12px #3DBE6E; } }
+
+/* ---------- La bombe ---------- */
+.centre { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 1; }
+.fleche { position: absolute; left: 0; top: 0; width: 0; height: 0; transition: transform .35s cubic-bezier(.3,1.4,.5,1); }
+.fleche i { position: absolute; left: 70px; top: -9px; width: 0; height: 0; border-top: 9px solid transparent; border-bottom: 9px solid transparent;
+  border-left: 22px solid #FF8A3D; filter: drop-shadow(0 2px 4px rgba(255,106,43,.5)); }
+.bombe { --rythme: 1s; position: absolute; left: -85px; top: -95px; width: 170px; height: 170px; animation: palpite var(--rythme) ease-in-out infinite; }
+.bombe svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 18px 22px rgba(0,0,0,.35)); }
+.etincelle { position: absolute; left: 141px; top: 2px; width: 22px; height: 22px; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 20%, #FFE27A 35%, #FF8A3D 60%, transparent 70%); animation: crepite .18s steps(2) infinite; }
+.syllabe { position: absolute; left: 0; right: 0; top: 78px; text-align: center; color: #fff; font-family: var(--police-titre); font-size: 44px; font-weight: 900;
+  letter-spacing: .04em; text-shadow: 0 3px 0 rgba(0,0,0,.4); }
+@keyframes palpite { 50% { transform: scale(1.05); } }
+@keyframes crepite { 50% { transform: scale(1.35) rotate(25deg); opacity: .8; } }
+.bombe.boum { animation: boum .7s ease-out; }
+@keyframes boum { 0% { transform: scale(1); filter: none; } 20% { transform: scale(1.4); filter: brightness(3) saturate(2); } 100% { transform: scale(1); filter: none; } }
+
+/* Messages au centre (explosion, vie bonus) */
+.flash { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); z-index: 3; padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 16px;
+  color: #fff; background: var(--noir); animation: monte 1.8s ease-out forwards; white-space: nowrap; }
+.flash.boum { background: #E5484D; } .flash.bonus { background: #12A594; }
+@keyframes monte { 0% { opacity: 0; transform: translate(-50%, 10px); } 15% { opacity: 1; transform: translate(-50%, 0); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -14px); } }
+
+/* ---------- Ma saisie ---------- */
+.zone-mot { width: 100%; max-width: 520px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.zone-mot input { width: 100%; font: inherit; font-family: var(--police-titre); font-size: 26px; font-weight: 800; text-align: center; text-transform: uppercase;
+  letter-spacing: .03em; padding: 14px 18px; border-radius: 20px; border: 2px solid var(--gris-trait); background: #fff; outline: none; transition: border-color .2s, box-shadow .2s; }
+.zone-mot.a-moi input { border-color: #FF8A3D; box-shadow: 0 0 0 5px rgba(255,138,61,.18); }
+.zone-mot input:disabled { background: #F6F6F8; color: var(--gris-texte); font-size: 18px; text-transform: none; }
+.zone-mot.secoue input { animation: secoue .35s; border-color: #E5484D; }
+@keyframes secoue { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+.raison { min-height: 20px; font-size: 14px; font-weight: 650; color: #E5484D; }
+.lettres { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 560px; }
+.lettres span { width: 24px; height: 28px; border-radius: 7px; display: grid; place-items: center; font-size: 12px; font-weight: 800;
+  background: rgba(255,255,255,.8); color: #B8B6C3; }
+.lettres span.eue { background: #FF8A3D; color: #fff; }
+
+/* ---------- Fin ---------- */
+.fin-exemple { font-size: 15px; color: var(--gris-texte); margin-bottom: 14px; min-height: 20px; }
+
+@media (max-width: 700px) {
+  .arene { aspect-ratio: 3 / 4; min-height: 460px; }
+  .siege { width: 100px; }
+  .avatar-siege { width: 42px; height: 42px; font-size: 18px; }
+  .saisie { font-size: 15px; max-width: 110px; }
+  .bombe { transform-origin: 85px 95px; scale: .8; }
+}
