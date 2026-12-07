@@ -320,4 +320,4 @@
 /* Amis et membres du groupe : cliquables, ouvrent leur profil */
 .ba-ami[data-joueur] { cursor: pointer; }
 
-[data-jeu="ile-de-fortune"] { --illu: url(../img/jeux/ile-de-fortune.webp?v=2); }
+[data-jeu="ile-de-fortune"] { --illu: url(../img/jeux/ile-de-fortune.webp?v=3); }
