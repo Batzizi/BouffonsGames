@@ -71,6 +71,17 @@
   // ------------------------------------------------------------ Partie : les joueurs en cercle autour de la bombe
   const coeurs = (n) => Array.from({ length: Math.max(0, n) }, () => `<i class="coeur"></i>`).join("");
 
+  // La bombe prend le skin de celui qui la tient (choisi dans son profil).
+  function majBombe(tour) {
+    const b = $("#bombe");
+    const sk = BG.perso ? BG.perso.skin(tour, "bombe") : "classique";
+    if (b.dataset.skin === sk) return;
+    b.dataset.skin = sk;
+    if (BG.perso) BG.perso.styleBombe(sk).split(";").forEach((d) => { const [k, v] = d.split(":"); b.style.setProperty(k, v); });
+    $("#bombe-svg").innerHTML = BG.perso ? BG.perso.svgBombe(sk, "jeu") : "";
+  }
+  document.addEventListener("bg:perso", () => { if (jeu.partie?.statut === "jeu") majBombe(jeu.partie.tour); });
+
   function renduJeu(p) {
     const n = p.joueurs.length;
     const moi = p.joueurs.find((j) => j.id === jeu.moi.id) || {};
@@ -80,7 +91,7 @@
     jeu.poser("#sieges", p.joueurs.map((j, i) => {
       const angle = ((i - iMoi) / n) * Math.PI * 2 + Math.PI / 2;
       const x = 50 + Math.cos(angle) * 40, y = 50 + Math.sin(angle) * 38;
-      return `<div class="siege${j.id === p.tour ? " actif" : ""}${j.vivant ? "" : " mort"}${j.id === jeu.moi.id ? " moi" : ""}" data-id="${j.id}" style="left:${x}%;top:${y}%">` +
+      return `<div class="siege${j.id === p.tour ? " actif" : ""}${j.vivant ? "" : " mort"}${j.id === jeu.moi.id ? " moi" : ""}" data-id="${j.id}" data-joueur="${j.id}" style="left:${x}%;top:${y}%">` +
         `<div class="avatar-siege">${j.vivant ? initiale(j.pseudo) : "💀"}</div>` +
         `<div class="nom-siege">${echapper(j.pseudo)}</div><div class="vies">${coeurs(j.vies)}</div>` +
         `<div class="saisie"></div>` +
@@ -93,6 +104,7 @@
     const angle = ((iTour - iMoi) / n) * 360 + 90;
     $("#fleche").style.transform = `rotate(${angle}deg)`;
     $("#syllabe").textContent = (p.syllabe || "").toUpperCase();
+    majBombe(p.tour);
 
     // Ma zone de saisie
     const champ = $("#champ-mot");

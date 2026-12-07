@@ -54,7 +54,7 @@
       ? `<a class="ba-rejoindre" href="./jeux/${PAGE_JEU[p.jeu]}/?code=${encodeURIComponent(p.code)}"
            title="Rejoindre ${echapper(a.pseudo)} sur ${echapper(nom)} (${p.nb}/${p.max} joueurs)" aria-label="Rejoindre ${echapper(a.pseudo)}">${iconeRejoindre}</a>`
       : "";
-    return `<div class="ba-ami ${classe}">${avatar(a.pseudo, a.enLigne, a.avatar)}
+    return `<div class="ba-ami ${classe}" data-joueur="${a.id}">${avatar(a.pseudo, a.enLigne, a.avatar)}
       <span class="qui"><strong>${echapper(a.pseudo)}</strong><small>${echapper(statut)}</small></span>${rejoindre}</div>`;
   }
 

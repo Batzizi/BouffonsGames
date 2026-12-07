@@ -236,14 +236,14 @@
     const chef = g.chef === moi.id;
     const membres = g.membres.map((m) => {
       const estChef = m.id === g.chef, estMoi = m.id === moi.id, enL = estMoi || enLigne(m.vu_le);
-      return `<div class="ba-ami ${enL ? "en-ligne" : "absent"}">${avatar(m.pseudo, enL, m.avatar)}` +
+      return `<div class="ba-ami ${enL ? "en-ligne" : "absent"}" data-joueur="${m.id}">${avatar(m.pseudo, enL, m.avatar)}` +
         `<span class="qui"><strong>${echapper(m.pseudo)}${estMoi ? ' <em class="bg-toi">toi</em>' : ""}</strong><small>${estChef ? "Chef du groupe" : enL ? "En ligne" : "Hors ligne"}</small></span>` +
         (estChef ? `<span class="bg-couronne" title="Chef du groupe">${iconeCouronne}</span>` : "") +
         (chef && !estMoi ? `<span class="bg-actions"><button type="button" class="bg-mini" data-chef="${m.id}" title="Le nommer chef">${iconeCouronne}</button>` +
           `<button type="button" class="bg-mini" data-exclure="${m.id}" title="Retirer du groupe">×</button></span>` : "") + `</div>`;
     }).join("");
     const enAttente = (g.invites || []).map((m) =>
-      `<div class="ba-ami absent bg-attente">${avatar(m.pseudo, false, m.avatar)}<span class="qui"><strong>${echapper(m.pseudo)}</strong><small>Invité…</small></span>` +
+      `<div class="ba-ami absent bg-attente" data-joueur="${m.id}">${avatar(m.pseudo, false, m.avatar)}<span class="qui"><strong>${echapper(m.pseudo)}</strong><small>Invité…</small></span>` +
       (chef ? `<button type="button" class="bg-mini" data-exclure="${m.id}" title="Annuler l'invitation">×</button>` : "") + `</div>`).join("");
 
     const dedans = new Set([...g.membres.map((m) => m.id), ...(g.invites || []).map((m) => m.id)]);

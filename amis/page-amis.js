@@ -16,7 +16,7 @@
   }
 
   const ligne = (p, boutons, sousTitre = "") =>
-    `<div class="ami-ligne"><span class="initiale${BG.classePhoto(p.avatar)}" style="${BG.stylePhoto(p.avatar)}">${initiale(p.pseudo)}</span>` +
+    `<div class="ami-ligne" data-joueur="${p.id}"><span class="initiale${BG.classePhoto(p.avatar)}" style="${BG.stylePhoto(p.avatar)}">${initiale(p.pseudo)}</span>` +
     `<span class="ami-nom">${echapper(p.pseudo)}${p.enLigne ? '<i class="point-en-ligne" title="En ligne"></i>' : ""}` +
     (sousTitre ? `<small>${echapper(sousTitre)}</small>` : "") + `</span><span class="boutons">${boutons}</span></div>`;
 

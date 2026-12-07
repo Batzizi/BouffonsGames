@@ -63,7 +63,7 @@
     const { data: { session } } = await sb.auth.getSession();
     let data = null;
     if (session) {
-      const rep = await sb.from("joueurs").select("id, pseudo, cree_le, pseudo_change_le, avatar").eq("id", session.user.id).maybeSingle();
+      const rep = await sb.from("joueurs").select("id, pseudo, cree_le, pseudo_change_le, avatar, cosmetiques, favoris").eq("id", session.user.id).maybeSingle();
       data = rep.data;
       // Réseau lent ou coupé : on garde le pseudo connu sur cet ordinateur au lieu d'afficher « déconnecté ».
       if (rep.error && window.BG.joueur?.id === session.user.id) data = window.BG.joueur;
@@ -89,7 +89,7 @@
     }
 
     const { data: joueur, error: e2 } = await sb.from("joueurs")
-      .insert({ id: session.user.id, pseudo }).select("id, pseudo, cree_le, pseudo_change_le, avatar").single();
+      .insert({ id: session.user.id, pseudo }).select("id, pseudo, cree_le, pseudo_change_le, avatar, cosmetiques, favoris").single();
     if (e2) {
       if (e2.code === "23505") throw new Error("Ce pseudo est déjà pris.");
       throw new Error("Impossible de créer le compte. Réessaie.");

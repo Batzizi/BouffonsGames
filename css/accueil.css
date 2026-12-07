@@ -299,3 +299,19 @@
   text-align: center;
   color: var(--gris-texte);
 }
+
+/* ---------- Favoris : étoile en haut à gauche de chaque carte ---------- */
+.infos { align-items: center; }
+.favori { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+  background: rgba(10,10,12,.32); color: rgba(255,255,255,.9); border: 1px solid rgba(255,255,255,.14);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  transition: transform .2s cubic-bezier(.2,.8,.2,1), background .2s, color .2s; }
+.favori svg { fill: transparent; transition: fill .2s; }
+.favori:hover { transform: scale(1.1); background: rgba(10,10,12,.5); }
+.favori:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.carte.est-favori .favori { color: #FFD24A; background: rgba(40,28,0,.55); border-color: rgba(255,210,74,.45); }
+.carte.est-favori .favori svg { fill: #FFD24A; }
+.carte.est-favori .favori { animation: favori-pop .35s cubic-bezier(.2,.8,.2,1); }
+@keyframes favori-pop { 40% { transform: scale(1.25); } }
+.carte .nom { padding-right: 46px; }
+::view-transition-group(*) { animation-duration: .35s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }

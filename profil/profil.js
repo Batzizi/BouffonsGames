@@ -160,14 +160,76 @@
     aidePseudo("Pseudo changé.", "ok");
   });
 
+  // ------------------------------------------------------------ Personnalisation
+
+  const OU = { theme: "Le site", nom: "Ton pseudo, partout", cadre: "Ta photo, partout", bombe: "La Bombe des mots", des: "Jeux de plateau" };
+  let categorie = "theme";
+
+  function apercu(cat, x) {
+    const j = BG.joueur || { pseudo: "?" };
+    if (cat === "theme") {
+      const [fond, a, b] = x.apercu;
+      return `<span class="ap-theme${x.id === "minuit" ? " sombre" : ""}" style="--f:${fond};--a:${a};--b:${b}"><i></i><i></i><b></b><b></b></span>`;
+    }
+    if (cat === "nom") return `<span class="ap-nom"><span class="${x.id === "classique" ? "" : "nom-colore nom-" + x.id}">${echapper(j.pseudo)}</span></span>`;
+    if (cat === "cadre") return `<span class="ap-cadre"><span class="ap-avatar${BG.classePhoto(j.avatar)}${x.id === "aucun" ? "" : " cadre cadre-" + x.id}" style="${BG.stylePhoto(j.avatar)}">${echapper((j.pseudo || "?")[0].toUpperCase())}</span></span>`;
+    if (cat === "bombe") return `<span class="ap-bombe" style="${BG.perso.styleBombe(x.id)}">${BG.perso.svgBombe(x.id, "ap-" + x.id)}<b>ABC</b></span>`;
+    if (cat === "des") return `<span class="ap-des">${BG.perso.htmlDe(5, x.id)}${BG.perso.htmlDe(3, x.id)}</span>`;
+    return "";
+  }
+
+  function rendrePerso() {
+    if (!BG.perso || !BG.joueur) return;
+    const choisi = BG.perso.mesChoix()[categorie];
+    document.querySelectorAll(".perso-onglets button").forEach((b) => b.setAttribute("aria-selected", b.dataset.cat === categorie));
+    $("#perso-choix").innerHTML = `<div class="perso-ou">${OU[categorie]}</div>` + BG.perso.CATALOGUE[categorie].map((x) =>
+      `<button type="button" class="option${x.id === choisi ? " choisi" : ""}" data-id="${x.id}" aria-pressed="${x.id === choisi}">` +
+      `<span class="option-apercu">${apercu(categorie, x)}</span><span class="option-nom">${echapper(x.nom)}</span>` +
+      `<span class="coche" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3 3 7-7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`).join("");
+  }
+
+  function decorerEntete() {
+    if (!BG.perso || !BG.joueur) return;
+    const c = BG.perso.mesChoix();
+    const h = $("#nom"), av = $("#grand-avatar");
+    h.className = c.nom !== "classique" ? "nom-colore nom-" + c.nom : "";
+    av.className = "grand-avatar" + (av.classList.contains("a-photo") ? " a-photo" : "") + (c.cadre !== "aucun" ? " cadre cadre-" + c.cadre : "");
+  }
+
+  document.querySelector(".perso-onglets").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-cat]");
+    if (!b) return;
+    categorie = b.dataset.cat;
+    $("#aide-perso").textContent = "";
+    rendrePerso();
+  });
+  $("#perso-choix").addEventListener("click", async (e) => {
+    const b = e.target.closest(".option");
+    if (!b || b.classList.contains("choisi")) return;
+    const a = $("#aide-perso");
+    a.className = "aide"; a.textContent = "";
+    try {
+      const p = BG.perso.choisir(categorie, b.dataset.id);
+      rendrePerso(); decorerEntete();
+      await p;
+    } catch {
+      a.className = "aide erreur"; a.textContent = "Impossible pour l'instant. Réessaie.";
+      rendrePerso(); decorerEntete();
+    }
+  });
+
   // ------------------------------------------------------------ Démarrage
 
   let statsPour = null;
   function demarrer() {
     afficherIdentite();
+    decorerEntete();
+    rendrePerso();
     if (BG.joueur && statsPour !== BG.joueur.id) { statsPour = BG.joueur.id; chargerStats(); }
   }
   document.addEventListener("bg:joueur", demarrer);
   afficherIdentite();
+  decorerEntete();
+  rendrePerso();
   BG.pret.then(demarrer);
 })();

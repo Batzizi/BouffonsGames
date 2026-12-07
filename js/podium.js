@@ -68,10 +68,11 @@
     const score = (l) => o.sansScore ? echapper(l.statut || "") : `${Number(l.score) || 0}<small>${unite(Number(l.score) || 0)}</small>`;
     const initiale = (n) => echapper(String(n || "?")[0].toUpperCase());
     const toi = (l) => (l.moi ? "<em>toi</em>" : "");
+    const dj = (l) => (l.id && /^[0-9a-f-]{36}$/i.test(String(l.id)) ? ` data-joueur="${l.id}"` : "");
 
     if (tries.length === 1) {
       const l = tries[0];
-      zone.innerHTML = `<div class="cf"><div class="cf-solo cf-marche r1">` +
+      zone.innerHTML = `<div class="cf"><div class="cf-solo cf-marche r1"${dj(l)}>` +
         `<div class="cf-avatar" style="--c:${couleur(l.nom)}">${initiale(l.nom)}${couronne}</div>` +
         `<div class="cf-nom">${echapper(l.nom)}</div><div class="cf-score">${score(l)}</div></div></div>`;
       return;
@@ -80,13 +81,13 @@
     const ordre = [podium[1], podium[0], podium[2]].filter(Boolean);
     const marches = ordre.map((l) => {
       const r = Math.min(3, rang(l));
-      return `<div class="cf-marche r${r}${l.moi ? " moi" : ""}">` +
+      return `<div class="cf-marche r${r}${l.moi ? " moi" : ""}"${dj(l)}>` +
         `<div class="cf-avatar" style="--c:${couleur(l.nom)}">${initiale(l.nom)}${r === 1 ? couronne : ""}</div>` +
         `<div class="cf-nom">${echapper(l.nom)}${toi(l)}</div>` + (l.detail ? `<div class="cf-detail">${echapper(l.detail)}</div>` : "") +
         `<div class="cf-score">${score(l)}</div><div class="cf-socle"><span>${rang(l)}</span></div></div>`;
     }).join("");
     const reste = tries.slice(3).map((l) =>
-      `<div class="cf-ligne${l.moi ? " moi" : ""}"><span class="cf-rang">${rang(l)}</span>` +
+      `<div class="cf-ligne${l.moi ? " moi" : ""}"${dj(l)}><span class="cf-rang">${rang(l)}</span>` +
       `<span class="cf-pastille" style="--c:${couleur(l.nom)}">${initiale(l.nom)}</span>` +
       `<span class="cf-qui"><b>${echapper(l.nom)}${toi(l)}</b>${l.detail ? `<small>${echapper(l.detail)}</small>` : ""}</span>` +
       `<span class="cf-pts">${score(l)}</span></div>`).join("");
