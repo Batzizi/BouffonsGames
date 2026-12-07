@@ -269,9 +269,7 @@
     $("#fin-detail").textContent = p.dernier_evenement || "";
     // Ex æquo : même marche du podium.
     const place = (j) => 1 + tries.filter((x) => x.score > j.score).length;
-    $("#fin-podium").innerHTML = tries.slice(0, 3).map((j, i) =>
-      `<div class="gb-marche p${Math.min(3, place(j))}" style="order:${[2, 1, 3][i]}"><span class="initiale">${initiale(j.pseudo)}</span><span class="pseudo">${echapper(j.pseudo)}</span><span class="socle">${j.score}</span></div>`).join("");
-    renduJoueurs($("#fin-liste"), p, true);
+    BG.classementFin($("#fin-podium"), p.joueurs.map((j) => ({ id: j.id, nom: j.pseudo, score: j.score, moi: j.id === moi.id })), { unite: "pt" });
     const hote = p.hote === moi.id;
     $("#rejouer").style.display = hote ? "" : "none";
     $("#erreur-fin").textContent = hote ? "" : "L'hôte peut relancer une partie.";

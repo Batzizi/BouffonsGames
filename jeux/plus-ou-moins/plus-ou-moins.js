@@ -201,7 +201,8 @@
       $("#fin-titre").textContent = mien?.gagne ? (egalite ? "Égalité !" : "Tu as gagné !") : "Perdu !";
       $("#fin-detail").textContent = detail;
     }
-    renduSurvivants($("#fin-classement"), p);
+    BG.classementFin($("#fin-classement"), p.joueurs.map((j) => ({ id: j.id, nom: j.pseudo, score: j.score, moi: j.id === moi.id })),
+      { unite: "/" + NB_QUESTIONS });
     renduHistorique($("#fin-historique"), [...p.historique].reverse().slice(0, NB_QUESTIONS));
     const hote = p.hote === moi.id;
     $("#rejouer").style.display = hote ? "" : "none";

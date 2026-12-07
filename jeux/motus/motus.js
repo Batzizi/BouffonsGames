@@ -328,9 +328,10 @@
     $("#fin-titre").textContent = nb === 1 ? `${meilleurScore} mot${meilleurScore > 1 ? "s" : ""} trouvé${meilleurScore > 1 ? "s" : ""}`
       : gagnantes.length === 1 ? `${nomEquipe(gagnantes[0])} gagne${p.equipes[gagnantes[0]].joueurs.length > 1 ? "nt" : ""} !` : "Égalité !";
     $("#fin-detail").textContent = `${p.manche} manche${p.manche > 1 ? "s" : ""} jouée${p.manche > 1 ? "s" : ""}`;
-    $("#fin-scores").innerHTML = (p.equipes || []).map((x, i) => ({ i, s: p.scores[i] || 0 })).sort((a, b) => b.s - a.s).map(({ i, s }) =>
-      `<div class="ligne-score${partie.equipes[i].joueurs.includes(moi.id) ? " moi" : ""}${s === meilleurScore && nb > 1 ? " gagne" : ""}">` +
-      `<span class="nom">${s === meilleurScore && nb > 1 ? "🏆 " : ""}${echapper(nomEquipe(i))}</span><b>${s}</b></div>`).join("");
+    BG.classementFin($("#fin-scores"), (p.equipes || []).map((x, i) => ({
+      id: i, nom: nomEquipe(i), score: p.scores[i] || 0, moi: x.joueurs.includes(moi.id),
+      detail: x.joueurs.length > 1 ? x.joueurs.map((id) => pseudo(id)).join(" & ") : "",
+    })), { unite: "mot" + ((p.scores || []).some((s) => s > 1) ? "s" : "") });
     $("#fin-mots").innerHTML = (p.historique || []).length
       ? `<div class="petit-titre">Les mots</div><div class="liste-mots">` + p.historique.map((h) =>
         `<span class="${h.gagnant === null ? "personne" : ""}" title="${h.gagnant === null ? "Personne n'a trouvé" : "Trouvé par " + echapper(nomEquipe(h.gagnant))}">${echapper(h.mot)}</span>`).join("") + `</div>` : "";

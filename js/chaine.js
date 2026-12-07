@@ -195,6 +195,10 @@
     $("#fin-titre").textContent = !gagnant ? "Partie terminée" : gagnant.id === moi.id ? "Tu as gagné !" : `${gagnant.pseudo} gagne !`;
     const feats = Math.max(0, partie.chaine.length - 1);
     $("#fin-detail").textContent = `${cfg().bilan(feats)} ${partie.dernier_evenement || ""}`;
+    BG.classementFin?.($("#fin-classement"), partie.joueurs.map((j) => ({
+      id: j.id, nom: j.pseudo, moi: j.id === moi.id, rang: j.id === partie.gagnant ? 1 : 2,
+      statut: j.id === partie.gagnant ? "Vainqueur" : "Éliminé",
+    })), { sansScore: true });
     const hote = partie.hote === moi.id;
     $("#rejouer").style.display = hote ? "" : "none";
     $("#erreur-fin").textContent = hote ? "" : "L'hôte peut relancer une manche.";

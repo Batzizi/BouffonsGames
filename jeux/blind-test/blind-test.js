@@ -260,10 +260,7 @@
     const trouves = p.historique.filter((m) => m.trouve?.[moi.id] && (m.trouve[moi.id].a != null || m.trouve[moi.id].t != null)).length;
     $("#fin-titre").textContent = solo ? `${monScore} point${monScore > 1 ? "s" : ""}` : monScore === meilleur && meilleur > 0 ? "Tu as gagné !" : "Perdu !";
     $("#fin-detail").textContent = solo ? `Tu as reconnu ${trouves} morceau${trouves > 1 ? "x" : ""} sur ${p.historique.length}.` : p.dernier_evenement || "";
-    $("#podium").innerHTML = solo ? "" : [tries[1], tries[0], tries[2]].map((j, i) => j ? `<div class="marche r${[2, 1, 3][i]}">` +
-      `<span class="initiale">${initiale(j.pseudo)}</span><span class="nom">${echapper(j.pseudo)}</span><span class="pts">${j.score} pts</span>` +
-      `<div class="socle">${[2, 1, 3][i]}</div></div>` : "").join("");
-    renduScores($("#fin-scores"), p, false);
+    BG.classementFin($("#podium"), p.joueurs.map((j) => ({ id: j.id, nom: j.pseudo, score: j.score, moi: j.id === moi.id })), { unite: "pt" });
     renduMorceaux($("#fin-morceaux"), p.historique);
     const hote = p.hote === moi.id;
     $("#rejouer").style.display = hote ? "" : "none";

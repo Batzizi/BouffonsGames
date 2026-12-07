@@ -348,9 +348,7 @@
       gagnants.length === 1 ? `${gagnants[0].pseudo} gagne !` : gagnants.length ? `Égalité !` : "Partie terminée";
     const nbM = p.historique?.length || 0;
     $("#fin-detail").textContent = `${nbM} manche${nbM > 1 ? "s" : ""} · lettres ${(p.lettres_jouees || []).join(", ")}`;
-    $("#fin-classement").innerHTML = classes.map((j, i) =>
-      `<div class="ligne-score${j.id === moi.id ? " moi" : ""}${j.gagne ? " gagne" : ""}"><span class="rang">${j.gagne ? "🏆" : i + 1}</span><span class="initiale">${initiale(j.pseudo)}</span>` +
-      `<span class="nom">${echapper(j.pseudo)}</span><b>${j.score}</b></div>`).join("");
+    BG.classementFin($("#fin-classement"), p.joueurs.map((j) => ({ id: j.id, nom: j.pseudo, score: j.score, moi: j.id === moi.id })), { unite: "pt" });
     // Meilleure trouvaille : une réponse unique (2 points), jamais contestée, la plus longue de la partie.
     let top = null;
     for (const h of p.historique || []) {
