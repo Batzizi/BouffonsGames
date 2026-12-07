@@ -102,7 +102,7 @@
   // en écrit la version sombre : fond blanc -> panneau gris foncé, texte noir -> texte clair, traits clairs -> traits sombres.
   // Les blocs déjà sombres (cartes des jeux, podium, notifications…) ne bougent pas. Le résultat est gardé par page
   // pour s'afficher dès le chargement suivant, sans flash blanc.
-  const ILOTS_SOMBRES = /\.(cf|cf-[a-z-]+|carte\.dispo|notif|carte-profil|ba-session|bombe|de|bandeau-salon|profil-haut|svg-bombe|fleche|nouveau|chiffre|grand-avatar|a-photo|cadre)\b|\[data-sombre\]|\[data-theme/;
+  const ILOTS_SOMBRES = /\.(cf|cf-[a-z-]+|carte\.dispo|notif|carte-profil|ba-session|bombe|de|bandeau-salon|profil-haut|svg-bombe|fleche|nouveau|chiffre|grand-avatar|a-photo|cadre|ap-[a-z]+|option-apercu)\b|\[data-sombre\]|\[data-theme/;
   const couleur = (v) => {
     v = (v || "").trim().toLowerCase();
     if (v === "white") return [255, 255, 255, 1];

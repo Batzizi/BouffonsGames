@@ -120,3 +120,5 @@
 body.profil-ami .bouton-photo, body.profil-ami #perso, body.profil-ami .colonnes > div:first-child { display: none; }
 body.profil-ami .colonnes { grid-template-columns: 1fr; }
 .statut-ami.en-ligne { color: #3DDC84; font-weight: 650; }
+html[data-sombre] .option.choisi { border-color: var(--s-texte); box-shadow: 0 0 0 1.5px var(--s-texte); }
+html[data-sombre] .option .coche { background: var(--s-texte); color: var(--s-fond); }
