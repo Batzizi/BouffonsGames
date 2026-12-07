@@ -172,6 +172,10 @@
   });
 
   // ---------- Partie
+  // Les lettres ne se retournent qu'une fois, quand le mot vient d'être joué (pas à chaque mise à jour de la partie).
+  const lignesRetournees = new Set();
+  function poser(sel, html) { const el = $(sel); if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; } }
+
   function renduJeu() {
     if (!partie || !["jeu", "fin_manche"].includes(partie.statut)) return;
     montrer("jeu");
@@ -185,11 +189,14 @@
     for (let l = 0; l < ESSAIS; l++) {
       const couleurs = e?.couleurs[l];
       let cases = "";
+      const cleLigne = `${p.id}:${p.manche}:${l}:${mesEssais[l] || ""}`;
+      const retourner = couleurs && !lignesRetournees.has(cleLigne);
+      if (retourner) lignesRetournees.add(cleLigne);
       for (let k = 0; k < p.longueur; k++) {
         if (couleurs) {
           const lettre = mesEssais[l]?.[k] ?? "";
           const c = couleurs[k] === "R" ? "bien" : couleurs[k] === "J" ? "mal" : "rate";
-          cases += `<span class="case ${c} revele" style="--i:${k}"><b>${lettre}</b></span>`;
+          cases += `<span class="case ${c}${retourner ? " revele" : ""}" style="--i:${k}"><b>${lettre}</b></span>`;
         } else if (l === e?.couleurs.length && p.statut === "jeu" && !e.trouve && !e.fini) {
           const tape = saisie[k];
           cases += `<span class="case active${tape ? " tapee" : ""}"><b>${tape || ""}</b>${!tape && connues[k] ? `<i>${connues[k]}</i>` : ""}</span>`;
@@ -200,7 +207,10 @@
       const qui = e?.essayeurs[l] && e.joueurs.length > 1 ? `<span class="auteur">${echapper(pseudo(e.essayeurs[l]))}</span>` : "";
       lignes.push(`<div class="ligne" style="--n:${p.longueur}">${cases}${qui}</div>`);
     }
-    $("#grille").innerHTML = lignes.join("");
+    // Une ligne qui vient d'être retournée garde son animation jusqu'au bout : on ne réécrit la grille que si elle a changé.
+    const html = lignes.join("");
+    const grille = $("#grille");
+    if (grille.dataset.html !== html.replace(/ revele/g, "")) { grille.innerHTML = html; grille.dataset.html = html.replace(/ revele/g, ""); }
 
     // À qui de jouer
     const tour = $("#tour");
@@ -234,7 +244,7 @@
     if (p.statut === "fin_manche") {
       const gagnant = p.gagnant;
       $("#annonce-titre").textContent = gagnant === null ? "Personne n'a trouvé" : gagnant === eqI ? "Bien joué !" : `${nomEquipe(gagnant)} gagne la manche`;
-      $("#annonce-mot").innerHTML = [...(p.mot_revele || "")].map((l, k) => `<span style="--i:${k}">${l}</span>`).join("");
+      poser("#annonce-mot", [...(p.mot_revele || "")].map((l, k) => `<span style="--i:${k}">${l}</span>`).join(""));
       $("#annonce-detail").textContent = p.scores.map((s, i) => `${nomEquipe(i)} ${s}`).join(" · ");
       annonce.classList.toggle("victoire", gagnant !== null && gagnant === eqI);
       annonce.classList.add("visible");
