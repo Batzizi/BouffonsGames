@@ -60,6 +60,7 @@
 
   BG.classementFin = function (zone, lignes, o = {}) {
     if (!zone) return;
+    zone.style.width = "100%";   // le panneau de fin centre ses enfants : le classement prend toute la largeur
     const unite = (n) => !o.unite ? "" : o.unite === "pt" ? (n > 1 ? "pts" : "pt") : o.unite;
     const val = (l) => (o.sansScore ? (l.rang ?? 99) * -1 : Number(l.score) || 0);
     const tries = [...lignes].sort((a, b) => val(b) - val(a) || String(a.nom).localeCompare(String(b.nom)));
