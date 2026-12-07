@@ -42,22 +42,22 @@
 .carte.dispo:hover::after { transform: scale(1.04); }
 .carte.dispo:hover .fleche { transform: translateX(3px); }
 
-[data-jeu="morpion-foot"] { --illu: url(../img/jeux/morpion-foot.webp?v=2); }
-[data-jeu="roland-gamos"] { --illu: url(../img/jeux/roland-gamos.webp?v=1); }
-[data-jeu="casting"]      { --illu: url(../img/jeux/casting.webp?v=2); }
-[data-jeu="undercover"]   { --illu: url(../img/jeux/undercover.webp?v=1); }
-[data-jeu="blind-test"]   { --illu: url(../img/jeux/blind-test.webp?v=2); }
-[data-jeu="plus-ou-moins"] { --illu: url(../img/jeux/plus-ou-moins.webp?v=1); }
-[data-jeu="gribouille"]    { --illu: url(../img/jeux/gribouille.webp?v=3); }
-[data-jeu="chrono-mots"]   { --illu: url(../img/jeux/chrono-mots.webp?v=2); }
-[data-jeu="bombe-des-mots"] { --illu: url(../img/jeux/bombe-des-mots.webp?v=img7dec); }
-[data-jeu="petit-bac"]     { --illu: url(../img/jeux/petit-bac.webp?v=2); }
-[data-jeu="motus"]         { --illu: url(../img/jeux/motus.webp?v=2); }
-[data-jeu="nom-de-code"]   { --illu: url(../img/jeux/nom-de-code.webp?v=img7dec); }
-[data-jeu="loup-garou"]    { --illu: url(../img/jeux/loup-garou.webp?v=img7dec); }
-[data-jeu="telephone"]     { --illu: url(../img/jeux/telephone.webp?v=img7dec); }
-[data-jeu="puissance-4"]   { --illu: url(../img/jeux/puissance-4.webp?v=3); }
-[data-jeu="memes"]         { --illu: url(../img/jeux/memes.webp?v=img7dec); }
+[data-jeu="morpion-foot"] { --illu: url(../img/jeux/morpion-foot.webp?v=o2); }
+[data-jeu="roland-gamos"] { --illu: url(../img/jeux/roland-gamos.webp?v=o1); }
+[data-jeu="casting"]      { --illu: url(../img/jeux/casting.webp?v=o1); }
+[data-jeu="undercover"]   { --illu: url(../img/jeux/undercover.webp?v=o1); }
+[data-jeu="blind-test"]   { --illu: url(../img/jeux/blind-test.webp?v=o1); }
+[data-jeu="plus-ou-moins"] { --illu: url(../img/jeux/plus-ou-moins.webp?v=o1); }
+[data-jeu="gribouille"]    { --illu: url(../img/jeux/gribouille.webp?v=o1); }
+[data-jeu="chrono-mots"]   { --illu: url(../img/jeux/chrono-mots.webp?v=o1); }
+[data-jeu="bombe-des-mots"] { --illu: url(../img/jeux/bombe-des-mots.webp?v=o1); }
+[data-jeu="petit-bac"]     { --illu: url(../img/jeux/petit-bac.webp?v=o1); }
+[data-jeu="motus"]         { --illu: url(../img/jeux/motus.webp?v=o1); }
+[data-jeu="nom-de-code"]   { --illu: url(../img/jeux/nom-de-code.webp?v=o1); }
+[data-jeu="loup-garou"]    { --illu: url(../img/jeux/loup-garou.webp?v=o1); }
+[data-jeu="telephone"]     { --illu: url(../img/jeux/telephone.webp?v=o1); }
+[data-jeu="puissance-4"]   { --illu: url(../img/jeux/puissance-4.webp?v=o1); }
+[data-jeu="memes"]         { --illu: url(../img/jeux/memes.webp?v=o1); }
 /* Pastille « Nouveau » sur les derniers jeux arrivés */
 .carte .nouveau { position: absolute; top: 14px; right: 14px; z-index: 2; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
   padding: 5px 10px; border-radius: 999px; color: #1B1300; background: linear-gradient(135deg, #FFE27A, #F5B700); box-shadow: 0 6px 16px -6px rgba(245,183,0,.7); }

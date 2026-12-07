@@ -189,7 +189,10 @@
   let aFaire = false;
   const observateur = new MutationObserver((muts) => {
     if (aFaire) return;
-    if (!muts.some((m) => m.addedNodes.length)) return;
+    // Les chronos changent du texte 10 fois par seconde : on ne regarde que les nouveaux éléments qui concernent un joueur.
+    const utile = muts.some((m) => [...m.addedNodes].some((n) => n.nodeType === 1 &&
+      (n.hasAttribute("data-joueur") || n.querySelector("[data-joueur]") || m.target.closest?.("[data-joueur]"))));
+    if (!utile) return;
     aFaire = true;
     requestAnimationFrame(() => { aFaire = false; decorerTout(); });
   });

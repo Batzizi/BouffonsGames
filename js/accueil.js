@@ -111,12 +111,16 @@
     return false;
   }
 
-  let enCours = false, aRefaire = false, dernier = null;
-  async function charger() {
+  let enCours = false, aRefaire = false, dernier = null, debut = 0;
+  // force : un vrai changement (demande d'ami acceptée…). Sinon, au démarrage plusieurs signaux arrivent en même temps
+  // (compte prêt, amis prêts, pseudo confirmé) : un seul chargement suffit.
+  async function charger(force) {
     if (!BG.joueur) { rendreInvite(); return; }
     if (!BG.amis?.lister) return;
+    if (force !== true && Date.now() - debut < 1500) return;
     if (enCours) { aRefaire = true; return; }   // une mise à jour arrive pendant le chargement : on recharge juste après
     enCours = true;
+    debut = Date.now();
     try {
       const [{ amis, recues }, ou] = await Promise.all([BG.amis.lister(), partiesDesAmis().catch(() => ({}))]);
       amis.forEach((a) => { a.partie = a.enLigne ? ou[a.id] || null : null; });
@@ -127,7 +131,7 @@
       // Serveur injoignable : on garde l'affichage précédent.
     } finally {
       enCours = false;
-      if (aRefaire) { aRefaire = false; charger(); }
+      if (aRefaire) { aRefaire = false; charger(true); }
     }
   }
 
@@ -168,11 +172,12 @@
   const demarrerDirect = () => { if (BG.joueur) ecouterParties(); };
   if (!document.body.classList.contains("connecte")) rendreInvite();
   else if (BG.joueur) { depuisCache(); charger(); }
-  document.addEventListener("bg:joueur", () => { charger(); demarrerDirect(); });
+  let pourQui = BG.joueur?.id;
+  document.addEventListener("bg:joueur", () => { charger(BG.joueur?.id !== pourQui); pourQui = BG.joueur?.id; demarrerDirect(); });
   document.addEventListener("bg:amis-pret", charger);
-  document.addEventListener("bg:amis", charger);
+  document.addEventListener("bg:amis", () => charger(true));
   BG.pret.then(() => { charger(); demarrerDirect(); });
-  setInterval(() => { if (!document.hidden) charger(); }, 15 * 1000);
+  setInterval(() => { if (!document.hidden) charger(true); }, 15 * 1000);
   // Où sont les amis : vérifié toutes les 4 s (une seule petite requête).
   setInterval(() => { if (!document.hidden && dernier) rafraichirParties(); }, 4 * 1000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) charger(); });
