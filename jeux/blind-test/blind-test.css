@@ -203,3 +203,4 @@
 .plus-themes { align-self: flex-start; margin-top: 8px; border: 0; background: none; padding: 2px 0; font: inherit; font-size: 13px; font-weight: 650;
   color: var(--gris-texte); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .plus-themes:hover { color: var(--noir); }
+.themes-plus[hidden] { display: none; }
