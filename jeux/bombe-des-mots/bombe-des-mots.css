@@ -31,7 +31,7 @@
 @keyframes valide { 30% { box-shadow: 0 0 0 4px #fff, 0 0 0 12px #3DBE6E; } }
 
 /* ---------- La bombe ---------- */
-.centre { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 1; }
+.arene-centre { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 1; }
 .fleche { position: absolute; left: 0; top: 0; width: 0; height: 0; transition: transform .35s cubic-bezier(.3,1.4,.5,1); }
 .fleche i { position: absolute; left: 70px; top: -9px; width: 0; height: 0; border-top: 9px solid transparent; border-bottom: 9px solid transparent;
   border-left: 22px solid #FF8A3D; filter: drop-shadow(0 2px 4px rgba(255,106,43,.5)); }
