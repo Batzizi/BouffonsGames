@@ -49,3 +49,10 @@
 .meilleurs { width: 100%; text-align: left; margin-bottom: 18px; }
 .meilleurs-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
 #vue-fin .panneau.large { max-width: 760px; }
+
+/* ---------- Choix du mème (3 propositions) ---------- */
+.choix-memes { display: none; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.zone-creation[data-etape="choisir"] .choix-memes { display: grid; }
+.zone-creation[data-etape="choisir"] > :not(.choix-memes):not(.attente-autres) { display: none; }
+.carte-meme.choix .pied-meme { justify-content: center; text-align: center; font-size: 13px; }
+@media (max-width: 640px) { .choix-memes { grid-template-columns: 1fr; } }

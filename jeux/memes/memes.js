@@ -19,9 +19,9 @@
       if (avant && avant.statut !== p.statut && p.statut === "resultats") { BG.son(660, 0.12); setTimeout(() => BG.son(990, 0.2), 120); }
     },
     tic(p, t) {
-      const total = p.statut === "creation" ? (p.reglages?.secondes || 90) * 1000 : p.statut === "vote" ? Math.min(90, 20 + 6 * (p.memes?.length || 0)) * 1000 : 10000;
+      const total = p.statut === "creation" ? ((p.reglages?.secondes || 90) + 10) * 1000 : p.statut === "vote" ? Math.min(90, 20 + 6 * (p.memes?.length || 0)) * 1000 : 10000;
       const reste = jeu.chrono(p, t, total);
-      if (p.statut === "creation" && reste < 1300 && envoyeDe !== cle(p) && (!(p.rendus || []).includes(jeu.moi.id) || jeModifie === cle(p))) envoyer(true);
+      if (p.statut === "creation" && reste < 1300 && (p.choix || []).includes(jeu.moi.id) && envoyeDe !== cle(p) && (!(p.rendus || []).includes(jeu.moi.id) || jeModifie === cle(p))) envoyer(true);
     },
   });
   const { $, echapper, initiale } = jeu;
@@ -81,7 +81,7 @@
   function renduJeu(p) {
     chargerModeles();
     jeu.poser("#titre-manche", `<div class="petit-titre">Manche ${p.manche} / ${p.reglages?.manches || 3}</div><h2>${
-      p.statut === "creation" ? "Écris ta légende" : p.statut === "vote" ? "Vote pour ton préféré" : "Résultats de la manche"}</h2>`);
+      p.statut === "creation" ? ((p.choix || []).includes(jeu.moi.id) ? "Écris ta légende" : "Choisis ton mème") : p.statut === "vote" ? "Vote pour ton préféré" : "Résultats de la manche"}</h2>`);
     $("#phase").textContent = p.statut === "creation" ? `${(p.rendus || []).length}/${p.joueurs.length} ont fini` : p.statut === "vote" ? `${Object.keys(p.votes || {}).length}/${p.joueurs.length} ont voté` : "";
     renduScores(p);
     if (p.statut === "creation") renduCreation(p);
@@ -100,6 +100,15 @@
   }
 
   function renduCreation(p) {
+    // D'abord, choisir un des 3 mèmes proposés.
+    const choisi = (p.choix || []).includes(jeu.moi.id);
+    $(".zone-creation").dataset.etape = choisi ? "ecrire" : "choisir";
+    if (!choisi) {
+      jeu.poser("#choix-memes", (p.propositions?.[jeu.moi.id] || []).map((id) =>
+        `<button type="button" class="carte-meme choix" data-modele="${id}">${meme(id, [])}<div class="pied-meme"><b>${echapper(modeles?.[id]?.nom || "")}</b></div></button>`).join(""));
+      $("#attente").textContent = "";
+      return;
+    }
     const m = p.modeles?.[jeu.moi.id];
     const mod = modeles?.[m];
     const zones = ZONES[mod?.zones] || ZONES["haut-bas"];
@@ -116,9 +125,7 @@
     ajuster($("#apercu"));
     $("#nom-modele").textContent = mod ? mod.nom : "";
     document.querySelectorAll("#champs input").forEach((i) => { i.disabled = fait; });
-    const relances = p.relances?.[jeu.moi.id] || 0;
-    $("#changer").disabled = fait || relances >= 2;
-    $("#changer").textContent = `🔀 Autre modèle (${2 - relances})`;
+    $("#changer").disabled = fait;
     $("#valider").textContent = fait ? "Modifier" : "C'est bon !";
     $("#valider").classList.toggle("plein", !fait); $("#valider").classList.toggle("leger", fait);
     $("#attente").textContent = fait ? "Envoyé ✓ En attente des autres…" : "";
@@ -151,7 +158,17 @@
     catch (err) { if (!auto) $("#erreur-jeu").textContent = err.message; envoyeDe = null; }
   }
   $("#valider").addEventListener("click", () => envoyer(false));
-  jeu.bouton("#changer", "#erreur-jeu", async () => { textesDe = null; jeModifie = null; jeu.recevoir(await jeu.appel("changer")); });
+  // Revenir au choix des 3 mèmes
+  jeu.bouton("#changer", "#erreur-jeu", async () => { textesDe = null; jeModifie = null; jeu.recevoir(await jeu.appel("choisir", { modele: null })); });
+  $("#choix-memes").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-modele]"); if (!b) return;
+    BG.son(620, 0.07);
+    textesDe = null; jeModifie = null;
+    document.querySelectorAll("#choix-memes button").forEach((x) => { x.disabled = true; });
+    try { jeu.recevoir(await jeu.appel("choisir", { modele: b.dataset.modele })); }
+    catch (err) { $("#erreur-jeu").textContent = err.message; }
+    finally { document.querySelectorAll("#choix-memes button").forEach((x) => { x.disabled = false; }); }
+  });
 
   function renduVote(p) {
     const monVote = p.votes?.[jeu.moi.id];
