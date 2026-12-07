@@ -59,7 +59,7 @@
     const rev = p.revelees?.[i];
     const secret = !rev && cle ? cle[i] : null;
     const qui = (p.pointes?.[i] || []).map((id) => `<span class="pointe" title="${echapper(jeu.pseudo(id))}">${initiale(jeu.pseudo(id))}</span>`).join("");
-    return `<button type="button" class="carte-mot${rev ? " revelee " + rev : ""}${secret ? " cle-" + secret : ""}${(p.pointes?.[i] || []).length ? " pointee" : ""}"` +
+    return `<button type="button" class="carte-mot${p.mots[i].length > 9 ? " long" : ""}${rev ? " revelee " + rev : ""}${secret ? " cle-" + secret : ""}${(p.pointes?.[i] || []).length ? " pointee" : ""}"` +
       ` data-i="${i}" ${cliquable && !rev ? "" : "disabled"}><span class="mot">${echapper(p.mots[i])}</span>` +
       (rev === "assassin" || secret === "assassin" ? `<span class="crane">☠️</span>` : "") +
       (qui ? `<span class="pointes">${qui}</span>` : "") + `</button>`;
@@ -132,7 +132,7 @@
   function renduFin(p) {
     chargerCle(p);
     const m = monJoueur();
-    $("#fin-titre").textContent = `${NOMS[p.gagnant] || "?"} gagnent !`;
+    $("#fin-titre").textContent = `Les ${NOMS[p.gagnant] || "?"} gagnent !`;
     $("#fin-titre").className = "titre-" + p.gagnant;
     $("#fin-detail").textContent = p.raison === "assassin" ? "L'autre équipe a trouvé l'assassin ☠️" : "Tous leurs mots sont trouvés.";
     jeu.poser("#fin-plateau", p.mots.map((_, i) => carte(p, i, false)).join(""));

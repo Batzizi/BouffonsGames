@@ -56,7 +56,7 @@ alter table public.me_creations enable row level security;
 create or replace function public.me_tirer(p public.me_parties, sauf text default null) returns text language sql volatile security definer set search_path = '' as $$
   select id from public.me_modeles m
   order by (exists (select 1 from public.me_creations c where c.partie_id = p.id and c.modele = m.id)
-            or exists (select 1 from jsonb_each_text(p.modeles) e where e.value = m.id) or m.id = sauf), random()
+            or exists (select 1 from jsonb_each_text(p.modeles) e where e.value = m.id) or m.id is not distinct from sauf), random()
   limit 1
 $$;
 
