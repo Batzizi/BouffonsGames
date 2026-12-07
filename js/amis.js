@@ -4,7 +4,7 @@
   const sb = BG.sb;
   // Racine du site (dossier parent de /js/), pour construire les liens d'invitation.
   const RACINE = new URL("..", document.currentScript.src).href;
-  const NOMS_JEUX = { "roland-gamos": "Roland Gamos", casting: "Casting", undercover: "Undercover", "blind-test": "Blind Test", "plus-ou-moins": "Plus ou moins", gribouille: "Gribouille", "chrono-mots": "Chrono Mots", "petit-bac": "Petit Bac Express", motus: "Motus", session: "une session" };
+  const NOMS_JEUX = { "roland-gamos": "Roland Gamos", casting: "Casting", undercover: "Undercover", "blind-test": "Blind Test", "plus-ou-moins": "Plus ou moins", gribouille: "Gribouille", "chrono-mots": "Chrono Mots", "bombe-des-mots": "La Bombe des Mots", "petit-bac": "Petit Bac Express", motus: "Motus", session: "une session" };
   const EN_LIGNE_MS = 2 * 60 * 1000;
 
   const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -243,7 +243,7 @@
   }
 
   function suivrePresence() {
-    if (!jeuDeLaPage() || jeuDeLaPage() === "chrono-mots") return;
+    if (!jeuDeLaPage() || ["chrono-mots", "bombe-des-mots"].includes(jeuDeLaPage())) return;
     const liste = document.getElementById("salon-joueurs");
     if (liste) new MutationObserver(marquerAbsents).observe(liste, { childList: true });
     battre();
