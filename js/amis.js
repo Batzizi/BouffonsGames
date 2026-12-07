@@ -4,7 +4,7 @@
   const sb = BG.sb;
   // Racine du site (dossier parent de /js/), pour construire les liens d'invitation.
   const RACINE = new URL("..", document.currentScript.src).href;
-  const NOMS_JEUX = { "morpion-foot": "Morpion Foot", "roland-gamos": "Roland Gamos", casting: "Casting", undercover: "Undercover", "blind-test": "Blind Test", "plus-ou-moins": "Plus ou moins", gribouille: "Gribouille", "chrono-mots": "Time's Up", "bombe-des-mots": "Jeu de la bombe", "puissance-4": "Puissance 4", "petit-bac": "Petit Bac Express", motus: "Motus", "nom-de-code": "Code Name", "loup-garou": "Loup-garou", telephone: "Gartic Phone", memes: "Jeu des mèmes", session: "une session" };
+  const NOMS_JEUX = { "morpion-foot": "Morpion Foot", "roland-gamos": "Roland Gamos", casting: "Casting", undercover: "Undercover", "blind-test": "Blind Test", "plus-ou-moins": "Plus ou moins", gribouille: "Gribouille", "chrono-mots": "Time's Up", "bombe-des-mots": "Jeu de la bombe", "puissance-4": "Puissance 4", "petit-bac": "Petit Bac Express", motus: "Motus", "nom-de-code": "Code Name", "loup-garou": "Loup-garou", telephone: "Gartic Phone", memes: "Jeu des mèmes", "ile-de-fortune": "Île-de-Fortune", session: "une session" };
   const EN_LIGNE_MS = 2 * 60 * 1000;
 
   const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -245,7 +245,7 @@
   }
 
   function suivrePresence() {
-    if (!jeuDeLaPage() || ["chrono-mots"].includes(jeuDeLaPage())) return;
+    if (!jeuDeLaPage() || ["chrono-mots", "ile-de-fortune"].includes(jeuDeLaPage())) return;
     const liste = document.getElementById("salon-joueurs");
     if (liste) new MutationObserver(marquerAbsents).observe(liste, { childList: true });
     battre();

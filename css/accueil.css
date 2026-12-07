@@ -319,3 +319,5 @@
 ::view-transition-group(*) { animation-duration: .35s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
 /* Amis et membres du groupe : cliquables, ouvrent leur profil */
 .ba-ami[data-joueur] { cursor: pointer; }
+
+[data-jeu="ile-de-fortune"] { --illu: url(../img/jeux/ile-de-fortune.webp); }
