@@ -150,7 +150,8 @@
     marquer();
     const chef = g.membres.find((m) => m.id === l.par)?.pseudo || "Le chef";
     const nom = NOMS_JEUX[l.jeu] || l.jeu;
-    const enPartie = !!(jeu && code);
+    // En pleine partie (pas juste dans un salon) : on propose seulement. Dans un salon ou ailleurs : on part.
+    const enPartie = !!document.querySelector("#vue-jeu.active, #vue-partie.active");
     const carte = document.createElement("div");
     carte.className = "notif";
     carte.innerHTML = `<span class="initiale">${echapper(chef[0].toUpperCase())}</span>` +
@@ -162,6 +163,29 @@
     zoneNotifs().appendChild(carte);
     if (!enPartie) location.href = lien(l.jeu, l.code);
   }
+
+  // ------------------------------------------------------------ Dans un groupe, seul le chef crée les parties
+  const membreSuiveur = () => { const g = etat.groupe; return !!(moi && g && (g.membres || []).length > 1 && g.chef !== moi.id); };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("#creer");
+    if (!b || !membreSuiveur()) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const chef = etat.groupe.membres.find((m) => m.id === etat.groupe.chef)?.pseudo || "le chef";
+    const carte = document.createElement("div");
+    carte.className = "notif";
+    carte.innerHTML = `<span class="initiale">👑</span><div class="notif-texte">Tu es dans un groupe : c'est <strong>${echapper(chef)}</strong> qui lance les parties.</div>`;
+    zoneNotifs().appendChild(carte);
+    setTimeout(() => carte.remove(), 3500);
+  }, true);
+  // Le bouton « Créer une partie » est grisé pour les membres (ils peuvent toujours rejoindre avec un code).
+  function majCreer() {
+    const b = document.getElementById("creer");
+    if (!b) return;
+    const bloque = membreSuiveur();
+    b.classList.toggle("bloque-groupe", bloque);
+    b.title = bloque ? "Dans un groupe, seul le chef lance les parties" : "";
+  }
+  document.addEventListener("bg:groupe", majCreer);
 
   // ------------------------------------------------------------ Actions
 

@@ -342,3 +342,6 @@ nav .connexion {
 /* Photo de profil posée en fond d'une pastille d'initiale (BG.stylePhoto / BG.poserAvatar). */
 .a-photo { background-size: cover !important; background-position: center !important; background-color: #ddd !important; color: transparent !important; }
 .badge[aria-current="page"] { background: #fff; }
+
+/* Membre d'un groupe : seul le chef crée les parties (js/groupe.js) */
+#creer.bloque-groupe { opacity: .4; cursor: not-allowed; }
