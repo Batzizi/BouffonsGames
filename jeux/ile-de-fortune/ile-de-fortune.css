@@ -1,0 +1,128 @@
+[data-ambiance="ile-de-fortune"] {
+  --lueur-1: 108 128 111;
+  --lueur-2: 238 174 109;
+  --lueur-3: 155 176 199;
+  --lueur-4: 182 158 126;
+  --fortune-ivoire: #faf4e9;
+  --fortune-encre: #242d2b;
+  --fortune-ligne: #d7cebe;
+}
+[data-ambiance="ile-de-fortune"] [hidden] { display: none !important; }
+.fortune-scene { padding-top: 26px; }
+.fortune-actions, .fortune-barre, .fortune-duree, .fortune-pions > div {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
+}
+.fortune-duree { margin: 14px 0; }
+.fortune-duree select, .fortune-dialogue select, .fortune-dialogue input {
+  background: #fff; color: #242d2b; border: 1px solid #bbb3a7; border-radius: 9px; font: inherit; padding: 6px 9px; max-width: 100%;
+}
+.fortune-salon-joueurs { width: 100%; text-align: left; }
+.fortune-salon-joueurs p { padding: 7px 10px; margin: 0; }
+.fortune-pions { width: 100%; border: 1px solid var(--gris-trait); border-radius: 16px; margin: 12px 0; padding: 10px; }
+.fortune-pions button { display: grid; justify-items: center; padding: 5px 8px; }
+.fortune-pions button[aria-pressed="true"] { border-color: #506b60; box-shadow: inset 0 0 0 1px #506b60; }
+.fortune-pion { display: inline-block; width: 30px; height: 30px; background-size: contain; background-position: center; background-repeat: no-repeat; flex: none; }
+.fortune-pion.voiture { background-image: url(pions/voiture.webp); }
+.fortune-pion.metro { background-image: url(pions/metro.webp); }
+.fortune-pion.kebab { background-image: url(pions/kebab.webp); }
+.fortune-pion.trottinette { background-image: url(pions/trottinette.webp); }
+.fortune-pion.navigo { background-image: url(pions/navigo.webp); }
+.fortune-pion.basket { background-image: url(pions/basket.webp); }
+.fortune-barre { max-width: 1140px; margin: 0 auto 12px; }
+.fortune-barre > :first-child { margin-right: auto; }
+.fortune-table {
+  display: grid; grid-template-columns: minmax(110px, 1fr) minmax(370px, 680px) minmax(110px, 1fr);
+  grid-template-areas: ". haut ." "gauche plateau droite" ". bas .";
+  gap: 10px 16px; max-width: 1140px; margin: auto;
+}
+#plateau-defilement { grid-area: plateau; overflow: auto; border-radius: 18px; }
+.fortune-plateau {
+  position: relative; display: grid; grid-template: 1.36fr repeat(9, 1fr) 1.36fr / 1.36fr repeat(9, 1fr) 1.36fr;
+  aspect-ratio: 1; min-width: 470px; background: #e6dece; padding: 4px; gap: 1px; border: 1px solid #c1b6a4;
+  border-radius: 18px; color: var(--fortune-encre); overflow: hidden; box-shadow: inset 0 0 0 2px var(--fortune-ivoire);
+}
+.fortune-centre {
+  grid-area: 2 / 2 / 11 / 11; min-width: 0; display: grid; align-content: center; justify-items: center; gap: 12px;
+  background: radial-gradient(ellipse at 50% 35%, #fbf3e7, #e1e9dd); text-align: center; padding: 8px 18px;
+}
+.fortune-centre h1 { margin: 0; font: 800 clamp(27px, 4vw, 56px)/1 var(--police-titre); letter-spacing: -.05em; }
+.fortune-compteurs { display: flex; gap: 10px; }
+.fortune-compteurs > div { background: #fff9; border: 1px solid #c8d2c8; border-radius: 12px; padding: 5px 12px; }
+.fortune-compteurs strong, .fortune-compteurs small { display: block; }
+.fortune-compteurs strong { font-variant-numeric: tabular-nums; }
+#statut-centre { min-height: 1.3em; margin: 0; }
+.fortune-case {
+  min-width: 0; min-height: 0; position: relative; background: var(--fortune-ivoire); border: 0;
+  display: grid; place-content: center; gap: 2px; padding: 4px 2px;
+  color: #262c2a; font: 700 clamp(7px, .75vw, 11px)/1.07 var(--police); overflow-wrap: anywhere;
+}
+button.fortune-case { cursor: pointer; border-inline-start: 4px solid var(--couleur, #d2c5ad); }
+button.fortune-case:hover, button.fortune-case:focus-visible { z-index: 1; outline: 2px solid #47665b; outline-offset: -2px; background: #fff; }
+.fortune-case.coins { background: #e6d9bb; }
+.fortune-case.hypotheque { background: #dedcd5; }
+.fortune-case small { font-size: .9em; }
+.fortune-proprio { position: absolute; inset: auto 2px 2px; height: 3px; border-radius: 4px; background: var(--proprio); }
+.fortune-batiments { display:flex; justify-content:center; gap: 2px; }
+.fortune-maison { width: 8px; height: 8px; background: linear-gradient(130deg,#70ae77 48%,#306840 49%); clip-path: polygon(0 42%,50% 0,100% 42%,100% 100%,0 100%); }
+.fortune-maison.hotel { width: 16px; background: linear-gradient(135deg,#dc7970 48%,#a24235 49%); }
+.fortune-case.chantier .fortune-batiments { animation: fortune-apparition .65s ease-out; }
+.fortune-pions-case { position: absolute; inset: auto 1px 3px; display: flex; justify-content: center; pointer-events: none; }
+.fortune-pions-case .fortune-pion { width: 19px; height: 19px; margin-inline: -2px; filter: drop-shadow(0 1px 1px #fff); }
+.fortune-pion-animation { position:absolute; z-index: 2; pointer-events:none; transform:translate(-50%,-50%); }
+.fortune-joueurs { display: contents; }
+.fortune-groupe { display: flex; gap: 8px; justify-content: center; align-content: center; align-items: stretch; }
+.fortune-groupe.gauche { grid-area: gauche; }
+.fortune-groupe.droite { grid-area: droite; }
+.fortune-groupe.haut { grid-area: haut; }
+.fortune-groupe.bas { grid-area: bas; }
+.fortune-groupe.gauche, .fortune-groupe.droite { flex-direction: column; }
+.fortune-joueur {
+  min-width: 0; padding: 8px 10px; background: var(--carte, #fff); color: var(--noir);
+  border: 1px solid var(--gris-trait); border-left: 4px solid var(--proprio); border-radius: 14px;
+}
+.fortune-joueur img, .fortune-joueur .fortune-pion { vertical-align: middle; }
+.fortune-joueur strong { overflow-wrap: anywhere; }
+.fortune-joueur small { display: block; color: var(--gris-texte); }
+.fortune-joueur.actif { box-shadow: 0 0 0 2px #d4875e, 0 0 14px #d4875e70; }
+.fortune-joueur.elimine { opacity: .63; }
+.fortune-bulle { display: block; margin-top: 4px; background: #e6eee6; color: #293a31; border-radius: 6px; padding: 2px 6px; font-size: 11px; }
+.fortune-commandes { margin-top: 14px; }
+.fortune-erreur { margin: 10px auto; text-align:center; }
+.fortune-des { display: flex; gap: 16px; min-height: 58px; align-items: center; perspective: 400px; }
+.fortune-cube {
+  --taille: 44px; width: var(--taille); height: var(--taille); position: relative;
+  transform-style: preserve-3d; transform: var(--rotation); transition: transform 1.4s cubic-bezier(.15,.55,.3,1);
+}
+.fortune-cube.roule { transform: rotateX(770deg) rotateY(510deg) translateZ(12px); transition: none; }
+.fortune-face { position:absolute; display: grid; inset: 0; transform: var(--face) translateZ(22px); }
+.fortune-face .de {
+  display: grid; grid-template: repeat(3,1fr) / repeat(3,1fr); gap: 3px; padding: 5px;
+  background: var(--de-fond); border: 1px solid var(--de-bord); border-radius: 6px; box-shadow: inset 0 0 7px #0002;
+}
+.fortune-face .de i { display: block; align-self: center; justify-self: center; width: 6px; height: 6px; border-radius:50%; background: var(--de-point); }
+.fortune-dialogue { max-width: min(94vw, 520px); width:100%; max-height: 88vh; border: 0; padding: 22px; overflow:auto; background: var(--fortune-ivoire); color: var(--fortune-encre); }
+.fortune-dialogue[open] { animation: fortune-apparition .25s ease-out; }
+.fortune-dialogue::backdrop { background:#15191791; }
+.fortune-fermer { float:right; }
+.fortune-dialogue h2 { font: 800 29px var(--police-titre); margin: 2px 36px 12px 0; }
+.fortune-loyers { width: 100%; text-align: left; border-collapse: collapse; margin: 10px 0; }
+.fortune-loyers th, .fortune-loyers td { padding: 5px 4px; border-bottom: 1px solid var(--fortune-ligne); }
+.fortune-loyers td { text-align: right; }
+.fortune-offre { display: grid; gap: 8px; margin: 12px 0; }
+.fortune-offre fieldset { display:grid; gap:4px; border-radius:10px; border:1px solid var(--fortune-ligne); max-height: 160px; overflow:auto; }
+.fortune-offre label { display: block; }
+.fortune-fin #classement { text-align:left; width: 100%; padding-left: 28px; }
+.fortune-fin li { padding: 6px 0; }
+.fortune-confettis { position: fixed; inset: -10px 0 auto; pointer-events:none; z-index:10; }
+.fortune-confettis span { position: absolute; width: 8px; height: 12px; animation: fortune-chute 2s var(--delai) both; }
+@keyframes fortune-chute { to { transform: translateY(90vh) rotate(390deg); opacity:0; } }
+@keyframes fortune-apparition { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+@media (max-width: 740px) {
+  .fortune-table { grid-template-columns: minmax(0,1fr); grid-template-areas: "haut" "plateau" "gauche" "droite" "bas"; }
+  .fortune-groupe.gauche, .fortune-groupe.droite { flex-direction: row; }
+  .fortune-groupe:empty { display: none; }
+  .fortune-case { font-size: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fortune-cube, .fortune-dialogue[open], .fortune-confettis span, .fortune-case.chantier .fortune-batiments { transition: none; animation:none; }
+}
