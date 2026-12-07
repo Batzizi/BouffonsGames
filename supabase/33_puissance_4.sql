@@ -1,5 +1,6 @@
--- Puissance 4 : duel à 2 sur une grille 7 x 6. Les autres joueurs du salon regardent et prennent la place du perdant
--- à la partie suivante. Manches gagnantes : 1, 2 ou 3. 30 s par coup, sinon le jeton tombe dans une colonne au hasard.
+-- Puissance 4 : duel à 2 sur une grille 7 x 6, en une seule manche ; celui qui commence est tiré au sort.
+-- Les autres joueurs du salon regardent et prennent la place du perdant à la partie suivante.
+-- 30 s par coup, sinon le jeton tombe dans une colonne au hasard. Grille pleine : on rejoue.
 -- Tout passe par public.puissance_4(action, code, options).
 -- Grille : texte de 42 caractères, case = ligne * 7 + colonne (ligne 0 en haut). '.' vide, 'R' rouge, 'J' jaune.
 
@@ -10,7 +11,7 @@ create table public.p4_parties (
   code text not null unique,
   hote uuid not null references public.joueurs(id) on delete cascade,
   statut text not null default 'salon' check (statut in ('salon', 'jeu', 'finie')),
-  reglages jsonb not null default '{"manches": 2}'::jsonb,
+  reglages jsonb not null default '{"manches": 1}'::jsonb,
   joueurs jsonb not null default '[]'::jsonb,       -- [{id, pseudo, couleur: R|J|null, manches, gagne}] ; les 2 premiers jouent
   grille text not null default repeat('.', 42),
   tour text,                                         -- R|J
@@ -72,7 +73,7 @@ begin
   p.tour := p.premier;
   p.grille := repeat('.', 42); p.gagnantes := '{}'; p.vainqueur := null; p.dernier := null; p.coups := 0;
   p.phase := 'coup'; p.fin_phase := now() + interval '30 seconds';
-  p.dernier_evenement := 'Manche ' || p.manche || ' : ' || public.p4_pseudo(p, p.tour) || ' commence.';
+  p.dernier_evenement := case when p.manche > 1 then 'Match nul, on rejoue : ' else '' end || public.p4_pseudo(p, p.tour) || ' commence.';
   return p;
 end $$;
 
@@ -88,7 +89,7 @@ end $$;
 
 -- Un jeton tombe dans la colonne col pour la couleur dont c'est le tour.
 create or replace function public.p4_poser(p public.p4_parties, col int, hasard boolean) returns public.p4_parties language plpgsql set search_path = '' as $$
-declare l int; idx int := null; ligne int[]; objectif int := coalesce((p.reglages->>'manches')::int, 2); n int;
+declare l int; idx int := null; ligne int[]; objectif int := 1; n int;
 begin
   for l in reverse 5..0 loop
     if substr(p.grille, l * 7 + col + 1, 1) = '.' then idx := l * 7 + col; exit; end if;
@@ -110,7 +111,7 @@ begin
     p.dernier_evenement := public.p4_pseudo(p, p.tour) || case when n >= objectif then ' aligne 4 jetons et gagne !' else ' gagne la manche !' end;
   elsif position('.' in p.grille) = 0 then
     p.vainqueur := 'nul'; p.phase := 'fin_manche'; p.fin_phase := now() + interval '4 seconds';
-    p.dernier_evenement := 'Grille pleine : match nul.';
+    p.dernier_evenement := 'Grille pleine : match nul, on rejoue.';
   else
     p.tour := case p.tour when 'R' then 'J' else 'R' end;
     p.fin_phase := now() + interval '30 seconds';
@@ -170,7 +171,7 @@ begin
 
   elsif action = 'configurer' then
     if p.hote <> moi or p.statut <> 'salon' then raise exception 'Seul l''hôte règle la partie.'; end if;
-    p.reglages := jsonb_build_object('manches', case when (options->>'manches')::int in (1, 2, 3) then (options->>'manches')::int else 2 end);
+    p.reglages := jsonb_build_object('manches', 1);
 
   elsif action = 'echanger' then
     -- Dans le salon, l'hôte choisit qui joue : le joueur choisi passe en tête de file.
@@ -200,8 +201,11 @@ begin
       if jsonb_array_length(p.joueurs) < 2 then raise exception 'Il faut 2 joueurs.'; end if;
       select jsonb_agg((j - 'gagne' - 'rates') || jsonb_build_object('manches', 0, 'couleur', case o when 1 then 'R' when 2 then 'J' end) order by o)
         into p.joueurs from jsonb_array_elements(p.joueurs) with ordinality as x(j, o);
-      p.statut := 'jeu'; p.numero := p.numero + 1; p.manche := 0; p.premier := 'J'; p.gagnant := null; p.raison := null;
+      p.statut := 'jeu'; p.numero := p.numero + 1; p.manche := 0; p.gagnant := null; p.raison := null;
+      -- Tirage au sort de celui qui commence (p4_nouvelle_manche inverse « premier »).
+      p.premier := case when random() < 0.5 then 'R' else 'J' end;
       p := public.p4_nouvelle_manche(p);
+      p.dernier_evenement := 'Tirage au sort : ' || public.p4_pseudo(p, p.tour) || ' commence.';
     end if;
 
   elsif action = 'jouer' then
@@ -228,7 +232,7 @@ begin
         p.dernier_evenement := public.p4_pseudo(p, essai) || ' ne joue plus. ' || p.dernier_evenement;
       end if;
     else
-      objectif := coalesce((p.reglages->>'manches')::int, 2);
+      objectif := 1;
       if p.vainqueur in ('R', 'J') and (select (j->>'manches')::int from jsonb_array_elements(p.joueurs) j where j->>'couleur' = p.vainqueur) >= objectif then
         p := public.p4_finir(p, p.vainqueur, 'manches');
       else

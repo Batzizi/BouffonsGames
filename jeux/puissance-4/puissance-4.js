@@ -46,22 +46,15 @@
     const hote = p.hote === jeu.moi.id;
     const [a, b] = p.joueurs;
     const siege = (j, k) => j
-      ? `<div class="siege${j.id === jeu.moi.id ? " moi" : ""}" data-garder-couleurs>${jeton(k)}<b>${echapper(j.pseudo)}</b><small>${NOM_COULEUR[k]}${k === "R" ? " · commence" : ""}</small></div>`
+      ? `<div class="siege${j.id === jeu.moi.id ? " moi" : ""}" data-garder-couleurs>${jeton(k)}<b>${echapper(j.pseudo)}</b><small>${NOM_COULEUR[k]}</small></div>`
       : `<div class="siege vide" data-garder-couleurs>${jeton(k)}<b>En attente…</b><small>Invite un ami</small></div>`;
     jeu.poser("#duel-salon", siege(a, "R") + `<span class="vs">VS</span>` + siege(b, "J"));
     const file = p.joueurs.slice(2);
     jeu.poser("#file-salon", file.length ? `<div class="petit-titre">Ils regardent et jouent ensuite</div><div class="file">` +
       file.map((j, i) => `<div class="attendant"><span class="rang">${i + 1}</span><span>${echapper(j.pseudo)}${j.id === jeu.moi.id ? " (toi)" : ""}</span>` +
         (hote ? `<button type="button" class="bouton leger" data-faire-jouer="${j.id}">Faire jouer</button>` : "") + `</div>`).join("") + `</div>` : "");
-    const m = p.reglages?.manches || 2;
-    jeu.poser("#reglage-manches", [1, 2, 3].map((v) =>
-      `<button type="button" class="pastille${m === v ? " actif" : ""}" data-v="${v}" ${hote ? "" : "disabled"}>${v}</button>`).join(""));
     if (p.joueurs.length < 2) $("#salon-info").textContent = "Il faut un adversaire pour lancer.";
   }
-  $("#reglage-manches").addEventListener("click", async (e) => {
-    const b = e.target.closest("[data-v]"); if (!b || b.disabled) return;
-    try { jeu.recevoir(await jeu.appel("configurer", { manches: Number(b.dataset.v) })); } catch (err) { $("#erreur-salon").textContent = err.message; }
-  });
   $("#file-salon").addEventListener("click", async (e) => {
     const b = e.target.closest("[data-faire-jouer]"); if (!b) return;
     try { jeu.recevoir(await jeu.appel("echanger", { id: b.dataset.faireJouer })); } catch (err) { $("#erreur-salon").textContent = err.message; }
@@ -69,28 +62,26 @@
 
   // ------------------------------------------------------------ Partie
   function bandeau(p) {
-    const objectif = p.reglages?.manches || 2;
     const carte = (k, cote) => {
       const j = joueurDe(p, k) || {};
-      const n = j.manches || 0;
       const actif = p.phase === "coup" && p.tour === k;
       return `<div class="joueur-p4 ${COULEUR[k]} ${cote}${actif ? " actif" : ""}" data-garder-couleurs>${jeton(k)}<div class="qui">` +
-        `<b>${echapper(j.pseudo || "?")}${j.id === jeu.moi.id ? " (toi)" : ""}</b>` +
-        `<div class="manches">${Array.from({ length: objectif }, (_, i) => `<i class="${i < n ? "ok" : ""}"></i>`).join("")}</div>` +
+        `<b>${echapper(j.pseudo || "?")}${j.id === jeu.moi.id ? " (toi)" : ""}</b><small>${NOM_COULEUR[k]}</small>` +
         `</div><span class="chrono" data-k="${k}"></span></div>`;
     };
-    jeu.poser("#p4-duel", carte("R", "gauche") + `<div class="p4-manche">Manche<b>${p.manche}</b></div>` + carte("J", "droite"));
+    jeu.poser("#p4-duel", carte("R", "gauche") + `<div class="p4-vs">VS</div>` + carte("J", "droite"));
     $("#p4-duel").classList.toggle("fini", p.phase !== "coup");
   }
 
   function texteEtat(p) {
     const m = monJoueur();
     if (p.phase === "fin_manche") {
-      if (p.vainqueur === "nul") return { html: "Grille pleine : <b>match nul</b>, on rejoue la manche." };
+      if (p.vainqueur === "nul") return { html: "Grille pleine : <b>match nul</b>, on rejoue." };
       const j = joueurDe(p, p.vainqueur);
-      return { html: j?.id === jeu.moi.id ? "<b>Bien joué, tu gagnes la manche !</b>" : `<b>${echapper(j?.pseudo)}</b> aligne 4 jetons.` };
+      return { html: j?.id === jeu.moi.id ? "<b>Bien joué, tu as aligné 4 jetons !</b>" : `<b>${echapper(j?.pseudo)}</b> aligne 4 jetons.` };
     }
-    const hasard = p.dernier?.hasard ? `<span>Temps écoulé, jeton joué au hasard. </span>` : "";
+    const hasard = p.dernier?.hasard ? `<span>Temps écoulé, jeton joué au hasard. </span>`
+      : p.coups === 0 && p.manche === 1 ? `<span>🎲 Tiré au sort · </span>` : "";
     if (m.couleur && m.couleur === p.tour) return { html: `${hasard}${jeton(p.tour, " pastille-tour")}<b>À toi de jouer</b><span class="secondes" id="secondes"></span>`, aToi: true };
     return { html: `${hasard}${jeton(p.tour, " pastille-tour")}Au tour de <b>${echapper(joueurDe(p, p.tour)?.pseudo)}</b><span class="secondes" id="secondes"></span>` };
   }
@@ -243,10 +234,9 @@
     $("#fin-titre").textContent = moiGagne ? "Tu as gagné !" : `${gagnant?.pseudo || "?"} gagne !`;
     const R = joueurDe(p, "R"), J = joueurDe(p, "J");
     $("#fin-detail").textContent = p.raison === "abandon" ? "Victoire par abandon."
-      : p.raison === "absent" ? "L'adversaire ne jouait plus : victoire par forfait."
-      : `${Math.max(R?.manches || 0, J?.manches || 0)} manche${(p.reglages?.manches || 2) > 1 ? "s" : ""} à ${Math.min(R?.manches || 0, J?.manches || 0)}.`;
-    const cote = (j) => j ? `<div class="cote${j.id === p.gagnant ? " gagne" : ""}" data-garder-couleurs>${jeton(j.couleur)}<span>${echapper(j.pseudo)}</span><b>${j.manches || 0}</b></div>` : "";
-    jeu.poser("#fin-score", cote(R) + cote(J));
+      : p.raison === "absent" ? "L'adversaire ne jouait plus : victoire par forfait." : "4 jetons alignés.";
+    const cote = (j) => j ? `<div class="cote${j.id === p.gagnant ? " gagne" : ""}" data-garder-couleurs>${jeton(j.couleur)}<span>${echapper(j.pseudo)}</span>${j.id === p.gagnant ? "<em>🏆</em>" : ""}</div>` : "";
+    jeu.poser("#fin-score", cote(R) + `<span class="vs">VS</span>` + cote(J));
     // Qui joue la suivante : le premier qui attendait (sinon le perdant) contre le gagnant.
     const perdant = p.joueurs.find((j) => j.couleur && j.id !== p.gagnant);
     const suivant = p.joueurs.find((j) => !j.couleur) || perdant;
