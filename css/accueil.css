@@ -264,3 +264,38 @@
   .carte .nom { font-size: 24px; }
   .carte.dispo .fleche { right: 16px; bottom: 16px; width: 36px; height: 36px; }
 }
+
+.recherche-jeux {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 16px;
+  background: rgba(255, 255, 255, .88);
+  color: var(--gris-texte);
+  border: 1px solid rgba(0, 0, 0, .1);
+  border-radius: 18px;
+}
+.recherche-jeux:focus-within { outline: 2px solid #7356a9; outline-offset: 2px; }
+.recherche-jeux svg { flex: none; }
+.recherche-jeux input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 8px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--noir);
+  font: inherit;
+  font-size: 16px;
+}
+.recherche-jeux[hidden], .jeux .carte[hidden], .recherche-jeux-vide:empty { display: none; }
+.recherche-jeux-vide {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 22px 16px;
+  text-align: center;
+  color: var(--gris-texte);
+}
