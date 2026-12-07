@@ -317,3 +317,5 @@
 @keyframes favori-pop { 40% { transform: scale(1.25); } }
 .carte .nom { padding-right: 46px; }
 ::view-transition-group(*) { animation-duration: .35s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+/* Amis et membres du groupe : cliquables, ouvrent leur profil */
+.ba-ami[data-joueur] { cursor: pointer; }

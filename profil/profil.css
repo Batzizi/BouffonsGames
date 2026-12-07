@@ -115,3 +115,8 @@
 .ap-des .de { --taille: 40px; }
 .ap-des .de + .de { transform: rotate(14deg); }
 .ap-cadre { padding: 10px; }
+
+/* ---------- Profil d'un ami (profil/?id=…) : lecture seule ---------- */
+body.profil-ami .bouton-photo, body.profil-ami #perso, body.profil-ami .colonnes > div:first-child { display: none; }
+body.profil-ami .colonnes { grid-template-columns: 1fr; }
+.statut-ami.en-ligne { color: #3DDC84; font-weight: 650; }

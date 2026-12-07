@@ -7,6 +7,9 @@
     "plus-ou-moins": "Plus ou moins", gribouille: "Gribouille", "petit-bac": "Petit Bac", motus: "Motus",
     "nom-de-code": "Code Name", "loup-garou": "Loup-garou", memes: "Jeu des mèmes", "bombe-des-mots": "Jeu de la bombe", "puissance-4": "Puissance 4",
   };
+  // Profil d'un ami : profil/?id=<son id>. Sinon, c'est mon profil.
+  const cible = (new URLSearchParams(location.search).get("id") || "").toLowerCase();
+  const ami = () => /^[0-9a-f-]{36}$/.test(cible) && !!BG.joueur && cible !== BG.joueur.id;
   const image = (jeu) => `../img/jeux/${jeu}.webp`;
   const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 
@@ -14,7 +17,7 @@
 
   function afficherIdentite() {
     const j = BG.joueur;
-    if (!j) return;
+    if (!j || ami()) return;
     BG.poserAvatar($("#grand-avatar"), j.pseudo, j.avatar);
     $("#nom").textContent = j.pseudo;
     $("#depuis").textContent = j.cree_le
@@ -26,9 +29,31 @@
 
   // ------------------------------------------------------------ Statistiques
 
+  function afficherAmi(d) {
+    BG.poserAvatar($("#grand-avatar"), d.pseudo, d.avatar);
+    $("#nom").textContent = d.pseudo;
+    document.title = d.pseudo + " · Bouffons Games";
+    const depuis = d.cree_le ? "Bouffon depuis le " + new Date(d.cree_le).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "";
+    const statut = BG.amis?.enLigne?.(d.vu_le) ? "En ligne" : d.vu_le ? "Vu " + quand(d.vu_le) : "";
+    $("#depuis").innerHTML = echapper(depuis) + (statut ? ` · <span class="statut-ami${statut === "En ligne" ? " en-ligne" : ""}">${echapper(statut)}</span>` : "");
+    const c = { nom: "classique", cadre: "aucun", ...(d.cosmetiques || {}) };
+    $("#nom").className = c.nom !== "classique" ? "nom-colore nom-" + c.nom : "";
+    const av = $("#grand-avatar");
+    av.className = "grand-avatar" + (av.classList.contains("a-photo") ? " a-photo" : "") + (c.cadre !== "aucun" ? " cadre cadre-" + c.cadre : "");
+  }
+
   async function chargerStats() {
-    const { data, error } = await BG.sb.rpc("mon_profil");
+    const { data, error } = ami() ? await BG.sb.rpc("profil_joueur", { cible }) : await BG.sb.rpc("mon_profil");
+    if (ami() && error) {
+      const pasAmi = (error.message || "").includes("pas_ami");
+      $("#nom").textContent = pasAmi ? "Profil privé" : "Profil introuvable";
+      $("#depuis").textContent = pasAmi ? "Visible seulement par ses amis." : "";
+      $("#grand-avatar").textContent = "?";
+      $("#tuiles").innerHTML = ""; $("#recentes").innerHTML = "";
+      return;
+    }
     if (error || !data) { $("#tuiles").innerHTML = `<div class="vide">Statistiques indisponibles.</div>`; return; }
+    if (ami()) afficherAmi(data);
     const parties = Number(data.parties), victoires = Number(data.victoires);
     const taux = parties ? Math.round((victoires / parties) * 100) : 0;
     $("#chiffres").innerHTML = [
@@ -189,7 +214,7 @@
   }
 
   function decorerEntete() {
-    if (!BG.perso || !BG.joueur) return;
+    if (!BG.perso || !BG.joueur || ami()) return;
     const c = BG.perso.mesChoix();
     const h = $("#nom"), av = $("#grand-avatar");
     h.className = c.nom !== "classique" ? "nom-colore nom-" + c.nom : "";
@@ -222,12 +247,20 @@
 
   let statsPour = null;
   function demarrer() {
+    const modeAmi = ami();
+    document.body.classList.toggle("profil-ami", modeAmi);
+    if (modeAmi) {
+      document.getElementById("badge-joueur")?.removeAttribute("aria-current");
+      $("#titre-jeux").textContent = "Ses jeux";
+    }
     afficherIdentite();
     decorerEntete();
     rendrePerso();
-    if (BG.joueur && statsPour !== BG.joueur.id) { statsPour = BG.joueur.id; chargerStats(); }
+    const qui = modeAmi ? cible : BG.joueur?.id;
+    if (qui && statsPour !== qui) { statsPour = qui; chargerStats(); }
   }
   document.addEventListener("bg:joueur", demarrer);
+  if (ami()) demarrer();
   afficherIdentite();
   decorerEntete();
   rendrePerso();

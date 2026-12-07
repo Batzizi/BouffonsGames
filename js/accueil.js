@@ -168,6 +168,15 @@
     canal.subscribe();
   }
 
+  // Clic sur un ami (ou un membre du groupe) : son profil.
+  function versProfil(e) {
+    const l = e.target.closest(".ba-ami[data-joueur]");
+    if (!l || e.target.closest("a, button")) return;
+    location.href = "./profil/?id=" + encodeURIComponent(l.dataset.joueur);
+  }
+  zone.addEventListener("click", versProfil);
+  document.getElementById("bandeau-groupe")?.addEventListener("click", versProfil);
+
   BG.accueil = { rendre, rendreInvite, charger };
   const demarrerDirect = () => { if (BG.joueur) ecouterParties(); };
   if (!document.body.classList.contains("connecte")) rendreInvite();

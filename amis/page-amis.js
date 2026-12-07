@@ -20,6 +20,13 @@
     `<span class="ami-nom">${echapper(p.pseudo)}${p.enLigne ? '<i class="point-en-ligne" title="En ligne"></i>' : ""}` +
     (sousTitre ? `<small>${echapper(sousTitre)}</small>` : "") + `</span><span class="boutons">${boutons}</span></div>`;
 
+  // Clic sur un ami : son profil.
+  document.getElementById("amis").addEventListener("click", (e) => {
+    const l = e.target.closest(".ami-ligne[data-joueur]");
+    if (!l || e.target.closest("a, button")) return;
+    location.href = "../profil/?id=" + encodeURIComponent(l.dataset.joueur);
+  });
+
   async function charger() {
     afficher(await BG.amis.lister());
     try { localStorage.setItem("bg_page_amis", JSON.stringify({ moi: BG.joueur?.id, ...etat })); } catch {}
