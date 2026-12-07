@@ -42,6 +42,7 @@
 .carte.dispo:hover::after { transform: scale(1.04); }
 .carte.dispo:hover .fleche { transform: translateX(3px); }
 
+[data-jeu="morpion-foot"] { --illu: url(../img/jeux/morpion-foot.webp?v=1); }
 [data-jeu="roland-gamos"] { --illu: url(../img/jeux/roland-gamos.webp?v=1); }
 [data-jeu="casting"]      { --illu: url(../img/jeux/casting.webp?v=2); }
 [data-jeu="undercover"]   { --illu: url(../img/jeux/undercover.webp?v=1); }

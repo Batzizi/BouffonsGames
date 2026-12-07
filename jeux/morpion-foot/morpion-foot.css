@@ -1,0 +1,172 @@
+:root {
+  color-scheme: dark; background: #0c211d;
+  --papier: #eef4ed; --doux: #b7c8bc; --vert: #c6ef81; --ligne: #3a5549;
+  --fond: #0c211d; --gris-clair: #203d31; --gris-trait: #3a5549; --gris-texte: #b7c8bc; --noir: #eef4ed; --accent: #c6ef81;
+}
+html[data-theme="minuit"] { filter: none; background: #0c211d; }
+html[data-theme="minuit"] :is(img, .a-photo, .notif, .bandeau-salon, [data-garder-couleurs], .nom-colore, .cadre::after) { filter: none; }
+html[data-theme="minuit"] .nom-neon { filter: drop-shadow(0 0 4px #ff2fb48c); }
+html[data-theme] body[data-ambiance="morpion-foot"], body[data-ambiance="morpion-foot"] { isolation: isolate; color: var(--papier); background: #0c211d; min-height: 100svh; }
+body[data-ambiance="morpion-foot"]::before { background: radial-gradient(ellipse at 70% 0, #345d3c99, transparent 62%), repeating-linear-gradient(90deg, #16302318 0 110px, transparent 110px 220px); }
+html body[data-ambiance="morpion-foot"] > header { background: #0a1e19ed; border-color: #3a5549; color: var(--papier); }
+body[data-ambiance="morpion-foot"] > header::after { height: 1px; background: linear-gradient(90deg, transparent, #b9ef7770, transparent); }
+.logo-nom > span { color: #b7c8bc; }
+.nav-onglets, nav .badge, nav .connexion { color: var(--papier); background: #1d382d; border: 1px solid #3a5549; }
+.nav-onglets a { color: #c1d1c5; }
+.nav-onglets a:hover, .nav-onglets a[aria-current="page"], nav .badge:hover, nav .badge[aria-expanded="true"], nav .connexion:hover { color: #f0ffe0; background: #35523d; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid #c6ef81; outline-offset: 4px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.scene { width: 100%; max-width: 1420px; margin-inline: auto; padding: 24px clamp(16px, 4vw, 56px) 72px; }
+.retour-jeux { display: inline-flex; margin-bottom: 22px; color: #b9cbbf; font-size: 13px; font-weight: 550; }
+.retour-jeux:hover { color: #f1ffe7; }
+.genre { color: #bad58d; font-size: 12px; font-weight: 650; letter-spacing: .075em; text-transform: uppercase; }
+.accueil-foot { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); min-height: 635px; background: #142d24; border: 1px solid #44604b; border-radius: 28px; }
+.introduction { position: relative; z-index: 1; padding: clamp(24px, 4vw, 54px); }
+.introduction h1 { margin: 18px 0; font: 800 clamp(66px, 7.6vw, 110px)/.87 var(--police-titre); letter-spacing: -.065em; }
+.introduction h1 span { color: var(--vert); }
+.description { max-width: 29ch; margin-top: 21px; color: #c1d0c4; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
+.visuel-foot { position: relative; background: linear-gradient(90deg,#142d24,transparent 28%), url("../../img/jeux/morpion-foot.webp") 63% center / cover no-repeat, #163c2a; }
+.visuel-foot::after { content: ""; pointer-events: none; position: absolute; inset: 14px; border: 1px solid #d5efb526; border-radius: 18px; }
+.actions-accueil { max-width: 415px; margin-top: 28px; }
+.bouton { border-radius: 12px; }
+.bouton.plein, .boite button[type="submit"], .profil-pseudo button[type="submit"], .ami-bouton { color: #15291b; background: var(--vert); border: 1px solid #d5f7a5; }
+.bouton.plein:hover:not(:disabled), .boite button[type="submit"]:hover, .ami-bouton:hover:not(:disabled) { color: #15291b; background: #dbffab; }
+.bouton.plein span { margin-left: 9px; }
+.bouton.plein.grand { min-height: 51px; }
+.bouton.leger, .profil-pseudo .titre button, .profil-liens a, .ami-bouton.leger { background: #213d30; color: var(--papier); border: 1px solid #526b55; }
+.bouton.leger:hover:not(:disabled) { background: #2e4a36; border-color: #a4bd87; }
+.bouton.lien:hover { color: #f1ffe1; }
+input, .rejoindre input { color: var(--papier); background: #10251c; border: 1px solid #4d6753; border-radius: 12px; font: inherit; outline: none; }
+input:focus { border-color: var(--vert); }
+input::placeholder { color: #a7baab; opacity: 1; }
+.rejoindre { margin-top: 10px; }
+.rejoindre input { font-size: 17px; }
+.ou { margin: 18px 0 12px; }
+.form-local { padding-top: 16px; }
+.noms-locaux { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.noms-locaux label { font-size: 13px; color: var(--doux); min-width: 0; }
+.noms-locaux input { width: 100%; margin-top: 6px; padding: 10px; font-size: 15px; }
+.repere { font-size: 20px; font-weight: 700; vertical-align: middle; }
+.croix { color: #c6ef81; }
+.rond { color: #ffba97; }
+.erreur { color: #ffc0ad; }
+.erreur:empty { min-height: 0; margin: 0; }
+.panneau.centre { background: #193329; border: 1px solid #47634f; max-width: 600px; }
+#vue-salon { padding-top: 12px; }
+#vue-salon h1 { margin: 14px 0 10px; font-size: clamp(38px, 5vw, 58px); }
+.sous-titre { color: #c0d0c5; }
+#salon-code { font-family: var(--police-titre); color: var(--vert); font-size: 54px; }
+.liste-joueurs { width: 100%; }
+.puce-joueur { color: var(--papier); background: #294536; border-color: #47614c; }
+.puce-joueur .initiale, .ami-ligne .initiale { color: #d7edbc; background: #3c5943; }
+.inviter-vide, .ami-ligne { color: var(--papier); background: #1f3b2d; }
+.fenetre { background: #04150dc9; }
+.profil, .fenetre .boite { background: #173327; color: var(--papier); border: 1px solid #47634f; }
+.profil-haut { background: #10291e; }
+.fenetre:not(.ouverte), .profil:not(.ouvert) { visibility: hidden; }
+.boite input, .profil-pseudo input { color: var(--papier); background: #10251c; border-color: #4d6753; }
+.boite .fermer { background: #2d4936; color: var(--papier); }
+
+.entete-match { display: flex; align-items: flex-end; justify-content: space-between; gap: 15px; margin-bottom: 23px; }
+.entete-match h1 { font: 780 clamp(36px, 4vw, 52px)/1.02 var(--police-titre); letter-spacing: -.055em; margin-top: 5px; }
+.code-match { padding: 7px 12px; border: 1px solid #47634f; border-radius: 8px; color: #c8d6ca; font-size: 12px; letter-spacing: .07em; white-space: nowrap; }
+.disposition-match { display: grid; grid-template-columns: minmax(0, 860px) minmax(0, 265px); gap: clamp(18px, 3vw, 42px); align-items: start; }
+.terrain { min-width: 0; padding: clamp(15px, 1.8vw, 24px); border: 1px solid #4a6650; border-radius: 22px; background: linear-gradient(145deg,#24432f,#162e24); box-shadow: 0 20px 50px -35px #020e08; }
+.tableau-score { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.equipe { min-width: 0; display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 12px; border: 1px solid #46624b; background: #122a20; }
+.equipe.active { border-color: #c6ef81; background: #314831; }
+.equipe.equipe-1.active { border-color: #ffba97; background: #433c2c; }
+.equipe .symbole { flex-shrink: 0; font: 600 38px/.8 var(--police); color: #c6ef81; }
+.equipe-1 .symbole { color: #ffba97; }
+.equipe .identite { min-width: 0; flex: 1; display: grid; gap: 3px; }
+.equipe .pseudo { font-size: 15px; font-weight: 650; overflow-wrap: anywhere; }
+.equipe small { font-size: 11px; color: #b6c8b7; }
+.equipe .score { font: 750 26px var(--police-titre); }
+.tour { min-height: 24px; margin: 19px 0 12px; font-size: 15px; font-weight: 600; color: #d4efbc; }
+.grille-foot { display: grid; grid-template-columns: minmax(59px, .75fr) repeat(3,minmax(0,1.3fr)); gap: 6px; }
+.coin-grille { display: grid; place-items: center; font-size: 21px; color: #a5bb9c; }
+.critere-club { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px 4px 13px; text-align: center; }
+.ecusson { display: grid; place-items: center; width: 43px; height: 43px; border-radius: 12px 12px 16px 16px; background: #0d231c; border: 1px solid var(--club); border-top: 4px solid var(--club); color: #f1f8e9; font-size: 10px; font-weight: 750; letter-spacing: .02em; }
+.nom-club { font-size: 12px; font-weight: 600; color: #d2e0d1; overflow-wrap: anywhere; }
+.critere-pays { min-width: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 5px; padding: 5px; text-align: center; font-size: 12px; color: #d2e0d1; }
+.drapeau { font-size: 26px; line-height: 1.15; }
+.case-foot { position: relative; min-width: 0; min-height: clamp(88px, 8vw, 116px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 10px 6px; border: 1px solid #567255; border-radius: 13px; background: #2b4a32; color: #d5e7cc; cursor: pointer; transition: background .15s, border-color .15s, transform .15s; }
+.case-foot:not(:disabled):hover { background: #3d5d3b; border-color: #c6ef81; transform: translateY(-2px); }
+.case-foot:disabled { cursor: default; }
+.case-foot .plus { font-size: 28px; font-weight: 300; opacity: .48; }
+.case-foot[data-equipe="0"] { background: #3b5434; border-color: #76915b; }
+.case-foot[data-equipe="1"] { background: #454431; border-color: #8d795c; }
+.case-foot .symbole { color: #d3f29c; font: 650 clamp(30px, 3.8vw, 52px)/.9 var(--police); }
+.case-foot[data-equipe="1"] .symbole { color: #ffba97; }
+.case-foot .nom-footballeur { max-width: 100%; font: 700 clamp(13px,1.4vw,20px)/1.07 var(--police-titre); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.case-foot.gagnante { border-color: #dcffad; box-shadow: inset 0 0 0 1px #dcffad, 0 0 18px -8px #c6ef81; }
+.evenement-foot { min-height: 38px; margin: 15px 0 3px; color: #bcd1bb; font-size: 13px; line-height: 1.45; }
+.actions-match { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.actions-match .bouton.lien { margin: 0; padding-inline: 8px; font-size: 13px; }
+.consignes { padding-top: 5px; color: #b8cdbb; }
+.consignes h2 { margin: 8px 0 15px; font: 730 38px/1 var(--police-titre); letter-spacing: -.045em; color: #ebf4e3; }
+.consignes p:not(.genre) { margin-top: 13px; font-size: 14px; line-height: 1.55; }
+.exemple { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 14px; margin-top: 19px; border: 1px solid #45614b; border-radius: 12px; background: #1d382a; font-size: 12px; }
+.exemple strong { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; margin-top: 3px; color: #d0ef9d; font: 700 22px var(--police-titre); letter-spacing: -.02em; }
+.regles-detail { border-top: 1px solid #3f5b45; padding-top: 15px; margin-top: 20px; }
+.regles-detail summary { font-size: 13px; cursor: pointer; }
+dialog { width: min(460px, calc(100vw - 28px)); margin: auto; padding: 30px; border: 1px solid #65815f; border-radius: 22px; color: var(--papier); background: #183527; box-shadow: 0 30px 90px #020c08aa; overflow: visible; }
+dialog::backdrop { background: #03110cb8; backdrop-filter: blur(4px); }
+.fermer-case { position: absolute; right: 12px; top: 10px; display: grid; place-items: center; width: 30px; height: 30px; font: inherit; font-size: 24px; border: 0; border-radius: 50%; color: #c5d5c3; background: #2a4733; cursor: pointer; }
+dialog h2 { font: 750 32px var(--police-titre); letter-spacing: -.04em; margin-top: 7px; }
+.critere-case { color: #d6e8c1; margin: 12px 0 18px; font-size: 15px; font-weight: 600; }
+#champ-joueur { width: 100%; padding: 13px; font-size: 16px; }
+.suggestions-foot { margin-top: 6px; max-height: 238px; overflow-y: auto; border: 1px solid #4d6852; border-radius: 12px; background: #10271d; }
+.suggestion-foot { display: block; width: 100%; border: 0; border-bottom: 1px solid #36503a; padding: 11px 13px; text-align: left; color: #eff7e7; background: transparent; font: inherit; font-size: 14px; cursor: pointer; }
+.suggestion-foot:last-child { border-bottom: 0; }
+.suggestion-foot:hover, .suggestion-foot[aria-selected="true"] { background: #355337; color: #d7ffa3; }
+.aide-recherche { margin: 11px 0 15px; color: #acc3ad; font-size: 12px; line-height: 1.4; }
+#erreur-reponse:not(:empty) { margin: 10px 0; }
+@media (max-width: 1000px) {
+  .accueil-foot { grid-template-columns: 1fr .8fr; min-height: 590px; }
+  .disposition-match { grid-template-columns: minmax(0,1fr) 220px; gap: 20px; }
+}
+@media (max-width: 760px) {
+  .scene { padding-top: 16px; }
+  .disposition-match { grid-template-columns: minmax(0,1fr); }
+  .consignes { max-width: 600px; }
+  .consignes h2 { font-size: 30px; }
+  .case-foot { min-height: clamp(88px, 19vw, 135px); }
+  .case-foot .nom-footballeur { font-size: clamp(13px, 2.7vw, 19px); }
+  .accueil-foot { grid-template-columns: minmax(0,1fr); }
+  .introduction { padding: 29px; }
+  .introduction h1 { font-size: clamp(65px, 14vw, 100px); }
+  .visuel-foot { height: 240px; background-position: center; }
+  .visuel-foot::after { inset: 12px; }
+  .actions-accueil, .description { max-width: none; }
+}
+@media (max-width: 420px) {
+  html body[data-ambiance="morpion-foot"] > header { padding-inline: 12px; }
+  .scene { padding-inline: 12px; padding-bottom: 45px; }
+  .retour-jeux { margin-bottom: 16px; }
+  .introduction { padding: 25px 20px; }
+  .introduction h1 { font-size: 72px; }
+  .entete-match { align-items: center; margin-bottom: 14px; }
+  .entete-match h1 { font-size: 34px; }
+  .terrain { padding: 13px 10px; border-radius: 16px; }
+  .equipe { padding: 9px 7px; gap: 6px; }
+  .equipe .symbole { font-size: 31px; }
+  .equipe .pseudo { font-size: 13px; }
+  .grille-foot { grid-template-columns: minmax(46px,.7fr) repeat(3,minmax(0,1.3fr)); gap: 4px; }
+  .nom-club { font-size: 10px; }
+  .critere-pays { font-size: 10px; padding-inline: 0; }
+  .drapeau { font-size: 22px; }
+  .case-foot { min-height: 85px; border-radius: 9px; padding-inline: 4px; }
+  .case-foot .symbole { font-size: 29px; }
+  .case-foot .nom-footballeur { font-size: 12px; }
+  .ecusson { width: 36px; height: 38px; font-size: 9px; }
+  .tour { font-size: 13px; margin-top: 15px; }
+  .code-match { font-size: 10px; padding: 6px; }
+  .equipe .score { font-size: 22px; }
+  dialog { padding: 26px 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vue.active { animation: none; }
+  .case-foot { transition: none; }
+}
