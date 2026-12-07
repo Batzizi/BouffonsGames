@@ -246,7 +246,7 @@
   function afficherSalon() {
     const hote = etat.hote === etat.moi;
     const presents = etat.joueurs.filter((j) => j.present).length;
-    const config = `${presents}/${etat.mode} joueurs présents · ${etat.taille} cartes · 60 s par tour`;
+    const config = `${presents}/${etat.mode} joueurs · ${etat.taille} cartes · 60 s`;
     texte("salon-code", etat.code);
     texte("salon-info", hote ? config : config + " · " + etat.themes.join(", "));
     afficher("reglages", hote);
@@ -297,8 +297,8 @@
     afficher("commencer", !enJeu && !autreEquipe && equipePrete);
     afficher("sauter-tour", !enJeu && autreEquipe && !equipePrete && etat.mode === 4);
     texte("scores", etat.mode === 2
-      ? `Score commun · ${total(0)} pts · ${etat.reste} cartes restantes`
-      : `Orange ${total(0)} · ${total(1)} Bleue · ${etat.reste} cartes restantes`);
+      ? `${total(0)} pts · ${etat.reste} cartes`
+      : `Orange ${total(0)} · ${total(1)} Bleue · ${etat.reste} cartes`);
     if (enJeu && devine && changement && !document.hidden &&
         (!document.activeElement || [document.body, reponse, $("commencer")].includes(document.activeElement))) {
       reponse.focus({ preventScroll: true });

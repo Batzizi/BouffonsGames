@@ -7,13 +7,13 @@
   const sb = BG.sb;
   const RACINE = BG.amis?.RACINE || new URL("..", document.currentScript.src).href;
   const NOMS_JEUX = { "roland-gamos": "Roland Gamos", casting: "Casting", undercover: "Undercover", "blind-test": "Blind Test",
-    "plus-ou-moins": "Plus ou moins", gribouille: "Gribouille", "chrono-mots": "Chrono Mots", "petit-bac": "Petit Bac Express", session: "une session" };
+    "plus-ou-moins": "Plus ou moins", gribouille: "Gribouille", "chrono-mots": "Chrono Mots", "petit-bac": "Petit Bac Express", motus: "Motus", "nom-de-code": "Nom de code", "loup-garou": "Loup-garou", telephone: "Téléphone dessiné", memes: "Jeu des mèmes", session: "une session" };
   const COULEURS = ["#FF6A2B", "#E5484D", "#8E4EC6", "#2E6BFF", "#12A594", "#D9822B", "#0A0A0A"];
 
   const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const couleur = (p) => { let h = 0; for (const c of String(p)) h = (h * 31 + c.codePointAt(0)) >>> 0; return COULEURS[h % COULEURS.length]; };
   const enLigne = (vu) => !!vu && Date.now() - new Date(vu).getTime() < 2 * 60 * 1000;
-  const avatar = (p, enL) => `<span class="avatar" style="--c:${couleur(p)}">${echapper((p || "?")[0].toUpperCase())}${enL ? '<i class="statut"></i>' : ""}</span>`;
+  const avatar = (p, enL, photo) => `<span class="avatar${BG.classePhoto(photo)}" style="--c:${couleur(p)};${BG.stylePhoto(photo)}">${echapper((p || "?")[0].toUpperCase())}${enL ? '<i class="statut"></i>' : ""}</span>`;
   const lien = (jeu, code) => jeu === "session" ? `${RACINE}session/?code=${encodeURIComponent(code)}` : `${RACINE}jeux/${jeu}/?code=${encodeURIComponent(code)}`;
 
   // Où suis-je ? (jeu de la page et code de la partie ouverte)
@@ -62,7 +62,15 @@
     canalGroupe = null; groupeEcoute = id;
     if (!id) return;
     canalGroupe = sb.channel("groupe-" + id)
-      .on("postgres_changes", { event: "*", schema: "public", table: "groupes", filter: "id=eq." + id }, rafraichir)
+      .on("postgres_changes", { event: "*", schema: "public", table: "groupes", filter: "id=eq." + id }, (e) => {
+        // Le chef vient de lancer un jeu : on part tout de suite, sans attendre de recharger tout le groupe.
+        const l = e.new?.lancement;
+        if (l && etat.groupe && JSON.stringify(l) !== JSON.stringify(etat.groupe.lancement)) {
+          etat.groupe = { ...etat.groupe, lancement: l };
+          suivreLancement();
+        }
+        rafraichir();
+      })
       .on("postgres_changes", { event: "*", schema: "public", table: "groupe_membres", filter: "groupe_id=eq." + id }, rafraichir)
       .subscribe();
   }
@@ -103,7 +111,7 @@
 
   // Chef : dès qu'une partie est ouverte sur la page (le code apparaît dans l'adresse), on l'annonce au groupe.
   let annonceEnCours = "";
-  setInterval(() => {
+  function annoncer() {
     const g = etat.groupe;
     if (!moi || !g || g.chef !== moi.id || (g.membres || []).length < 2) return;
     const { jeu, code } = ici();
@@ -114,7 +122,11 @@
     annonceEnCours = cle;
     rpc("groupe_lancer", { p_jeu: jeu, p_code: code }).then(recevoir).catch(() => {})
       .finally(() => setTimeout(() => { if (annonceEnCours === cle) annonceEnCours = ""; }, 3000));
-  }, 1000);
+  }
+  setInterval(annoncer, 250);
+  // Le code de la partie arrive dans l'adresse (history.replaceState) : on prévient le groupe sans attendre.
+  const remplacer = history.replaceState.bind(history);
+  history.replaceState = (...args) => { remplacer(...args); setTimeout(annoncer, 0); };
 
   // Membres : un nouveau jeu lancé par le chef → on y va. Si on est déjà en pleine partie ailleurs, on propose seulement.
   const CLE_VU = "bg_groupe_lancement_vu";
@@ -138,7 +150,8 @@
     marquer();
     const chef = g.membres.find((m) => m.id === l.par)?.pseudo || "Le chef";
     const nom = NOMS_JEUX[l.jeu] || l.jeu;
-    const enPartie = !!(jeu && code);
+    // En pleine partie (pas juste dans un salon) : on propose seulement. Dans un salon ou ailleurs : on part.
+    const enPartie = !!document.querySelector("#vue-jeu.active, #vue-partie.active");
     const carte = document.createElement("div");
     carte.className = "notif";
     carte.innerHTML = `<span class="initiale">${echapper(chef[0].toUpperCase())}</span>` +
@@ -148,8 +161,31 @@
       (enPartie ? `<button class="notif-non" type="button">Plus tard</button>` : "") + `</div></div>`;
     carte.querySelector(".notif-non")?.addEventListener("click", () => carte.remove());
     zoneNotifs().appendChild(carte);
-    if (!enPartie) setTimeout(() => { location.href = lien(l.jeu, l.code); }, 1400);
+    if (!enPartie) location.href = lien(l.jeu, l.code);
   }
+
+  // ------------------------------------------------------------ Dans un groupe, seul le chef crée les parties
+  const membreSuiveur = () => { const g = etat.groupe; return !!(moi && g && (g.membres || []).length > 1 && g.chef !== moi.id); };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("#creer");
+    if (!b || !membreSuiveur()) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const chef = etat.groupe.membres.find((m) => m.id === etat.groupe.chef)?.pseudo || "le chef";
+    const carte = document.createElement("div");
+    carte.className = "notif";
+    carte.innerHTML = `<span class="initiale">👑</span><div class="notif-texte">Tu es dans un groupe : c'est <strong>${echapper(chef)}</strong> qui lance les parties.</div>`;
+    zoneNotifs().appendChild(carte);
+    setTimeout(() => carte.remove(), 3500);
+  }, true);
+  // Le bouton « Créer une partie » est grisé pour les membres (ils peuvent toujours rejoindre avec un code).
+  function majCreer() {
+    const b = document.getElementById("creer");
+    if (!b) return;
+    const bloque = membreSuiveur();
+    b.classList.toggle("bloque-groupe", bloque);
+    b.title = bloque ? "Dans un groupe, seul le chef lance les parties" : "";
+  }
+  document.addEventListener("bg:groupe", majCreer);
 
   // ------------------------------------------------------------ Actions
 
@@ -186,7 +222,7 @@
     }
     const g = etat.groupe;
     const invitations = etat.invitations.map((inv) =>
-      `<div class="bg-invitation">${avatar(inv.pseudo, false)}<span class="qui"><strong>${echapper(inv.pseudo)}</strong><small>t'invite dans son groupe (${inv.nb})</small></span>` +
+      `<div class="bg-invitation">${avatar(inv.pseudo, false, inv.avatar)}<span class="qui"><strong>${echapper(inv.pseudo)}</strong><small>t'invite dans son groupe (${inv.nb})</small></span>` +
       `<span class="bg-choix"><button type="button" class="bg-oui" data-repondre="${inv.id}" data-oui="1">Rejoindre</button>` +
       `<button type="button" class="bg-non" data-repondre="${inv.id}" data-oui="0" aria-label="Refuser">×</button></span></div>`).join("");
     const err = messageErreur ? `<p class="bg-erreur">${echapper(messageErreur)}</p>` : "";
@@ -200,35 +236,30 @@
     const chef = g.chef === moi.id;
     const membres = g.membres.map((m) => {
       const estChef = m.id === g.chef, estMoi = m.id === moi.id, enL = estMoi || enLigne(m.vu_le);
-      return `<div class="ba-ami ${enL ? "en-ligne" : "absent"}">${avatar(m.pseudo, enL)}` +
+      return `<div class="ba-ami ${enL ? "en-ligne" : "absent"}">${avatar(m.pseudo, enL, m.avatar)}` +
         `<span class="qui"><strong>${echapper(m.pseudo)}${estMoi ? ' <em class="bg-toi">toi</em>' : ""}</strong><small>${estChef ? "Chef du groupe" : enL ? "En ligne" : "Hors ligne"}</small></span>` +
         (estChef ? `<span class="bg-couronne" title="Chef du groupe">${iconeCouronne}</span>` : "") +
         (chef && !estMoi ? `<span class="bg-actions"><button type="button" class="bg-mini" data-chef="${m.id}" title="Le nommer chef">${iconeCouronne}</button>` +
           `<button type="button" class="bg-mini" data-exclure="${m.id}" title="Retirer du groupe">×</button></span>` : "") + `</div>`;
     }).join("");
     const enAttente = (g.invites || []).map((m) =>
-      `<div class="ba-ami absent bg-attente">${avatar(m.pseudo, false)}<span class="qui"><strong>${echapper(m.pseudo)}</strong><small>Invité…</small></span>` +
+      `<div class="ba-ami absent bg-attente">${avatar(m.pseudo, false, m.avatar)}<span class="qui"><strong>${echapper(m.pseudo)}</strong><small>Invité…</small></span>` +
       (chef ? `<button type="button" class="bg-mini" data-exclure="${m.id}" title="Annuler l'invitation">×</button>` : "") + `</div>`).join("");
 
     const dedans = new Set([...g.membres.map((m) => m.id), ...(g.invites || []).map((m) => m.id)]);
     const aInviter = (amisCache || []).filter((a) => !dedans.has(a.id));
     const liste = !ouvertInviter ? "" : amisCache === null ? `<p class="ba-vide">Chargement…</p>`
-      : aInviter.length ? `<div class="bg-liste">${aInviter.map((a) => `<div class="ba-ami ${a.enLigne ? "en-ligne" : "absent"}">${avatar(a.pseudo, a.enLigne)}` +
+      : aInviter.length ? `<div class="bg-liste">${aInviter.map((a) => `<div class="ba-ami ${a.enLigne ? "en-ligne" : "absent"}">${avatar(a.pseudo, a.enLigne, a.avatar)}` +
           `<span class="qui"><strong>${echapper(a.pseudo)}</strong><small>${a.enLigne ? "En ligne" : "Hors ligne"}</small></span>` +
           `<button type="button" class="bg-inviter" data-inviter="${a.id}">Inviter</button></div>`).join("")}</div>`
       : `<p class="ba-vide">${(amisCache || []).length ? "Tous tes amis sont déjà invités." : `Pas encore d'amis. <a href="${RACINE}amis/">Ajoute-les ici</a>.`}</p>`;
 
     const nomChef = g.membres.find((m) => m.id === g.chef)?.pseudo || "Le chef";
-    const l = g.lancement;
-    const dernier = l && Date.now() - new Date(l.le).getTime() < 30 * 60 * 1000
-      ? `<a class="bg-dernier" href="${echapper(lien(l.jeu, l.code))}">Dernier jeu : <b>${echapper(NOMS_JEUX[l.jeu] || l.jeu)}</b> · ${echapper(l.code)} →</a>` : "";
 
     poser(`<div class="ba-titre"><h2>Groupe</h2><span class="compteur">${g.membres.length}/12</span></div>
       ${invitations}${err}
       ${membres}${enAttente}
-      <p class="bg-info">${chef ? (g.membres.length > 1 ? "Lance un jeu : tout le groupe te suit." : "Invite tes amis, puis lance un jeu : ils te suivront.")
-        : `Quand ${echapper(nomChef)} lance un jeu, tu le rejoins automatiquement.`}</p>
-      ${dernier}
+      <p class="bg-info">${chef ? "" : `Tu suis ${echapper(nomChef)}.`}</p>
       <button type="button" class="ba-bouton${ouvertInviter ? " clair" : ""}" data-action="inviter">${ouvertInviter ? "Fermer" : "+ Inviter des amis"}</button>
       ${liste}
       <button type="button" class="bg-quitter" data-action="quitter">Quitter le groupe</button>`);

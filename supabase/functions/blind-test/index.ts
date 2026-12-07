@@ -9,7 +9,7 @@ const MARGE_MS = 1500;          // tolérance réseau pour une réponse envoyée
 const GRACE_MS = 200;           // petite marge après la fin affichée avant de passer à la suite
 const MAX_JOUEURS = 12;
 const MANCHES_POSSIBLES = [5, 10, 15];
-const THEMES = ["rap-fr", "rap-us", "hits", "melange"];
+const THEMES = ["rap-fr", "rap-us", "hits", "melange", "rap-fr-plus"];
 
 // Rap FR : surtout des rappeurs actuels, avec leurs morceaux sortis depuis 2010 ;
 // de temps en temps un classique d'avant (seulement ses 3 titres les plus écoutés).
@@ -24,6 +24,27 @@ const RAP_FR_CLASSIQUES = [
   "IAM", "MC Solaar", "Diam's", "Suprême NTM", "113", "Rohff", "Oxmo Puccino", "Psy 4 de la Rime", "Sinik", "La Fouine",
 ];
 const RAP_FR = [...RAP_FR_ACTUEL, ...RAP_FR_CLASSIQUES];
+// Rap FR+ (catégorie en plus) : environ 200 rappeurs, des plus gros aux moins connus, toutes époques.
+// On pioche dans leurs 5 titres les plus écoutés sur Deezer. Un nom introuvable sur Deezer est simplement ignoré.
+const RAP_FR_PLUS = [...new Set([...RAP_FR, ...[
+  "Rim'K", "Sofiane", "Mister You", "Médine", "Youssoupha", "Kery James", "Lino", "Sniper", "Fonky Family", "Akhenaton",
+  "Disiz", "Nessbeal", "Seth Gueko", "Alkpote", "Kekra", "Kalash", "Dosseh", "Lefa", "Black M", "Abou Debeing",
+  "Moha La Squale", "Larry", "Hatik", "Kofs", "Mister V", "Remy", "4Keus", "Sadek", "Lartiste", "Mac Tyer",
+  "Sneazzy", "S.Pri Noir", "Nemir", "Georgio", "Lord Esperanza", "Columbine", "Caballero & JeanJass", "Roméo Elvis", "Krisy", "Shay",
+  "Doria", "Le Juiice", "Chilla", "Jazzy Bazz", "Népal", "Ken Samaras", "Deen Burbigo", "Ateyaba", "Sopico", "Tif",
+  "Isha", "Zamdane", "Gambi", "RnBoi", "Mauvais djo", "Nono La Grinta", "Theodora", "La Rvfleuze", "Favé", "Elams",
+  "La Fève", "Khali", "Luv Resval", "Kerchak", "Zikxo", "Jolagreen23", "Merveille", "Yamê", "Bushi", "Niro",
+  "Ixzo", "Landy", "Da Uzi", "Soso Maness", "Naza", "KeBlack", "Dinor rdt", "Rk", "Graya", "Bouss",
+  "13 Block", "Ashe 22", "Osirus Jack", "Captaine Roshi", "Kodes", "1PLIKÉ140", "Zkr", "Fababy", "Tunisiano", "Keny Arkana",
+  "Casey", "Saïan Supa Crew", "Lunatic", "Arsenik", "Passi", "Stomy Bugsy", "Doc Gynéco", "Tandem", "Alibi Montana", "Gringe",
+  "Casseurs Flowters", "Suikon Blaz AD", "Lorenzo", "AM La Scampia", "Hooss", "YL", "Cinco", "Le Motif", "Bramsito", "Chily",
+  "Franglish", "Infinit'", "Hayce Lemsi", "Furax Barbarossa", "Vegedream", "Zuukou mayzie", "Nahir", "Leck", "L'Algérino", "Le Rat Luciano",
+  "Kamelancien", "Dry", "Barack Adama", "La Mano 1.9", "H JeuneCrack", "Hugo TSR", "Benjamin Epps", "Prince Waly", "Luidji",
+  "Kaza", "Tuerie", "Kpoint", "Djazi",
+  "Yanns", "Bekar", "Lyna Mahyem", "Leto", "Vacra",
+  "Kanoé", "Zinée", "Jäde", "Lazer Dim 700", "Ninho", "Rowjay", "Rémy", "Chanceko",
+  "Josué", "Soolking", "Damso", "Freeze Corleone", "Ziak", "Gazo", "Tiakola", "Werenoi", "Lacrim",
+]])];
 const ANNEE_MIN = 2010;            // morceaux des rappeurs actuels : sortis depuis 2010
 const PART_CLASSIQUES = 0.08;      // environ 1 classique toutes les 12 manches
 // Rap US : on le connaît moins, donc seulement les artistes les plus connus / cultes / du moment,
@@ -224,6 +245,12 @@ async function morceauxRapFr(combien: number) {
   return melanger([...anciensDetail.slice(0, classiques), ...recents]).slice(0, combien);
 }
 
+// Rap FR+ : un des 5 titres les plus écoutés de rappeurs tirés dans la grande liste (introuvables ignorés).
+async function morceauxRapFrPlus(combien: number) {
+  const ids = await idsTires(RAP_FR_PLUS, Math.ceil(combien * 1.6));
+  return detailler(await morceauxDesArtistes(ids, combien, 5));
+}
+
 // Rap US : un des 3 plus gros tubes d'artistes très connus.
 async function morceauxRapUs(combien: number) {
   return detailler(await morceauxDesArtistes(await idsTires(RAP_US, combien), combien, RANG_MAX_US));
@@ -264,6 +291,7 @@ async function choisirPistes(theme: string, manches: number, hote: string): Prom
   if (theme === "rap-fr") complets = await morceauxRapFr(voulu);
   else if (theme === "rap-us") complets = await morceauxRapUs(voulu);
   else if (theme === "hits") complets = await detailler(await morceauxHits(voulu));
+  else if (theme === "rap-fr-plus") complets = await morceauxRapFrPlus(voulu);
   else {
     const tiers = Math.ceil(voulu / 3);
     const [fr, us, hits] = await Promise.all([

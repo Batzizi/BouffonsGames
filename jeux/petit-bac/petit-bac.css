@@ -91,7 +91,9 @@
 /* ---------- Résultats de la manche ---------- */
 .resultat-manche { gap: 12px; }
 .gros-gain { font-family: var(--police-titre); font-size: 56px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; color: var(--pb-vert);
-  display: flex; align-items: baseline; gap: 10px; animation: tombe .5s cubic-bezier(.2,.9,.3,1.4); }
+  display: flex; align-items: baseline; gap: 10px; }
+.gros-gain { width: max-content; transform-origin: left 70%; animation: gain .55s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes gain { 0% { transform: scale(1.4); opacity: 0; } 50% { opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 .gros-gain small { font-family: inherit; font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--gris-texte); }
 .info-stop { font-size: 14px; font-weight: 600; color: var(--noir); background: #FFF4CC; border-radius: 12px; padding: 10px 14px; }
 .mes-cases { display: grid; gap: 6px; }

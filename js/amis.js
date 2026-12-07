@@ -4,7 +4,7 @@
   const sb = BG.sb;
   // Racine du site (dossier parent de /js/), pour construire les liens d'invitation.
   const RACINE = new URL("..", document.currentScript.src).href;
-  const NOMS_JEUX = { "roland-gamos": "Roland Gamos", casting: "Casting", undercover: "Undercover", "blind-test": "Blind Test", "plus-ou-moins": "Plus ou moins", gribouille: "Gribouille", "chrono-mots": "Chrono Mots", "bombe-des-mots": "La Bombe des Mots", "petit-bac": "Petit Bac Express", motus: "Motus", session: "une session" };
+  const NOMS_JEUX = { "roland-gamos": "Roland Gamos", casting: "Casting", undercover: "Undercover", "blind-test": "Blind Test", "plus-ou-moins": "Plus ou moins", gribouille: "Gribouille", "chrono-mots": "Chrono Mots", "bombe-des-mots": "La Bombe des Mots", "petit-bac": "Petit Bac Express", motus: "Motus", "nom-de-code": "Nom de code", "loup-garou": "Loup-garou", telephone: "Téléphone dessiné", memes: "Jeu des mèmes", session: "une session" };
   const EN_LIGNE_MS = 2 * 60 * 1000;
 
   const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -21,14 +21,14 @@
     const { data: liens } = await sb.from("amities").select("demandeur, destinataire, statut, cree_le");
     const autres = [...new Set((liens || []).map((l) => (l.demandeur === moi.id ? l.destinataire : l.demandeur)))];
     const { data: profils } = autres.length
-      ? await sb.from("joueurs").select("id, pseudo, vu_le").in("id", autres) : { data: [] };
+      ? await sb.from("joueurs").select("id, pseudo, vu_le, avatar").in("id", autres) : { data: [] };
     const parId = Object.fromEntries((profils || []).map((p) => [p.id, p]));
     const amis = [], recues = [], envoyees = [];
     for (const l of liens || []) {
       const autreId = l.demandeur === moi.id ? l.destinataire : l.demandeur;
       const p = parId[autreId];
       if (!p) continue;
-      const fiche = { id: p.id, pseudo: p.pseudo, enLigne: enLigne(p.vu_le), vu_le: p.vu_le };
+      const fiche = { id: p.id, pseudo: p.pseudo, enLigne: enLigne(p.vu_le), vu_le: p.vu_le, avatar: p.avatar };
       if (l.statut === "acceptee") amis.push(fiche);
       else if (l.destinataire === moi.id) recues.push(fiche);
       else envoyees.push(fiche);
@@ -40,7 +40,7 @@
   async function chercher(q) {
     const texte = q.trim().replace(/[%_]/g, "");
     if (texte.length < 2) return [];
-    const { data } = await sb.from("joueurs").select("id, pseudo, vu_le").ilike("pseudo", `%${texte}%`).neq("id", moi.id).limit(8);
+    const { data } = await sb.from("joueurs").select("id, pseudo, vu_le, avatar").ilike("pseudo", `%${texte}%`).neq("id", moi.id).limit(8);
     return (data || []).map((p) => ({ id: p.id, pseudo: p.pseudo, enLigne: enLigne(p.vu_le) }));
   }
 
@@ -125,7 +125,8 @@
 
   const invites = new Set();   // "code:amiId" déjà invités depuis cette page
   const TABLE_JEU = { session: "sessions", "roland-gamos": "rg_parties", casting: "rg_parties", undercover: "uc_parties", "blind-test": "bt_parties",
-    "plus-ou-moins": "pm_parties", gribouille: "gb_parties", "petit-bac": "pb_parties", motus: "mo_parties" };
+    "plus-ou-moins": "pm_parties", gribouille: "gb_parties", "petit-bac": "pb_parties", motus: "mo_parties",
+    "nom-de-code": "nc_parties", "loup-garou": "lg_parties", telephone: "tl_parties", memes: "me_parties" };
 
   // Joueurs présents dans le salon (pour proposer de les ajouter en ami, et ne pas inviter ceux qui y sont déjà).
   async function joueursDuSalon(jeu, code) {
@@ -159,7 +160,7 @@
 
     const blocAmis = !amis.length
       ? `<div class="inviter-titre">Inviter tes amis</div>` +
-        `<p class="inviter-vide">Tu n'as pas encore d'amis sur le site. ${inconnus.length ? "Ajoute ceux du salon ci-dessus, ou " : ""}<a href="${RACINE}amis/">cherche-les ici</a>.</p>`
+        `<p class="inviter-vide">Pas encore d'amis. <a href="${RACINE}amis/">En ajouter</a></p>`
       : `<div class="inviter-titre">Inviter tes amis</div>` + amis.map((a) => {
         const present = dansSalon.has(a.id);
         const deja = invites.has(code + ":" + a.id);
@@ -280,7 +281,7 @@
   // Groupe d'amis (panneau de l'accueil, invitations de groupe, départ en groupe vers les jeux) : sur toutes les pages.
   if (!document.querySelector('script[src*="js/groupe.js"]')) {
     const s = document.createElement("script");
-    s.src = RACINE + "js/groupe.js?v=2";
+    s.src = RACINE + "js/groupe.js?v=chef-1";
     document.head.appendChild(s);
   }
 

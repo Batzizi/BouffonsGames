@@ -8,9 +8,6 @@ body.essai {
   --essai-vert: #2FB26A;
 }
 
-/* ---------- En-tête : onglet actif bien visible ---------- */
-body.essai nav a[aria-current="page"] { background: rgba(10,10,10,.07); color: var(--noir); font-weight: 600; }
-body.essai nav a { transition: background .2s, color .2s; }
 
 /* ---------- Mise en page ---------- */
 body.essai .accueil-corps {

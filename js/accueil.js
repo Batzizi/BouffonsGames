@@ -4,14 +4,14 @@
   const zone = document.getElementById("bandeau-amis");
   if (!zone) return;
 
-  const NOM_JEU = { rap: "Roland Gamos", cinema: "Casting", films: "Casting", undercover: "Undercover", "blind-test": "Blind Test", "plus-ou-moins": "Plus ou moins", gribouille: "Gribouille", "petit-bac": "Petit Bac Express", motus: "Motus" };
-  const PAGE_JEU = { rap: "roland-gamos", cinema: "casting", films: "casting", undercover: "undercover", "blind-test": "blind-test", "plus-ou-moins": "plus-ou-moins", gribouille: "gribouille", "petit-bac": "petit-bac", motus: "motus" };
+  const NOM_JEU = { rap: "Roland Gamos", cinema: "Casting", films: "Casting", undercover: "Undercover", "blind-test": "Blind Test", "plus-ou-moins": "Plus ou moins", gribouille: "Gribouille", "petit-bac": "Petit Bac Express", motus: "Motus", "nom-de-code": "Nom de code", "loup-garou": "Loup-garou", telephone: "Téléphone dessiné", memes: "Jeu des mèmes" };
+  const PAGE_JEU = { rap: "roland-gamos", cinema: "casting", films: "casting", undercover: "undercover", "blind-test": "blind-test", "plus-ou-moins": "plus-ou-moins", gribouille: "gribouille", "petit-bac": "petit-bac", motus: "motus", "nom-de-code": "nom-de-code", "loup-garou": "loup-garou", telephone: "telephone", memes: "memes" };
   const COULEURS = ["#FF6A2B", "#E5484D", "#8E4EC6", "#2E6BFF", "#12A594", "#D9822B", "#0A0A0A"];
 
   const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const couleur = (p) => { let h = 0; for (const c of String(p)) h = (h * 31 + c.codePointAt(0)) >>> 0; return COULEURS[h % COULEURS.length]; };
-  const avatar = (p, statut) =>
-    `<span class="avatar" style="--c:${couleur(p)}">${echapper((p || "?")[0].toUpperCase())}${statut ? '<i class="statut"></i>' : ""}</span>`;
+  const avatar = (p, statut, photo) =>
+    `<span class="avatar${BG.classePhoto(photo)}" style="--c:${couleur(p)};${BG.stylePhoto(photo)}">${echapper((p || "?")[0].toUpperCase())}${statut ? '<i class="statut"></i>' : ""}</span>`;
 
   function vuIlYa(date) {
     if (!date) return "Hors ligne";
@@ -37,17 +37,24 @@
 
   const iconeRejoindre = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+  // Ami présent dans mon groupe (js/groupe.js) : on l'affiche « Dans ton groupe » plutôt que « En ligne ».
+  function dansMonGroupe(id) {
+    return !!(window.BG?.groupe?.etat?.groupe?.membres || []).some((m) => m.id === id);
+  }
+  document.addEventListener("bg:groupe", () => { if (dernier) rendre(dernier); });
+
   function ligne(a) {
     const p = a.partie;
-    const classe = p ? "en-jeu" : a.enLigne ? "en-ligne" : "absent";
+    const groupe = dansMonGroupe(a.id);
+    const classe = p ? "en-jeu" : groupe ? "en-groupe" : a.enLigne ? "en-ligne" : "absent";
     const nom = p ? NOM_JEU[p.jeu] || p.jeu : "";
-    const statut = p ? (p.salon ? `Salon ${nom}` : `Joue à ${nom}`) : a.enLigne ? "En ligne" : vuIlYa(a.vu_le);
+    const statut = p ? (p.salon ? `Salon ${nom}` : `Joue à ${nom}`) : groupe ? "Dans ton groupe" : a.enLigne ? "En ligne" : vuIlYa(a.vu_le);
     // Salon ouvert, pas plein, et je n'y suis pas déjà : bouton pour rejoindre directement.
     const rejoindre = p && p.salon && !p.moiDedans && p.nb < p.max
       ? `<a class="ba-rejoindre" href="./jeux/${PAGE_JEU[p.jeu]}/?code=${encodeURIComponent(p.code)}"
            title="Rejoindre ${echapper(a.pseudo)} sur ${echapper(nom)} (${p.nb}/${p.max} joueurs)" aria-label="Rejoindre ${echapper(a.pseudo)}">${iconeRejoindre}</a>`
       : "";
-    return `<div class="ba-ami ${classe}">${avatar(a.pseudo, a.enLigne)}
+    return `<div class="ba-ami ${classe}">${avatar(a.pseudo, a.enLigne, a.avatar)}
       <span class="qui"><strong>${echapper(a.pseudo)}</strong><small>${echapper(statut)}</small></span>${rejoindre}</div>`;
   }
 
@@ -92,7 +99,7 @@
   const CLE_CACHE = "bg_bandeau";
   function garder(donnees) {
     try {
-      const amis = donnees.amis.map((a) => ({ id: a.id, pseudo: a.pseudo, enLigne: a.enLigne, vu_le: a.vu_le, partie: null }));
+      const amis = donnees.amis.map((a) => ({ id: a.id, pseudo: a.pseudo, enLigne: a.enLigne, vu_le: a.vu_le, avatar: a.avatar, partie: null }));
       localStorage.setItem(CLE_CACHE, JSON.stringify({ moi: BG.joueur?.id, amis, recues: donnees.recues }));
     } catch {}
   }

@@ -8,7 +8,7 @@
 <link rel="preload" href="../fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://khepekzyzomkglswfnky.supabase.co" crossorigin>
-<link rel="stylesheet" href="../css/commun.css?v=202612062130">
+<link rel="stylesheet" href="../css/commun.css?v=chef-1">
 <style>
   /* Même ambiance que l'accueil : fond chaud et lueurs colorées */
   /* Fond : système d'ambiance commun (palette dorée, voir css/commun.css) */
@@ -30,6 +30,9 @@
   .tableau[data-jeu="gribouille"]    { --illu: url(../img/jeux/gribouille.webp?v=3); }
   .tableau[data-jeu="petit-bac"]     { --illu: url(../img/jeux/petit-bac.webp?v=2); }
   .tableau[data-jeu="motus"]         { --illu: url(../img/jeux/motus.webp?v=2); }
+  .tableau[data-jeu="nom-de-code"]   { --illu: url(../img/jeux/nom-de-code.webp?v=1); }
+  .tableau[data-jeu="loup-garou"]    { --illu: url(../img/jeux/loup-garou.webp?v=1); }
+  .tableau[data-jeu="memes"]         { --illu: url(../img/jeux/memes.webp?v=1); }
   .banniere { position: relative; height: 200px; padding: 22px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
   .banniere::before { content: ""; position: absolute; inset: 0; z-index: -1;
     background: linear-gradient(to top, #0D0D0F 0%, rgba(13,13,15,.7) 30%, rgba(13,13,15,0) 70%), var(--illu) center / cover no-repeat;
@@ -88,11 +91,11 @@
 <body class="page-classement" data-ambiance="classement">
 
 <header>
-  <a href="../" class="logo"><span class="pastille">B</span>Bouffons Games</a>
+  <a href="../" class="logo"><span class="pastille">B</span><span class="logo-nom">Bouffons<span> Games</span></span></a>
   <nav>
-    <a href="../">Jeux</a>
-    <a href="./" aria-current="page">Classement</a>
-    <a href="../amis/" data-nav="amis">Amis</a>
+    <span class="nav-onglets"><a href="../"><svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx="1.6" stroke="currentColor" stroke-width="1.6"/><rect x="9" y="2" width="5" height="5" rx="1.6" stroke="currentColor" stroke-width="1.6"/><rect x="2" y="9" width="5" height="5" rx="1.6" stroke="currentColor" stroke-width="1.6"/><rect x="9" y="9" width="5" height="5" rx="1.6" stroke="currentColor" stroke-width="1.6"/></svg><span>Jeux</span></a>
+    <a href="./" aria-current="page"><svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M5 2.5h6v3.2a3 3 0 0 1-6 0zM5 3.6H2.8c0 2 .9 3 2.4 3.2M11 3.6h2.2c0 2-.9 3-2.4 3.2M8 8.7v2.6M5.5 13.5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Classement</span></a>
+    <a href="../amis/" data-nav="amis"><svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="2.6" stroke="currentColor" stroke-width="1.6"/><path d="M1.5 13.5c.5-2.6 2.3-4 4.5-4s4 1.4 4.5 4M11 2.8a2.4 2.4 0 0 1 0 4.6M12.5 9.7c1.2.6 1.9 1.9 2.1 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Amis</span></a></span>
     <a href="#" class="connexion" id="bouton-connexion">Connexion</a>
     <span class="badge" id="badge-joueur"><span class="initiale"></span><span class="pseudo"></span></span>
   </nav>
@@ -107,7 +110,7 @@
 
 <main class="page">
   <h1>Le <span>Classement</span></h1>
-  <p class="sous">Les joueurs qui ont gagné le plus de parties, jeu par jeu.</p>
+  <p class="sous">Victoires, jeu par jeu.</p>
   <div class="colonnes">
     <section class="tableau" data-jeu="roland-gamos"><div class="banniere"><div><h2>Roland Gamos</h2><span class="detail">Culture rap · Duel de feats</span></div><a class="jouer" href="../jeux/roland-gamos/" aria-label="Jouer à Roland Gamos"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="lignes"></div><div class="mon-rang"></div></section>
     <section class="tableau" data-jeu="casting"><div class="banniere"><div><h2>Casting</h2><span class="detail">Cinéma · Duel d'acteurs</span></div><a class="jouer" href="../jeux/casting/" aria-label="Jouer à Casting"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="lignes"></div><div class="mon-rang"></div></section>
@@ -117,6 +120,9 @@
     <section class="tableau" data-jeu="gribouille"><div class="banniere"><div><h2>Gribouille</h2><span class="detail">Dessin · À partir de 2 joueurs</span></div><a class="jouer" href="../jeux/gribouille/" aria-label="Jouer à Gribouille"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="lignes"></div><div class="mon-rang"></div></section>
     <section class="tableau" data-jeu="petit-bac"><div class="banniere"><div><h2>Petit Bac Express</h2><span class="detail">Rapidité · À partir de 2 joueurs</span></div><a class="jouer" href="../jeux/petit-bac/" aria-label="Jouer au Petit Bac Express"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="lignes"></div><div class="mon-rang"></div></section>
     <section class="tableau" data-jeu="motus"><div class="banniere"><div><h2>Motus</h2><span class="detail">Duel de mots · À partir de 2 joueurs</span></div><a class="jouer" href="../jeux/motus/" aria-label="Jouer à Motus"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="lignes"></div><div class="mon-rang"></div></section>
+    <section class="tableau" data-jeu="nom-de-code"><div class="banniere"><div><h2>Nom de code</h2><span class="detail">Équipes · Victoires d'équipe</span></div><a class="jouer" href="../jeux/nom-de-code/" aria-label="Jouer à Nom de code"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="lignes"></div><div class="mon-rang"></div></section>
+    <section class="tableau" data-jeu="loup-garou"><div class="banniere"><div><h2>Loup-garou</h2><span class="detail">Bluff · Victoires avec son camp</span></div><a class="jouer" href="../jeux/loup-garou/" aria-label="Jouer à Loup-garou"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="lignes"></div><div class="mon-rang"></div></section>
+    <section class="tableau" data-jeu="memes"><div class="banniere"><div><h2>Jeu des mèmes</h2><span class="detail">Humour · À partir de 3 joueurs</span></div><a class="jouer" href="../jeux/memes/" aria-label="Jouer au jeu des mèmes"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div class="lignes"></div><div class="mon-rang"></div></section>
   </div>
 </main>
 
@@ -126,7 +132,7 @@
   <form class="boite" id="form-pseudo" autocomplete="off">
     <button type="button" class="fermer" id="fermer-pseudo" aria-label="Fermer">×</button>
     <h2>Choisis ton pseudo</h2>
-    <p>Ton compte est lié à cet ordinateur. Tu pourras le changer plus tard depuis ton profil.</p>
+    <p>Lié à cet appareil, modifiable dans ton profil.</p>
     <input id="champ-pseudo" maxlength="20" placeholder="Ton pseudo" required>
     <div class="erreur" id="erreur-pseudo"></div>
     <button type="submit" id="valider-pseudo">C'est parti</button>
@@ -136,7 +142,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/config.js"></script>
 <script src="../js/compte.js"></script>
-<script src="../js/amis.js?v=motus-1"></script>
+<script src="../js/amis.js?v=chef-1"></script>
 <script>
   // Top 5 de chaque jeu, mis à jour toutes les 30 secondes.
   (function () {

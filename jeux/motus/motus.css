@@ -19,10 +19,10 @@
 .reglage-mo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #fff; border-radius: 18px;
   padding: 12px 14px; font-size: 15px; font-weight: 600; }
 .pastilles { display: flex; gap: 6px; flex-wrap: wrap; }
-.pastille { font: inherit; font-size: 14px; font-weight: 700; min-width: 44px; padding: 8px 12px; border-radius: 999px; cursor: pointer;
+.pastilles .pastille { font: inherit; font-size: 14px; font-weight: 700; min-width: 44px; padding: 8px 12px; border-radius: 999px; cursor: pointer;
   border: 1.5px solid var(--gris-trait); background: #fff; color: var(--noir); }
-.pastille.actif { background: var(--noir); border-color: var(--noir); color: #fff; }
-.pastille:disabled { cursor: default; }
+.pastilles .pastille.actif { background: var(--noir); border-color: var(--noir); color: #fff; }
+.pastilles .pastille:disabled { cursor: default; }
 
 /* ---------- Plateau ---------- */
 .colonne-principale.plateau { background: radial-gradient(120% 80% at 80% 0%, #1E3FA8 0%, var(--mo-fond) 55%, #070F2E 100%); color: #fff; }

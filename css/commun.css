@@ -67,7 +67,8 @@ nav a {
   transition: background .2s, color .2s;
 }
 nav a:hover { background: var(--gris-clair); color: var(--noir); }
-nav a[aria-current="page"] { color: var(--noir); }
+nav a[aria-current="page"] { background: rgba(10,10,10,.07); color: var(--noir); font-weight: 600; }
+nav a[aria-current="page"]:hover { background: rgba(10,10,10,.1); }
 nav .bientot-lien { cursor: default; }
 nav .bientot-lien:hover { background: none; color: var(--gris-texte); }
 /* Largeur réservée pour le bouton / le pseudo : le menu ne bouge pas quand l'un remplace l'autre */
@@ -238,6 +239,7 @@ body[data-ambiance] footer { border-top-color: rgba(0,0,0,.07); }
 
 [data-ambiance="accueil"]      { --lueur-1: 255 106 43;  --lueur-2: 142 78 198; --lueur-3: 46 107 255;  --lueur-4: 229 72 77; }
 [data-ambiance="amis"]         { --lueur-1: 61 220 132;  --lueur-2: 46 107 255; --lueur-3: 142 78 198;  --lueur-4: 18 165 148; }
+[data-ambiance="profil"]       { --lueur-1: 142 78 198;  --lueur-2: 46 107 255; --lueur-3: 255 106 43;  --lueur-4: 229 72 77; }
 [data-ambiance="classement"]   { --lueur-1: 245 197 66;  --lueur-2: 255 106 43; --lueur-3: 224 162 27;  --lueur-4: 142 78 198; }
 [data-ambiance="roland-gamos"] { --lueur-1: 255 106 43;  --lueur-2: 255 181 71; --lueur-3: 229 72 77;   --lueur-4: 255 140 60; }
 [data-ambiance="casting"]      { --lueur-1: 194 48 74;   --lueur-2: 255 196 90; --lueur-3: 125 20 38;   --lueur-4: 255 150 80; }
@@ -261,3 +263,85 @@ body[data-ambiance] footer { border-top-color: rgba(0,0,0,.07); }
   padding: 10px 16px; background: #111; color: #fff; text-decoration: none; font-size: 14px; }
 .bandeau-salon small { opacity: .7; font-size: 12px; }
 .bandeau-salon strong { white-space: nowrap; background: #fff; color: #111; padding: 5px 12px; border-radius: 999px; font-size: 13px; }
+
+/* ================= En-tête : logo en dégradé, onglets avec icônes ================= */
+body > header, body[data-ambiance] > header {
+  padding-top: 12px; padding-bottom: 12px;
+  background: rgba(247,244,238,.72);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+  border-bottom: 1px solid rgba(16,16,20,.06);
+}
+/* Fin liseré coloré sous l'en-tête, aux couleurs du site */
+body > header::after, body[data-ambiance] > header::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255,106,43,0) 0%, rgba(255,106,43,.55) 18%, rgba(229,72,77,.5) 40%, rgba(142,78,198,.5) 62%, rgba(46,107,255,.45) 82%, rgba(46,107,255,0) 100%);
+  opacity: .7;
+}
+
+/* Logo : pastille en dégradé, nom en deux tons */
+.logo { gap: 11px; font-size: 19px; }
+.logo .pastille {
+  width: 34px; height: 34px; border-radius: 11px; font-size: 15px; font-weight: 800;
+  background: linear-gradient(140deg, #FF7A3D 0%, #E5484D 48%, #8E4EC6 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 14px -6px rgba(229,72,77,.6);
+  transition: transform .35s cubic-bezier(.2,.8,.2,1);
+}
+.logo:hover .pastille { transform: rotate(-8deg) scale(1.05); }
+.logo-nom > span { color: #8A8A90; font-weight: 600; }
+
+/* Onglets regroupés dans une pilule blanche, avec icônes */
+nav { gap: 10px; }
+.nav-onglets {
+  display: flex; align-items: center; gap: 2px; padding: 4px;
+  border-radius: 999px; background: rgba(255,255,255,.66);
+  border: 1px solid rgba(16,16,20,.06);
+  box-shadow: 0 1px 2px rgba(16,16,20,.04), 0 8px 20px -14px rgba(16,16,20,.25);
+}
+.nav-onglets a {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 14px; font-size: 14px; font-weight: 550; color: #6E6E74;
+}
+.nav-onglets a .ico { opacity: .75; transition: opacity .2s, transform .25s; }
+.nav-onglets a:hover { background: rgba(10,10,10,.05); color: var(--noir); }
+.nav-onglets a:hover .ico { opacity: 1; transform: translateY(-1px); }
+.nav-onglets a[aria-current="page"] { background: rgba(10,10,10,.07); color: var(--noir); font-weight: 650; }
+.nav-onglets a[aria-current="page"] .ico { opacity: 1; }
+.nav-onglets .pastille-nb { margin-left: 0; }
+
+/* Connexion / compte */
+nav .connexion {
+  margin-left: 0; padding: 9px 18px; font-weight: 600;
+  background: linear-gradient(180deg, #2A2A2E, #0A0A0A);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 6px 14px -8px rgba(0,0,0,.6);
+}
+.badge {
+  margin-left: 0; padding: 4px 14px 4px 4px; font-weight: 600;
+  background: rgba(255,255,255,.66); border: 1px solid rgba(16,16,20,.06);
+  box-shadow: 0 1px 2px rgba(16,16,20,.04), 0 8px 20px -14px rgba(16,16,20,.25);
+}
+.badge:hover, .badge[aria-expanded="true"] { background: #fff; }
+.badge .initiale {
+  width: 30px; height: 30px; font-size: 13px;
+  background: linear-gradient(140deg, #2E6BFF, #8E4EC6);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3);
+}
+
+@media (max-width: 640px) {
+  .logo .pastille { width: 32px; height: 32px; }
+  .logo-nom { display: none; }
+  nav { gap: 6px; }
+  .nav-onglets { padding: 3px; }
+  /* Écran étroit : icônes seules, sauf l'onglet en cours qui garde son nom */
+  .nav-onglets a { padding: 7px 10px; gap: 6px; }
+  .nav-onglets a:not([aria-current="page"]) > span:not(.pastille-nb) { display: none; }
+  nav .connexion { padding: 8px 12px; }
+  .badge { padding: 3px; min-width: 0; }
+  .badge .pseudo { display: none; }
+}
+
+/* Photo de profil posée en fond d'une pastille d'initiale (BG.stylePhoto / BG.poserAvatar). */
+.a-photo { background-size: cover !important; background-position: center !important; background-color: #ddd !important; color: transparent !important; }
+.badge[aria-current="page"] { background: #fff; }
+
+/* Membre d'un groupe : seul le chef crée les parties (js/groupe.js) */
+#creer.bloque-groupe { opacity: .4; cursor: not-allowed; }

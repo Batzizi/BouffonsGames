@@ -12,6 +12,9 @@
     "plus-ou-moins":   { nom: "Plus ou moins", detail: "10 questions de culture G", page: "plus-ou-moins", fn: "plus-ou-moins", illu: "plus-ou-moins.webp?v=1" },
     gribouille:        { nom: "Gribouille", detail: "Dessine, les autres devinent", page: "gribouille", fn: "gribouille", illu: "gribouille.webp?v=3" },
     "petit-bac":       { nom: "Petit Bac Express", detail: "Une lettre, tes catégories, STOP !", page: "petit-bac", rpc: "petit_bac", illu: "petit-bac.webp?v=1" },
+    "nom-de-code":     { nom: "Nom de code", detail: "Deux équipes, des indices, un assassin", page: "nom-de-code", rpc: "nom_de_code", illu: "nom-de-code.webp?v=1" },
+    "loup-garou":      { nom: "Loup-garou", detail: "Les loups contre le village", page: "loup-garou", rpc: "loup_garou", illu: "loup-garou.webp?v=1" },
+    memes:             { nom: "Jeu des mèmes", detail: "La meilleure légende gagne", page: "memes", rpc: "memes", illu: "memes.webp?v=1" },
   };
 
   const $ = (s) => document.querySelector(s);
@@ -168,7 +171,7 @@
           <button type="button" data-descendre="${i}" title="Descendre" ${i === prog.length - 1 ? "disabled" : ""}>↓</button>
           <button type="button" data-retirer="${i}" title="Retirer">✕</button></span>` : ""}
       </li>`;
-    }).join("") : `<li class="ss-vide">${estHote() ? "Ajoute des jeux ci-dessous, dans l'ordre que tu veux (le même plusieurs fois si tu veux)." : "L'hôte prépare le programme…"}</li>`;
+    }).join("") : `<li class="ss-vide">${estHote() ? "Ajoute des jeux ci-dessous" : "L'hôte prépare le programme…"}</li>`;
     $("#ss-ajout").style.display = estHote() && session.statut !== "finie" ? "" : "none";
   }
 
@@ -204,10 +207,10 @@
       principal.style.display = "";
       principal.textContent = `Rejoindre la partie : ${JEUX[courant.jeu].nom}`;
       principal.onclick = () => { memoriser(courant); location.href = lienJeu(courant); };
-      texte = "Le classement se met à jour tout seul à la fin du jeu.";
+      texte = "";
       if (estHote()) {
         secondaire.style.display = "";
-        secondaire.textContent = suivant ? `Passer ce jeu et lancer : ${JEUX[suivant.jeu].nom}` : "";
+        secondaire.textContent = suivant ? `Passer à : ${JEUX[suivant.jeu].nom}` : "";
         if (!suivant) secondaire.style.display = "none";
         secondaire.onclick = () => action(secondaire, lancerSuivant, "Lancement…");
       }
@@ -218,19 +221,19 @@
         principal.onclick = () => action(principal, lancerSuivant, "Lancement…");
         if (session.statut === "en_cours") {
           secondaire.style.display = "";
-          secondaire.textContent = "Terminer la session maintenant";
+          secondaire.textContent = "Terminer la session";
           secondaire.onclick = () => action(secondaire, async () => recevoir(await rpc("session_terminer", { p_id: session.id })));
         }
       } else if (session.statut === "en_cours") {
         principal.textContent = "Terminer la session";
         principal.onclick = () => action(principal, async () => recevoir(await rpc("session_terminer", { p_id: session.id })));
-        texte = "Tous les jeux sont joués. Ajoute-en d'autres ou termine la session.";
+        texte = "Tous les jeux sont joués.";
       } else {
         principal.style.display = "none";
-        texte = "Ajoute au moins un jeu pour lancer la session.";
+        texte = "";
       }
     } else {
-      texte = session.statut === "salon" ? "En attente que l'hôte lance la session…" : "En attente que l'hôte lance le jeu suivant…";
+      texte = "En attente de l'hôte…";
     }
     info.textContent = texte;
   }

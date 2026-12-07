@@ -120,9 +120,9 @@
     const n = partie.joueurs.length;
     const imposteurs = r.undercovers + (r.mrWhite ? 1 : 0);
     const ok = n >= 3 && n - imposteurs >= 2 && n - imposteurs > imposteurs;
-    $("#salon-info").textContent = n < 3 ? "Il faut au moins 3 joueurs. Envoie le code à tes potes."
-      : !ok ? "Trop d'imposteurs pour ce nombre de joueurs : baisse les réglages."
-      : hote ? `${n} joueurs : ${n - imposteurs} civils et ${imposteurs} imposteur${imposteurs > 1 ? "s" : ""}.` : "En attente que l'hôte lance la partie…";
+    $("#salon-info").textContent = n < 3 ? "3 joueurs minimum"
+      : !ok ? "Trop d'imposteurs pour ce nombre de joueurs"
+      : hote ? `${n - imposteurs} civils · ${imposteurs} imposteur${imposteurs > 1 ? "s" : ""}` : "En attente de l'hôte…";
     $("#lancer").style.display = hote ? "" : "none";
     $("#lancer").disabled = !ok;
   }
@@ -138,7 +138,7 @@
     if (monMot) {
       $("#mot-titre").textContent = monMot.mr_white ? "Ton rôle" : "Ton mot secret";
       $("#mot").textContent = monMot.mr_white ? "Tu es Mr White 🕵️" : monMot.mot;
-      $("#mot-aide").textContent = monMot.mr_white ? "Pas de mot pour toi : écoute les indices, bluffe, et devine le mot des civils." : "Appuie pour afficher / cacher";
+      $("#mot-aide").textContent = monMot.mr_white ? "Pas de mot : bluffe et devine celui des civils" : "Appuie pour afficher / cacher";
     }
 
     // Phase
@@ -147,10 +147,10 @@
     const tourTxt = `Tour ${p.sous_tour || 1}/${MAX_TOURS}`;
     if (p.statut === "indices") {
       const aMoi = courant?.id === moi.id;
-      phase.textContent = (aMoi ? "À toi de donner un indice !" : `${courant?.pseudo} donne son indice…`) + ` · ${tourTxt}`;
+      phase.textContent = (aMoi ? "À toi !" : `${courant?.pseudo} donne son indice…`) + ` · ${tourTxt}`;
       if (aMoi) phase.className = "a-toi";
     } else if (p.statut === "choix") {
-      phase.textContent = `Fin du tour ${p.sous_tour || 1}/${MAX_TOURS} · on vote ou on continue ?`;
+      phase.textContent = `Tour ${p.sous_tour || 1}/${MAX_TOURS} · voter ou continuer ?`;
     } else if (p.statut === "vote") {
       phase.textContent = `Manche ${p.manche} · vote`;
     } else if (p.statut === "exclusion") {
@@ -177,9 +177,9 @@
       });
       const nb = p.joueurs.filter((j) => !j.elimine).length;
       const faits = Object.keys(choix).length;
-      $("#choix-info").textContent = !vivant ? `Tu es éliminé : les autres décident (${faits}/${nb}).`
-        : monChoix ? `Choix enregistré. ${faits}/${nb} ont choisi. Il faut une majorité pour refaire un tour.`
-        : `Encore ${MAX_TOURS - (p.sous_tour || 1)} tour${MAX_TOURS - (p.sous_tour || 1) > 1 ? "s" : ""} possible${MAX_TOURS - (p.sous_tour || 1) > 1 ? "s" : ""} avant le vote obligatoire. ${faits}/${nb} ont choisi.`;
+      $("#choix-info").textContent = !vivant ? `Éliminé (${faits}/${nb})`
+        : monChoix ? `Choix enregistré (${faits}/${nb})`
+        : `${faits}/${nb} ont choisi`;
     }
 
     // Vote
@@ -192,8 +192,8 @@
         `<button class="cible${choix === j.id ? " choisie" : ""}" data-cible="${j.id}" ${!vivant || dejaVote ? "disabled" : ""}>` +
         `<span class="initiale">${initiale(j.pseudo)}</span>${echapper(j.pseudo)}</button>`).join("");
       const vivants = p.joueurs.filter((j) => !j.elimine).length;
-      $("#vote-info").textContent = !vivant ? `Tu es éliminé : tu regardes les autres voter (${p.ont_vote.length}/${vivants}).`
-        : dejaVote ? `Vote enregistré. ${p.ont_vote.length}/${vivants} ont voté.` : `Choisis qui éliminer. ${p.ont_vote.length}/${vivants} ont voté.`;
+      $("#vote-info").textContent = !vivant ? `Éliminé (${p.ont_vote.length}/${vivants})`
+        : dejaVote ? `A voté (${p.ont_vote.length}/${vivants})` : `${p.ont_vote.length}/${vivants} ont voté`;
     }
 
     // Vote d'exclusion d'un joueur inactif
@@ -204,14 +204,14 @@
       const cibleMoi = ex.cible === moi.id;
       const monChoix = ex.oui.includes(moi.id) ? "oui" : ex.non.includes(moi.id) ? "non" : null;
       $("#zone-exclusion").classList.toggle("cible-moi", cibleMoi);
-      $("#exclusion-titre").textContent = cibleMoi ? "Tu sembles inactif : les autres votent pour t'exclure !" : `${ex.pseudo} ne joue plus. On l'exclut ?`;
+      $("#exclusion-titre").textContent = cibleMoi ? "Tu sembles inactif !" : `${ex.pseudo} ne joue plus. On l'exclut ?`;
       document.querySelectorAll("[data-exclure]").forEach((b) => {
         b.classList.toggle("choisie", b.dataset.exclure === monChoix);
         b.disabled = !vivant || !!monChoix;
       });
       const nb = p.joueurs.filter((j) => !j.elimine && j.id !== ex.cible).length;
-      $("#exclusion-info").textContent = cibleMoi ? "Appuie sur « Je suis là ! » pour rester dans la partie."
-        : `${ex.oui.length} pour l'exclure, ${ex.non.length} pour le garder (${ex.oui.length + ex.non.length}/${nb}). Il faut une majorité pour l'exclure.`;
+      $("#exclusion-info").textContent = cibleMoi ? "Appuie sur « Je suis là ! » pour rester."
+        : `${ex.oui.length} pour, ${ex.non.length} contre (${ex.oui.length + ex.non.length}/${nb})`;
     }
 
     // Devinette Mr White
@@ -253,7 +253,7 @@
     $("#fin-roles").innerHTML = p.joueurs.map((j) => puce(j)).join("");
     const hote = p.hote === moi.id;
     $("#rejouer").style.display = hote ? "" : "none";
-    $("#erreur-fin").textContent = hote ? "" : "L'hôte peut relancer une partie.";
+    $("#erreur-fin").textContent = hote ? "" : "En attente de l'hôte…";
     $("#erreur-fin").style.color = hote ? "" : "var(--gris-texte)";
   }
 

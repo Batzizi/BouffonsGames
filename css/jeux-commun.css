@@ -1,0 +1,40 @@
+/* Éléments partagés par les jeux construits sur js/partie-commune.js (en plus de css/chaine.css). */
+.panneau.large { max-width: 640px; }
+
+/* Réglages du salon */
+.reglages { width: 100%; display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.reglage { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #fff; border-radius: 18px;
+  padding: 12px 14px; font-size: 15px; font-weight: 600; text-align: left; }
+.reglage small { font-weight: 500; color: var(--gris-texte); font-size: 12.5px; }
+.pastilles { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.pastille { font: inherit; font-size: 14px; font-weight: 700; min-width: 44px; padding: 8px 12px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid var(--gris-trait); background: #fff; color: var(--noir); }
+.pastille.actif { background: var(--noir); border-color: var(--noir); color: #fff; }
+.pastille:disabled { cursor: default; }
+.regles { display: flex; gap: 8px; width: 100%; margin-bottom: 18px; }
+.regles div { flex: 1; background: #fff; border-radius: 14px; padding: 10px 8px; font-size: 12.5px; color: var(--gris-texte); line-height: 1.3; }
+.regles strong { display: block; font-family: var(--police-titre); font-size: 20px; color: var(--noir); letter-spacing: -0.02em; }
+
+/* Liste des joueurs à droite */
+.scores { display: flex; flex-direction: column; gap: 6px; }
+.ligne-score { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 14px; padding: 8px 12px; font-size: 14.5px; }
+.ligne-score .initiale { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--noir); color: #fff; display: grid; place-items: center;
+  font-size: 12px; font-weight: 700; }
+.ligne-score .nom { flex: 1; text-align: left; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ligne-score .nom small { font-weight: 500; color: var(--gris-texte); font-size: 11px; }
+.ligne-score b { font-family: var(--police-titre); font-size: 18px; }
+.ligne-score.moi { box-shadow: inset 0 0 0 1.5px var(--noir); }
+.ligne-score.mort { opacity: .45; }
+.ligne-score.mort .nom { text-decoration: line-through; }
+.etat { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; background: #F0F0F3; color: var(--gris-texte); }
+.etat.vert { background: #E3F7F1; color: #12A594; }
+.etat.rouge { background: #FFE9E9; color: #E5484D; }
+
+.minuteur .barre.urgent { background: #E5484D; }
+.tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.tete h2 { font-family: var(--police-titre); font-size: clamp(24px, 3vw, 32px); font-weight: 780; letter-spacing: -0.035em; line-height: 1.1; }
+.consigne { font-size: 15px; color: var(--gris-texte); margin-top: 4px; line-height: 1.4; }
+.attente { text-align: center; padding: 36px 12px; color: var(--gris-texte); font-size: 16px; }
+.attente b { display: block; font-family: var(--police-titre); font-size: 26px; color: var(--noir); letter-spacing: -0.03em; margin-bottom: 6px; }
+
+@media (max-width: 900px) { .grille-jeu { grid-template-columns: 1fr; } }

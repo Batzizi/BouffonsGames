@@ -119,8 +119,8 @@
     BG.amis?.blocInviter($("#inviter-amis"), partie.code);
     const n = partie.joueurs.length;
     $("#salon-info").textContent = n < 2
-      ? "Envoie le code à tes potes. Il faut au moins 2 joueurs."
-      : hote ? `${n} joueurs prêts. Lance quand tout le monde est là.` : "En attente que l'hôte lance la partie…";
+      ? "2 joueurs minimum"
+      : hote ? `${n} joueurs` : "En attente de l'hôte…";
     $("#lancer").style.display = hote ? "" : "none";
     $("#lancer").disabled = n < 2;
   }
@@ -138,8 +138,8 @@
     if (depart) {
       poserImage($("#artiste-image"), "");
       $("#artiste-nom").textContent = aMoi ? "À toi de lancer" : `${joueur?.pseudo ?? "…"} choisit`;
-      $("#artiste-exemple").textContent = aMoi ? `Choisis n'importe quel ${cfg().motDepart} pour commencer la chaîne.`
-        : `Il choisit le premier ${cfg().motDepart} de la chaîne.`;
+      $("#artiste-exemple").textContent = aMoi ? `N'importe quel ${cfg().motDepart}`
+        : "";
     } else {
 
     poserImage($("#artiste-image"), dernier.artiste.image);
@@ -177,8 +177,8 @@
       $("#vote-question").innerHTML = `${echapper(dernier.artiste.nom)} × ${echapper(vote.artiste.nom)}<br>` +
         `<span class="vote-detail">proposé par ${echapper(vote.pseudo)} · ${echapper(cfg().sourceVide)}</span>`;
       $("#vote-boutons").style.display = peutVoter ? "" : "none";
-      $("#vote-info").textContent = vote.par === moi.id ? `Les autres votent… (${nbVotes}/${votants.length})`
-        : peutVoter ? `Ça existe vraiment ? (${nbVotes}/${votants.length} votes)` : `Vote enregistré (${nbVotes}/${votants.length})`;
+      $("#vote-info").textContent = vote.par === moi.id ? `Vote… (${nbVotes}/${votants.length})`
+        : peutVoter ? `Ça existe ? (${nbVotes}/${votants.length})` : `A voté (${nbVotes}/${votants.length})`;
     }
 
     $("#evenement").textContent = partie.dernier_evenement || "";
@@ -201,7 +201,7 @@
     })), { sansScore: true });
     const hote = partie.hote === moi.id;
     $("#rejouer").style.display = hote ? "" : "none";
-    $("#erreur-fin").textContent = hote ? "" : "L'hôte peut relancer une manche.";
+    $("#erreur-fin").textContent = hote ? "" : "En attente de l'hôte…";
     $("#erreur-fin").style.color = hote ? "" : "var(--gris-texte)";
   }
 

@@ -1,0 +1,58 @@
+/* ================= Mèmes ================= */
+[data-ambiance="memes"] { --lueur-1: 255 200 61; --lueur-2: 255 106 43; --lueur-3: 142 78 198; --lueur-4: 61 190 110; }
+
+/* Chaque partie de l'écran n'apparaît que dans sa phase */
+.zone-creation, .grille-memes { display: none; }
+[data-statut="creation"] .zone-creation { display: block; }
+[data-statut="vote"] .grille-memes, [data-statut="resultats"] .grille-memes { display: grid; }
+
+/* ---------- Le mème ---------- */
+.meme { position: relative; width: 100%; overflow: hidden; border-radius: 14px; background: #111; container-type: inline-size; }
+.meme img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; display: block; }
+.meme-vide { aspect-ratio: 4 / 3; display: grid; place-items: center; color: #777; }
+.legende { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; pointer-events: none; }
+.legende span { font-family: Impact, "Anton", "Arial Black", "Helvetica Neue", sans-serif; font-weight: 900; text-transform: uppercase; color: #fff;
+  line-height: 1.05; letter-spacing: .01em; overflow-wrap: anywhere; max-width: 100%;
+  text-shadow: 2px 2px 0 #000, -2px 2px 0 #000, 2px -2px 0 #000, -2px -2px 0 #000, 0 2px 0 #000, 2px 0 0 #000, 0 -2px 0 #000, -2px 0 0 #000; }
+
+/* ---------- Création ---------- */
+.apercu { max-width: 520px; margin: 0 auto; }
+.nom-modele { text-align: center; font-size: 13px; color: var(--gris-texte); margin: 8px 0 14px; min-height: 18px; }
+.champs { display: flex; flex-direction: column; gap: 8px; }
+.champs input { font: inherit; font-size: 17px; font-weight: 650; padding: 13px 16px; border-radius: 14px; border: 1.5px solid var(--gris-trait); background: #fff; outline: none; }
+.champs input:focus { border-color: var(--noir); }
+.champs input:disabled { background: #FAFAFA; color: var(--gris-texte); }
+.boutons-creation { display: grid; grid-template-columns: auto 1fr; gap: 8px; margin-top: 12px; }
+.attente-autres { min-height: 22px; margin-top: 10px; text-align: center; font-size: 14px; font-weight: 600; color: #12A594; }
+
+/* ---------- Vote et résultats ---------- */
+.grille-memes { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; align-items: start; }
+.carte-meme { position: relative; display: block; padding: 8px; border-radius: 20px; border: 2px solid transparent; background: #fff; font: inherit; text-align: left;
+  cursor: pointer; transition: transform .15s, border-color .15s, box-shadow .15s; }
+.carte-meme:hover:not(:disabled):not(.resultat) { transform: translateY(-3px); box-shadow: 0 16px 30px -18px rgba(0,0,0,.4); }
+.carte-meme.choisi { border-color: #12A594; box-shadow: 0 0 0 4px rgba(18,165,148,.18); }
+.carte-meme.mien { cursor: default; opacity: .7; }
+.carte-meme.resultat { cursor: default; animation: arrive .45s cubic-bezier(.2,.8,.2,1) backwards; }
+.carte-meme.resultat:nth-child(2) { animation-delay: .08s; } .carte-meme.resultat:nth-child(3) { animation-delay: .16s; }
+.carte-meme.resultat.mien { opacity: 1; }
+.carte-meme.gagnant { border-color: #F5C542; box-shadow: 0 0 0 4px rgba(245,197,66,.25); }
+.tag { position: absolute; top: 14px; left: 14px; font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: var(--noir); color: #fff; }
+.tag.vote { background: #12A594; }
+.tag.couronne { left: auto; right: 12px; top: 8px; background: none; font-size: 26px; padding: 0; }
+.pied-meme { display: flex; align-items: center; gap: 8px; padding: 8px 4px 2px; font-size: 14px; }
+.pied-meme .initiale { width: 24px; height: 24px; border-radius: 50%; background: var(--noir); color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 800; }
+.pied-meme .voix { margin-left: auto; font-size: 12.5px; font-weight: 700; color: var(--gris-texte); }
+@keyframes arrive { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+.minuteur { margin-top: 18px; }
+
+/* ---------- Fin ---------- */
+.meilleurs { width: 100%; text-align: left; margin-bottom: 18px; }
+.meilleurs-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+#vue-fin .panneau.large { max-width: 760px; }
+
+/* ---------- Choix du mème (3 propositions) ---------- */
+.choix-memes { display: none; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.zone-creation[data-etape="choisir"] .choix-memes { display: grid; }
+.zone-creation[data-etape="choisir"] > :not(.choix-memes):not(.attente-autres) { display: none; }
+.carte-meme.choix .pied-meme { justify-content: center; text-align: center; font-size: 13px; }
+@media (max-width: 640px) { .choix-memes { grid-template-columns: 1fr; } }
