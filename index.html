@@ -9,7 +9,7 @@
 <link rel="preload" href="fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://khepekzyzomkglswfnky.supabase.co" crossorigin>
 <link rel="stylesheet" href="css/commun.css?v=chef-1">
-<link rel="stylesheet" href="css/accueil.css?v=bombe-3">
+<link rel="stylesheet" href="css/accueil.css?v=recherche-1">
 </head>
 <body class="accueil" data-ambiance="accueil">
 
@@ -34,6 +34,13 @@
 <main class="accueil-corps">
   <!-- ---------- Les jeux ---------- -->
   <div class="jeux">
+    <div class="recherche-jeux" role="search" aria-label="Recherche de jeux" hidden>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>
+      </svg>
+      <input id="recherche-jeux" type="search" aria-label="Rechercher un jeu" placeholder="Rechercher un jeu…" autocomplete="off">
+    </div>
+    <p class="recherche-jeux-vide" id="recherche-jeux-vide" role="status"></p>
     <a href="jeux/roland-gamos/" class="carte dispo" data-jeu="roland-gamos">
       <div class="infos"></div>
       <div><div class="nom"></div><div class="detail"></div></div>
@@ -154,13 +161,45 @@
     telephone: { nom: "Téléphone dessiné", detail: "Dessin · Écris, dessine, décris… et rigole", joueurs: "3 à 12 joueurs" },
     memes: { nom: "Jeu des mèmes", detail: "Humour · La meilleure légende gagne", joueurs: "3 à 12 joueurs" },
   };
-  document.querySelectorAll(".carte.dispo").forEach((c) => {
+  const cartesJeux = [...document.querySelectorAll(".jeux .carte.dispo")];
+  const normaliserRecherche = (texte) => texte.toLowerCase().normalize("NFD")
+    .replace(/\p{M}/gu, "").replace(/œ/g, "oe").replace(/[^a-z0-9]+/g, " ").trim();
+
+  cartesJeux.forEach((c) => {
     const j = BG_JEUX[c.dataset.jeu];
     c.querySelector(".nom").textContent = j.nom;
     c.querySelector(".detail").textContent = j.detail;
     c.querySelector(".infos").innerHTML =
       '<span class="info"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="2.6" stroke="currentColor" stroke-width="1.6"/><path d="M1.5 13.5c.5-2.6 2.3-4 4.5-4s4 1.4 4.5 4M11 2.8a2.4 2.4 0 0 1 0 4.6M12.5 9.7c1.2.6 1.9 1.9 2.1 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>' + j.joueurs + "</span>";
   });
+
+  const rechercheJeux = document.getElementById("recherche-jeux");
+  const rechercheVide = document.getElementById("recherche-jeux-vide");
+  const termesJeux = cartesJeux.map((carte) => {
+    const { nom, detail } = BG_JEUX[carte.dataset.jeu];
+    return normaliserRecherche(nom + " " + detail);
+  });
+
+  function filtrerJeux() {
+    const mots = normaliserRecherche(rechercheJeux.value).split(" ").filter(Boolean);
+    let trouve = false;
+    cartesJeux.forEach((carte, index) => {
+      const correspond = mots.every((mot) => termesJeux[index].includes(mot));
+      carte.hidden = !correspond;
+      trouve ||= correspond;
+    });
+    rechercheVide.textContent = trouve ? "" : "Aucun jeu trouvé.";
+  }
+
+  rechercheJeux.addEventListener("input", filtrerJeux);
+  rechercheJeux.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && rechercheJeux.value) {
+      rechercheJeux.value = "";
+      filtrerJeux();
+    }
+  });
+  rechercheJeux.parentElement.hidden = false;
+  window.addEventListener("pageshow", filtrerJeux);
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
