@@ -284,7 +284,12 @@
     platine.classList.toggle("joue", !avantDebut && !lecteur.paused);
     if (avantDebut) {
       const n = Math.ceil((debut - t) / 1000);
-      if (n !== dernierDecompte) { dernierDecompte = n; $("#decompte").textContent = n; }
+      if (n !== dernierDecompte) {
+        dernierDecompte = n;
+        const d = $("#decompte");
+        d.textContent = n;
+        d.classList.remove("tic"); void d.offsetWidth; d.classList.add("tic");   // une animation par chiffre, synchro avec le changement
+      }
     } else if (dernierDecompte !== null) { dernierDecompte = null; renduJeu(); }   // fin du décompte : on débloque la saisie
 
     const total = p.statut === "manche" ? ECOUTE_MS : REVELATION_MS;

@@ -37,11 +37,18 @@
 
   const iconeRejoindre = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+  // Ami présent dans mon groupe (js/groupe.js) : on l'affiche « Dans ton groupe » plutôt que « En ligne ».
+  function dansMonGroupe(id) {
+    return !!(window.BG?.groupe?.etat?.groupe?.membres || []).some((m) => m.id === id);
+  }
+  document.addEventListener("bg:groupe", () => { if (dernier) rendre(dernier); });
+
   function ligne(a) {
     const p = a.partie;
-    const classe = p ? "en-jeu" : a.enLigne ? "en-ligne" : "absent";
+    const groupe = dansMonGroupe(a.id);
+    const classe = p ? "en-jeu" : groupe ? "en-groupe" : a.enLigne ? "en-ligne" : "absent";
     const nom = p ? NOM_JEU[p.jeu] || p.jeu : "";
-    const statut = p ? (p.salon ? `Salon ${nom}` : `Joue à ${nom}`) : a.enLigne ? "En ligne" : vuIlYa(a.vu_le);
+    const statut = p ? (p.salon ? `Salon ${nom}` : `Joue à ${nom}`) : groupe ? "Dans ton groupe" : a.enLigne ? "En ligne" : vuIlYa(a.vu_le);
     // Salon ouvert, pas plein, et je n'y suis pas déjà : bouton pour rejoindre directement.
     const rejoindre = p && p.salon && !p.moiDedans && p.nb < p.max
       ? `<a class="ba-rejoindre" href="./jeux/${PAGE_JEU[p.jeu]}/?code=${encodeURIComponent(p.code)}"
