@@ -226,8 +226,8 @@
     poser(`<div class="ba-titre"><h2>Groupe</h2><span class="compteur">${g.membres.length}/12</span></div>
       ${invitations}${err}
       ${membres}${enAttente}
-      <p class="bg-info">${chef ? (g.membres.length > 1 ? "Lance un jeu : tout le groupe te suit." : "Invite tes amis, puis lance un jeu : ils te suivront.")
-        : `Quand ${echapper(nomChef)} lance un jeu, tu le rejoins automatiquement.`}</p>
+      <p class="bg-info">${chef ? (g.membres.length > 1 ? "Lance un jeu, le groupe suit." : "")
+        : `Tu suis ${echapper(nomChef)}.`}</p>
       ${dernier}
       <button type="button" class="ba-bouton${ouvertInviter ? " clair" : ""}" data-action="inviter">${ouvertInviter ? "Fermer" : "+ Inviter des amis"}</button>
       ${liste}

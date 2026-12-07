@@ -159,7 +159,7 @@
 
     const blocAmis = !amis.length
       ? `<div class="inviter-titre">Inviter tes amis</div>` +
-        `<p class="inviter-vide">Tu n'as pas encore d'amis sur le site. ${inconnus.length ? "Ajoute ceux du salon ci-dessus, ou " : ""}<a href="${RACINE}amis/">cherche-les ici</a>.</p>`
+        `<p class="inviter-vide">Pas encore d'amis. <a href="${RACINE}amis/">En ajouter</a></p>`
       : `<div class="inviter-titre">Inviter tes amis</div>` + amis.map((a) => {
         const present = dansSalon.has(a.id);
         const deja = invites.has(code + ":" + a.id);
@@ -280,7 +280,7 @@
   // Groupe d'amis (panneau de l'accueil, invitations de groupe, départ en groupe vers les jeux) : sur toutes les pages.
   if (!document.querySelector('script[src*="js/groupe.js"]')) {
     const s = document.createElement("script");
-    s.src = RACINE + "js/groupe.js?v=2";
+    s.src = RACINE + "js/groupe.js?v=textes-1";
     document.head.appendChild(s);
   }
 

@@ -127,22 +127,22 @@
     let html = groupe(classiques[0], classiques[1]);
     if (toutesVisibles) html += reste.map(([theme, liste]) => groupe(theme, liste)).join("") + (autres.length ? groupe("Autres", autres) : "");
     else if (cocheesAilleurs.length) html += groupe("Aussi choisies", cocheesAilleurs);
-    html += `<button type="button" class="plus-categories" id="plus-categories">${toutesVisibles ? "− Moins de catégories" : "+ Plus de catégories <small>(ciné, geek, sport, pour rigoler…)</small>"}</button>`;
+    html += `<button type="button" class="plus-categories" id="plus-categories">${toutesVisibles ? "− Moins de catégories" : "+ Plus de catégories"}</button>`;
     $("#reglage-categories").innerHTML = html;
     const perso = r.perso || [];
     const total = choisies.size + perso.length;
     const parManche = r.par_manche ?? 5;
-    $("#nb-categories").textContent = `· ${total} choisie${total > 1 ? "s" : ""}, ` + (parManche && parManche < total ? `${parManche} tirées au hasard par manche` : "toutes à chaque manche");
+    $("#nb-categories").textContent = `· ${total}` + (parManche && parManche < total ? ` (${parManche} par manche)` : "");
     $("#reglage-perso").innerHTML = (perso.length ? perso.map((c, i) =>
       `<span class="categorie actif perso-puce">${echapper(c)}${hote ? `<button type="button" class="retirer-perso" data-i="${i}" aria-label="Retirer ${echapper(c)}">×</button>` : ""}</span>`).join("")
-      : `<span class="vide">${hote ? "Ajoute tes propres catégories, par exemple « Perso de One Piece »." : "Aucune"}</span>`);
+      : `<span class="vide">${"Aucune"}</span>`);
     $("#form-perso").style.display = hote ? "" : "none";
     $("#bloc-perso").style.display = hote || perso.length ? "" : "none";
     $("#regle-temps").textContent = `${r.secondes ?? 60} s`;
 
     const n = partie.joueurs.length;
-    $("#salon-info").textContent = !hote ? "En attente que l'hôte lance la partie…"
-      : n === 1 ? "Tu peux jouer seul pour t'entraîner, ou envoyer le code à tes potes." : `${n} joueurs · ${r.manches || 5} manches`;
+    $("#salon-info").textContent = !hote ? "En attente de l'hôte…"
+      : n === 1 ? "Seul : mode entraînement" : `${n} joueurs`;
     $("#lancer").style.display = hote ? "" : "none";
   }
 
@@ -257,7 +257,7 @@
     const p = partie;
     const vue = $("#vue-jeu");
     vue.dataset.statut = p.statut;
-    $("#titre-manche").textContent = `Manche ${p.manche} sur ${p.reglages?.manches || 5}`;
+    $("#titre-manche").textContent = `Manche ${p.manche}/${p.reglages?.manches || 5}`;
     if (!(p.statut === "ecriture" && maintenant() < new Date(p.debut).getTime())) $("#lettre span").textContent = p.lettre || "?";
     $("#erreur-jeu").textContent = "";
     $("#evenement").textContent = p.dernier_evenement || "";
@@ -269,15 +269,15 @@
     $("#scores").innerHTML = [...p.joueurs].sort((a, b) => b.score - a.score).map((j, i) =>
       `<div class="ligne-score${j.id === moi.id ? " moi" : ""}"><span class="rang">${i + 1}</span><span class="initiale">${initiale(j.pseudo)}</span>` +
       `<span class="nom">${echapper(j.pseudo)}${j.id === moi.id ? " <small>toi</small>" : ""}</span>` +
-      (p.statut === "ecriture" && fini.has(j.id) ? `<span class="badge-fini">a tout rempli</span>` : "") +
-      (p.statut === "vote" && fini.has(j.id) ? `<span class="badge-fini">a vérifié</span>` : "") +
+      (p.statut === "ecriture" && fini.has(j.id) ? `<span class="badge-fini">fini</span>` : "") +
+      (p.statut === "vote" && fini.has(j.id) ? `<span class="badge-fini">✓</span>` : "") +
       (p.statut === "resultats" ? `<span class="gain">+${points[j.id] || 0}</span>` : "") +
       (p.stop_par === j.id && p.statut !== "resultats" ? `<span class="badge-stop">STOP</span>` : "") +
       `<b>${j.score}</b></div>`).join("");
 
     if (p.statut === "ecriture") {
       preparerFeuille();
-      $("#consigne").textContent = "Une réponse par catégorie, qui commence par cette lettre.";
+      $("#consigne").textContent = "";
       majBoutonStop();
     } else {
       feuilleDe = null;
@@ -289,8 +289,7 @@
   function renduRevue() {
     const p = partie;
     const n = p.joueurs.length;
-    $("#consigne").textContent = n > 1 ? "Une réponse ne compte pas ? Clique sur sa croix ✕. Elle est refusée si plus de la moitié des autres la refusent."
-      : "Vérifie tes réponses.";
+    $("#consigne").textContent = n > 1 ? "✕ pour refuser une réponse (majorité)" : "";
     $("#revue").innerHTML = (p.revue || []).map((cat, ci) => `<div class="revue-cat"><div class="nom-cat">${echapper(cat.nom)}</div>` +
       cat.reponses.map((r) => {
         const contre = p.contestations?.[`${ci}:${r.j}`] || [];
@@ -306,7 +305,7 @@
       }).join("") + `</div>`).join("");
     const fini = (p.ont_fini || []).includes(moi.id);
     $("#pret").disabled = fini;
-    $("#pret").textContent = fini ? "En attente des autres…" : "J'ai fini de vérifier";
+    $("#pret").textContent = fini ? "En attente des autres…" : "Valider";
   }
 
   $("#revue").addEventListener("click", async (e) => {
@@ -323,7 +322,7 @@
   function renduResultat() {
     const p = partie, r = p.resultat || {};
     const mes = r.points?.[moi.id] || 0;
-    $("#consigne").textContent = p.manche >= (p.reglages?.manches || 5) ? "Dernière manche terminée !" : "Prochaine manche dans quelques secondes…";
+    $("#consigne").textContent = p.manche >= (p.reglages?.manches || 5) ? "Dernière manche !" : "";
     const refus = new Set((r.refusees || []).map((x) => `${x.cat}:${x.j}`));
     const pts = {}; for (const d of r.details || []) pts[`${d.cat}:${d.j}`] = d.pts;
     $("#resultat-manche").innerHTML = `<div class="gros-gain">+${mes}<small>point${mes > 1 ? "s" : ""} pour toi</small></div>` +
@@ -464,15 +463,15 @@
     $("#barre").style.width = Math.min(100, (reste / total) * 100) + "%";
     $("#barre").classList.toggle("urgent", p.statut === "ecriture" && (reste < 10000 || !!p.stop_par));
     $("#secondes").textContent = Math.ceil(reste / 1000) + " s";
-    $("#phase").textContent = p.statut === "ecriture" ? (p.stop_par ? "Dépêche-toi !" : "À vos stylos !")
-      : p.statut === "vote" ? "Vérification des réponses" : "Résultats de la manche";
+    $("#phase").textContent = p.statut === "ecriture" ? (p.stop_par ? "STOP !" : "À vos stylos !")
+      : p.statut === "vote" ? "Vérification" : "Résultats";
 
     if (p.statut === "ecriture") {
       const fige = t >= fin;
       document.querySelectorAll("#feuille input").forEach((i) => { i.disabled = fige; });
       if (fige && !$("#feuille").classList.contains("fige")) { $("#feuille").classList.add("fige"); sauvegarder(true); }
       if (!fige) $("#feuille").classList.remove("fige");
-      $("#alerte-stop").textContent = p.stop_par ? `${p.stop_par === moi.id ? "Tu as" : pseudo(p.stop_par) + " a"} dit STOP ! Plus que ${Math.ceil(reste / 1000)} s` : "";
+      $("#alerte-stop").textContent = p.stop_par ? `${p.stop_par === moi.id ? "Tu as" : pseudo(p.stop_par) + " a"} dit STOP !` : "";
       $("#alerte-stop").classList.toggle("visible", !!p.stop_par);
       majBoutonStop();
     }

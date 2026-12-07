@@ -168,8 +168,8 @@
     document.querySelectorAll("[data-theme]").forEach((b) => { b.classList.toggle("actif", b.dataset.theme === r.theme); b.disabled = !hote; });
     document.querySelectorAll("[data-manches]").forEach((b) => { b.classList.toggle("actif", Number(b.dataset.manches) === r.manches); b.disabled = !hote; });
     const n = partie.joueurs.length;
-    $("#salon-info").textContent = !hote ? "En attente que l'hôte lance la partie…"
-      : n === 1 ? "Tu es seul : lance pour t'entraîner, ou envoie le code à tes potes."
+    $("#salon-info").textContent = !hote ? "En attente de l'hôte…"
+      : n === 1 ? "Seul : mode entraînement"
       : `${n} joueurs · ${THEMES[r.theme]} · ${r.manches} manches`;
     $("#lancer").style.display = hote ? "" : "none";
   }
@@ -215,8 +215,8 @@
     boutonPasser.disabled = !(p.statut === "manche" && !avantDebut && !mien.passe && !(aArtiste && aTitre));
     boutonPasser.textContent = n === 1 ? "Passer" : mien.passe ? `Voté ${pour}/${n}` : pour ? `Passer ${pour}/${n}` : "Passer";
     boutonPasser.classList.toggle("vote-en-cours", n > 1 && pour > 0 && !mien.passe);
-    champ.placeholder = revele ? "Prochain morceau dans un instant…" : mien.passe ? "Tu as passé ce morceau" :
-      fini ? "Bien joué ! Attends les autres…" : avantDebut ? "Prépare-toi…" : "Artiste ou titre…";
+    champ.placeholder = revele ? "Morceau suivant…" : mien.passe ? "Passé" :
+      fini ? "Bien joué !" : avantDebut ? "Prépare-toi…" : "Artiste ou titre…";
     if (peutJouer && etaitBloque) { champ.value = ""; champ.classList.remove("bon", "rate"); setTimeout(() => champ.focus(), 30); }
 
     $("#evenement").textContent = p.dernier_evenement || "";
@@ -247,7 +247,7 @@
         `<div class="infos"><div class="titre">${echapper(m.titre)}</div><div class="artiste">${echapper(m.artiste)}</div></div>` +
         `<span class="qui${trouveurs.length ? "" : " personne"}">${trouveurs.length ? echapper(trouveurs.join(", ")) : "personne"}</span>` +
         (m.lien ? `<a class="ecouter" href="${echapper(m.lien)}" target="_blank" rel="noopener" title="Écouter sur Deezer">${icone}</a>` : "") + `</div>`;
-    }).join("") || `<div class="vide">Les réponses s'afficheront ici au fil de la partie.</div>`;
+    }).join("") || `<div class="vide">Aucun morceau pour l'instant</div>`;
   }
 
   function renduFin() {
@@ -259,12 +259,12 @@
     const monScore = p.joueurs.find((j) => j.id === moi.id)?.score ?? 0;
     const trouves = p.historique.filter((m) => m.trouve?.[moi.id] && (m.trouve[moi.id].a != null || m.trouve[moi.id].t != null)).length;
     $("#fin-titre").textContent = solo ? `${monScore} point${monScore > 1 ? "s" : ""}` : monScore === meilleur && meilleur > 0 ? "Tu as gagné !" : "Perdu !";
-    $("#fin-detail").textContent = solo ? `Tu as reconnu ${trouves} morceau${trouves > 1 ? "x" : ""} sur ${p.historique.length}.` : p.dernier_evenement || "";
+    $("#fin-detail").textContent = solo ? `${trouves}/${p.historique.length} morceaux trouvés` : p.dernier_evenement || "";
     BG.classementFin($("#podium"), p.joueurs.map((j) => ({ id: j.id, nom: j.pseudo, score: j.score, moi: j.id === moi.id })), { unite: "pt" });
     renduMorceaux($("#fin-morceaux"), p.historique);
     const hote = p.hote === moi.id;
     $("#rejouer").style.display = hote ? "" : "none";
-    $("#erreur-fin").textContent = hote ? "" : "L'hôte peut relancer une partie.";
+    $("#erreur-fin").textContent = hote ? "" : "En attente de l'hôte…";
     $("#erreur-fin").style.color = hote ? "" : "var(--gris-texte)";
   }
 

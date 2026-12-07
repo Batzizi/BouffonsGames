@@ -38,7 +38,7 @@
     <div class="panneau centre">
       <div class="etiquette noire"><i></i>Rapidité</div>
       <h1>Petit Bac Express</h1>
-      <p class="sous-titre">Une lettre tombe, une case par catégorie : prénom, pays, rappeur, perso de manga… L'hôte choisit les catégories et peut ajouter les siennes. Le premier qui a tout rempli peut dire STOP, et les autres n'ont plus que 3 secondes. Ensuite on vérifie les réponses ensemble.</p>
+      <p class="sous-titre">Une lettre, une réponse par catégorie. Le premier qui a tout rempli dit STOP : les autres ont 3 secondes. Puis on vérifie les réponses ensemble.</p>
       <button class="bouton plein grand" id="creer">Créer une partie</button>
       <div class="ou"><span>ou rejoins avec un code</span></div>
       <form class="rejoindre" id="form-rejoindre" autocomplete="off">
@@ -68,7 +68,7 @@
           <div class="themes-cat" id="reglage-categories"></div>
         </div>
         <div class="reglage-pb colonne" id="bloc-perso">
-          <span>Tes catégories à toi <small>(12 max)</small></span>
+          <span>Catégories perso</span>
           <div class="perso" id="reglage-perso"></div>
           <form class="ajout-perso" id="form-perso" autocomplete="off">
             <input id="champ-perso" maxlength="30" placeholder="Ex. : Perso de One Piece" spellcheck="false">
@@ -110,7 +110,7 @@
 
         <!-- Vote -->
         <div class="revue" id="revue"></div>
-        <button class="bouton plein grand" id="pret" type="button">J'ai fini de vérifier</button>
+        <button class="bouton plein grand" id="pret" type="button">Valider</button>
 
         <!-- Résultats de la manche -->
         <div class="resultat-manche" id="resultat-manche"></div>
@@ -154,7 +154,7 @@
   <form class="boite" id="form-pseudo" autocomplete="off">
     <button type="button" class="fermer" id="fermer-pseudo" aria-label="Fermer">×</button>
     <h2>Choisis ton pseudo</h2>
-    <p>Ton compte est lié à cet ordinateur. Tu pourras le changer plus tard depuis ton profil.</p>
+    <p>Lié à cet appareil, modifiable dans ton profil.</p>
     <input id="champ-pseudo" maxlength="20" placeholder="Ton pseudo" required>
     <div class="erreur" id="erreur-pseudo"></div>
     <button type="submit" id="valider-pseudo">C'est parti</button>
@@ -164,9 +164,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../../js/config.js"></script>
 <script src="../../js/compte.js"></script>
-<script src="../../js/amis.js?v=motus-1"></script>
-<script src="../../js/bandeau-session.js?v=1"></script>
+<script src="../../js/amis.js?v=textes-1"></script>
+<script src="../../js/bandeau-session.js?v=textes-1"></script>
 <script src="../../js/podium.js?v=2"></script>
-<script src="petit-bac.js?v=6"></script>
+<script src="petit-bac.js?v=textes-1"></script>
 </body>
 </html>

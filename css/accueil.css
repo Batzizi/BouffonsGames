@@ -203,6 +203,7 @@
 .bg-mini:hover { background: var(--noir); color: #fff; }
 .bg-attente .avatar { opacity: .45; }
 .bg-info { font-size: 12.5px; line-height: 1.45; color: var(--gris-texte); padding: 10px 10px 0; }
+.bg-info:empty { display: none; }
 .bg-dernier { display: block; margin: 10px 8px 0; padding: 9px 12px; border-radius: 14px; background: #F3EEFB; color: #5B2A86; font-size: 12.5px; }
 .bg-dernier:hover { background: #EADFF8; }
 .ba-bouton.clair { background: rgba(0,0,0,.06); color: var(--noir); }

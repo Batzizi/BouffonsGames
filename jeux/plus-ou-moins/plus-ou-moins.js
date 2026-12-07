@@ -97,9 +97,9 @@
       (j.id === partie.hote ? `<span class="hote">hôte</span>` : "") + `</div>`).join("");
     BG.amis?.blocInviter($("#inviter-amis"), partie.code);
     const n = partie.joueurs.length;
-    $("#salon-info").textContent = !hote ? "En attente que l'hôte lance la partie…"
-      : n === 1 ? "Tu es seul : lance pour battre ton record, ou envoie le code à tes potes."
-      : `${n} joueurs · 13 thèmes mélangés`;
+    $("#salon-info").textContent = !hote ? "En attente de l'hôte…"
+      : n === 1 ? "Seul : bats ton record"
+      : `${n} joueurs`;
     $("#lancer").style.display = hote ? "" : "none";
   }
 
@@ -177,7 +177,7 @@
   function renduHistorique(zone, liste) {
     zone.innerHTML = liste.map((h) => `<div class="passee"><div class="texte">${h.numero}. ${echapper(h.texte)}</div><div class="ligne">` +
       ["a", "b"].map((c) => `<div class="cote${h.bonne === c ? " gagne" : ""}"><span>${echapper(h[c].nom)}</span><span>${echapper(h[c].affichage)}</span></div>`).join("") +
-      `</div></div>`).join("") || `<div class="vide">Les réponses s'afficheront ici au fil de la partie.</div>`;
+      `</div></div>`).join("") || `<div class="vide">Aucune question pour l'instant</div>`;
   }
 
   function renduFin() {
@@ -206,7 +206,7 @@
     renduHistorique($("#fin-historique"), [...p.historique].reverse().slice(0, NB_QUESTIONS));
     const hote = p.hote === moi.id;
     $("#rejouer").style.display = hote ? "" : "none";
-    $("#erreur-fin").textContent = hote ? "" : "L'hôte peut relancer une partie.";
+    $("#erreur-fin").textContent = hote ? "" : "En attente de l'hôte…";
     $("#erreur-fin").style.color = hote ? "" : "var(--gris-texte)";
   }
 
@@ -229,7 +229,7 @@
     BG.texte("#secondes", Math.max(0, Math.ceil(restant / 1000)) + " s");
     const mien = p.joueurs.find((j) => j.id === moi.id);
     BG.texte("#phase", p.statut === "revelation" ? "Question suivante…" : avant ? "Prêt ?"
-      : monChoix.choix ? "Réponse envoyée, attends les autres…" : "Choisis une carte !");
+      : monChoix.choix ? "En attente des autres…" : "Choisis une carte !");
 
     if (t > fin + 400 && tempsEnvoye !== p.version) {
       const version = p.version;

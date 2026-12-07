@@ -150,9 +150,9 @@
     pastilles($("#reglage-manches"), [2, 3, 4, 5], p.reglages.manches, "manches", "");
     pastilles($("#reglage-secondes"), [60, 80, 100, 120], p.reglages.secondes, "secondes", " s");
     const n = p.joueurs.length;
-    $("#salon-info").textContent = !hote ? "En attente que l'hôte lance la partie…"
-      : n < 2 ? "Seul : mode test (tu dessines et tu peux écrire ton mot pour essayer). Ça ne compte pas au classement."
-      : `${n} joueurs · chacun dessinera ${p.reglages.manches} fois`;
+    $("#salon-info").textContent = !hote ? "En attente de l'hôte…"
+      : n < 2 ? "Seul : mode test, hors classement"
+      : `${n} joueurs`;
     $("#lancer").style.display = hote ? "" : "none";
     $("#lancer").textContent = n < 2 ? "Tester seul" : "Lancer la partie";
   }
@@ -215,11 +215,11 @@
     if (p.statut === "choix") {
       if (jeDessine) {
         const props = secret.tour === p.tour ? secret.propositions : null;
-        html = `<div><h2>À toi de dessiner ! Choisis un mot</h2>` + (props
+        html = `<div><h2>Choisis un mot</h2>` + (props
           ? `<div class="gb-propositions">${props.map((m, i) => `<button type="button" class="gb-proposition" data-i="${i}"><b>${echapper(m)}</b><small>${NIVEAUX[i]}</small></button>`).join("")}</div>`
           : `<p>Chargement des mots…</p>`) + `</div>`;
       } else {
-        html = `<div><div class="avatar">${initiale(nomDe(p.dessinateur))}</div><h2>${echapper(nomDe(p.dessinateur))} choisit un mot…</h2><p>Prépare-toi à deviner !</p></div>`;
+        html = `<div><div class="avatar">${initiale(nomDe(p.dessinateur))}</div><h2>${echapper(nomDe(p.dessinateur))} choisit un mot…</h2></div>`;
       }
     } else if (p.statut === "revelation") {
       const r = p.revelation || {};
@@ -251,11 +251,11 @@
     $("#gb-outils").classList.toggle("cache", !dessinEnCours);
     $("#gb-tableau").classList.toggle("peut-dessiner", dessinEnCours);
     $("#gb-dessine-info").textContent = p.statut === "dessin" && !jeDessine
-      ? (jAiTrouve ? "Bien joué ! Attends que les autres trouvent…" : `${nomDe(p.dessinateur)} dessine… devine dans le tchat !`) : "";
+      ? (jAiTrouve ? "Trouvé !" : `${nomDe(p.dessinateur)} dessine…`) : "";
     const champ = $("#gb-champ");
     champ.placeholder = p.statut !== "dessin" ? "Écris un message…"
-      : jeDessine && p.joueurs.length === 1 ? "Écris ton mot pour tester…"
-      : jeDessine ? "Parle avec ceux qui ont trouvé…" : jAiTrouve ? "Parle avec ceux qui ont trouvé…" : "Ta réponse…";
+      : jeDessine && p.joueurs.length === 1 ? "Ton mot…"
+      : jeDessine || jAiTrouve ? "Message…" : "Ta réponse…";
     if (montrerTchatEquipe !== (jeDessine || jAiTrouve)) renduTchat();
   }
 
@@ -272,7 +272,7 @@
     BG.classementFin($("#fin-podium"), p.joueurs.map((j) => ({ id: j.id, nom: j.pseudo, score: j.score, moi: j.id === moi.id })), { unite: "pt" });
     const hote = p.hote === moi.id;
     $("#rejouer").style.display = hote ? "" : "none";
-    $("#erreur-fin").textContent = hote ? "" : "L'hôte peut relancer une partie.";
+    $("#erreur-fin").textContent = hote ? "" : "En attente de l'hôte…";
     $("#erreur-fin").style.color = hote ? "" : "var(--gris-texte)";
   }
 
@@ -657,7 +657,7 @@
     champ.value = "";
     try {
       const r = await appel("deviner", { id: partie.id, texte });
-      if (r.presque) noteLocale(`« ${texte} » : tu y es presque !`, "presque");
+      if (r.presque) noteLocale(`« ${texte} » : presque !`, "presque");
       if (r.trouve) { secret = { tour: partie.tour, propositions: null, mot: r.mot }; jouer("trouve"); }
       if (r.partie) recevoir(r.partie);
     } catch (err) {

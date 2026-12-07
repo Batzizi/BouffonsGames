@@ -152,8 +152,8 @@
 
     const n = partie.joueurs.length;
     $("#salon-info").textContent = duo
-      ? (n === 4 ? (hote ? "Les équipes sont prêtes ? Lance la partie." : "En attente que l'hôte lance la partie…") : `Le 2 contre 2 se joue à 4 : encore ${4 - n} joueur${4 - n > 1 ? "s" : ""}.`)
-      : (!hote ? "En attente que l'hôte lance la partie…" : n === 1 ? "Tu peux t'entraîner seul, ou inviter tes potes (jusqu'à 6)." : `${n} joueurs, chacun sa grille.`);
+      ? (n === 4 ? (hote ? "4 joueurs" : "En attente de l'hôte…") : `4 joueurs requis (${n}/4)`)
+      : (!hote ? "En attente de l'hôte…" : n === 1 ? "Seul : mode entraînement" : `${n} joueurs`);
     $("#lancer").style.display = hote ? "" : "none";
   }
 
@@ -219,7 +219,7 @@
     else if (e.fini) tour.textContent = "Plus d'essais…";
     else if (e.joueurs.length > 1) {
       const quiJoue = aQuiLeTour(e);
-      tour.textContent = quiJoue === moi.id ? "À toi de jouer" : `Au tour de ${pseudo(quiJoue)}`;
+      tour.textContent = quiJoue === moi.id ? "À toi !" : `Au tour de ${pseudo(quiJoue)}`;
     } else tour.textContent = "";
     tour.classList.toggle("a-moi", p.statut === "jeu" && e && !e.trouve && !e.fini && aQuiLeTour(e) === moi.id);
 
@@ -294,7 +294,7 @@
     if (saisie.length < p.longueur) return message(`Il faut ${p.longueur} lettres.`, true);
     if (saisie[0] !== p.lettre) return message(`Le mot commence par ${p.lettre}.`, true);
     await dicoPret;
-    if (dico && !dico.has(saisie)) return message("Mot inconnu du dictionnaire.", true);
+    if (dico && !dico.has(saisie)) return message("Mot inconnu.", true);
     if (mesEssais.includes(saisie)) return message("Déjà essayé.", true);
     envoiEnCours = true;
     const mot = saisie;
@@ -350,7 +350,7 @@
       const total = 180000;
       $("#barre").style.width = (t < debut ? 100 : Math.min(100, (reste / total) * 100)) + "%";
       $("#barre").classList.toggle("urgent", reste < 20000);
-      $("#phase").textContent = t < debut ? "Prêts ?" : "À vous de trouver le mot";
+      $("#phase").textContent = t < debut ? "Prêts ?" : "À vous !";
       const sec = Math.ceil(reste / 1000);
       $("#secondes").textContent = t < debut ? "" : `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
       const actif = peuxJouer();
