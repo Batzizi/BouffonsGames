@@ -32,7 +32,7 @@
 
 /* ---------- Accueil du jeu ---------- */
 .fortune-accueil { overflow: hidden; }
-.fortune-affiche { width: calc(100% + 64px); margin: -32px -32px 22px; aspect-ratio: 16 / 8.5; background: url(../../img/jeux/ile-de-fortune.webp?v=3) center / cover no-repeat, #1E8A63;
+.fortune-affiche { width: calc(100% + 64px); margin: -32px -32px 22px; aspect-ratio: 16 / 8.5; background: url(../../img/jeux/ile-de-fortune.webp?v=4) center / cover no-repeat, #1E8A63;
   -webkit-mask: linear-gradient(#000 70%, transparent); mask: linear-gradient(#000 70%, transparent); }
 @media (max-width: 700px) { .fortune-affiche { width: calc(100% + 40px); margin: -24px -20px 18px; } }
 
