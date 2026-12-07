@@ -1,6 +1,7 @@
 // Fonction serveur du jeu Undercover. Elle seule distribue les mots et applique les règles.
 // Les mots secrets ne sont jamais dans la table publique : chacun lit le sien dans uc_mots.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { tirerPaire } from "./paires.ts";
 
 const INDICE_SECONDES = 40;
 const VOTE_SECONDES = 60;
@@ -12,63 +13,6 @@ const INACTIF_MAX = 2;      // actions ratées d'affilée (indice, vote ou choix
 const MARGE_MS = 2500;
 const GRACE_MS = 1000;      // on attend 1 s après la fin affichée avant de passer la main
 const MAX_JOUEURS = 12;
-
-// [mot A, mot B] : l'un des deux (au hasard) va aux civils, l'autre à l'Undercover.
-// Style voulu : des noms et des trucs de votre culture (rap, foot, internet, vie en France) sur lesquels on peut
-// faire des vannes ; environ 1/3 de personnalités. Pas de vocabulaire pointu, pas de phrases, pas de concepts abstraits.
-const PAIRES: [string, string][] = [
-  // Rap
-  ["Booba", "Kaaris"], ["Jul", "SCH"], ["Gims", "Dadju"], ["Ninho", "Niska"],
-  ["Aya Nakamura", "Wejdene"], ["PNL", "Hamza"], ["Nekfeu", "Orelsan"], ["Damso", "Laylow"],
-  ["Gazo", "Tiakola"], ["Werenoi", "Zola"], ["Heuss l'Enfoiré", "Naps"], ["Soolking", "Lacrim"],
-  ["Drake", "Kanye West"], ["Eminem", "50 Cent"],
-  // Foot et sport
-  ["Mbappé", "Benzema"], ["Zidane", "Deschamps"], ["Ronaldinho", "Neymar"], ["Messi", "Cristiano Ronaldo"],
-  ["Griezmann", "Giroud"], ["Zlatan", "Cavani"], ["Wembanyama", "Antoine Dupont"], ["Teddy Riner", "Léon Marchand"],
-  ["LeBron James", "Michael Jordan"], ["Real Madrid", "Barça"], ["OM", "OL"], ["PSG", "Manchester City"],
-  ["Ligue des champions", "Coupe du monde"], ["Ballon d'Or", "Soulier d'Or"], ["Penalty", "Panenka"], ["Petit pont", "Coup du sombrero"],
-  ["VAR", "Hors-jeu"], ["Mon Petit Gazon", "Fantasy"], ["Five", "City stade"], ["UFC", "Boxe"],
-  ["Tour de France", "Roland-Garros"], ["Coupe du monde 98", "JO de Paris"],
-  // Influenceurs, télé, people
-  ["Squeezie", "Inoxtag"], ["Michou", "Amixem"], ["Mister V", "Norman"], ["Tibo InShape", "Juju Fitcats"],
-  ["Nabilla", "Kim Kardashian"], ["Hanouna", "Yann Barthès"], ["Elon Musk", "Jeff Bezos"], ["Omar Sy", "Jamel Debbouze"],
-  ["Gad Elmaleh", "Florence Foresti"], ["Kev Adams", "Ahmed Sylla"], ["Les Marseillais", "Les Anges"], ["Koh-Lanta", "Fort Boyard"],
-  ["Influenceur", "Streamer"], ["Placement de produit", "Code promo"],
-  // Films, séries, jeux
-  ["Squid Game", "La Casa de Papel"], ["Dragon Ball", "Naruto"], ["One Piece", "Hunter x Hunter"], ["Fast and Furious", "Taxi"],
-  ["Intouchables", "Bienvenue chez les Ch'tis"], ["Astérix", "OSS 117"], ["Kaamelott", "Les Visiteurs"], ["Plus belle la vie", "Demain nous appartient"],
-  ["Les Simpson", "South Park"], ["Bob l'éponge", "Oggy et les Cafards"], ["Pokémon", "Digimon"], ["Fortnite", "GTA"],
-  ["FIFA", "Rocket League"], ["Call of Duty", "Valorant"], ["Mario Kart", "Smash Bros"], ["Clash Royale", "Brawl Stars"],
-  ["PS5", "Switch"], ["Rage quit", "Lag"], ["Spoiler", "Leak"],
-  // Apps et internet
-  ["TikTok", "Reels"], ["Snapchat", "Instagram"], ["Twitch", "Kick"], ["Netflix", "Disney+"],
-  ["Vinted", "Leboncoin"], ["Shein", "Temu"], ["Amazon", "AliExpress"], ["Airbnb", "Booking"],
-  ["BlaBlaCar", "Flixbus"], ["Uber Eats", "Deliveroo"], ["ChatGPT", "Siri"], ["Winamax", "Betclic"],
-  ["Crypto", "Paris sportifs"],
-  // Look et beauté
-  ["Greffe en Turquie", "Facettes dentaires"], ["BBL", "Botox"], ["Survêt Lacoste", "TN"], ["Air Force 1", "Air Max"],
-  ["Jordan", "Yeezy"], ["Lacoste", "Ralph Lauren"], ["Gucci", "Louis Vuitton"], ["Sacoche", "Banane"],
-  ["Dégradé", "Mulet"], ["Ongles en gel", "Faux cils"], ["Grillz", "Chaîne en or"], ["Basic-Fit", "Fitness Park"],
-  ["Créatine", "Whey"],
-  // Bouffe et soirées
-  ["Sauce algérienne", "Sauce samouraï"], ["Sauce blanche", "Mayo"], ["Big Mac", "Whopper"], ["McDo", "Burger King"],
-  ["Tacos français", "Burrito"], ["Nutella", "Speculoos"], ["Oasis", "Ice Tea"], ["Red Bull", "Monster"],
-  ["Jägermeister", "Get 27"], ["Despé", "Heineken"], ["Rosé piscine", "Spritz"], ["Chicha", "Puff"],
-  ["Apéro", "Barbecue"], ["Pétanque", "Mölkky"], ["Belote", "Tarot"], ["UNO", "Skyjo"],
-  ["Loup-garou", "Undercover"], ["Karaoké", "Blind test"], ["Bowling", "Karting"],
-  // Voitures et transports
-  ["Clio 2", "Golf 4"], ["206", "Saxo"], ["Porsche", "Ferrari"], ["Smart", "Voiture sans permis"],
-  ["Scooter", "Moto cross"], ["Trottinette électrique", "Hoverboard"], ["Ouigo", "TGV"], ["RER B", "Ligne 13"],
-  ["Permis", "Code de la route"],
-  // Vie en France
-  ["Grève SNCF", "Gilets jaunes"], ["La BAC", "Les gendarmes"], ["Parcoursup", "France Travail"], ["Bac", "Brevet"],
-  ["Alternance", "Stage"], ["Erasmus", "Service civique"], ["CAF", "APL"], ["Soldes", "Black Friday"],
-  ["Fête des voisins", "Fête de la musique"], ["14 juillet", "Nouvel an"], ["Galette des rois", "Chandeleur"],
-  // Voyages
-  ["Dubaï", "Marrakech"], ["Ibiza", "Mykonos"], ["Bali", "Thaïlande"], ["Miami", "Los Angeles"],
-  ["Saint-Tropez", "Cannes"], ["Courchevel", "Val Thorens"], ["Disneyland", "Parc Astérix"], ["Center Parcs", "Club Med"],
-  ["Camping", "Mobil-home"], ["Stade Vélodrome", "Parc des Princes"], ["Châtelet", "La Défense"],
-];
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -364,12 +308,7 @@ async function traiter(action: string, corps: any, moi: Joueur) {
         if (n < 3) refuser("Il faut au moins 3 joueurs.");
         if (n - imposteurs < 2 || n - imposteurs <= imposteurs) refuser("Trop d'imposteurs pour ce nombre de joueurs : baisse les réglages.");
 
-        // Paire de mots pas encore jouée dans cette partie, dans un sens au hasard.
-        const jouees = new Set<number>(s?.paires_jouees ?? []);
-        let libres = PAIRES.map((_, i) => i).filter((i) => !jouees.has(i));
-        if (!libres.length) { libres = PAIRES.map((_, i) => i); jouees.clear(); }
-        const indexPaire = libres[Math.floor(Math.random() * libres.length)];
-        const [motA, motB] = Math.random() < 0.5 ? PAIRES[indexPaire] : [PAIRES[indexPaire][1], PAIRES[indexPaire][0]];
+        const { motA, motB, paires } = tirerPaire(s?.paires_jouees ?? []);
 
         // Rôles au hasard, ordre de parole au hasard ; Mr White ne parle jamais en premier.
         const melange = melanger<Joueur>(x.joueurs);
@@ -380,7 +319,7 @@ async function traiter(action: string, corps: any, moi: Joueur) {
         const ordre = melanger<Joueur>(x.joueurs).map((j) => ({ id: j.id, pseudo: j.pseudo, elimine: false, role: null }));
         if (roles[ordre[0].id] === "mrwhite") ordre.push(ordre.shift()!);
 
-        distribution = { roles, motA, motB, paires: [...jouees, indexPaire], ordre };
+        distribution = { roles, motA, motB, paires, ordre };
         return {
           statut: "indices", joueurs: ordre, manche: 1, tour: 0, sous_tour: 1, choix: {}, indices: [], ont_vote: [], dernier_vote: null,
           inactifs: {}, exclusion: null,
