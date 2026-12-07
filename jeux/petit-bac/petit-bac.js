@@ -325,7 +325,7 @@
     $("#consigne").textContent = p.manche >= (p.reglages?.manches || 5) ? "Dernière manche !" : "";
     const refus = new Set((r.refusees || []).map((x) => `${x.cat}:${x.j}`));
     const pts = {}; for (const d of r.details || []) pts[`${d.cat}:${d.j}`] = d.pts;
-    $("#resultat-manche").innerHTML = `<div class="gros-gain">+${mes}<small>point${mes > 1 ? "s" : ""} pour toi</small></div>` +
+    const htmlResultat = `<div class="gros-gain">+${mes}<small>point${mes > 1 ? "s" : ""} pour toi</small></div>` +
       (r.stop ? `<div class="info-stop">${echapper(pseudo(r.stop))} a dit STOP : ${r.stop_bonus ? "+1 bonus 🎯" : "pas de bonus (réponse refusée)"}</div>` : "") +
       `<div class="mes-cases">` + (p.revue || []).map((cat, ci) => {
         const mienne = cat.reponses.find((x) => x.j === moi.id) || {};
@@ -335,6 +335,8 @@
         return `<div class="ma-case ${v ? "" : "zero"}"><span class="nom-cat">${echapper(cat.nom)}</span><span class="rep">${mienne.r ? echapper(mienne.r) : "—"}</span>` +
           `<span class="motif">${motif}</span><b>+${v || 0}</b></div>`;
       }).join("") + `</div>`;
+    // On ne réécrit le bloc que s'il change : sinon l'animation du « +17 » repart à chaque mise à jour.
+    if ($("#resultat-manche").dataset.html !== htmlResultat) { $("#resultat-manche").dataset.html = htmlResultat; $("#resultat-manche").innerHTML = htmlResultat; }
   }
 
   // ---------- Fin
