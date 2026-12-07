@@ -10,7 +10,8 @@
   const noms = { voiture:"Voiture", metro:"Métro", kebab:"Kebab", trottinette:"Trottinette", navigo:"Pass Navigo", basket:"Basket" };
   const couleurs = { Marron:"#8b553b", "Bleu clair":"#83c8e8", Rose:"#da72a7", Orange:"#ed773e",
     Rouge:"#d94246", Jaune:"#dfba47", Vert:"#449162", "Bleu foncé":"#4268aa" };
-  const joueursCouleurs = ["#9b453b","#296789","#8d631d","#586035","#744997","#397b6c"];
+  const joueursCouleurs = ["#E5484D","#2E6BFF","#E0A800","#12A594","#8E4EC6","#FF6A2B"];
+  const icones = { depart:"🏁", visite:"🚓", planque:"💰", prison:"👮", chance:"?", communaute:"📦", taxe:"💸", gare:"🚆", compagnie:"⚡" };
   const actionsPhase = { ordre:"tire l’ordre…", avant:"lance les dés…", achat:"choisit une propriété…",
     dette:"règle une dette…", offre:"négocie un échange…", enchere:"participe à une enchère…", gestion:"gère ses propriétés…" };
   const rotations = ["rotateY(0deg)","rotateY(90deg)","rotateX(-90deg)","rotateX(90deg)","rotateY(-90deg)","rotateY(180deg)"];
@@ -139,8 +140,9 @@
 
   function construirePlateau() {
     catalogue.cases.forEach((c) => {
-      const n = el(c.hypotheque ? "button" : "div", null, "fortune-case" + (c.id % 10 === 0 ? " coins" : ""));
       const i = c.id;
+      const cote = i % 10 === 0 ? "coins" : i < 10 ? "bas" : i < 20 ? "gauche" : i < 30 ? "haut" : "droite";
+      const n = el(c.hypotheque ? "button" : "div", null, "fortune-case " + cote + " type-" + c.type);
       const [ligne, col] = i <= 10 ? [11,11-i] : i <= 20 ? [21-i,1] : i <= 30 ? [1,i-19] : [i-29,11];
       n.style.gridArea = ligne + " / " + col;
       n.style.setProperty("--couleur", couleurs[c.groupe] ?? "#a6ac9d");
@@ -148,8 +150,11 @@
         n.type = "button";
         n.addEventListener("click", () => fiche(i));
       }
-      n.append(el("span", c.nom));
-      if (c.prix) n.append(el("small", argent(c.prix)));
+      if (icones[c.type]) n.append(el("span", icones[c.type], "fortune-icone"));
+      n.append(el("span", c.type === "depart" ? "Départ" : c.type === "visite" ? "Prison" : c.nom, "fortune-nom"));
+      if (c.type === "depart") n.append(el("small", "+200 M en passant"));
+      else if (c.type === "visite") n.append(el("small", "simple visite"));
+      else if (c.prix) n.append(el("small", argent(c.prix)));
       const proprio = el("span", null, "fortune-proprio");
       const batiments = el("span", null, "fortune-batiments");
       const pions = el("span", null, "fortune-pions-case");
@@ -170,10 +175,18 @@
     $("pret").setAttribute("aria-pressed", String(moi.pret));
     $("demarrer").hidden = etat.hote !== etat.moi;
     $("demarrer").disabled = membres.length < 2 || membres.some(([,m]) => !m.pret);
-    $("salon-joueurs").replaceChildren(...membres.map(([id,m]) =>
-      el("p", m.pseudo + (id === etat.hote ? " · Hôte" : "") + (m.pret ? " · Prêt" : " · En attente"))));
+    $("salon-joueurs").replaceChildren(...membres.map(([id,m]) => {
+      const ligne = el("div", null, "fortune-membre" + (m.pret ? " pret" : ""));
+      const jeton = el("span", null, "fortune-jeton");
+      jeton.append(pion(m.pion));
+      ligne.append(jeton, el("strong", m.pseudo + (id === etat.moi ? " (toi)" : "")),
+        ...(id === etat.hote ? [el("span", "Hôte", "fortune-tag")] : []),
+        el("span", m.pret ? "✓ Prêt" : "En attente", "fortune-etat"));
+      return ligne;
+    }));
     $("pions").replaceChildren(...Object.entries(noms).map(([id,titre]) => {
       const b = bouton(titre, "pion", {pion:id}, membres.some(([uid,m]) => uid !== etat.moi && m.pion === id), true);
+      b.className = "fortune-choix-pion";
       b.prepend(pion(id));
       b.setAttribute("aria-pressed", String(moi.pion === id));
       return b;
@@ -205,22 +218,30 @@
       const m = etat.membres[id];
       if (!m) continue;
       const actif = statutActif() === id;
-      const carte = el("div", null, "fortune-joueur" + (actif ? " actif" : "") + (j.elimine ? " elimine" : ""));
+      const carte = el("div", null, "fortune-joueur" + (actif ? " actif" : "") + (j.elimine ? " elimine" : "") + (id === etat.moi ? " moi" : ""));
       carte.dataset.joueur = id;
       carte.style.setProperty("--proprio", joueursCouleurs[i]);
-      carte.append(pion(m.pion), el("strong", m.pseudo));
+      const jeton = el("span", null, "fortune-jeton");
+      jeton.append(pion(m.pion));
       const nombre = Object.values(etat.biens).filter(b => b.proprio === id).length;
       const deconnecte = Date.now() + decalage - Date.parse(m.vu) > 45000;
-      carte.append(el("small", argent(j.solde) + " · " + nombre + " titres"));
-      if (j.elimine || j.prison || deconnecte || j.afk) carte.append(el("small",
-        [j.elimine && "Éliminé", j.prison && "En prison", deconnecte && "Déconnecté", j.afk === 1 && "Avertissement AFK"].filter(Boolean).join(" · ")));
+      const qui = el("div", null, "fortune-qui");
+      qui.append(el("strong", m.pseudo + (id === etat.moi ? " (toi)" : "")));
+      const infos = [nombre + (nombre > 1 ? " titres" : " titre"), j.liberte?.length && "🗝 " + j.liberte.length,
+        j.prison && "En prison", deconnecte && "Déconnecté", j.afk === 1 && "Inactif", j.elimine && "Éliminé"].filter(Boolean);
+      qui.append(el("small", infos.join(" · ")));
+      carte.append(jeton, qui, el("span", j.elimine ? "—" : argent(j.solde), "fortune-solde"));
       if (actif) carte.append(el("span",
         etat.signal === "construire" ? "construit…" : actionsPhase[etat.phase] ?? "joue…","fortune-bulle"));
       groupes[emplacements[i]].append(carte);
     }
     $("joueurs").replaceChildren(...Object.values(groupes));
+    const ici = etat.phase === "enchere" ? etat.enchere?.case : etat.phase === "achat" ? etat.case : etat.joueurs[statutActif()]?.position;
     casesDom.forEach(({n, proprio, batiments, pions}, i) => {
       const bien = etat.biens[i];
+      n.classList.toggle("ici", i === ici && !positionAnimee);
+      n.classList.toggle("possede", !!bien);
+      if (bien) n.style.setProperty("--proprio", joueursCouleurs[ids.indexOf(bien.proprio)]);
       n.classList.toggle("hypotheque", !!bien?.hypotheque);
       n.classList.toggle("chantier", etat.chantier === i && ["construire","vendre"].includes(etat.signal));
       proprio.hidden = !bien;
@@ -295,8 +316,10 @@
     }
   }
 
-  function ouvrir(titre, contenu, type = null) {
+  function ouvrir(titre, contenu, type = null, couleur = null) {
     texte("titre-dialogue",titre);
+    $("dialogue").dataset.type = type?.type ?? "";
+    if (couleur) $("dialogue").style.setProperty("--titre", couleur); else $("dialogue").style.removeProperty("--titre");
     texte("erreur-dialogue","");
     $("contenu-dialogue").replaceChildren(...contenu);
     dialogue = type;
@@ -340,7 +363,8 @@
       else if (etat.phase !== "dette") a.push(bouton("Lever l’hypothèque","lever",{case:i},false,true));
       items.push(groupe(...a));
     }
-    ouvrir(c.nom,items,{type:achat ? "achat" : "fiche",i});
+    ouvrir(c.nom,items,{type:achat ? "achat" : "fiche",i},
+      couleurs[c.groupe] ?? (c.type === "gare" ? "#3a3f4b" : c.type === "compagnie" ? "#12A594" : null));
   }
   function groupe(...enfants) {
     const g = el("div",null,"fortune-actions");
@@ -463,7 +487,7 @@
       const reste=el("span",""); reste.dataset.delai=""; a[0].append(reste);
       if (e.joueurs.includes(moi) && e.meneur!==moi) {
         for (const increment of e.meneur ? [10,50,100] : [10])
-          a.push(bouton("+"+argent(increment),"encherir",{increment},bloque || joueurs[moi].solde<e.mise+increment));
+          a.push(Object.assign(bouton("+"+argent(increment),"encherir",{increment},bloque || joueurs[moi].solde<e.mise+increment),{className:"bouton plein mise"}));
         a.push(bouton("Passer","passer-enchere",{},bloque,true));
       }
     }
@@ -486,7 +510,8 @@
       const c=catalogue.cartes[etat.carte];
       const effet={gain:"Tu reçois "+argent(c.valeur),amende:"Amende : "+argent(c.valeur),frais:"À payer : "+argent(c.valeur),
         prison:"Le joueur rejoint la prison.",liberte:"Carte de sortie à conserver.",travaux:"Frais selon les maisons et hôtels."}[c.action];
-      ouvrir(etat.carte.startsWith("CH") ? "Chance" : "Caisse de communauté",[el("p",c.texte),...(effet ? [el("p",effet)] : [])],{type:"carte"});
+      ouvrir(etat.carte.startsWith("CH") ? "Chance" : "Caisse de communauté",[el("p",c.texte,"fortune-carte-texte"),...(effet ? [el("p",effet,"fortune-carte-effet")] : [])],
+        {type:"carte"}, etat.carte.startsWith("CH") ? "#FF6A2B" : "#2E6BFF");
     }
   }
 
@@ -502,8 +527,15 @@
       const gagnants=etat.classement.filter(j=>j.place===1&&!j.elimine);
       texte("vainqueur",gagnants.length ? gagnants.map(j=>nom(j.id)).join(" et ") +
         (gagnants.length===1 ? " remporte la partie" : " remportent la partie") : "Partie terminée");
-      $("classement").replaceChildren(...etat.classement.map(j=>el("li",nom(j.id)+" · "+argent(j.patrimoine)+" de patrimoine · "
-        +argent(j.solde)+" en caisse · "+j.titres+" titres · "+j.maisons+" maisons · "+j.hotels+" hôtels")));
+      $("classement").replaceChildren(...etat.classement.map(j=>{
+        const li=el("li",null,"place-"+j.place+(j.elimine ? " elimine" : ""));
+        const jeton=el("span",null,"fortune-jeton"); jeton.append(pion(etat.membres[j.id]?.pion));
+        const qui=el("div",null,"fortune-qui");
+        qui.append(el("strong",nom(j.id)),el("small",j.elimine ? "Éliminé" : argent(j.solde)+" en caisse · "+j.titres+" titres · "+j.maisons+" maisons · "+j.hotels+" hôtels"));
+        li.append(el("span",j.place===1&&!j.elimine ? "🥇" : j.place===2 ? "🥈" : j.place===3 ? "🥉" : String(j.place),"fortune-rang"),jeton,qui,
+          el("span",argent(j.patrimoine),"fortune-solde"));
+        return li;
+      }));
       $("revanche").hidden=etat.hote!==etat.moi;
       if (precedent?.phase!=="fin") { confettis(); son(estGagnant(gagnants) ? "fin" : "defaite"); }
       return;
