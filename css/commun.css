@@ -67,7 +67,8 @@ nav a {
   transition: background .2s, color .2s;
 }
 nav a:hover { background: var(--gris-clair); color: var(--noir); }
-nav a[aria-current="page"] { color: var(--noir); }
+nav a[aria-current="page"] { background: rgba(10,10,10,.07); color: var(--noir); font-weight: 600; }
+nav a[aria-current="page"]:hover { background: rgba(10,10,10,.1); }
 nav .bientot-lien { cursor: default; }
 nav .bientot-lien:hover { background: none; color: var(--gris-texte); }
 /* Largeur réservée pour le bouton / le pseudo : le menu ne bouge pas quand l'un remplace l'autre */

@@ -221,3 +221,36 @@
 .bg-erreur { margin: 6px 10px; font-size: 12.5px; font-weight: 600; color: #D93A3F; }
 .bg-quitter { display: block; margin: 10px auto 0; font: inherit; font-size: 12.5px; font-weight: 600; border: 0; background: none; color: var(--gris-texte); cursor: pointer; }
 .bg-quitter:hover { color: #D93A3F; }
+
+/* ================= Jeux sur 3 colonnes (cartes plus compactes) ================= */
+.jeux { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.carte { aspect-ratio: 4 / 3.15; border-radius: 22px; padding: 16px 18px 18px; }
+.carte.dispo { box-shadow: 0 1px 2px rgba(16,16,20,.04), 0 12px 32px -18px rgba(16,16,20,.22); }
+.carte.dispo::after {
+  background:
+    linear-gradient(to top, rgba(8,8,10,.92) 0%, rgba(8,8,10,.62) 26%, rgba(8,8,10,.12) 52%, rgba(8,8,10,0) 64%),
+    var(--illu, none) center / cover no-repeat;
+}
+.carte .nom { font-size: clamp(20px, 1.75vw, 25px); font-weight: 720; letter-spacing: -0.035em; padding-right: 46px; }
+.carte .detail { font-size: 13px; line-height: 1.35; margin-top: 5px; padding-right: 46px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.carte.dispo .detail { color: rgba(255,255,255,.72); }
+.info { font-size: 11.5px; font-weight: 600; padding: 5px 10px 5px 8px; gap: 5px;
+  background: rgba(10,10,12,.32); color: rgba(255,255,255,.92);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.14); }
+.carte.dispo .fleche { right: 16px; bottom: 18px; width: 36px; height: 36px;
+  background: rgba(255,255,255,.16); color: #fff; border: 1px solid rgba(255,255,255,.22);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transition: transform .3s cubic-bezier(.2,.8,.2,1), background .25s, color .25s; }
+.carte.dispo .fleche svg { width: 15px; height: 15px; }
+.carte.dispo:hover { transform: translateY(-5px); box-shadow: 0 2px 4px rgba(16,16,20,.06), 0 28px 48px -24px rgba(16,16,20,.45); }
+.carte.dispo:hover::after { transform: scale(1.06); }
+.carte.dispo:hover .fleche { background: #fff; color: var(--noir); transform: translateX(2px); }
+@media (min-width: 1101px) and (max-width: 1240px) { .jeux { grid-template-columns: repeat(2, minmax(0, 1fr)); } .carte { aspect-ratio: 16 / 10; } }
+@media (max-width: 860px) { .jeux { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) {
+  .jeux { grid-template-columns: 1fr; gap: 12px; }
+  .carte { aspect-ratio: 16 / 9; padding: 16px; border-radius: 22px; }
+  .carte .nom { font-size: 24px; }
+  .carte.dispo .fleche { right: 16px; bottom: 16px; width: 36px; height: 36px; }
+}

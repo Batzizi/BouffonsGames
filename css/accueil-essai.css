@@ -211,3 +211,78 @@ body.essai .bandeau-groupe .ba-bouton[data-action="creer"]:hover { background: #
 @media (prefers-reduced-motion: reduce) {
   body.essai .carte.dispo, body.essai .carte.dispo::after, .hero-session, .hero-btn { transition: none; }
 }
+
+/* ================= En-tête retravaillé (essai) ================= */
+body.essai header {
+  padding-top: 12px; padding-bottom: 12px;
+  background: rgba(247,244,238,.72);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+  border-bottom: 1px solid rgba(16,16,20,.06);
+}
+/* Fin liseré coloré sous l'en-tête, aux couleurs du site */
+body.essai header::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255,106,43,0) 0%, rgba(255,106,43,.55) 18%, rgba(229,72,77,.5) 40%, rgba(142,78,198,.5) 62%, rgba(46,107,255,.45) 82%, rgba(46,107,255,0) 100%);
+  opacity: .7;
+}
+
+/* Logo : pastille en dégradé, nom en deux tons */
+body.essai .logo { gap: 11px; font-size: 19px; }
+body.essai .logo .pastille {
+  width: 34px; height: 34px; border-radius: 11px; font-size: 15px; font-weight: 800;
+  background: linear-gradient(140deg, #FF7A3D 0%, #E5484D 48%, #8E4EC6 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 14px -6px rgba(229,72,77,.6);
+  transition: transform .35s cubic-bezier(.2,.8,.2,1);
+}
+body.essai .logo:hover .pastille { transform: rotate(-8deg) scale(1.05); }
+body.essai .logo-nom > span { color: #8A8A90; font-weight: 600; }
+
+/* Onglets regroupés dans une pilule blanche, avec icônes */
+body.essai nav { gap: 10px; }
+.nav-onglets {
+  display: flex; align-items: center; gap: 2px; padding: 4px;
+  border-radius: 999px; background: rgba(255,255,255,.66);
+  border: 1px solid rgba(16,16,20,.06);
+  box-shadow: 0 1px 2px rgba(16,16,20,.04), 0 8px 20px -14px rgba(16,16,20,.25);
+}
+body.essai .nav-onglets a {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 14px; font-size: 14px; font-weight: 550; color: #6E6E74;
+}
+body.essai .nav-onglets a .ico { opacity: .75; transition: opacity .2s, transform .25s; }
+body.essai .nav-onglets a:hover { background: rgba(10,10,10,.05); color: var(--noir); }
+body.essai .nav-onglets a:hover .ico { opacity: 1; transform: translateY(-1px); }
+body.essai .nav-onglets a[aria-current="page"] { background: rgba(10,10,10,.07); color: var(--noir); font-weight: 650; }
+body.essai .nav-onglets a[aria-current="page"] .ico { opacity: 1; }
+body.essai .nav-onglets .pastille-nb { margin-left: 0; }
+
+/* Connexion / compte */
+body.essai nav .connexion {
+  margin-left: 0; padding: 9px 18px; font-weight: 600;
+  background: linear-gradient(180deg, #2A2A2E, #0A0A0A);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 6px 14px -8px rgba(0,0,0,.6);
+}
+body.essai .badge {
+  margin-left: 0; padding: 4px 14px 4px 4px; font-weight: 600;
+  background: rgba(255,255,255,.66); border: 1px solid rgba(16,16,20,.06);
+  box-shadow: 0 1px 2px rgba(16,16,20,.04), 0 8px 20px -14px rgba(16,16,20,.25);
+}
+body.essai .badge:hover, body.essai .badge[aria-expanded="true"] { background: #fff; }
+body.essai .badge .initiale {
+  width: 30px; height: 30px; font-size: 13px;
+  background: linear-gradient(140deg, #2E6BFF, #8E4EC6);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3);
+}
+
+@media (max-width: 640px) {
+  body.essai .logo .pastille { width: 32px; height: 32px; }
+  body.essai .logo-nom { display: none; }
+  body.essai nav { gap: 6px; }
+  .nav-onglets { padding: 3px; }
+  /* Écran étroit : icônes seules, sauf l'onglet en cours qui garde son nom */
+  body.essai .nav-onglets a { padding: 7px 10px; gap: 6px; }
+  body.essai .nav-onglets a:not([aria-current="page"]) > span:not(.pastille-nb) { display: none; }
+  body.essai nav .connexion { padding: 8px 12px; }
+  body.essai .badge { padding: 3px; min-width: 0; }
+  body.essai .badge .pseudo { display: none; }
+}
