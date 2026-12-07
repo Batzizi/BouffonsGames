@@ -1,4 +1,4 @@
-# Chrono Mots
+# Time's Up
 
 Jeu de devinettes vocales pour deux joueurs en coopération ou quatre joueurs en deux équipes. Ouvrir `jeux/chrono-mots/` depuis la racine du site statique. Le jeu réutilise les comptes et les invitations de Bouffons Games.
 
@@ -18,4 +18,4 @@ Le serveur contrôle le rôle, l’échéance et la version de carte avant de mo
 
 Après application de la migration, vérifier sur le projet hébergé avec des comptes de test distincts la connexion, les invitations, les événements Realtime, la reconnexion et les vues du guide, du répondant et des spectateurs. Une fois la branche fusionnée et GitHub Pages actualisé, le jeu sera disponible à l’adresse `https://batzizi.github.io/BouffonsGames/jeux/chrono-mots/`.
 
-Chrono Mots est accessible depuis la grille des jeux. Son intégration à l’enchaînement et au classement des sessions multijeux reste distincte.
+Time's Up est accessible depuis la grille des jeux. Son intégration à l’enchaînement et au classement des sessions multijeux reste distincte.

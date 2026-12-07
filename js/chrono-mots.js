@@ -99,7 +99,7 @@
           viderSalon();
         }
         throw new Error(error.code === "P0001" ? error.message :
-          error.code === "PGRST202" ? "Le serveur de Chrono Mots n’est pas encore installé." :
+          error.code === "PGRST202" ? "Le serveur de Time's Up n’est pas encore installé." :
           "Connexion au jeu interrompue. Réessaie dans un instant.");
       }
       texte("message", "");
