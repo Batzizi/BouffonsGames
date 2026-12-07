@@ -5,7 +5,7 @@
   const JEUX = {
     "roland-gamos": "Roland Gamos", casting: "Casting", undercover: "Undercover", "blind-test": "Blind Test",
     "plus-ou-moins": "Plus ou moins", gribouille: "Gribouille", "petit-bac": "Petit Bac", motus: "Motus",
-    "nom-de-code": "Nom de code", "loup-garou": "Loup-garou", memes: "Jeu des mèmes", "bombe-des-mots": "Bombe des mots",
+    "nom-de-code": "Nom de code", "loup-garou": "Loup-garou", memes: "Jeu des mèmes", "bombe-des-mots": "Jeu de la bombe",
   };
   const image = (jeu) => `../img/jeux/${jeu}.webp`;
   const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
@@ -162,7 +162,7 @@
 
   // ------------------------------------------------------------ Personnalisation
 
-  const OU = { theme: "Le site", nom: "Ton pseudo, partout", cadre: "Ta photo, partout", bombe: "La Bombe des mots", des: "Jeux de plateau" };
+  const OU = { theme: "Le site", nom: "Ton pseudo, partout", cadre: "Ta photo, partout", bombe: "Jeu de la bombe", des: "Jeux de plateau" };
   let categorie = "theme";
 
   function apercu(cat, x) {

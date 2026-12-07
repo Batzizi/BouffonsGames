@@ -1,4 +1,4 @@
-// Téléphone dessiné : affichage et actions. Chaînes secrètes, étapes et album : fonctions SQL public.telephone*().
+// Gartic Phone : affichage et actions. Chaînes secrètes, étapes et album : fonctions SQL public.telephone*().
 (function () {
   const IDEES = ["Un chat qui fait du skate", "Mon prof de maths en vacances", "Un dinosaure au McDo", "Le PSG gagne enfin la Ligue des champions",
     "Une pizza qui pleure", "Un rappeur dans l'espace", "Ma grand-mère fait de la boxe", "Un requin dans une piscine municipale",

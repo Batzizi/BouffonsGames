@@ -1,4 +1,4 @@
-// La Bombe des mots (à la Bomb Party) : affichage, saisie en direct et sons.
+// Jeu de la bombe (à la Bomb Party) : affichage, saisie en direct et sons.
 // Règles, dictionnaire, mèche secrète et vies : fonction SQL public.bombe().
 (function () {
   const ALPHABET = "abcdefghijlmnopqrstuv";   // lettres bonus (sans K, W, X, Y, Z)

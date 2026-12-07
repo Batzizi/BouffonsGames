@@ -1,4 +1,4 @@
-// Squelette commun des jeux « une fonction SQL par jeu » (Nom de code, Loup-garou, Téléphone dessiné, Mèmes…).
+// Squelette commun des jeux « une fonction SQL par jeu » (Nom de code, Loup-garou, Gartic Phone, Mèmes…).
 // Il gère : créer / rejoindre / quitter / rejouer, le suivi en direct de la partie (temps réel + secours toutes les 4 s),
 // l'horloge calée sur le serveur, le passage automatique à la phase suivante (action « temps ») et le salon de base.
 //
