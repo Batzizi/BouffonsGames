@@ -4,7 +4,9 @@
   // L'extrait Deezer dure 30 s et commence souvent par de l'instru : on saute les premières secondes
   // (4 + 20 s d'écoute + 5 s de révélation = 29 s, ça tient dans l'extrait).
   const SAUT_DEBUT = 4;
-  const THEMES = { "rap-fr": "Rap FR", "rap-us": "Rap US", hits: "Hits", melange: "Mélange" };
+  const THEMES = { "rap-fr": "Rap FR", "rap-us": "Rap US", hits: "Hits", melange: "Mélange", "rap-fr-plus": "Rap FR+" };
+  const THEMES_PLUS = ["rap-fr-plus"];   // catégories cachées derrière « + Plus de catégories »
+  let themesPlusOuverts = false;
 
   const $ = (s) => document.querySelector(s);
   const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -166,6 +168,11 @@
     $("#salon-joueurs").innerHTML = partie.joueurs.map((j) => puce(j, { hote: j.id === partie.hote })).join("");
     BG.amis?.blocInviter($("#inviter-amis"), partie.code);
     document.querySelectorAll("[data-theme]").forEach((b) => { b.classList.toggle("actif", b.dataset.theme === r.theme); b.disabled = !hote; });
+    // Les catégories en plus s'affichent si on les ouvre, ou si l'hôte en a choisi une.
+    const plusVisibles = themesPlusOuverts || THEMES_PLUS.includes(r.theme);
+    $("#choix-theme-plus").hidden = !plusVisibles;
+    $("#plus-themes").textContent = plusVisibles ? "− Moins de catégories" : "+ Plus de catégories";
+    $("#plus-themes").style.display = THEMES_PLUS.includes(r.theme) ? "none" : "";
     document.querySelectorAll("[data-manches]").forEach((b) => { b.classList.toggle("actif", Number(b.dataset.manches) === r.manches); b.disabled = !hote; });
     const n = partie.joueurs.length;
     $("#salon-info").textContent = !hote ? "En attente de l'hôte…"
@@ -374,6 +381,11 @@
     catch (err) { $("#erreur-salon").textContent = err.message; }
   }
   document.querySelectorAll("[data-theme]").forEach((b) => b.addEventListener("click", () => reglage({ theme: b.dataset.theme })));
+  $("#plus-themes").addEventListener("click", () => {
+    themesPlusOuverts = !themesPlusOuverts;
+    $("#choix-theme-plus").hidden = !themesPlusOuverts;
+    $("#plus-themes").textContent = themesPlusOuverts ? "− Moins de catégories" : "+ Plus de catégories";
+  });
   document.querySelectorAll("[data-manches]").forEach((b) => b.addEventListener("click", () => reglage({ manches: Number(b.dataset.manches) })));
 
   $("#form-rejoindre").addEventListener("submit", async (e) => {

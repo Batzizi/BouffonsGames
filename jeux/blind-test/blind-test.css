@@ -196,3 +196,10 @@
   #choix-theme { flex-wrap: wrap; border-radius: 18px; }
   #choix-theme button { flex: 1 1 45%; }
 }
+
+/* Catégories en plus (« + Plus de catégories ») */
+.themes-plus { margin-top: 8px; }
+.themes-plus button small { font-weight: 500; font-size: 11.5px; opacity: .7; margin-left: 4px; }
+.plus-themes { align-self: flex-start; margin-top: 8px; border: 0; background: none; padding: 2px 0; font: inherit; font-size: 13px; font-weight: 650;
+  color: var(--gris-texte); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.plus-themes:hover { color: var(--noir); }
