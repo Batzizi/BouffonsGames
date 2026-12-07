@@ -635,7 +635,7 @@
     if (messages.some((x) => x.id === m.id && m.id)) return;
     // Mon message « en attente » (affiché tout de suite) est remplacé par le vrai.
     const attente = m.joueur === moi?.id && messages.findIndex((x) => x.attente && x.texte === m.texte);
-    if (attente !== false && attente >= 0) { messages.splice(attente, 1); messages.push(m); renduTchat(); return; }
+    if (attente !== false && attente >= 0) { messages[attente] = m; renduTchat(); return; }
     messages.push(m);
     if (messages.length > 250) messages = messages.slice(-200);
     if (!visible(m)) return;
@@ -654,8 +654,7 @@
     for (const m of (data || []).reverse()) {
       if (ids.has(m.id)) continue;
       const i = fusion.findIndex((x) => x.attente && x.joueur === m.joueur && x.texte === m.texte);
-      if (i >= 0) fusion.splice(i, 1);
-      fusion.push(m);
+      if (i >= 0) fusion[i] = m; else fusion.push(m);
       change = true;
     }
     if (!change) return;   // rien de neuf : on ne touche pas au tchat (ni au défilement)
