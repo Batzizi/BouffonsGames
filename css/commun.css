@@ -429,3 +429,5 @@ html[data-theme="minuit"] :is(.cf, .carte-profil, .notif, [data-garder-couleurs]
 .svg-bombe .meche { stroke: var(--bb-meche, #C9A36B); } .svg-bombe .collier { fill: var(--bb-col, #3A3646); }
 .svg-bombe .motif { display: none; }
 .svg-bombe[data-motif="rayures"] .motif-rayures, .svg-bombe[data-motif="etoiles"] .motif-etoiles { display: inline; }
+/* La pastille « en ligne » passe par-dessus le cadre, qui s'écarte autour d'elle (bord de la couleur du panneau). */
+.cadre.cadre > .statut { z-index: 2; right: -5px; bottom: -5px; width: 15px; height: 15px; border-width: 3px; }
