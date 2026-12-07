@@ -4,7 +4,7 @@
   const sb = BG.sb;
   // Racine du site (dossier parent de /js/), pour construire les liens d'invitation.
   const RACINE = new URL("..", document.currentScript.src).href;
-  const NOMS_JEUX = { "roland-gamos": "Roland Gamos", casting: "Casting", undercover: "Undercover", "blind-test": "Blind Test", "plus-ou-moins": "Plus ou moins", gribouille: "Gribouille", "chrono-mots": "Chrono Mots", "bombe-des-mots": "Jeu de la bombe", "petit-bac": "Petit Bac Express", motus: "Motus", "nom-de-code": "Code Name", "loup-garou": "Loup-garou", telephone: "Gartic Phone", memes: "Jeu des mèmes", session: "une session" };
+  const NOMS_JEUX = { "roland-gamos": "Roland Gamos", casting: "Casting", undercover: "Undercover", "blind-test": "Blind Test", "plus-ou-moins": "Plus ou moins", gribouille: "Gribouille", "chrono-mots": "Chrono Mots", "bombe-des-mots": "Jeu de la bombe", "puissance-4": "Puissance 4", "petit-bac": "Petit Bac Express", motus: "Motus", "nom-de-code": "Code Name", "loup-garou": "Loup-garou", telephone: "Gartic Phone", memes: "Jeu des mèmes", session: "une session" };
   const EN_LIGNE_MS = 2 * 60 * 1000;
 
   const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -127,7 +127,7 @@
   const TABLE_JEU = { session: "sessions", "roland-gamos": "rg_parties", casting: "rg_parties", undercover: "uc_parties", "blind-test": "bt_parties",
     "plus-ou-moins": "pm_parties", gribouille: "gb_parties", "petit-bac": "pb_parties", motus: "mo_parties",
     "nom-de-code": "nc_parties", "loup-garou": "lg_parties", telephone: "tl_parties", memes: "me_parties",
-    "bombe-des-mots": "bb_parties" };
+    "bombe-des-mots": "bb_parties", "puissance-4": "p4_parties" };
 
   // Joueurs présents dans le salon (pour proposer de les ajouter en ami, et ne pas inviter ceux qui y sont déjà).
   async function joueursDuSalon(jeu, code) {
@@ -282,7 +282,7 @@
   // Groupe d'amis (panneau de l'accueil, invitations de groupe, départ en groupe vers les jeux) : sur toutes les pages.
   if (!document.querySelector('script[src*="js/groupe.js"]')) {
     const s = document.createElement("script");
-    s.src = RACINE + "js/groupe.js?v=noms-2";
+    s.src = RACINE + "js/groupe.js?v=p4-1";
     document.head.appendChild(s);
   }
 
