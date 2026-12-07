@@ -161,7 +161,12 @@
 
   // ------------------------------------------------------------ Démarrage
 
-  document.addEventListener("bg:joueur", afficherIdentite);
+  let statsPour = null;
+  function demarrer() {
+    afficherIdentite();
+    if (BG.joueur && statsPour !== BG.joueur.id) { statsPour = BG.joueur.id; chargerStats(); }
+  }
+  document.addEventListener("bg:joueur", demarrer);
   afficherIdentite();
-  BG.pret.then(() => { if (BG.joueur) { afficherIdentite(); chargerStats(); } });
+  BG.pret.then(demarrer);
 })();
