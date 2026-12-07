@@ -239,6 +239,7 @@ body[data-ambiance] footer { border-top-color: rgba(0,0,0,.07); }
 
 [data-ambiance="accueil"]      { --lueur-1: 255 106 43;  --lueur-2: 142 78 198; --lueur-3: 46 107 255;  --lueur-4: 229 72 77; }
 [data-ambiance="amis"]         { --lueur-1: 61 220 132;  --lueur-2: 46 107 255; --lueur-3: 142 78 198;  --lueur-4: 18 165 148; }
+[data-ambiance="profil"]       { --lueur-1: 142 78 198;  --lueur-2: 46 107 255; --lueur-3: 255 106 43;  --lueur-4: 229 72 77; }
 [data-ambiance="classement"]   { --lueur-1: 245 197 66;  --lueur-2: 255 106 43; --lueur-3: 224 162 27;  --lueur-4: 142 78 198; }
 [data-ambiance="roland-gamos"] { --lueur-1: 255 106 43;  --lueur-2: 255 181 71; --lueur-3: 229 72 77;   --lueur-4: 255 140 60; }
 [data-ambiance="casting"]      { --lueur-1: 194 48 74;   --lueur-2: 255 196 90; --lueur-3: 125 20 38;   --lueur-4: 255 150 80; }
@@ -337,3 +338,7 @@ nav .connexion {
   .badge { padding: 3px; min-width: 0; }
   .badge .pseudo { display: none; }
 }
+
+/* Photo de profil posée en fond d'une pastille d'initiale (BG.stylePhoto / BG.poserAvatar). */
+.a-photo { background-size: cover !important; background-position: center !important; background-color: #ddd !important; color: transparent !important; }
+.badge[aria-current="page"] { background: #fff; }

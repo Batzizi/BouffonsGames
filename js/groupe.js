@@ -13,7 +13,7 @@
   const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const couleur = (p) => { let h = 0; for (const c of String(p)) h = (h * 31 + c.codePointAt(0)) >>> 0; return COULEURS[h % COULEURS.length]; };
   const enLigne = (vu) => !!vu && Date.now() - new Date(vu).getTime() < 2 * 60 * 1000;
-  const avatar = (p, enL) => `<span class="avatar" style="--c:${couleur(p)}">${echapper((p || "?")[0].toUpperCase())}${enL ? '<i class="statut"></i>' : ""}</span>`;
+  const avatar = (p, enL, photo) => `<span class="avatar${BG.classePhoto(photo)}" style="--c:${couleur(p)};${BG.stylePhoto(photo)}">${echapper((p || "?")[0].toUpperCase())}${enL ? '<i class="statut"></i>' : ""}</span>`;
   const lien = (jeu, code) => jeu === "session" ? `${RACINE}session/?code=${encodeURIComponent(code)}` : `${RACINE}jeux/${jeu}/?code=${encodeURIComponent(code)}`;
 
   // Où suis-je ? (jeu de la page et code de la partie ouverte)
@@ -186,7 +186,7 @@
     }
     const g = etat.groupe;
     const invitations = etat.invitations.map((inv) =>
-      `<div class="bg-invitation">${avatar(inv.pseudo, false)}<span class="qui"><strong>${echapper(inv.pseudo)}</strong><small>t'invite dans son groupe (${inv.nb})</small></span>` +
+      `<div class="bg-invitation">${avatar(inv.pseudo, false, inv.avatar)}<span class="qui"><strong>${echapper(inv.pseudo)}</strong><small>t'invite dans son groupe (${inv.nb})</small></span>` +
       `<span class="bg-choix"><button type="button" class="bg-oui" data-repondre="${inv.id}" data-oui="1">Rejoindre</button>` +
       `<button type="button" class="bg-non" data-repondre="${inv.id}" data-oui="0" aria-label="Refuser">×</button></span></div>`).join("");
     const err = messageErreur ? `<p class="bg-erreur">${echapper(messageErreur)}</p>` : "";
@@ -200,20 +200,20 @@
     const chef = g.chef === moi.id;
     const membres = g.membres.map((m) => {
       const estChef = m.id === g.chef, estMoi = m.id === moi.id, enL = estMoi || enLigne(m.vu_le);
-      return `<div class="ba-ami ${enL ? "en-ligne" : "absent"}">${avatar(m.pseudo, enL)}` +
+      return `<div class="ba-ami ${enL ? "en-ligne" : "absent"}">${avatar(m.pseudo, enL, m.avatar)}` +
         `<span class="qui"><strong>${echapper(m.pseudo)}${estMoi ? ' <em class="bg-toi">toi</em>' : ""}</strong><small>${estChef ? "Chef du groupe" : enL ? "En ligne" : "Hors ligne"}</small></span>` +
         (estChef ? `<span class="bg-couronne" title="Chef du groupe">${iconeCouronne}</span>` : "") +
         (chef && !estMoi ? `<span class="bg-actions"><button type="button" class="bg-mini" data-chef="${m.id}" title="Le nommer chef">${iconeCouronne}</button>` +
           `<button type="button" class="bg-mini" data-exclure="${m.id}" title="Retirer du groupe">×</button></span>` : "") + `</div>`;
     }).join("");
     const enAttente = (g.invites || []).map((m) =>
-      `<div class="ba-ami absent bg-attente">${avatar(m.pseudo, false)}<span class="qui"><strong>${echapper(m.pseudo)}</strong><small>Invité…</small></span>` +
+      `<div class="ba-ami absent bg-attente">${avatar(m.pseudo, false, m.avatar)}<span class="qui"><strong>${echapper(m.pseudo)}</strong><small>Invité…</small></span>` +
       (chef ? `<button type="button" class="bg-mini" data-exclure="${m.id}" title="Annuler l'invitation">×</button>` : "") + `</div>`).join("");
 
     const dedans = new Set([...g.membres.map((m) => m.id), ...(g.invites || []).map((m) => m.id)]);
     const aInviter = (amisCache || []).filter((a) => !dedans.has(a.id));
     const liste = !ouvertInviter ? "" : amisCache === null ? `<p class="ba-vide">Chargement…</p>`
-      : aInviter.length ? `<div class="bg-liste">${aInviter.map((a) => `<div class="ba-ami ${a.enLigne ? "en-ligne" : "absent"}">${avatar(a.pseudo, a.enLigne)}` +
+      : aInviter.length ? `<div class="bg-liste">${aInviter.map((a) => `<div class="ba-ami ${a.enLigne ? "en-ligne" : "absent"}">${avatar(a.pseudo, a.enLigne, a.avatar)}` +
           `<span class="qui"><strong>${echapper(a.pseudo)}</strong><small>${a.enLigne ? "En ligne" : "Hors ligne"}</small></span>` +
           `<button type="button" class="bg-inviter" data-inviter="${a.id}">Inviter</button></div>`).join("")}</div>`
       : `<p class="ba-vide">${(amisCache || []).length ? "Tous tes amis sont déjà invités." : `Pas encore d'amis. <a href="${RACINE}amis/">Ajoute-les ici</a>.`}</p>`;

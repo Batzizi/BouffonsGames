@@ -1,0 +1,77 @@
+/* ================= Page profil ================= */
+.page { flex: 1; padding: 40px var(--marge) 80px; }
+.colonnes { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; align-items: start; margin-top: 20px; }
+.bloc { border-radius: 24px; padding: 22px; background: rgba(255,255,255,.82); border: 1px solid rgba(255,255,255,.9); box-shadow: 0 20px 40px -30px rgba(0,0,0,.25); }
+.bloc + .bloc { margin-top: 20px; }
+.bloc h2 { font-size: 12px; font-weight: 600; color: var(--gris-texte); text-transform: uppercase; letter-spacing: .06em; margin: 0 2px 14px; }
+.aide { font-size: 13px; color: var(--gris-texte); margin: 10px 2px 0; min-height: 18px; line-height: 1.45; }
+.aide.erreur { color: #E5484D; }
+.aide.ok { color: #2F9E5B; }
+
+/* ---------- Carte du haut ---------- */
+.carte-profil { position: relative; display: flex; align-items: center; gap: 28px; padding: 30px; border-radius: 30px; color: #fff;
+  background: #0D0D0F; overflow: hidden; isolation: isolate; box-shadow: 0 30px 60px -36px rgba(0,0,0,.55); }
+.carte-profil::before { content: ""; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(60% 120% at 0% 0%, rgba(142,78,198,.55), transparent 60%),
+              radial-gradient(50% 120% at 100% 100%, rgba(46,107,255,.45), transparent 60%),
+              radial-gradient(40% 80% at 80% 0%, rgba(255,106,43,.35), transparent 60%); }
+.photo-zone { position: relative; flex: none; }
+.grand-avatar { width: 128px; height: 128px; border-radius: 50%; display: grid; place-items: center;
+  font-family: var(--police-titre); font-size: 56px; font-weight: 800; color: #fff;
+  background: linear-gradient(140deg, #2E6BFF, #8E4EC6); box-shadow: 0 0 0 4px rgba(255,255,255,.14), 0 18px 40px -16px rgba(0,0,0,.6); }
+.bouton-photo { position: absolute; right: 2px; bottom: 2px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  background: #fff; color: #0D0D0F; cursor: pointer; box-shadow: 0 6px 16px -6px rgba(0,0,0,.5); transition: transform .15s; }
+.bouton-photo:hover { transform: scale(1.08); }
+.photo-zone.charge .grand-avatar { opacity: .5; }
+.ident { min-width: 0; }
+.ident h1 { font-family: var(--police-titre); font-size: clamp(32px, 4.5vw, 52px); font-weight: 800; letter-spacing: -0.04em; line-height: 1;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.depuis { margin-top: 8px; font-size: 14px; color: rgba(255,255,255,.65); }
+.chiffres { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.chiffre { display: flex; align-items: baseline; gap: 6px; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.12); font-size: 13px; color: rgba(255,255,255,.75); }
+.chiffre b { font-family: var(--police-titre); font-size: 18px; font-weight: 750; color: #fff; }
+
+/* ---------- Formulaires ---------- */
+.rangee-photo, .rangee-pseudo { display: flex; gap: 8px; flex-wrap: wrap; }
+.rangee-pseudo input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--gris-trait); background: #fff; outline: none; }
+.rangee-pseudo input:focus { border-color: var(--noir); }
+.bouton-noir, .bouton-clair { display: inline-flex; align-items: center; justify-content: center; font: inherit; font-size: 14px; font-weight: 650;
+  padding: 12px 18px; border-radius: 14px; cursor: pointer; border: none; transition: background .15s; }
+.bouton-noir { background: #0D0D0F; color: #fff; }
+.bouton-noir:hover { background: #2a2a2a; }
+.bouton-clair { background: var(--gris-clair); color: var(--noir); }
+.bouton-clair:hover { background: #E8E8EC; }
+.bouton-noir:disabled, .bouton-clair:disabled { opacity: .5; cursor: default; }
+
+/* ---------- Jeux ---------- */
+.tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.tuile { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 18px; background: #fff; border: 1px solid var(--gris-trait); }
+.tuile img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; margin-bottom: 8px; background: var(--gris-clair); }
+.tuile .nom-jeu { font-size: 13px; font-weight: 650; }
+.tuile .v { font-family: var(--police-titre); font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+.tuile .v small { font-family: var(--police); font-size: 12px; font-weight: 600; color: var(--gris-texte); letter-spacing: 0; }
+.tuile .detail { font-size: 12px; color: var(--gris-texte); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tuile.jamais { opacity: .55; }
+.rang { font-size: 11px; font-weight: 750; padding: 2px 7px; border-radius: 999px; background: var(--gris-clair); color: var(--noir); }
+.rang.r1 { background: linear-gradient(135deg, #FFE27A, #F5B700); color: #4A3500; }
+.rang.r2 { background: linear-gradient(135deg, #F1F3F6, #BFC6D0); color: #343A44; }
+.rang.r3 { background: linear-gradient(135deg, #F7C9A0, #CD7F32); color: #4A2600; }
+
+/* ---------- Dernières parties ---------- */
+.recentes { display: flex; flex-direction: column; gap: 6px; }
+.partie { display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 8px; border-radius: 14px; background: #fff; font-size: 14px; }
+.partie img { width: 44px; height: 30px; border-radius: 8px; object-fit: cover; flex: none; }
+.partie .jeu { flex: 1; font-weight: 600; min-width: 0; }
+.partie .quand { font-size: 12px; color: var(--gris-texte); }
+.partie .res { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--gris-clair); color: var(--gris-texte); }
+.partie .res.gagne { background: #E9F9EF; color: #2F9E5B; }
+.vide { font-size: 14px; color: var(--gris-texte); padding: 4px 2px; }
+
+@media (max-width: 860px) { .colonnes { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .page { padding: 24px 16px 56px; }
+  .carte-profil { flex-direction: column; text-align: center; padding: 26px 20px; gap: 18px; }
+  .chiffres { justify-content: center; }
+  .grand-avatar { width: 112px; height: 112px; font-size: 48px; }
+}

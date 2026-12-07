@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<title>Profil · Bouffons Games</title>
+<link rel="preload" href="../fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://khepekzyzomkglswfnky.supabase.co" crossorigin>
+<link rel="stylesheet" href="../css/commun.css?v=profil-1">
+<link rel="stylesheet" href="profil.css?v=1">
+</head>
+<body data-compte-requis data-ambiance="profil">
+
+<header>
+  <a href="../" class="logo"><span class="pastille">B</span><span class="logo-nom">Bouffons<span> Games</span></span></a>
+  <nav>
+    <span class="nav-onglets"><a href="../"><svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx="1.6" stroke="currentColor" stroke-width="1.6"/><rect x="9" y="2" width="5" height="5" rx="1.6" stroke="currentColor" stroke-width="1.6"/><rect x="2" y="9" width="5" height="5" rx="1.6" stroke="currentColor" stroke-width="1.6"/><rect x="9" y="9" width="5" height="5" rx="1.6" stroke="currentColor" stroke-width="1.6"/></svg><span>Jeux</span></a>
+    <a href="../classement/"><svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M5 2.5h6v3.2a3 3 0 0 1-6 0zM5 3.6H2.8c0 2 .9 3 2.4 3.2M11 3.6h2.2c0 2-.9 3-2.4 3.2M8 8.7v2.6M5.5 13.5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Classement</span></a>
+    <a href="../amis/" data-nav="amis"><svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="2.6" stroke="currentColor" stroke-width="1.6"/><path d="M1.5 13.5c.5-2.6 2.3-4 4.5-4s4 1.4 4.5 4M11 2.8a2.4 2.4 0 0 1 0 4.6M12.5 9.7c1.2.6 1.9 1.9 2.1 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Amis</span></a></span>
+    <a href="#" class="connexion" id="bouton-connexion">Connexion</a>
+    <span class="badge" id="badge-joueur"><span class="initiale"></span><span class="pseudo"></span></span>
+  </nav>
+</header>
+<script>
+  // Pseudo déjà connu : affiché avant tout le reste, pour que l'en-tête ne bouge pas.
+  try { const j = JSON.parse(localStorage.getItem("bg_joueur") || "null"); if (j && j.pseudo) {
+    document.body.classList.add("connecte");
+    const i = document.querySelector("#badge-joueur .initiale"); i.textContent = j.pseudo[0].toUpperCase();
+    if (j.avatar) { i.classList.add("a-photo"); i.style.backgroundImage = "url(\"" + j.avatar + "\")"; }
+    document.querySelector("#badge-joueur .pseudo").textContent = j.pseudo; } } catch (e) {}
+</script>
+
+<main class="page">
+  <section class="carte-profil">
+    <div class="photo-zone">
+      <span class="grand-avatar" id="grand-avatar"></span>
+      <label class="bouton-photo" title="Changer la photo" aria-label="Changer la photo">
+        <input type="file" id="fichier-photo" accept="image/*" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3l1.4-2h5.6l1.4 2h1.3A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12.3" r="3.3" stroke="currentColor" stroke-width="1.8"/></svg>
+      </label>
+    </div>
+    <div class="ident">
+      <h1 id="nom"></h1>
+      <div class="depuis" id="depuis"></div>
+      <div class="chiffres" id="chiffres"></div>
+    </div>
+  </section>
+
+  <div class="colonnes">
+    <div>
+      <section class="bloc">
+        <h2>Photo de profil</h2>
+        <div class="rangee-photo">
+          <label class="bouton-noir"><input type="file" id="fichier-photo-2" accept="image/*" hidden>Choisir une photo</label>
+          <button type="button" class="bouton-clair" id="retirer-photo">Retirer</button>
+        </div>
+        <div class="aide" id="aide-photo"></div>
+      </section>
+
+      <section class="bloc">
+        <h2>Pseudo</h2>
+        <form class="rangee-pseudo" id="form-pseudo-profil" autocomplete="off">
+          <input id="nouveau-pseudo" maxlength="20" spellcheck="false" aria-label="Pseudo">
+          <button type="submit" class="bouton-noir" id="enregistrer-pseudo">Enregistrer</button>
+        </form>
+        <div class="aide" id="aide-pseudo"></div>
+      </section>
+
+      <section class="bloc">
+        <h2>Autre appareil</h2>
+        <div class="aide">« Connexion » → « J'ai déjà un compte », puis ton pseudo.</div>
+      </section>
+    </div>
+
+    <div>
+      <section class="bloc">
+        <h2>Mes jeux</h2>
+        <div class="tuiles" id="tuiles"></div>
+      </section>
+      <section class="bloc">
+        <h2>Dernières parties</h2>
+        <div class="recentes" id="recentes"></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer><span>Bouffons Games</span><span>2026</span></footer>
+
+<div class="fenetre" id="fenetre-pseudo">
+  <form class="boite" id="form-pseudo" autocomplete="off">
+    <button type="button" class="fermer" id="fermer-pseudo" aria-label="Fermer">×</button>
+    <h2>Choisis ton pseudo</h2>
+    <p>Lié à cet appareil, modifiable dans ton profil.</p>
+    <input id="champ-pseudo" maxlength="20" placeholder="Ton pseudo" required>
+    <div class="erreur" id="erreur-pseudo"></div>
+    <button type="submit" id="valider-pseudo">C'est parti</button>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/config.js"></script>
+<script src="../js/compte.js?v=profil-1"></script>
+<script src="../js/amis.js?v=profil-1"></script>
+<script src="profil.js?v=1"></script>
+</body>
+</html>

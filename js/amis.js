@@ -21,14 +21,14 @@
     const { data: liens } = await sb.from("amities").select("demandeur, destinataire, statut, cree_le");
     const autres = [...new Set((liens || []).map((l) => (l.demandeur === moi.id ? l.destinataire : l.demandeur)))];
     const { data: profils } = autres.length
-      ? await sb.from("joueurs").select("id, pseudo, vu_le").in("id", autres) : { data: [] };
+      ? await sb.from("joueurs").select("id, pseudo, vu_le, avatar").in("id", autres) : { data: [] };
     const parId = Object.fromEntries((profils || []).map((p) => [p.id, p]));
     const amis = [], recues = [], envoyees = [];
     for (const l of liens || []) {
       const autreId = l.demandeur === moi.id ? l.destinataire : l.demandeur;
       const p = parId[autreId];
       if (!p) continue;
-      const fiche = { id: p.id, pseudo: p.pseudo, enLigne: enLigne(p.vu_le), vu_le: p.vu_le };
+      const fiche = { id: p.id, pseudo: p.pseudo, enLigne: enLigne(p.vu_le), vu_le: p.vu_le, avatar: p.avatar };
       if (l.statut === "acceptee") amis.push(fiche);
       else if (l.destinataire === moi.id) recues.push(fiche);
       else envoyees.push(fiche);
@@ -40,7 +40,7 @@
   async function chercher(q) {
     const texte = q.trim().replace(/[%_]/g, "");
     if (texte.length < 2) return [];
-    const { data } = await sb.from("joueurs").select("id, pseudo, vu_le").ilike("pseudo", `%${texte}%`).neq("id", moi.id).limit(8);
+    const { data } = await sb.from("joueurs").select("id, pseudo, vu_le, avatar").ilike("pseudo", `%${texte}%`).neq("id", moi.id).limit(8);
     return (data || []).map((p) => ({ id: p.id, pseudo: p.pseudo, enLigne: enLigne(p.vu_le) }));
   }
 
@@ -280,7 +280,7 @@
   // Groupe d'amis (panneau de l'accueil, invitations de groupe, départ en groupe vers les jeux) : sur toutes les pages.
   if (!document.querySelector('script[src*="js/groupe.js"]')) {
     const s = document.createElement("script");
-    s.src = RACINE + "js/groupe.js?v=textes-1";
+    s.src = RACINE + "js/groupe.js?v=profil-1";
     document.head.appendChild(s);
   }
 

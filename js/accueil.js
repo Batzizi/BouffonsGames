@@ -10,8 +10,8 @@
 
   const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const couleur = (p) => { let h = 0; for (const c of String(p)) h = (h * 31 + c.codePointAt(0)) >>> 0; return COULEURS[h % COULEURS.length]; };
-  const avatar = (p, statut) =>
-    `<span class="avatar" style="--c:${couleur(p)}">${echapper((p || "?")[0].toUpperCase())}${statut ? '<i class="statut"></i>' : ""}</span>`;
+  const avatar = (p, statut, photo) =>
+    `<span class="avatar${BG.classePhoto(photo)}" style="--c:${couleur(p)};${BG.stylePhoto(photo)}">${echapper((p || "?")[0].toUpperCase())}${statut ? '<i class="statut"></i>' : ""}</span>`;
 
   function vuIlYa(date) {
     if (!date) return "Hors ligne";
@@ -54,7 +54,7 @@
       ? `<a class="ba-rejoindre" href="./jeux/${PAGE_JEU[p.jeu]}/?code=${encodeURIComponent(p.code)}"
            title="Rejoindre ${echapper(a.pseudo)} sur ${echapper(nom)} (${p.nb}/${p.max} joueurs)" aria-label="Rejoindre ${echapper(a.pseudo)}">${iconeRejoindre}</a>`
       : "";
-    return `<div class="ba-ami ${classe}">${avatar(a.pseudo, a.enLigne)}
+    return `<div class="ba-ami ${classe}">${avatar(a.pseudo, a.enLigne, a.avatar)}
       <span class="qui"><strong>${echapper(a.pseudo)}</strong><small>${echapper(statut)}</small></span>${rejoindre}</div>`;
   }
 
@@ -99,7 +99,7 @@
   const CLE_CACHE = "bg_bandeau";
   function garder(donnees) {
     try {
-      const amis = donnees.amis.map((a) => ({ id: a.id, pseudo: a.pseudo, enLigne: a.enLigne, vu_le: a.vu_le, partie: null }));
+      const amis = donnees.amis.map((a) => ({ id: a.id, pseudo: a.pseudo, enLigne: a.enLigne, vu_le: a.vu_le, avatar: a.avatar, partie: null }));
       localStorage.setItem(CLE_CACHE, JSON.stringify({ moi: BG.joueur?.id, amis, recues: donnees.recues }));
     } catch {}
   }
