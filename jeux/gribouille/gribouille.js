@@ -76,6 +76,7 @@
       if (!partie) return;
       const { data } = await BG.sb.from("gb_parties").select("*").eq("id", partie.id).maybeSingle();
       if (data) recevoir(data); else quitterVue();
+      if (partie) chargerTchat();   // au cas où le temps réel traîne : le tchat n'a jamais plus de 4 s de retard
     }, 4000);
   }
 
@@ -621,7 +622,7 @@
   function htmlMessage(m) {
     if (m.genre === "systeme" || m.genre === "presque" || m.genre === "refus") return `<div class="gb-msg ${m.genre}">${echapper(m.texte)}</div>`;
     if (m.genre === "trouve") return `<div class="gb-msg trouve">${echapper(m.texte)}</div>`;
-    return `<div class="gb-msg ${m.genre}"><b>${echapper(m.pseudo)}</b> ${echapper(m.texte)}</div>`;
+    return `<div class="gb-msg ${m.genre}${m.attente ? " attente" : ""}"><b>${echapper(m.pseudo)}</b> ${echapper(m.texte)}</div>`;
   }
   function enBas() { return zoneMessages.scrollHeight - zoneMessages.scrollTop - zoneMessages.clientHeight < 60; }
   function renduTchat() {
@@ -632,6 +633,9 @@
   }
   function ajouterMessage(m) {
     if (messages.some((x) => x.id === m.id && m.id)) return;
+    // Mon message « en attente » (affiché tout de suite) est remplacé par le vrai.
+    const attente = m.joueur === moi?.id && messages.findIndex((x) => x.attente && x.texte === m.texte);
+    if (attente !== false && attente >= 0) { messages.splice(attente, 1); messages.push(m); renduTchat(); return; }
     messages.push(m);
     if (messages.length > 250) messages = messages.slice(-200);
     if (!visible(m)) return;
@@ -644,23 +648,42 @@
     const id = partie.id;
     const { data } = await BG.sb.from("gb_messages").select("*").eq("partie_id", id).order("id", { ascending: false }).limit(80);
     if (partie?.id !== id) return;
-    const deja = new Set(messages.map((m) => m.id));
-    messages = [...(data || []).reverse().filter((m) => !deja.has(m.id)), ...messages.filter((m) => m.partie_id === id || String(m.id).startsWith("l"))];
-    messages.sort((a, b) => (typeof a.id === "number" && typeof b.id === "number" ? a.id - b.id : 0));
+    const ids = new Set(messages.map((m) => m.id));
+    const fusion = messages.filter((m) => m.partie_id === id || /^[le]/.test(String(m.id)));
+    let change = fusion.length !== messages.length;
+    for (const m of (data || []).reverse()) {
+      if (ids.has(m.id)) continue;
+      const i = fusion.findIndex((x) => x.attente && x.joueur === m.joueur && x.texte === m.texte);
+      if (i >= 0) fusion.splice(i, 1);
+      fusion.push(m);
+      change = true;
+    }
+    if (!change) return;   // rien de neuf : on ne touche pas au tchat (ni au défilement)
+    fusion.sort((a, b) => (typeof a.id === "number" && typeof b.id === "number" ? a.id - b.id : 0));
+    messages = fusion;
     renduTchat();
   }
+
 
   $("#gb-saisie").addEventListener("submit", async (e) => {
     e.preventDefault();
     const champ = $("#gb-champ"), texte = champ.value.trim();
     if (!texte || !partie) return;
     champ.value = "";
+    // Affiché tout de suite chez moi, confirmé dès que le serveur l'a enregistré.
+    const enAttente = { id: "e" + Math.random(), joueur: moi.id, pseudo: moi.pseudo, texte, genre: "message", tour: partie.tour, attente: true };
+    ajouterMessage(enAttente);
+    const retirerAttente = () => { const i = messages.indexOf(enAttente); if (i >= 0) { messages.splice(i, 1); renduTchat(); } };
     try {
-      const r = await appel("deviner", { id: partie.id, texte });
+      const { data: r, error } = await BG.sb.rpc("gb_deviner", { p_partie: partie.id, p_texte: texte });
+      if (error) throw new Error(error.message || "Connexion au serveur impossible. Réessaie.");
+      if (r.trouve) retirerAttente();
+      chargerTchat();
       if (r.presque) noteLocale(`« ${texte} » : presque !`, "presque");
       if (r.trouve) { secret = { tour: partie.tour, propositions: null, mot: r.mot }; jouer("trouve"); }
       if (r.partie) recevoir(r.partie);
     } catch (err) {
+      retirerAttente();
       noteLocale(err.message, "refus");
     }
   });

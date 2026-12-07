@@ -193,3 +193,4 @@ body[data-vue="jeu"] .scene { padding-top: 24px; }
   .gb-actions { margin-left: 0; }
   .regles { flex-direction: column; }
 }
+.gb-msg.attente { opacity: .55; }

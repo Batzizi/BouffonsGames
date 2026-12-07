@@ -102,7 +102,7 @@
   // en écrit la version sombre : fond blanc -> panneau gris foncé, texte noir -> texte clair, traits clairs -> traits sombres.
   // Les blocs déjà sombres (cartes des jeux, podium, notifications…) ne bougent pas. Le résultat est gardé par page
   // pour s'afficher dès le chargement suivant, sans flash blanc.
-  const ILOTS_SOMBRES = /\.(cf|cf-[a-z-]+|carte\.dispo|notif|carte-profil|ba-session|bombe|de|bandeau-salon|profil-haut|svg-bombe|fleche|nouveau|chiffre|grand-avatar|a-photo|cadre|ap-[a-z]+|option-apercu)\b|\[data-sombre\]|\[data-theme/;
+  const ILOTS_SOMBRES = /\.(cf|cf-[a-z-]+|carte\.dispo|notif|carte-profil|ba-session|bombe|de|bandeau-salon|profil-haut|svg-bombe|fleche|nouveau|chiffre|grand-avatar|a-photo|cadre|ap-[a-z]+|option-apercu|gb-tableau|dessin-recu|ardoise|toile)\b|\[data-sombre\]|\[data-theme/;
   const couleur = (v) => {
     v = (v || "").trim().toLowerCase();
     if (v === "white") return [255, 255, 255, 1];
@@ -146,8 +146,12 @@
     const c = couleur(v); if (!c || c[3] === 0) return null;
     if (lum(c) > 0.78 && sat(c) < 0.2) return avecAlpha("var(--s-bord)", c[3]);
     if (lum(c) < 0.15 && c[3] < 0.35) return `rgba(255,255,255,${Math.min(0.2, c[3] + 0.05).toFixed(3)})`;
+    if (lum(c) < 0.2 && sat(c) < 0.2 && c[3] >= 0.5) return "var(--s-texte)";   // contour noir franc -> contour clair
     return null;
   }
+
+  const petit = (v) => { const m = /^([\d.]+)px$/.exec((v || "").trim()); return !!m && +m[1] <= 8; };
+  const estEncre = (sel, st) => /::?(before|after)/.test(sel) || petit(st.getPropertyValue("height")) || petit(st.getPropertyValue("width"));
 
   function convertirRegles(regles) {
     let sortie = "";
@@ -158,12 +162,18 @@
       const st = r.style, decl = [];
       const imp = (p) => (st.getPropertyPriority(p) ? " !important" : "");
       const fondBrut = st.getPropertyValue("background-color") || (/^(#|rgb|white|black|var\(--noir\))/.test(st.getPropertyValue("background").trim()) ? st.getPropertyValue("background") : "");
-      const fond = fondBrut ? fondSombre(fondBrut) : null;
+      let fond = fondBrut ? fondSombre(fondBrut) : null;
+      // « Encre » : petit trait, tiret ou point noir (soulignement des lettres, séparateurs…) -> clair, sinon noir sur noir.
+      if (!fond && fondBrut && estEncre(r.selectorText, st)) { const c = couleur(fondBrut); if (/var\(--noir\)/.test(fondBrut) || (c && lum(c) < 0.25 && sat(c) < 0.2 && c[3] > 0.5)) fond = "var(--s-texte)"; }
       if (fond) decl.push(`background-color:${fond}${imp("background-color")}`);
       // Texte : seulement si la règle n'a pas son propre fond coloré (pastilles, badges…), sinon il reste lisible tel quel.
       const fondColore = (fondBrut && !fond) || /gradient|url\(/.test(st.getPropertyValue("background") + st.getPropertyValue("background-image"));
       const t = st.getPropertyValue("color");
       if (t && !fondColore) { const n = texteSombre(t); if (n) decl.push(`color:${n}${imp("color")}`); }
+      for (const p of ["fill", "stroke", "outline-color", "caret-color", "text-decoration-color"]) {
+        const v = st.getPropertyValue(p);
+        if (v && !fondColore) { const n = texteSombre(v); if (n) decl.push(`${p}:${n}${imp(p)}`); }
+      }
       for (const cote of ["top", "right", "bottom", "left"]) {
         const p = `border-${cote}-color`, v = st.getPropertyValue(p);
         if (v) { const n = bordSombre(v); if (n) decl.push(`${p}:${n}${imp(p)}`); }
