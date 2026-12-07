@@ -20,6 +20,10 @@
 /* Cette page possède sa palette nocturne, y compris avec le thème global Minuit. */
 html[data-theme="minuit"] { filter: none; background: var(--ciel); }
 html[data-theme="minuit"] :is(img, video, canvas, iframe, .a-photo, .notif, .bandeau-salon, .ba-session, [data-garder-couleurs]) { filter: none; }
+html[data-theme="minuit"] .nom-colore, html[data-theme="minuit"] .cadre::after { filter: none; }
+html[data-theme="minuit"] .nom-neon { filter: drop-shadow(0 0 4px #ff2fb48c); }
+html[data-theme="minuit"] .cadre-neon::after { filter: drop-shadow(0 0 3px #ff2fb4cc); }
+html[data-theme="minuit"] .cadre-feu::after { filter: drop-shadow(0 0 3px #ff6a2ba6); }
 html[data-theme] body[data-ambiance="undercover"], body[data-ambiance="undercover"] { isolation: isolate; min-height: 100svh; color: var(--papier); background: var(--ciel); }
 body[data-ambiance="undercover"]::before {
   background: linear-gradient(180deg, #08142626, transparent 38%, #03102512),
