@@ -128,7 +128,7 @@
         dessiner(precedent);
       }
     } catch (error) {
-      afficherErreur(error.code === "PGRST202" ? "Le serveur d’Île-de-Fortune reste à installer." :
+      afficherErreur(error.code === "PGRST202" ? "Le serveur du Monopoly reste à installer." :
         error.code === "P0001" ? error.message : "Connexion au jeu interrompue.");
     } finally {
       enCours = null;
