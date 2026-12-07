@@ -1,4 +1,4 @@
-// Nom de code : affichage et actions. Règles, grille secrète et victoire : fonction SQL public.nom_de_code().
+// Code Name : affichage et actions. Règles, grille secrète et victoire : fonction SQL public.nom_de_code().
 (function () {
   const NOMS = { rouge: "Rouges", bleu: "Bleus" };
   let cle = null, cleDe = null, nombreChoisi = 1;

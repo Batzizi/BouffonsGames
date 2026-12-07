@@ -12,7 +12,7 @@
     "plus-ou-moins":   { nom: "Plus ou moins", detail: "10 questions de culture G", page: "plus-ou-moins", fn: "plus-ou-moins", illu: "plus-ou-moins.webp?v=1" },
     gribouille:        { nom: "Gribouille", detail: "Dessine, les autres devinent", page: "gribouille", fn: "gribouille", illu: "gribouille.webp?v=3" },
     "petit-bac":       { nom: "Petit Bac Express", detail: "Une lettre, tes catégories, STOP !", page: "petit-bac", rpc: "petit_bac", illu: "petit-bac.webp?v=1" },
-    "nom-de-code":     { nom: "Nom de code", detail: "Deux équipes, des indices, un assassin", page: "nom-de-code", rpc: "nom_de_code", illu: "nom-de-code.webp?v=1" },
+    "nom-de-code":     { nom: "Code Name", detail: "Deux équipes, des indices, un assassin", page: "nom-de-code", rpc: "nom_de_code", illu: "nom-de-code.webp?v=1" },
     "loup-garou":      { nom: "Loup-garou", detail: "Les loups contre le village", page: "loup-garou", rpc: "loup_garou", illu: "loup-garou.webp?v=1" },
     "bombe-des-mots":  { nom: "Jeu de la bombe", detail: "Un mot avec la syllabe, vite !", page: "bombe-des-mots", rpc: "bombe", illu: "bombe-des-mots.webp?v=2" },
     memes:             { nom: "Jeu des mèmes", detail: "La meilleure légende gagne", page: "memes", rpc: "memes", illu: "memes.webp?v=1" },

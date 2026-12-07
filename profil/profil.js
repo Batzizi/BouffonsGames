@@ -5,7 +5,7 @@
   const JEUX = {
     "roland-gamos": "Roland Gamos", casting: "Casting", undercover: "Undercover", "blind-test": "Blind Test",
     "plus-ou-moins": "Plus ou moins", gribouille: "Gribouille", "petit-bac": "Petit Bac", motus: "Motus",
-    "nom-de-code": "Nom de code", "loup-garou": "Loup-garou", memes: "Jeu des mèmes", "bombe-des-mots": "Jeu de la bombe",
+    "nom-de-code": "Code Name", "loup-garou": "Loup-garou", memes: "Jeu des mèmes", "bombe-des-mots": "Jeu de la bombe",
   };
   const image = (jeu) => `../img/jeux/${jeu}.webp`;
   const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
