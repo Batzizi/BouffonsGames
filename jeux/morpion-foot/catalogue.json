@@ -1,0 +1,10423 @@
+{
+  "version": 1,
+  "clubs": [
+    {
+      "id": "psg",
+      "nom": "Paris Saint-Germain",
+      "court": "PSG",
+      "couleur": "#163d85"
+    },
+    {
+      "id": "real",
+      "nom": "Real Madrid",
+      "court": "REAL",
+      "couleur": "#eee8d5"
+    },
+    {
+      "id": "barca",
+      "nom": "FC Barcelone",
+      "court": "BARÇA",
+      "couleur": "#bb3559"
+    },
+    {
+      "id": "arsenal",
+      "nom": "Arsenal",
+      "court": "ARS",
+      "couleur": "#d84843"
+    },
+    {
+      "id": "chelsea",
+      "nom": "Chelsea",
+      "court": "CHE",
+      "couleur": "#376cbe"
+    },
+    {
+      "id": "liverpool",
+      "nom": "Liverpool",
+      "court": "LIV",
+      "couleur": "#db5454"
+    },
+    {
+      "id": "city",
+      "nom": "Manchester City",
+      "court": "CITY",
+      "couleur": "#82b8d5"
+    },
+    {
+      "id": "united",
+      "nom": "Manchester United",
+      "court": "UTD",
+      "couleur": "#da4844"
+    },
+    {
+      "id": "bayern",
+      "nom": "Bayern Munich",
+      "court": "BAY",
+      "couleur": "#d5515b"
+    },
+    {
+      "id": "juve",
+      "nom": "Juventus",
+      "court": "JUV",
+      "couleur": "#e4e6ec"
+    },
+    {
+      "id": "inter",
+      "nom": "Inter Milan",
+      "court": "INT",
+      "couleur": "#4a72d0"
+    },
+    {
+      "id": "milan",
+      "nom": "AC Milan",
+      "court": "MIL",
+      "couleur": "#d55252"
+    },
+    {
+      "id": "atletico",
+      "nom": "Atlético Madrid",
+      "court": "ATL",
+      "couleur": "#ce5d60"
+    },
+    {
+      "id": "monaco",
+      "nom": "AS Monaco",
+      "court": "ASM",
+      "couleur": "#da6c65"
+    },
+    {
+      "id": "lyon",
+      "nom": "Olympique Lyonnais",
+      "court": "OL",
+      "couleur": "#859fdf"
+    },
+    {
+      "id": "om",
+      "nom": "Olympique de Marseille",
+      "court": "OM",
+      "couleur": "#65c4e6"
+    }
+  ],
+  "pays": [
+    {
+      "id": "fr",
+      "nom": "France",
+      "drapeau": "🇫🇷"
+    },
+    {
+      "id": "br",
+      "nom": "Brésil",
+      "drapeau": "🇧🇷"
+    },
+    {
+      "id": "ar",
+      "nom": "Argentine",
+      "drapeau": "🇦🇷"
+    },
+    {
+      "id": "es",
+      "nom": "Espagne",
+      "drapeau": "🇪🇸"
+    },
+    {
+      "id": "pt",
+      "nom": "Portugal",
+      "drapeau": "🇵🇹"
+    },
+    {
+      "id": "de",
+      "nom": "Allemagne",
+      "drapeau": "🇩🇪"
+    },
+    {
+      "id": "nl",
+      "nom": "Pays-Bas",
+      "drapeau": "🇳🇱"
+    },
+    {
+      "id": "en",
+      "nom": "Angleterre",
+      "drapeau": "🏴"
+    },
+    {
+      "id": "it",
+      "nom": "Italie",
+      "drapeau": "🇮🇹"
+    },
+    {
+      "id": "be",
+      "nom": "Belgique",
+      "drapeau": "🇧🇪"
+    },
+    {
+      "id": "hr",
+      "nom": "Croatie",
+      "drapeau": "🇭🇷"
+    },
+    {
+      "id": "uy",
+      "nom": "Uruguay",
+      "drapeau": "🇺🇾"
+    },
+    {
+      "id": "sn",
+      "nom": "Sénégal",
+      "drapeau": "🇸🇳"
+    },
+    {
+      "id": "ma",
+      "nom": "Maroc",
+      "drapeau": "🇲🇦"
+    },
+    {
+      "id": "cm",
+      "nom": "Cameroun",
+      "drapeau": "🇨🇲"
+    },
+    {
+      "id": "dz",
+      "nom": "Algérie",
+      "drapeau": "🇩🇿"
+    },
+    {
+      "id": "eg",
+      "nom": "Égypte",
+      "drapeau": "🇪🇬"
+    },
+    {
+      "id": "no",
+      "nom": "Norvège",
+      "drapeau": "🇳🇴"
+    },
+    {
+      "id": "pl",
+      "nom": "Pologne",
+      "drapeau": "🇵🇱"
+    },
+    {
+      "id": "se",
+      "nom": "Suède",
+      "drapeau": "🇸🇪"
+    },
+    {
+      "id": "ci",
+      "nom": "Côte d’Ivoire",
+      "drapeau": "🇨🇮"
+    },
+    {
+      "id": "gh",
+      "nom": "Ghana",
+      "drapeau": "🇬🇭"
+    },
+    {
+      "id": "ng",
+      "nom": "Nigeria",
+      "drapeau": "🇳🇬"
+    },
+    {
+      "id": "dk",
+      "nom": "Danemark",
+      "drapeau": "🇩🇰"
+    },
+    {
+      "id": "rs",
+      "nom": "Serbie",
+      "drapeau": "🇷🇸"
+    }
+  ],
+  "joueurs": [
+    {
+      "id": "kylian-mbappe",
+      "nom": "Kylian Mbappé",
+      "pays": "fr",
+      "clubs": [
+        "monaco",
+        "psg",
+        "real"
+      ],
+      "alias": "Mbappe"
+    },
+    {
+      "id": "karim-benzema",
+      "nom": "Karim Benzema",
+      "pays": "fr",
+      "clubs": [
+        "lyon",
+        "real"
+      ],
+      "alias": "Benzema"
+    },
+    {
+      "id": "zinedine-zidane",
+      "nom": "Zinédine Zidane",
+      "pays": "fr",
+      "clubs": [
+        "juve",
+        "real"
+      ],
+      "alias": "Zidane Zizou"
+    },
+    {
+      "id": "thierry-henry",
+      "nom": "Thierry Henry",
+      "pays": "fr",
+      "clubs": [
+        "monaco",
+        "juve",
+        "arsenal",
+        "barca"
+      ],
+      "alias": "Henry"
+    },
+    {
+      "id": "patrick-vieira",
+      "nom": "Patrick Vieira",
+      "pays": "fr",
+      "clubs": [
+        "milan",
+        "arsenal",
+        "inter",
+        "city"
+      ],
+      "alias": "Vieira"
+    },
+    {
+      "id": "nicolas-anelka",
+      "nom": "Nicolas Anelka",
+      "pays": "fr",
+      "clubs": [
+        "psg",
+        "arsenal",
+        "real",
+        "liverpool",
+        "city",
+        "chelsea",
+        "juve"
+      ],
+      "alias": "Anelka"
+    },
+    {
+      "id": "samir-nasri",
+      "nom": "Samir Nasri",
+      "pays": "fr",
+      "clubs": [
+        "om",
+        "arsenal",
+        "city"
+      ],
+      "alias": "Nasri"
+    },
+    {
+      "id": "gael-clichy",
+      "nom": "Gaël Clichy",
+      "pays": "fr",
+      "clubs": [
+        "arsenal",
+        "city"
+      ],
+      "alias": "Clichy"
+    },
+    {
+      "id": "olivier-giroud",
+      "nom": "Olivier Giroud",
+      "pays": "fr",
+      "clubs": [
+        "arsenal",
+        "chelsea",
+        "milan"
+      ],
+      "alias": "Giroud"
+    },
+    {
+      "id": "antoine-griezmann",
+      "nom": "Antoine Griezmann",
+      "pays": "fr",
+      "clubs": [
+        "atletico",
+        "barca"
+      ],
+      "alias": "Griezmann Grizou"
+    },
+    {
+      "id": "n-golo-kante",
+      "nom": "N’Golo Kanté",
+      "pays": "fr",
+      "clubs": [
+        "chelsea"
+      ],
+      "alias": "Kante"
+    },
+    {
+      "id": "paul-pogba",
+      "nom": "Paul Pogba",
+      "pays": "fr",
+      "clubs": [
+        "united",
+        "juve"
+      ],
+      "alias": "Pogba"
+    },
+    {
+      "id": "blaise-matuidi",
+      "nom": "Blaise Matuidi",
+      "pays": "fr",
+      "clubs": [
+        "psg",
+        "juve"
+      ],
+      "alias": "Matuidi"
+    },
+    {
+      "id": "kingsley-coman",
+      "nom": "Kingsley Coman",
+      "pays": "fr",
+      "clubs": [
+        "psg",
+        "juve",
+        "bayern"
+      ],
+      "alias": "Coman"
+    },
+    {
+      "id": "franck-ribery",
+      "nom": "Franck Ribéry",
+      "pays": "fr",
+      "clubs": [
+        "om",
+        "bayern"
+      ],
+      "alias": "Ribery"
+    },
+    {
+      "id": "corentin-tolisso",
+      "nom": "Corentin Tolisso",
+      "pays": "fr",
+      "clubs": [
+        "lyon",
+        "bayern"
+      ],
+      "alias": "Tolisso"
+    },
+    {
+      "id": "lucas-hernandez",
+      "nom": "Lucas Hernandez",
+      "pays": "fr",
+      "clubs": [
+        "atletico",
+        "bayern",
+        "psg"
+      ],
+      "alias": "Lucas Hernandez"
+    },
+    {
+      "id": "theo-hernandez",
+      "nom": "Theo Hernandez",
+      "pays": "fr",
+      "clubs": [
+        "atletico",
+        "real",
+        "milan"
+      ],
+      "alias": "Theo Hernandez"
+    },
+    {
+      "id": "raphael-varane",
+      "nom": "Raphaël Varane",
+      "pays": "fr",
+      "clubs": [
+        "real",
+        "united"
+      ],
+      "alias": "Varane"
+    },
+    {
+      "id": "laurent-blanc",
+      "nom": "Laurent Blanc",
+      "pays": "fr",
+      "clubs": [
+        "barca",
+        "om",
+        "inter",
+        "united"
+      ],
+      "alias": "Blanc"
+    },
+    {
+      "id": "david-trezeguet",
+      "nom": "David Trezeguet",
+      "pays": "fr",
+      "clubs": [
+        "monaco",
+        "juve"
+      ],
+      "alias": "Trezeguet"
+    },
+    {
+      "id": "ludovic-giuly",
+      "nom": "Ludovic Giuly",
+      "pays": "fr",
+      "clubs": [
+        "lyon",
+        "monaco",
+        "barca",
+        "psg"
+      ],
+      "alias": "Giuly"
+    },
+    {
+      "id": "youri-djorkaeff",
+      "nom": "Youri Djorkaeff",
+      "pays": "fr",
+      "clubs": [
+        "monaco",
+        "psg",
+        "inter"
+      ],
+      "alias": "Djorkaeff"
+    },
+    {
+      "id": "marcel-desailly",
+      "nom": "Marcel Desailly",
+      "pays": "fr",
+      "clubs": [
+        "om",
+        "milan",
+        "chelsea"
+      ],
+      "alias": "Desailly"
+    },
+    {
+      "id": "didier-deschamps",
+      "nom": "Didier Deschamps",
+      "pays": "fr",
+      "clubs": [
+        "om",
+        "juve",
+        "chelsea"
+      ],
+      "alias": "Deschamps"
+    },
+    {
+      "id": "hugo-lloris",
+      "nom": "Hugo Lloris",
+      "pays": "fr",
+      "clubs": [
+        "lyon"
+      ],
+      "alias": "Lloris"
+    },
+    {
+      "id": "william-saliba",
+      "nom": "William Saliba",
+      "pays": "fr",
+      "clubs": [
+        "om",
+        "arsenal"
+      ],
+      "alias": "Saliba"
+    },
+    {
+      "id": "adrien-rabiot",
+      "nom": "Adrien Rabiot",
+      "pays": "fr",
+      "clubs": [
+        "psg",
+        "juve",
+        "om",
+        "milan"
+      ],
+      "alias": "Rabiot"
+    },
+    {
+      "id": "bradley-barcola",
+      "nom": "Bradley Barcola",
+      "pays": "fr",
+      "clubs": [
+        "lyon",
+        "psg"
+      ],
+      "alias": "Barcola"
+    },
+    {
+      "id": "ousmane-dembele",
+      "nom": "Ousmane Dembélé",
+      "pays": "fr",
+      "clubs": [
+        "barca",
+        "psg"
+      ],
+      "alias": "Dembele Ousmane Dembele"
+    },
+    {
+      "id": "neymar",
+      "nom": "Neymar",
+      "pays": "br",
+      "clubs": [
+        "barca",
+        "psg"
+      ],
+      "alias": "Neymar Junior"
+    },
+    {
+      "id": "ronaldinho",
+      "nom": "Ronaldinho",
+      "pays": "br",
+      "clubs": [
+        "psg",
+        "barca",
+        "milan"
+      ],
+      "alias": "Ronaldinho Gaucho"
+    },
+    {
+      "id": "ronaldo-nazario",
+      "nom": "Ronaldo Nazário",
+      "pays": "br",
+      "clubs": [
+        "barca",
+        "inter",
+        "real",
+        "milan"
+      ],
+      "alias": "Ronaldo Bresilien R9"
+    },
+    {
+      "id": "rivaldo",
+      "nom": "Rivaldo",
+      "pays": "br",
+      "clubs": [
+        "barca",
+        "milan"
+      ],
+      "alias": "Rivaldo"
+    },
+    {
+      "id": "kaka",
+      "nom": "Kaká",
+      "pays": "br",
+      "clubs": [
+        "milan",
+        "real"
+      ],
+      "alias": "Kaka"
+    },
+    {
+      "id": "roberto-carlos",
+      "nom": "Roberto Carlos",
+      "pays": "br",
+      "clubs": [
+        "inter",
+        "real"
+      ],
+      "alias": "Roberto Carlos"
+    },
+    {
+      "id": "cafu",
+      "nom": "Cafu",
+      "pays": "br",
+      "clubs": [
+        "milan"
+      ],
+      "alias": "Cafu"
+    },
+    {
+      "id": "dani-alves",
+      "nom": "Dani Alves",
+      "pays": "br",
+      "clubs": [
+        "barca",
+        "juve",
+        "psg"
+      ],
+      "alias": "Dani Alves Daniel Alves"
+    },
+    {
+      "id": "thiago-silva",
+      "nom": "Thiago Silva",
+      "pays": "br",
+      "clubs": [
+        "milan",
+        "psg",
+        "chelsea"
+      ],
+      "alias": "Thiago Silva"
+    },
+    {
+      "id": "david-luiz",
+      "nom": "David Luiz",
+      "pays": "br",
+      "clubs": [
+        "chelsea",
+        "psg",
+        "arsenal"
+      ],
+      "alias": "David Luiz"
+    },
+    {
+      "id": "marquinhos",
+      "nom": "Marquinhos",
+      "pays": "br",
+      "clubs": [
+        "psg"
+      ],
+      "alias": "Marquinhos"
+    },
+    {
+      "id": "marcelo",
+      "nom": "Marcelo",
+      "pays": "br",
+      "clubs": [
+        "real"
+      ],
+      "alias": "Marcelo Vieira"
+    },
+    {
+      "id": "casemiro",
+      "nom": "Casemiro",
+      "pays": "br",
+      "clubs": [
+        "real",
+        "united"
+      ],
+      "alias": "Casemiro"
+    },
+    {
+      "id": "fabinho",
+      "nom": "Fabinho",
+      "pays": "br",
+      "clubs": [
+        "real",
+        "monaco",
+        "liverpool"
+      ],
+      "alias": "Fabinho"
+    },
+    {
+      "id": "alisson-becker",
+      "nom": "Alisson Becker",
+      "pays": "br",
+      "clubs": [
+        "liverpool"
+      ],
+      "alias": "Alisson"
+    },
+    {
+      "id": "ederson",
+      "nom": "Ederson",
+      "pays": "br",
+      "clubs": [
+        "city"
+      ],
+      "alias": "Ederson Moraes"
+    },
+    {
+      "id": "gabriel-jesus",
+      "nom": "Gabriel Jesus",
+      "pays": "br",
+      "clubs": [
+        "city",
+        "arsenal"
+      ],
+      "alias": "Gabriel Jesus"
+    },
+    {
+      "id": "roberto-firmino",
+      "nom": "Roberto Firmino",
+      "pays": "br",
+      "clubs": [
+        "liverpool"
+      ],
+      "alias": "Firmino"
+    },
+    {
+      "id": "philippe-coutinho",
+      "nom": "Philippe Coutinho",
+      "pays": "br",
+      "clubs": [
+        "inter",
+        "liverpool",
+        "barca",
+        "bayern"
+      ],
+      "alias": "Coutinho"
+    },
+    {
+      "id": "willian",
+      "nom": "Willian",
+      "pays": "br",
+      "clubs": [
+        "chelsea",
+        "arsenal"
+      ],
+      "alias": "Willian"
+    },
+    {
+      "id": "ramires",
+      "nom": "Ramires",
+      "pays": "br",
+      "clubs": [
+        "chelsea"
+      ],
+      "alias": "Ramires"
+    },
+    {
+      "id": "douglas-costa",
+      "nom": "Douglas Costa",
+      "pays": "br",
+      "clubs": [
+        "bayern",
+        "juve"
+      ],
+      "alias": "Douglas Costa"
+    },
+    {
+      "id": "alex-sandro",
+      "nom": "Alex Sandro",
+      "pays": "br",
+      "clubs": [
+        "juve"
+      ],
+      "alias": "Alex Sandro"
+    },
+    {
+      "id": "danilo",
+      "nom": "Danilo",
+      "pays": "br",
+      "clubs": [
+        "real",
+        "city",
+        "juve"
+      ],
+      "alias": "Danilo"
+    },
+    {
+      "id": "vinicius-junior",
+      "nom": "Vinícius Júnior",
+      "pays": "br",
+      "clubs": [
+        "real"
+      ],
+      "alias": "Vinicius Vini Vinicius Junior"
+    },
+    {
+      "id": "rodrygo",
+      "nom": "Rodrygo",
+      "pays": "br",
+      "clubs": [
+        "real"
+      ],
+      "alias": "Rodrygo Goes"
+    },
+    {
+      "id": "raphinha",
+      "nom": "Raphinha",
+      "pays": "br",
+      "clubs": [
+        "barca"
+      ],
+      "alias": "Raphinha"
+    },
+    {
+      "id": "lucas-moura",
+      "nom": "Lucas Moura",
+      "pays": "br",
+      "clubs": [
+        "psg"
+      ],
+      "alias": "Lucas Moura"
+    },
+    {
+      "id": "maxwell",
+      "nom": "Maxwell",
+      "pays": "br",
+      "clubs": [
+        "inter",
+        "barca",
+        "psg"
+      ],
+      "alias": "Maxwell"
+    },
+    {
+      "id": "alex",
+      "nom": "Alex",
+      "pays": "br",
+      "clubs": [
+        "chelsea",
+        "psg",
+        "milan"
+      ],
+      "alias": "Alex"
+    },
+    {
+      "id": "dante",
+      "nom": "Dante",
+      "pays": "br",
+      "clubs": [
+        "bayern"
+      ],
+      "alias": "Dante"
+    },
+    {
+      "id": "julio-cesar",
+      "nom": "Júlio César",
+      "pays": "br",
+      "clubs": [
+        "inter"
+      ],
+      "alias": "Julio Cesar"
+    },
+    {
+      "id": "lionel-messi",
+      "nom": "Lionel Messi",
+      "pays": "ar",
+      "clubs": [
+        "barca",
+        "psg"
+      ],
+      "alias": "Messi Leo Messi"
+    },
+    {
+      "id": "angel-di-maria",
+      "nom": "Ángel Di María",
+      "pays": "ar",
+      "clubs": [
+        "real",
+        "united",
+        "psg",
+        "juve"
+      ],
+      "alias": "Di Maria Angel Di Maria"
+    },
+    {
+      "id": "gonzalo-higuain",
+      "nom": "Gonzalo Higuaín",
+      "pays": "ar",
+      "clubs": [
+        "real",
+        "juve",
+        "milan",
+        "chelsea"
+      ],
+      "alias": "Higuain"
+    },
+    {
+      "id": "carlos-tevez",
+      "nom": "Carlos Tévez",
+      "pays": "ar",
+      "clubs": [
+        "united",
+        "city",
+        "juve"
+      ],
+      "alias": "Tevez"
+    },
+    {
+      "id": "sergio-aguero",
+      "nom": "Sergio Agüero",
+      "pays": "ar",
+      "clubs": [
+        "atletico",
+        "city",
+        "barca"
+      ],
+      "alias": "Aguero Kun Aguero"
+    },
+    {
+      "id": "javier-mascherano",
+      "nom": "Javier Mascherano",
+      "pays": "ar",
+      "clubs": [
+        "liverpool",
+        "barca"
+      ],
+      "alias": "Mascherano"
+    },
+    {
+      "id": "javier-saviola",
+      "nom": "Javier Saviola",
+      "pays": "ar",
+      "clubs": [
+        "barca",
+        "monaco",
+        "real"
+      ],
+      "alias": "Saviola"
+    },
+    {
+      "id": "hernan-crespo",
+      "nom": "Hernán Crespo",
+      "pays": "ar",
+      "clubs": [
+        "inter",
+        "chelsea",
+        "milan"
+      ],
+      "alias": "Crespo"
+    },
+    {
+      "id": "juan-sebastian-veron",
+      "nom": "Juan Sebastián Verón",
+      "pays": "ar",
+      "clubs": [
+        "united",
+        "chelsea",
+        "inter"
+      ],
+      "alias": "Veron"
+    },
+    {
+      "id": "diego-maradona",
+      "nom": "Diego Maradona",
+      "pays": "ar",
+      "clubs": [
+        "barca"
+      ],
+      "alias": "Maradona"
+    },
+    {
+      "id": "paulo-dybala",
+      "nom": "Paulo Dybala",
+      "pays": "ar",
+      "clubs": [
+        "juve"
+      ],
+      "alias": "Dybala"
+    },
+    {
+      "id": "lautaro-martinez",
+      "nom": "Lautaro Martínez",
+      "pays": "ar",
+      "clubs": [
+        "inter"
+      ],
+      "alias": "Lautaro Lautaro Martinez"
+    },
+    {
+      "id": "javier-zanetti",
+      "nom": "Javier Zanetti",
+      "pays": "ar",
+      "clubs": [
+        "inter"
+      ],
+      "alias": "Zanetti"
+    },
+    {
+      "id": "esteban-cambiasso",
+      "nom": "Esteban Cambiasso",
+      "pays": "ar",
+      "clubs": [
+        "real",
+        "inter"
+      ],
+      "alias": "Cambiasso"
+    },
+    {
+      "id": "diego-milito",
+      "nom": "Diego Milito",
+      "pays": "ar",
+      "clubs": [
+        "inter"
+      ],
+      "alias": "Diego Milito"
+    },
+    {
+      "id": "gabriel-milito",
+      "nom": "Gabriel Milito",
+      "pays": "ar",
+      "clubs": [
+        "barca"
+      ],
+      "alias": "Gabriel Milito"
+    },
+    {
+      "id": "lisandro-martinez",
+      "nom": "Lisandro Martínez",
+      "pays": "ar",
+      "clubs": [
+        "united"
+      ],
+      "alias": "Lisandro Martinez"
+    },
+    {
+      "id": "enzo-fernandez",
+      "nom": "Enzo Fernández",
+      "pays": "ar",
+      "clubs": [
+        "chelsea"
+      ],
+      "alias": "Enzo Fernandez"
+    },
+    {
+      "id": "julian-alvarez",
+      "nom": "Julián Álvarez",
+      "pays": "ar",
+      "clubs": [
+        "city",
+        "atletico"
+      ],
+      "alias": "Julian Alvarez"
+    },
+    {
+      "id": "leandro-paredes",
+      "nom": "Leandro Paredes",
+      "pays": "ar",
+      "clubs": [
+        "psg",
+        "juve"
+      ],
+      "alias": "Paredes"
+    },
+    {
+      "id": "mauro-icardi",
+      "nom": "Mauro Icardi",
+      "pays": "ar",
+      "clubs": [
+        "inter",
+        "psg"
+      ],
+      "alias": "Icardi"
+    },
+    {
+      "id": "nicolas-otamendi",
+      "nom": "Nicolás Otamendi",
+      "pays": "ar",
+      "clubs": [
+        "city"
+      ],
+      "alias": "Otamendi"
+    },
+    {
+      "id": "walter-samuel",
+      "nom": "Walter Samuel",
+      "pays": "ar",
+      "clubs": [
+        "real",
+        "inter"
+      ],
+      "alias": "Walter Samuel"
+    },
+    {
+      "id": "willy-caballero",
+      "nom": "Willy Caballero",
+      "pays": "ar",
+      "clubs": [
+        "city",
+        "chelsea"
+      ],
+      "alias": "Caballero"
+    },
+    {
+      "id": "xavi",
+      "nom": "Xavi",
+      "pays": "es",
+      "clubs": [
+        "barca"
+      ],
+      "alias": "Xavi Hernandez"
+    },
+    {
+      "id": "andres-iniesta",
+      "nom": "Andrés Iniesta",
+      "pays": "es",
+      "clubs": [
+        "barca"
+      ],
+      "alias": "Iniesta"
+    },
+    {
+      "id": "sergio-busquets",
+      "nom": "Sergio Busquets",
+      "pays": "es",
+      "clubs": [
+        "barca"
+      ],
+      "alias": "Busquets"
+    },
+    {
+      "id": "gerard-pique",
+      "nom": "Gerard Piqué",
+      "pays": "es",
+      "clubs": [
+        "united",
+        "barca"
+      ],
+      "alias": "Pique"
+    },
+    {
+      "id": "cesc-fabregas",
+      "nom": "Cesc Fàbregas",
+      "pays": "es",
+      "clubs": [
+        "arsenal",
+        "barca",
+        "chelsea",
+        "monaco"
+      ],
+      "alias": "Fabregas Cesc"
+    },
+    {
+      "id": "cesar-azpilicueta",
+      "nom": "César Azpilicueta",
+      "pays": "es",
+      "clubs": [
+        "om",
+        "chelsea",
+        "atletico"
+      ],
+      "alias": "Azpilicueta"
+    },
+    {
+      "id": "fernando-torres",
+      "nom": "Fernando Torres",
+      "pays": "es",
+      "clubs": [
+        "atletico",
+        "liverpool",
+        "chelsea",
+        "milan"
+      ],
+      "alias": "Torres"
+    },
+    {
+      "id": "xabi-alonso",
+      "nom": "Xabi Alonso",
+      "pays": "es",
+      "clubs": [
+        "liverpool",
+        "real",
+        "bayern"
+      ],
+      "alias": "Xabi Alonso"
+    },
+    {
+      "id": "pepe-reina",
+      "nom": "Pepe Reina",
+      "pays": "es",
+      "clubs": [
+        "barca",
+        "liverpool",
+        "bayern",
+        "milan"
+      ],
+      "alias": "Reina"
+    },
+    {
+      "id": "sergio-ramos",
+      "nom": "Sergio Ramos",
+      "pays": "es",
+      "clubs": [
+        "real",
+        "psg"
+      ],
+      "alias": "Sergio Ramos Ramos"
+    },
+    {
+      "id": "iker-casillas",
+      "nom": "Iker Casillas",
+      "pays": "es",
+      "clubs": [
+        "real"
+      ],
+      "alias": "Casillas"
+    },
+    {
+      "id": "david-de-gea",
+      "nom": "David de Gea",
+      "pays": "es",
+      "clubs": [
+        "atletico",
+        "united"
+      ],
+      "alias": "De Gea"
+    },
+    {
+      "id": "juan-mata",
+      "nom": "Juan Mata",
+      "pays": "es",
+      "clubs": [
+        "chelsea",
+        "united"
+      ],
+      "alias": "Mata"
+    },
+    {
+      "id": "david-silva",
+      "nom": "David Silva",
+      "pays": "es",
+      "clubs": [
+        "city"
+      ],
+      "alias": "David Silva"
+    },
+    {
+      "id": "david-villa",
+      "nom": "David Villa",
+      "pays": "es",
+      "clubs": [
+        "barca",
+        "atletico"
+      ],
+      "alias": "David Villa Villa"
+    },
+    {
+      "id": "alvaro-morata",
+      "nom": "Álvaro Morata",
+      "pays": "es",
+      "clubs": [
+        "real",
+        "juve",
+        "chelsea",
+        "atletico",
+        "milan"
+      ],
+      "alias": "Morata"
+    },
+    {
+      "id": "pedro",
+      "nom": "Pedro",
+      "pays": "es",
+      "clubs": [
+        "barca",
+        "chelsea"
+      ],
+      "alias": "Pedro Rodriguez"
+    },
+    {
+      "id": "bojan-krkic",
+      "nom": "Bojan Krkić",
+      "pays": "es",
+      "clubs": [
+        "barca",
+        "milan"
+      ],
+      "alias": "Bojan"
+    },
+    {
+      "id": "hector-bellerin",
+      "nom": "Héctor Bellerín",
+      "pays": "es",
+      "clubs": [
+        "arsenal",
+        "barca"
+      ],
+      "alias": "Bellerin"
+    },
+    {
+      "id": "brahim-diaz",
+      "nom": "Brahim Díaz",
+      "pays": "ma",
+      "clubs": [
+        "city",
+        "real",
+        "milan"
+      ],
+      "alias": "Brahim Diaz Brahim"
+    },
+    {
+      "id": "santi-cazorla",
+      "nom": "Santi Cazorla",
+      "pays": "es",
+      "clubs": [
+        "arsenal"
+      ],
+      "alias": "Cazorla"
+    },
+    {
+      "id": "rodri",
+      "nom": "Rodri",
+      "pays": "es",
+      "clubs": [
+        "atletico",
+        "city"
+      ],
+      "alias": "Rodri Rodrigo Hernandez"
+    },
+    {
+      "id": "thiago-alcantara",
+      "nom": "Thiago Alcântara",
+      "pays": "es",
+      "clubs": [
+        "barca",
+        "bayern",
+        "liverpool"
+      ],
+      "alias": "Thiago Alcantara"
+    },
+    {
+      "id": "dani-olmo",
+      "nom": "Dani Olmo",
+      "pays": "es",
+      "clubs": [
+        "barca"
+      ],
+      "alias": "Dani Olmo"
+    },
+    {
+      "id": "isco",
+      "nom": "Isco",
+      "pays": "es",
+      "clubs": [
+        "real"
+      ],
+      "alias": "Isco"
+    },
+    {
+      "id": "dani-carvajal",
+      "nom": "Dani Carvajal",
+      "pays": "es",
+      "clubs": [
+        "real"
+      ],
+      "alias": "Carvajal"
+    },
+    {
+      "id": "guti",
+      "nom": "Guti",
+      "pays": "es",
+      "clubs": [
+        "real"
+      ],
+      "alias": "Guti"
+    },
+    {
+      "id": "raul",
+      "nom": "Raúl",
+      "pays": "es",
+      "clubs": [
+        "real"
+      ],
+      "alias": "Raul Gonzalez Raul"
+    },
+    {
+      "id": "cristiano-ronaldo",
+      "nom": "Cristiano Ronaldo",
+      "pays": "pt",
+      "clubs": [
+        "united",
+        "real",
+        "juve"
+      ],
+      "alias": "CR7 Cristiano Ronaldo"
+    },
+    {
+      "id": "luis-figo",
+      "nom": "Luís Figo",
+      "pays": "pt",
+      "clubs": [
+        "barca",
+        "real",
+        "inter"
+      ],
+      "alias": "Figo"
+    },
+    {
+      "id": "rui-costa",
+      "nom": "Rui Costa",
+      "pays": "pt",
+      "clubs": [
+        "milan"
+      ],
+      "alias": "Rui Costa"
+    },
+    {
+      "id": "deco",
+      "nom": "Deco",
+      "pays": "pt",
+      "clubs": [
+        "barca",
+        "chelsea"
+      ],
+      "alias": "Deco"
+    },
+    {
+      "id": "pepe",
+      "nom": "Pepe",
+      "pays": "pt",
+      "clubs": [
+        "real"
+      ],
+      "alias": "Pepe"
+    },
+    {
+      "id": "ricardo-carvalho",
+      "nom": "Ricardo Carvalho",
+      "pays": "pt",
+      "clubs": [
+        "chelsea",
+        "real",
+        "monaco"
+      ],
+      "alias": "Carvalho"
+    },
+    {
+      "id": "bernardo-silva",
+      "nom": "Bernardo Silva",
+      "pays": "pt",
+      "clubs": [
+        "monaco",
+        "city"
+      ],
+      "alias": "Bernardo Silva"
+    },
+    {
+      "id": "joao-cancelo",
+      "nom": "João Cancelo",
+      "pays": "pt",
+      "clubs": [
+        "inter",
+        "juve",
+        "city",
+        "bayern",
+        "barca"
+      ],
+      "alias": "Cancelo Joao Cancelo"
+    },
+    {
+      "id": "joao-felix",
+      "nom": "João Félix",
+      "pays": "pt",
+      "clubs": [
+        "atletico",
+        "chelsea",
+        "barca",
+        "milan"
+      ],
+      "alias": "Joao Felix Felix"
+    },
+    {
+      "id": "bruno-fernandes",
+      "nom": "Bruno Fernandes",
+      "pays": "pt",
+      "clubs": [
+        "united"
+      ],
+      "alias": "Bruno Fernandes"
+    },
+    {
+      "id": "diogo-jota",
+      "nom": "Diogo Jota",
+      "pays": "pt",
+      "clubs": [
+        "liverpool"
+      ],
+      "alias": "Diogo Jota Jota"
+    },
+    {
+      "id": "nani",
+      "nom": "Nani",
+      "pays": "pt",
+      "clubs": [
+        "united"
+      ],
+      "alias": "Nani"
+    },
+    {
+      "id": "ricardo-quaresma",
+      "nom": "Ricardo Quaresma",
+      "pays": "pt",
+      "clubs": [
+        "barca",
+        "inter",
+        "chelsea"
+      ],
+      "alias": "Quaresma"
+    },
+    {
+      "id": "renato-sanches",
+      "nom": "Renato Sanches",
+      "pays": "pt",
+      "clubs": [
+        "bayern",
+        "psg"
+      ],
+      "alias": "Renato Sanches"
+    },
+    {
+      "id": "nuno-mendes",
+      "nom": "Nuno Mendes",
+      "pays": "pt",
+      "clubs": [
+        "psg"
+      ],
+      "alias": "Nuno Mendes"
+    },
+    {
+      "id": "vitinha",
+      "nom": "Vitinha",
+      "pays": "pt",
+      "clubs": [
+        "psg"
+      ],
+      "alias": "Vitinha"
+    },
+    {
+      "id": "danilo-pereira",
+      "nom": "Danilo Pereira",
+      "pays": "pt",
+      "clubs": [
+        "psg"
+      ],
+      "alias": "Danilo Pereira"
+    },
+    {
+      "id": "ruben-dias",
+      "nom": "Rúben Dias",
+      "pays": "pt",
+      "clubs": [
+        "city"
+      ],
+      "alias": "Ruben Dias"
+    },
+    {
+      "id": "mesut-ozil",
+      "nom": "Mesut Özil",
+      "pays": "de",
+      "clubs": [
+        "real",
+        "arsenal"
+      ],
+      "alias": "Ozil"
+    },
+    {
+      "id": "toni-kroos",
+      "nom": "Toni Kroos",
+      "pays": "de",
+      "clubs": [
+        "bayern",
+        "real"
+      ],
+      "alias": "Kroos"
+    },
+    {
+      "id": "sami-khedira",
+      "nom": "Sami Khedira",
+      "pays": "de",
+      "clubs": [
+        "real",
+        "juve"
+      ],
+      "alias": "Khedira"
+    },
+    {
+      "id": "michael-ballack",
+      "nom": "Michael Ballack",
+      "pays": "de",
+      "clubs": [
+        "bayern",
+        "chelsea"
+      ],
+      "alias": "Ballack"
+    },
+    {
+      "id": "bastian-schweinsteiger",
+      "nom": "Bastian Schweinsteiger",
+      "pays": "de",
+      "clubs": [
+        "bayern",
+        "united"
+      ],
+      "alias": "Schweinsteiger"
+    },
+    {
+      "id": "lukas-podolski",
+      "nom": "Lukas Podolski",
+      "pays": "de",
+      "clubs": [
+        "bayern",
+        "arsenal",
+        "inter"
+      ],
+      "alias": "Podolski"
+    },
+    {
+      "id": "miroslav-klose",
+      "nom": "Miroslav Klose",
+      "pays": "de",
+      "clubs": [
+        "bayern"
+      ],
+      "alias": "Klose"
+    },
+    {
+      "id": "thomas-muller",
+      "nom": "Thomas Müller",
+      "pays": "de",
+      "clubs": [
+        "bayern"
+      ],
+      "alias": "Thomas Muller Muller"
+    },
+    {
+      "id": "manuel-neuer",
+      "nom": "Manuel Neuer",
+      "pays": "de",
+      "clubs": [
+        "bayern"
+      ],
+      "alias": "Neuer"
+    },
+    {
+      "id": "ilkay-gundogan",
+      "nom": "İlkay Gündoğan",
+      "pays": "de",
+      "clubs": [
+        "city",
+        "barca"
+      ],
+      "alias": "Gundogan Ilkay Gundogan"
+    },
+    {
+      "id": "antonio-rudiger",
+      "nom": "Antonio Rüdiger",
+      "pays": "de",
+      "clubs": [
+        "chelsea",
+        "real"
+      ],
+      "alias": "Rudiger"
+    },
+    {
+      "id": "leroy-sane",
+      "nom": "Leroy Sané",
+      "pays": "de",
+      "clubs": [
+        "city",
+        "bayern"
+      ],
+      "alias": "Sane Leroy Sane"
+    },
+    {
+      "id": "kai-havertz",
+      "nom": "Kai Havertz",
+      "pays": "de",
+      "clubs": [
+        "chelsea",
+        "arsenal"
+      ],
+      "alias": "Havertz"
+    },
+    {
+      "id": "jerome-boateng",
+      "nom": "Jérôme Boateng",
+      "pays": "de",
+      "clubs": [
+        "city",
+        "bayern",
+        "lyon"
+      ],
+      "alias": "Jerome Boateng"
+    },
+    {
+      "id": "julian-draxler",
+      "nom": "Julian Draxler",
+      "pays": "de",
+      "clubs": [
+        "psg"
+      ],
+      "alias": "Draxler"
+    },
+    {
+      "id": "jurgen-klinsmann",
+      "nom": "Jürgen Klinsmann",
+      "pays": "de",
+      "clubs": [
+        "inter",
+        "monaco",
+        "bayern"
+      ],
+      "alias": "Klinsmann"
+    },
+    {
+      "id": "lothar-matthaus",
+      "nom": "Lothar Matthäus",
+      "pays": "de",
+      "clubs": [
+        "bayern",
+        "inter"
+      ],
+      "alias": "Matthaus"
+    },
+    {
+      "id": "jamal-musiala",
+      "nom": "Jamal Musiala",
+      "pays": "de",
+      "clubs": [
+        "bayern"
+      ],
+      "alias": "Musiala"
+    },
+    {
+      "id": "dennis-bergkamp",
+      "nom": "Dennis Bergkamp",
+      "pays": "nl",
+      "clubs": [
+        "inter",
+        "arsenal"
+      ],
+      "alias": "Bergkamp"
+    },
+    {
+      "id": "robin-van-persie",
+      "nom": "Robin van Persie",
+      "pays": "nl",
+      "clubs": [
+        "arsenal",
+        "united"
+      ],
+      "alias": "Van Persie"
+    },
+    {
+      "id": "arjen-robben",
+      "nom": "Arjen Robben",
+      "pays": "nl",
+      "clubs": [
+        "chelsea",
+        "real",
+        "bayern"
+      ],
+      "alias": "Robben"
+    },
+    {
+      "id": "wesley-sneijder",
+      "nom": "Wesley Sneijder",
+      "pays": "nl",
+      "clubs": [
+        "real",
+        "inter"
+      ],
+      "alias": "Sneijder"
+    },
+    {
+      "id": "clarence-seedorf",
+      "nom": "Clarence Seedorf",
+      "pays": "nl",
+      "clubs": [
+        "real",
+        "inter",
+        "milan"
+      ],
+      "alias": "Seedorf"
+    },
+    {
+      "id": "edgar-davids",
+      "nom": "Edgar Davids",
+      "pays": "nl",
+      "clubs": [
+        "milan",
+        "juve",
+        "barca",
+        "inter"
+      ],
+      "alias": "Davids"
+    },
+    {
+      "id": "patrick-kluivert",
+      "nom": "Patrick Kluivert",
+      "pays": "nl",
+      "clubs": [
+        "milan",
+        "barca"
+      ],
+      "alias": "Kluivert Patrick Kluivert"
+    },
+    {
+      "id": "ruud-gullit",
+      "nom": "Ruud Gullit",
+      "pays": "nl",
+      "clubs": [
+        "milan",
+        "chelsea"
+      ],
+      "alias": "Gullit"
+    },
+    {
+      "id": "frank-rijkaard",
+      "nom": "Frank Rijkaard",
+      "pays": "nl",
+      "clubs": [
+        "milan"
+      ],
+      "alias": "Rijkaard"
+    },
+    {
+      "id": "marc-overmars",
+      "nom": "Marc Overmars",
+      "pays": "nl",
+      "clubs": [
+        "arsenal",
+        "barca"
+      ],
+      "alias": "Overmars"
+    },
+    {
+      "id": "ruud-van-nistelrooy",
+      "nom": "Ruud van Nistelrooy",
+      "pays": "nl",
+      "clubs": [
+        "united",
+        "real"
+      ],
+      "alias": "Van Nistelrooy"
+    },
+    {
+      "id": "memphis-depay",
+      "nom": "Memphis Depay",
+      "pays": "nl",
+      "clubs": [
+        "united",
+        "lyon",
+        "barca",
+        "atletico"
+      ],
+      "alias": "Depay Memphis"
+    },
+    {
+      "id": "georginio-wijnaldum",
+      "nom": "Georginio Wijnaldum",
+      "pays": "nl",
+      "clubs": [
+        "liverpool",
+        "psg"
+      ],
+      "alias": "Wijnaldum"
+    },
+    {
+      "id": "virgil-van-dijk",
+      "nom": "Virgil van Dijk",
+      "pays": "nl",
+      "clubs": [
+        "liverpool"
+      ],
+      "alias": "Van Dijk"
+    },
+    {
+      "id": "frenkie-de-jong",
+      "nom": "Frenkie de Jong",
+      "pays": "nl",
+      "clubs": [
+        "barca"
+      ],
+      "alias": "Frenkie De Jong"
+    },
+    {
+      "id": "matthijs-de-ligt",
+      "nom": "Matthijs de Ligt",
+      "pays": "nl",
+      "clubs": [
+        "juve",
+        "bayern",
+        "united"
+      ],
+      "alias": "De Ligt"
+    },
+    {
+      "id": "mark-van-bommel",
+      "nom": "Mark van Bommel",
+      "pays": "nl",
+      "clubs": [
+        "barca",
+        "bayern",
+        "milan"
+      ],
+      "alias": "Van Bommel"
+    },
+    {
+      "id": "klaas-jan-huntelaar",
+      "nom": "Klaas-Jan Huntelaar",
+      "pays": "nl",
+      "clubs": [
+        "real",
+        "milan"
+      ],
+      "alias": "Huntelaar"
+    },
+    {
+      "id": "nigel-de-jong",
+      "nom": "Nigel de Jong",
+      "pays": "nl",
+      "clubs": [
+        "city",
+        "milan"
+      ],
+      "alias": "Nigel De Jong"
+    },
+    {
+      "id": "johan-cruyff",
+      "nom": "Johan Cruyff",
+      "pays": "nl",
+      "clubs": [
+        "barca"
+      ],
+      "alias": "Cruyff Johan Cruijff"
+    },
+    {
+      "id": "david-beckham",
+      "nom": "David Beckham",
+      "pays": "en",
+      "clubs": [
+        "united",
+        "real",
+        "milan",
+        "psg"
+      ],
+      "alias": "Beckham"
+    },
+    {
+      "id": "michael-owen",
+      "nom": "Michael Owen",
+      "pays": "en",
+      "clubs": [
+        "liverpool",
+        "real",
+        "united"
+      ],
+      "alias": "Owen"
+    },
+    {
+      "id": "wayne-rooney",
+      "nom": "Wayne Rooney",
+      "pays": "en",
+      "clubs": [
+        "united"
+      ],
+      "alias": "Rooney"
+    },
+    {
+      "id": "frank-lampard",
+      "nom": "Frank Lampard",
+      "pays": "en",
+      "clubs": [
+        "chelsea",
+        "city"
+      ],
+      "alias": "Lampard"
+    },
+    {
+      "id": "steven-gerrard",
+      "nom": "Steven Gerrard",
+      "pays": "en",
+      "clubs": [
+        "liverpool"
+      ],
+      "alias": "Gerrard"
+    },
+    {
+      "id": "ashley-cole",
+      "nom": "Ashley Cole",
+      "pays": "en",
+      "clubs": [
+        "arsenal",
+        "chelsea"
+      ],
+      "alias": "Ashley Cole"
+    },
+    {
+      "id": "joe-cole",
+      "nom": "Joe Cole",
+      "pays": "en",
+      "clubs": [
+        "chelsea",
+        "liverpool"
+      ],
+      "alias": "Joe Cole"
+    },
+    {
+      "id": "raheem-sterling",
+      "nom": "Raheem Sterling",
+      "pays": "en",
+      "clubs": [
+        "liverpool",
+        "city",
+        "chelsea",
+        "arsenal"
+      ],
+      "alias": "Sterling"
+    },
+    {
+      "id": "harry-kane",
+      "nom": "Harry Kane",
+      "pays": "en",
+      "clubs": [
+        "bayern"
+      ],
+      "alias": "Kane"
+    },
+    {
+      "id": "jude-bellingham",
+      "nom": "Jude Bellingham",
+      "pays": "en",
+      "clubs": [
+        "real"
+      ],
+      "alias": "Bellingham"
+    },
+    {
+      "id": "cole-palmer",
+      "nom": "Cole Palmer",
+      "pays": "en",
+      "clubs": [
+        "city",
+        "chelsea"
+      ],
+      "alias": "Palmer"
+    },
+    {
+      "id": "bukayo-saka",
+      "nom": "Bukayo Saka",
+      "pays": "en",
+      "clubs": [
+        "arsenal"
+      ],
+      "alias": "Saka"
+    },
+    {
+      "id": "phil-foden",
+      "nom": "Phil Foden",
+      "pays": "en",
+      "clubs": [
+        "city"
+      ],
+      "alias": "Foden"
+    },
+    {
+      "id": "jack-grealish",
+      "nom": "Jack Grealish",
+      "pays": "en",
+      "clubs": [
+        "city"
+      ],
+      "alias": "Grealish"
+    },
+    {
+      "id": "daniel-sturridge",
+      "nom": "Daniel Sturridge",
+      "pays": "en",
+      "clubs": [
+        "city",
+        "chelsea",
+        "liverpool"
+      ],
+      "alias": "Sturridge"
+    },
+    {
+      "id": "owen-hargreaves",
+      "nom": "Owen Hargreaves",
+      "pays": "en",
+      "clubs": [
+        "bayern",
+        "united",
+        "city"
+      ],
+      "alias": "Hargreaves"
+    },
+    {
+      "id": "sol-campbell",
+      "nom": "Sol Campbell",
+      "pays": "en",
+      "clubs": [
+        "arsenal"
+      ],
+      "alias": "Campbell"
+    },
+    {
+      "id": "rio-ferdinand",
+      "nom": "Rio Ferdinand",
+      "pays": "en",
+      "clubs": [
+        "united"
+      ],
+      "alias": "Ferdinand"
+    },
+    {
+      "id": "john-terry",
+      "nom": "John Terry",
+      "pays": "en",
+      "clubs": [
+        "chelsea"
+      ],
+      "alias": "Terry"
+    },
+    {
+      "id": "jamie-carragher",
+      "nom": "Jamie Carragher",
+      "pays": "en",
+      "clubs": [
+        "liverpool"
+      ],
+      "alias": "Carragher"
+    },
+    {
+      "id": "paul-scholes",
+      "nom": "Paul Scholes",
+      "pays": "en",
+      "clubs": [
+        "united"
+      ],
+      "alias": "Scholes"
+    },
+    {
+      "id": "gianluigi-buffon",
+      "nom": "Gianluigi Buffon",
+      "pays": "it",
+      "clubs": [
+        "juve",
+        "psg"
+      ],
+      "alias": "Buffon"
+    },
+    {
+      "id": "gianluigi-donnarumma",
+      "nom": "Gianluigi Donnarumma",
+      "pays": "it",
+      "clubs": [
+        "milan",
+        "psg",
+        "city"
+      ],
+      "alias": "Donnarumma"
+    },
+    {
+      "id": "marco-verratti",
+      "nom": "Marco Verratti",
+      "pays": "it",
+      "clubs": [
+        "psg"
+      ],
+      "alias": "Verratti"
+    },
+    {
+      "id": "andrea-pirlo",
+      "nom": "Andrea Pirlo",
+      "pays": "it",
+      "clubs": [
+        "inter",
+        "milan",
+        "juve"
+      ],
+      "alias": "Pirlo"
+    },
+    {
+      "id": "gennaro-gattuso",
+      "nom": "Gennaro Gattuso",
+      "pays": "it",
+      "clubs": [
+        "milan"
+      ],
+      "alias": "Gattuso"
+    },
+    {
+      "id": "paolo-maldini",
+      "nom": "Paolo Maldini",
+      "pays": "it",
+      "clubs": [
+        "milan"
+      ],
+      "alias": "Maldini"
+    },
+    {
+      "id": "alessandro-nesta",
+      "nom": "Alessandro Nesta",
+      "pays": "it",
+      "clubs": [
+        "milan"
+      ],
+      "alias": "Nesta"
+    },
+    {
+      "id": "leonardo-bonucci",
+      "nom": "Leonardo Bonucci",
+      "pays": "it",
+      "clubs": [
+        "inter",
+        "juve",
+        "milan"
+      ],
+      "alias": "Bonucci"
+    },
+    {
+      "id": "fabio-cannavaro",
+      "nom": "Fabio Cannavaro",
+      "pays": "it",
+      "clubs": [
+        "inter",
+        "juve",
+        "real"
+      ],
+      "alias": "Cannavaro"
+    },
+    {
+      "id": "gianluca-zambrotta",
+      "nom": "Gianluca Zambrotta",
+      "pays": "it",
+      "clubs": [
+        "juve",
+        "barca",
+        "milan"
+      ],
+      "alias": "Zambrotta"
+    },
+    {
+      "id": "alessandro-del-piero",
+      "nom": "Alessandro Del Piero",
+      "pays": "it",
+      "clubs": [
+        "juve"
+      ],
+      "alias": "Del Piero"
+    },
+    {
+      "id": "filippo-inzaghi",
+      "nom": "Filippo Inzaghi",
+      "pays": "it",
+      "clubs": [
+        "juve",
+        "milan"
+      ],
+      "alias": "Inzaghi Pippo Inzaghi"
+    },
+    {
+      "id": "gianluca-vialli",
+      "nom": "Gianluca Vialli",
+      "pays": "it",
+      "clubs": [
+        "juve",
+        "chelsea"
+      ],
+      "alias": "Vialli"
+    },
+    {
+      "id": "mario-balotelli",
+      "nom": "Mario Balotelli",
+      "pays": "it",
+      "clubs": [
+        "inter",
+        "city",
+        "milan",
+        "liverpool",
+        "om"
+      ],
+      "alias": "Balotelli"
+    },
+    {
+      "id": "moise-kean",
+      "nom": "Moise Kean",
+      "pays": "it",
+      "clubs": [
+        "juve",
+        "psg"
+      ],
+      "alias": "Kean"
+    },
+    {
+      "id": "federico-chiesa",
+      "nom": "Federico Chiesa",
+      "pays": "it",
+      "clubs": [
+        "juve",
+        "liverpool"
+      ],
+      "alias": "Chiesa"
+    },
+    {
+      "id": "eden-hazard",
+      "nom": "Eden Hazard",
+      "pays": "be",
+      "clubs": [
+        "chelsea",
+        "real"
+      ],
+      "alias": "Eden Hazard Hazard"
+    },
+    {
+      "id": "kevin-de-bruyne",
+      "nom": "Kevin De Bruyne",
+      "pays": "be",
+      "clubs": [
+        "chelsea",
+        "city"
+      ],
+      "alias": "De Bruyne KDB"
+    },
+    {
+      "id": "romelu-lukaku",
+      "nom": "Romelu Lukaku",
+      "pays": "be",
+      "clubs": [
+        "chelsea",
+        "united",
+        "inter"
+      ],
+      "alias": "Lukaku"
+    },
+    {
+      "id": "thibaut-courtois",
+      "nom": "Thibaut Courtois",
+      "pays": "be",
+      "clubs": [
+        "chelsea",
+        "atletico",
+        "real"
+      ],
+      "alias": "Courtois"
+    },
+    {
+      "id": "vincent-kompany",
+      "nom": "Vincent Kompany",
+      "pays": "be",
+      "clubs": [
+        "city"
+      ],
+      "alias": "Kompany"
+    },
+    {
+      "id": "marouane-fellaini",
+      "nom": "Marouane Fellaini",
+      "pays": "be",
+      "clubs": [
+        "united"
+      ],
+      "alias": "Fellaini"
+    },
+    {
+      "id": "thomas-vermaelen",
+      "nom": "Thomas Vermaelen",
+      "pays": "be",
+      "clubs": [
+        "arsenal",
+        "barca"
+      ],
+      "alias": "Vermaelen"
+    },
+    {
+      "id": "luka-modric",
+      "nom": "Luka Modrić",
+      "pays": "hr",
+      "clubs": [
+        "real",
+        "milan"
+      ],
+      "alias": "Modric"
+    },
+    {
+      "id": "ivan-rakitic",
+      "nom": "Ivan Rakitić",
+      "pays": "hr",
+      "clubs": [
+        "barca"
+      ],
+      "alias": "Rakitic"
+    },
+    {
+      "id": "ivan-perisic",
+      "nom": "Ivan Perišić",
+      "pays": "hr",
+      "clubs": [
+        "inter",
+        "bayern"
+      ],
+      "alias": "Perisic"
+    },
+    {
+      "id": "mario-mandzukic",
+      "nom": "Mario Mandžukić",
+      "pays": "hr",
+      "clubs": [
+        "bayern",
+        "atletico",
+        "juve",
+        "milan"
+      ],
+      "alias": "Mandzukic"
+    },
+    {
+      "id": "mateo-kovacic",
+      "nom": "Mateo Kovačić",
+      "pays": "hr",
+      "clubs": [
+        "inter",
+        "real",
+        "chelsea",
+        "city"
+      ],
+      "alias": "Kovacic"
+    },
+    {
+      "id": "dejan-lovren",
+      "nom": "Dejan Lovren",
+      "pays": "hr",
+      "clubs": [
+        "lyon",
+        "liverpool"
+      ],
+      "alias": "Lovren"
+    },
+    {
+      "id": "davor-suker",
+      "nom": "Davor Šuker",
+      "pays": "hr",
+      "clubs": [
+        "real",
+        "arsenal"
+      ],
+      "alias": "Suker"
+    },
+    {
+      "id": "zvonimir-boban",
+      "nom": "Zvonimir Boban",
+      "pays": "hr",
+      "clubs": [
+        "milan"
+      ],
+      "alias": "Boban"
+    },
+    {
+      "id": "luis-suarez",
+      "nom": "Luis Suárez",
+      "pays": "uy",
+      "clubs": [
+        "liverpool",
+        "barca",
+        "atletico"
+      ],
+      "alias": "Luis Suarez Suarez"
+    },
+    {
+      "id": "edinson-cavani",
+      "nom": "Edinson Cavani",
+      "pays": "uy",
+      "clubs": [
+        "psg",
+        "united"
+      ],
+      "alias": "Cavani"
+    },
+    {
+      "id": "diego-forlan",
+      "nom": "Diego Forlán",
+      "pays": "uy",
+      "clubs": [
+        "united",
+        "atletico",
+        "inter"
+      ],
+      "alias": "Forlan"
+    },
+    {
+      "id": "diego-godin",
+      "nom": "Diego Godín",
+      "pays": "uy",
+      "clubs": [
+        "atletico",
+        "inter"
+      ],
+      "alias": "Godin"
+    },
+    {
+      "id": "federico-valverde",
+      "nom": "Federico Valverde",
+      "pays": "uy",
+      "clubs": [
+        "real"
+      ],
+      "alias": "Valverde"
+    },
+    {
+      "id": "darwin-nunez",
+      "nom": "Darwin Núñez",
+      "pays": "uy",
+      "clubs": [
+        "liverpool"
+      ],
+      "alias": "Darwin Nunez Nunez"
+    },
+    {
+      "id": "rodrigo-bentancur",
+      "nom": "Rodrigo Bentancur",
+      "pays": "uy",
+      "clubs": [
+        "juve"
+      ],
+      "alias": "Bentancur"
+    },
+    {
+      "id": "jose-gimenez",
+      "nom": "José Giménez",
+      "pays": "uy",
+      "clubs": [
+        "atletico"
+      ],
+      "alias": "Jose Gimenez Gimenez"
+    },
+    {
+      "id": "sadio-mane",
+      "nom": "Sadio Mané",
+      "pays": "sn",
+      "clubs": [
+        "liverpool",
+        "bayern"
+      ],
+      "alias": "Mane Sadio Mane"
+    },
+    {
+      "id": "demba-ba",
+      "nom": "Demba Ba",
+      "pays": "sn",
+      "clubs": [
+        "chelsea"
+      ],
+      "alias": "Demba Ba"
+    },
+    {
+      "id": "kalidou-koulibaly",
+      "nom": "Kalidou Koulibaly",
+      "pays": "sn",
+      "clubs": [
+        "chelsea"
+      ],
+      "alias": "Koulibaly"
+    },
+    {
+      "id": "achraf-hakimi",
+      "nom": "Achraf Hakimi",
+      "pays": "ma",
+      "clubs": [
+        "real",
+        "inter",
+        "psg"
+      ],
+      "alias": "Hakimi"
+    },
+    {
+      "id": "hakim-ziyech",
+      "nom": "Hakim Ziyech",
+      "pays": "ma",
+      "clubs": [
+        "chelsea"
+      ],
+      "alias": "Ziyech"
+    },
+    {
+      "id": "medhi-benatia",
+      "nom": "Medhi Benatia",
+      "pays": "ma",
+      "clubs": [
+        "bayern",
+        "juve"
+      ],
+      "alias": "Benatia"
+    },
+    {
+      "id": "noussair-mazraoui",
+      "nom": "Noussair Mazraoui",
+      "pays": "ma",
+      "clubs": [
+        "bayern",
+        "united"
+      ],
+      "alias": "Mazraoui"
+    },
+    {
+      "id": "samuel-eto-o",
+      "nom": "Samuel Eto’o",
+      "pays": "cm",
+      "clubs": [
+        "real",
+        "barca",
+        "inter",
+        "chelsea"
+      ],
+      "alias": "Eto o Etoo Samuel Eto o"
+    },
+    {
+      "id": "alex-song",
+      "nom": "Alex Song",
+      "pays": "cm",
+      "clubs": [
+        "arsenal",
+        "barca"
+      ],
+      "alias": "Alex Song Song"
+    },
+    {
+      "id": "andre-onana",
+      "nom": "André Onana",
+      "pays": "cm",
+      "clubs": [
+        "inter",
+        "united"
+      ],
+      "alias": "Onana"
+    },
+    {
+      "id": "riyad-mahrez",
+      "nom": "Riyad Mahrez",
+      "pays": "dz",
+      "clubs": [
+        "city"
+      ],
+      "alias": "Mahrez"
+    },
+    {
+      "id": "mohamed-salah",
+      "nom": "Mohamed Salah",
+      "pays": "eg",
+      "clubs": [
+        "chelsea",
+        "liverpool"
+      ],
+      "alias": "Salah Mo Salah"
+    },
+    {
+      "id": "erling-haaland",
+      "nom": "Erling Haaland",
+      "pays": "no",
+      "clubs": [
+        "city"
+      ],
+      "alias": "Haaland"
+    },
+    {
+      "id": "ole-gunnar-solskj-r",
+      "nom": "Ole Gunnar Solskjær",
+      "pays": "no",
+      "clubs": [
+        "united"
+      ],
+      "alias": "Solskjaer"
+    },
+    {
+      "id": "robert-lewandowski",
+      "nom": "Robert Lewandowski",
+      "pays": "pl",
+      "clubs": [
+        "bayern",
+        "barca"
+      ],
+      "alias": "Lewandowski"
+    },
+    {
+      "id": "zlatan-ibrahimovic",
+      "nom": "Zlatan Ibrahimović",
+      "pays": "se",
+      "clubs": [
+        "juve",
+        "inter",
+        "barca",
+        "milan",
+        "psg",
+        "united"
+      ],
+      "alias": "Ibrahimovic Zlatan Ibra"
+    },
+    {
+      "id": "didier-drogba",
+      "nom": "Didier Drogba",
+      "pays": "ci",
+      "clubs": [
+        "om",
+        "chelsea"
+      ],
+      "alias": "Drogba"
+    },
+    {
+      "id": "yaya-toure",
+      "nom": "Yaya Touré",
+      "pays": "ci",
+      "clubs": [
+        "monaco",
+        "barca",
+        "city"
+      ],
+      "alias": "Yaya Toure"
+    },
+    {
+      "id": "kolo-toure",
+      "nom": "Kolo Touré",
+      "pays": "ci",
+      "clubs": [
+        "arsenal",
+        "city",
+        "liverpool"
+      ],
+      "alias": "Kolo Toure"
+    },
+    {
+      "id": "michael-essien",
+      "nom": "Michael Essien",
+      "pays": "gh",
+      "clubs": [
+        "lyon",
+        "chelsea",
+        "real",
+        "milan"
+      ],
+      "alias": "Essien"
+    },
+    {
+      "id": "john-obi-mikel",
+      "nom": "John Obi Mikel",
+      "pays": "ng",
+      "clubs": [
+        "chelsea"
+      ],
+      "alias": "Mikel John Obi Mikel"
+    },
+    {
+      "id": "victor-moses",
+      "nom": "Victor Moses",
+      "pays": "ng",
+      "clubs": [
+        "chelsea",
+        "liverpool",
+        "inter"
+      ],
+      "alias": "Moses"
+    },
+    {
+      "id": "nwankwo-kanu",
+      "nom": "Nwankwo Kanu",
+      "pays": "ng",
+      "clubs": [
+        "inter",
+        "arsenal"
+      ],
+      "alias": "Kanu"
+    },
+    {
+      "id": "christian-eriksen",
+      "nom": "Christian Eriksen",
+      "pays": "dk",
+      "clubs": [
+        "inter",
+        "united"
+      ],
+      "alias": "Eriksen"
+    },
+    {
+      "id": "peter-schmeichel",
+      "nom": "Peter Schmeichel",
+      "pays": "dk",
+      "clubs": [
+        "united",
+        "city"
+      ],
+      "alias": "Peter Schmeichel Schmeichel"
+    },
+    {
+      "id": "nemanja-vidic",
+      "nom": "Nemanja Vidić",
+      "pays": "rs",
+      "clubs": [
+        "united",
+        "inter"
+      ],
+      "alias": "Vidic"
+    },
+    {
+      "id": "nemanja-matic",
+      "nom": "Nemanja Matić",
+      "pays": "rs",
+      "clubs": [
+        "chelsea",
+        "united",
+        "lyon"
+      ],
+      "alias": "Matic"
+    }
+  ],
+  "grilles": [
+    {
+      "id": 1,
+      "clubs": [
+        "psg",
+        "real",
+        "barca"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "uy"
+      ]
+    },
+    {
+      "id": 2,
+      "clubs": [
+        "psg",
+        "real",
+        "arsenal"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl",
+        "en"
+      ]
+    },
+    {
+      "id": 3,
+      "clubs": [
+        "psg",
+        "real",
+        "chelsea"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "en",
+        "it",
+        "ma"
+      ]
+    },
+    {
+      "id": 4,
+      "clubs": [
+        "psg",
+        "real",
+        "liverpool"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "it",
+        "uy"
+      ]
+    },
+    {
+      "id": 5,
+      "clubs": [
+        "psg",
+        "real",
+        "city"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "en",
+        "it",
+        "ma"
+      ]
+    },
+    {
+      "id": 6,
+      "clubs": [
+        "psg",
+        "real",
+        "united"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "en",
+        "uy",
+        "ma"
+      ]
+    },
+    {
+      "id": 7,
+      "clubs": [
+        "psg",
+        "real",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "en",
+        "ma"
+      ]
+    },
+    {
+      "id": 8,
+      "clubs": [
+        "psg",
+        "real",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "uy",
+        "ma"
+      ]
+    },
+    {
+      "id": 9,
+      "clubs": [
+        "psg",
+        "real",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "uy",
+        "ma"
+      ]
+    },
+    {
+      "id": 10,
+      "clubs": [
+        "psg",
+        "real",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "it",
+        "ma"
+      ]
+    },
+    {
+      "id": 11,
+      "clubs": [
+        "psg",
+        "real",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "uy"
+      ]
+    },
+    {
+      "id": 12,
+      "clubs": [
+        "psg",
+        "real",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 13,
+      "clubs": [
+        "psg",
+        "real",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl"
+      ]
+    },
+    {
+      "id": 14,
+      "clubs": [
+        "psg",
+        "real",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it"
+      ]
+    },
+    {
+      "id": 15,
+      "clubs": [
+        "psg",
+        "barca",
+        "arsenal"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl"
+      ]
+    },
+    {
+      "id": 16,
+      "clubs": [
+        "psg",
+        "barca",
+        "chelsea"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "it"
+      ]
+    },
+    {
+      "id": 17,
+      "clubs": [
+        "psg",
+        "barca",
+        "liverpool"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "it",
+        "uy"
+      ]
+    },
+    {
+      "id": 18,
+      "clubs": [
+        "psg",
+        "barca",
+        "city"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "it"
+      ]
+    },
+    {
+      "id": 19,
+      "clubs": [
+        "psg",
+        "barca",
+        "united"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "uy",
+        "se"
+      ]
+    },
+    {
+      "id": 20,
+      "clubs": [
+        "psg",
+        "barca",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de",
+        "nl"
+      ]
+    },
+    {
+      "id": 21,
+      "clubs": [
+        "psg",
+        "barca",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "uy",
+        "se"
+      ]
+    },
+    {
+      "id": 22,
+      "clubs": [
+        "psg",
+        "barca",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "uy",
+        "se"
+      ]
+    },
+    {
+      "id": 23,
+      "clubs": [
+        "psg",
+        "barca",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "it",
+        "se"
+      ]
+    },
+    {
+      "id": 24,
+      "clubs": [
+        "psg",
+        "barca",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "uy"
+      ]
+    },
+    {
+      "id": 25,
+      "clubs": [
+        "psg",
+        "barca",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 26,
+      "clubs": [
+        "psg",
+        "barca",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl"
+      ]
+    },
+    {
+      "id": 27,
+      "clubs": [
+        "psg",
+        "barca",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it"
+      ]
+    },
+    {
+      "id": 28,
+      "clubs": [
+        "psg",
+        "arsenal",
+        "chelsea"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl",
+        "en"
+      ]
+    },
+    {
+      "id": 29,
+      "clubs": [
+        "psg",
+        "arsenal",
+        "liverpool"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "nl",
+        "en"
+      ]
+    },
+    {
+      "id": 30,
+      "clubs": [
+        "psg",
+        "arsenal",
+        "city"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl",
+        "en"
+      ]
+    },
+    {
+      "id": 31,
+      "clubs": [
+        "psg",
+        "arsenal",
+        "united"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl",
+        "en"
+      ]
+    },
+    {
+      "id": 32,
+      "clubs": [
+        "psg",
+        "arsenal",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl",
+        "en"
+      ]
+    },
+    {
+      "id": 33,
+      "clubs": [
+        "psg",
+        "arsenal",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl"
+      ]
+    },
+    {
+      "id": 34,
+      "clubs": [
+        "psg",
+        "arsenal",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "de",
+        "nl"
+      ]
+    },
+    {
+      "id": 35,
+      "clubs": [
+        "psg",
+        "arsenal",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "nl",
+        "en"
+      ]
+    },
+    {
+      "id": 36,
+      "clubs": [
+        "psg",
+        "arsenal",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "nl"
+      ]
+    },
+    {
+      "id": 37,
+      "clubs": [
+        "psg",
+        "arsenal",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de"
+      ]
+    },
+    {
+      "id": 38,
+      "clubs": [
+        "psg",
+        "arsenal",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl"
+      ]
+    },
+    {
+      "id": 39,
+      "clubs": [
+        "psg",
+        "chelsea",
+        "liverpool"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "it"
+      ]
+    },
+    {
+      "id": 40,
+      "clubs": [
+        "psg",
+        "chelsea",
+        "city"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "en",
+        "it",
+        "ma"
+      ]
+    },
+    {
+      "id": 41,
+      "clubs": [
+        "psg",
+        "chelsea",
+        "united"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "en",
+        "ma"
+      ]
+    },
+    {
+      "id": 42,
+      "clubs": [
+        "psg",
+        "chelsea",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "en",
+        "ma"
+      ]
+    },
+    {
+      "id": 43,
+      "clubs": [
+        "psg",
+        "chelsea",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "ma"
+      ]
+    },
+    {
+      "id": 44,
+      "clubs": [
+        "psg",
+        "chelsea",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "ma"
+      ]
+    },
+    {
+      "id": 45,
+      "clubs": [
+        "psg",
+        "chelsea",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "it",
+        "ma"
+      ]
+    },
+    {
+      "id": 46,
+      "clubs": [
+        "psg",
+        "chelsea",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl"
+      ]
+    },
+    {
+      "id": 47,
+      "clubs": [
+        "psg",
+        "chelsea",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 48,
+      "clubs": [
+        "psg",
+        "chelsea",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl"
+      ]
+    },
+    {
+      "id": 49,
+      "clubs": [
+        "psg",
+        "chelsea",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it"
+      ]
+    },
+    {
+      "id": 50,
+      "clubs": [
+        "psg",
+        "liverpool",
+        "city"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "it"
+      ]
+    },
+    {
+      "id": 51,
+      "clubs": [
+        "psg",
+        "liverpool",
+        "united"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "uy"
+      ]
+    },
+    {
+      "id": 52,
+      "clubs": [
+        "psg",
+        "liverpool",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "nl",
+        "en"
+      ]
+    },
+    {
+      "id": 53,
+      "clubs": [
+        "psg",
+        "liverpool",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "it",
+        "uy"
+      ]
+    },
+    {
+      "id": 54,
+      "clubs": [
+        "psg",
+        "liverpool",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "nl",
+        "it",
+        "uy"
+      ]
+    },
+    {
+      "id": 55,
+      "clubs": [
+        "psg",
+        "liverpool",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "it"
+      ]
+    },
+    {
+      "id": 56,
+      "clubs": [
+        "psg",
+        "liverpool",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "uy"
+      ]
+    },
+    {
+      "id": 57,
+      "clubs": [
+        "psg",
+        "liverpool",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt"
+      ]
+    },
+    {
+      "id": 59,
+      "clubs": [
+        "psg",
+        "liverpool",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it"
+      ]
+    },
+    {
+      "id": 60,
+      "clubs": [
+        "psg",
+        "city",
+        "united"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "en",
+        "ma"
+      ]
+    },
+    {
+      "id": 61,
+      "clubs": [
+        "psg",
+        "city",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "en",
+        "ma"
+      ]
+    },
+    {
+      "id": 62,
+      "clubs": [
+        "psg",
+        "city",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "ma"
+      ]
+    },
+    {
+      "id": 63,
+      "clubs": [
+        "psg",
+        "city",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "ma"
+      ]
+    },
+    {
+      "id": 64,
+      "clubs": [
+        "psg",
+        "city",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "it",
+        "ma"
+      ]
+    },
+    {
+      "id": 65,
+      "clubs": [
+        "psg",
+        "city",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl"
+      ]
+    },
+    {
+      "id": 66,
+      "clubs": [
+        "psg",
+        "city",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 67,
+      "clubs": [
+        "psg",
+        "city",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl"
+      ]
+    },
+    {
+      "id": 68,
+      "clubs": [
+        "psg",
+        "city",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it"
+      ]
+    },
+    {
+      "id": 69,
+      "clubs": [
+        "psg",
+        "united",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "en",
+        "ma"
+      ]
+    },
+    {
+      "id": 70,
+      "clubs": [
+        "psg",
+        "united",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "uy",
+        "ma",
+        "se"
+      ]
+    },
+    {
+      "id": 71,
+      "clubs": [
+        "psg",
+        "united",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de",
+        "nl",
+        "uy",
+        "ma",
+        "se"
+      ]
+    },
+    {
+      "id": 72,
+      "clubs": [
+        "psg",
+        "united",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "ma",
+        "se"
+      ]
+    },
+    {
+      "id": 73,
+      "clubs": [
+        "psg",
+        "united",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "uy"
+      ]
+    },
+    {
+      "id": 74,
+      "clubs": [
+        "psg",
+        "united",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 75,
+      "clubs": [
+        "psg",
+        "united",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl"
+      ]
+    },
+    {
+      "id": 76,
+      "clubs": [
+        "psg",
+        "bayern",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "ma"
+      ]
+    },
+    {
+      "id": 77,
+      "clubs": [
+        "psg",
+        "bayern",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "pt",
+        "de",
+        "nl",
+        "ma"
+      ]
+    },
+    {
+      "id": 78,
+      "clubs": [
+        "psg",
+        "bayern",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "ma"
+      ]
+    },
+    {
+      "id": 79,
+      "clubs": [
+        "psg",
+        "bayern",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "pt",
+        "nl"
+      ]
+    },
+    {
+      "id": 80,
+      "clubs": [
+        "psg",
+        "bayern",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 81,
+      "clubs": [
+        "psg",
+        "bayern",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl"
+      ]
+    },
+    {
+      "id": 82,
+      "clubs": [
+        "psg",
+        "juve",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "uy",
+        "ma",
+        "se"
+      ]
+    },
+    {
+      "id": 83,
+      "clubs": [
+        "psg",
+        "juve",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "it",
+        "ma",
+        "se"
+      ]
+    },
+    {
+      "id": 84,
+      "clubs": [
+        "psg",
+        "juve",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "uy"
+      ]
+    },
+    {
+      "id": 85,
+      "clubs": [
+        "psg",
+        "juve",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 86,
+      "clubs": [
+        "psg",
+        "juve",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl"
+      ]
+    },
+    {
+      "id": 87,
+      "clubs": [
+        "psg",
+        "juve",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it"
+      ]
+    },
+    {
+      "id": 88,
+      "clubs": [
+        "psg",
+        "inter",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "nl",
+        "it",
+        "ma",
+        "se"
+      ]
+    },
+    {
+      "id": 89,
+      "clubs": [
+        "psg",
+        "inter",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "pt",
+        "nl",
+        "uy"
+      ]
+    },
+    {
+      "id": 90,
+      "clubs": [
+        "psg",
+        "inter",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 91,
+      "clubs": [
+        "psg",
+        "inter",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl"
+      ]
+    },
+    {
+      "id": 92,
+      "clubs": [
+        "psg",
+        "milan",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl"
+      ]
+    },
+    {
+      "id": 93,
+      "clubs": [
+        "psg",
+        "milan",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt"
+      ]
+    },
+    {
+      "id": 95,
+      "clubs": [
+        "psg",
+        "milan",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it"
+      ]
+    },
+    {
+      "id": 96,
+      "clubs": [
+        "psg",
+        "atletico",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt"
+      ]
+    },
+    {
+      "id": 98,
+      "clubs": [
+        "real",
+        "barca",
+        "arsenal"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl",
+        "be",
+        "hr",
+        "cm"
+      ]
+    },
+    {
+      "id": 99,
+      "clubs": [
+        "real",
+        "barca",
+        "chelsea"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "be",
+        "hr",
+        "cm"
+      ]
+    },
+    {
+      "id": 100,
+      "clubs": [
+        "real",
+        "barca",
+        "liverpool"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "it",
+        "hr",
+        "uy"
+      ]
+    },
+    {
+      "id": 101,
+      "clubs": [
+        "real",
+        "barca",
+        "city"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "be",
+        "hr"
+      ]
+    },
+    {
+      "id": 102,
+      "clubs": [
+        "real",
+        "barca",
+        "united"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "be",
+        "uy",
+        "cm"
+      ]
+    },
+    {
+      "id": 103,
+      "clubs": [
+        "real",
+        "barca",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 104,
+      "clubs": [
+        "real",
+        "barca",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "hr",
+        "uy"
+      ]
+    },
+    {
+      "id": 105,
+      "clubs": [
+        "real",
+        "barca",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "be",
+        "hr",
+        "uy",
+        "cm"
+      ]
+    },
+    {
+      "id": 106,
+      "clubs": [
+        "real",
+        "barca",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "it",
+        "hr"
+      ]
+    },
+    {
+      "id": 107,
+      "clubs": [
+        "real",
+        "barca",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "be",
+        "hr",
+        "uy"
+      ]
+    },
+    {
+      "id": 108,
+      "clubs": [
+        "real",
+        "barca",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 109,
+      "clubs": [
+        "real",
+        "barca",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 110,
+      "clubs": [
+        "real",
+        "barca",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it"
+      ]
+    },
+    {
+      "id": 111,
+      "clubs": [
+        "real",
+        "arsenal",
+        "chelsea"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl",
+        "en",
+        "be",
+        "hr",
+        "cm"
+      ]
+    },
+    {
+      "id": 112,
+      "clubs": [
+        "real",
+        "arsenal",
+        "liverpool"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "nl",
+        "en",
+        "hr"
+      ]
+    },
+    {
+      "id": 113,
+      "clubs": [
+        "real",
+        "arsenal",
+        "city"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl",
+        "en",
+        "be",
+        "hr"
+      ]
+    },
+    {
+      "id": 114,
+      "clubs": [
+        "real",
+        "arsenal",
+        "united"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl",
+        "en",
+        "be",
+        "cm"
+      ]
+    },
+    {
+      "id": 115,
+      "clubs": [
+        "real",
+        "arsenal",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl",
+        "en",
+        "hr"
+      ]
+    },
+    {
+      "id": 116,
+      "clubs": [
+        "real",
+        "arsenal",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 117,
+      "clubs": [
+        "real",
+        "arsenal",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "de",
+        "nl",
+        "be",
+        "hr",
+        "cm"
+      ]
+    },
+    {
+      "id": 118,
+      "clubs": [
+        "real",
+        "arsenal",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "nl",
+        "en",
+        "hr"
+      ]
+    },
+    {
+      "id": 119,
+      "clubs": [
+        "real",
+        "arsenal",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "nl",
+        "be",
+        "hr"
+      ]
+    },
+    {
+      "id": 120,
+      "clubs": [
+        "real",
+        "arsenal",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de"
+      ]
+    },
+    {
+      "id": 121,
+      "clubs": [
+        "real",
+        "arsenal",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 122,
+      "clubs": [
+        "real",
+        "chelsea",
+        "liverpool"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "it",
+        "hr"
+      ]
+    },
+    {
+      "id": 123,
+      "clubs": [
+        "real",
+        "chelsea",
+        "city"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "en",
+        "it",
+        "be",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 124,
+      "clubs": [
+        "real",
+        "chelsea",
+        "united"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "en",
+        "be",
+        "ma",
+        "cm"
+      ]
+    },
+    {
+      "id": 125,
+      "clubs": [
+        "real",
+        "chelsea",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "en",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 126,
+      "clubs": [
+        "real",
+        "chelsea",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 127,
+      "clubs": [
+        "real",
+        "chelsea",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "be",
+        "hr",
+        "ma",
+        "cm"
+      ]
+    },
+    {
+      "id": 128,
+      "clubs": [
+        "real",
+        "chelsea",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "it",
+        "hr",
+        "ma",
+        "gh"
+      ]
+    },
+    {
+      "id": 129,
+      "clubs": [
+        "real",
+        "chelsea",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "be",
+        "hr"
+      ]
+    },
+    {
+      "id": 130,
+      "clubs": [
+        "real",
+        "chelsea",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 131,
+      "clubs": [
+        "real",
+        "chelsea",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr",
+        "gh"
+      ]
+    },
+    {
+      "id": 132,
+      "clubs": [
+        "real",
+        "chelsea",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it"
+      ]
+    },
+    {
+      "id": 133,
+      "clubs": [
+        "real",
+        "liverpool",
+        "city"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "it",
+        "hr"
+      ]
+    },
+    {
+      "id": 134,
+      "clubs": [
+        "real",
+        "liverpool",
+        "united"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "uy"
+      ]
+    },
+    {
+      "id": 135,
+      "clubs": [
+        "real",
+        "liverpool",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "hr"
+      ]
+    },
+    {
+      "id": 136,
+      "clubs": [
+        "real",
+        "liverpool",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "it",
+        "hr",
+        "uy"
+      ]
+    },
+    {
+      "id": 137,
+      "clubs": [
+        "real",
+        "liverpool",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "nl",
+        "it",
+        "hr",
+        "uy"
+      ]
+    },
+    {
+      "id": 138,
+      "clubs": [
+        "real",
+        "liverpool",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "it",
+        "hr"
+      ]
+    },
+    {
+      "id": 139,
+      "clubs": [
+        "real",
+        "liverpool",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "hr",
+        "uy"
+      ]
+    },
+    {
+      "id": 140,
+      "clubs": [
+        "real",
+        "liverpool",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt"
+      ]
+    },
+    {
+      "id": 141,
+      "clubs": [
+        "real",
+        "liverpool",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 142,
+      "clubs": [
+        "real",
+        "liverpool",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it"
+      ]
+    },
+    {
+      "id": 143,
+      "clubs": [
+        "real",
+        "city",
+        "united"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "en",
+        "be",
+        "ma"
+      ]
+    },
+    {
+      "id": 144,
+      "clubs": [
+        "real",
+        "city",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "en",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 145,
+      "clubs": [
+        "real",
+        "city",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 146,
+      "clubs": [
+        "real",
+        "city",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "be",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 147,
+      "clubs": [
+        "real",
+        "city",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "it",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 148,
+      "clubs": [
+        "real",
+        "city",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "be",
+        "hr"
+      ]
+    },
+    {
+      "id": 149,
+      "clubs": [
+        "real",
+        "city",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 150,
+      "clubs": [
+        "real",
+        "city",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 151,
+      "clubs": [
+        "real",
+        "city",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it"
+      ]
+    },
+    {
+      "id": 152,
+      "clubs": [
+        "real",
+        "united",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "en",
+        "ma"
+      ]
+    },
+    {
+      "id": 153,
+      "clubs": [
+        "real",
+        "united",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "uy",
+        "ma"
+      ]
+    },
+    {
+      "id": 154,
+      "clubs": [
+        "real",
+        "united",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de",
+        "nl",
+        "be",
+        "uy",
+        "ma",
+        "cm"
+      ]
+    },
+    {
+      "id": 155,
+      "clubs": [
+        "real",
+        "united",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "ma"
+      ]
+    },
+    {
+      "id": 156,
+      "clubs": [
+        "real",
+        "united",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "be",
+        "uy"
+      ]
+    },
+    {
+      "id": 157,
+      "clubs": [
+        "real",
+        "united",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 158,
+      "clubs": [
+        "real",
+        "united",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl"
+      ]
+    },
+    {
+      "id": 159,
+      "clubs": [
+        "real",
+        "bayern",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 160,
+      "clubs": [
+        "real",
+        "bayern",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "pt",
+        "de",
+        "nl",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 161,
+      "clubs": [
+        "real",
+        "bayern",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 162,
+      "clubs": [
+        "real",
+        "bayern",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "pt",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 163,
+      "clubs": [
+        "real",
+        "bayern",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 164,
+      "clubs": [
+        "real",
+        "bayern",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 165,
+      "clubs": [
+        "real",
+        "juve",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "hr",
+        "uy",
+        "ma"
+      ]
+    },
+    {
+      "id": 166,
+      "clubs": [
+        "real",
+        "juve",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "it",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 167,
+      "clubs": [
+        "real",
+        "juve",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "hr",
+        "uy"
+      ]
+    },
+    {
+      "id": 168,
+      "clubs": [
+        "real",
+        "juve",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 169,
+      "clubs": [
+        "real",
+        "juve",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 170,
+      "clubs": [
+        "real",
+        "juve",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it"
+      ]
+    },
+    {
+      "id": 171,
+      "clubs": [
+        "real",
+        "inter",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "nl",
+        "it",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 172,
+      "clubs": [
+        "real",
+        "inter",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "pt",
+        "nl",
+        "be",
+        "hr",
+        "uy"
+      ]
+    },
+    {
+      "id": 173,
+      "clubs": [
+        "real",
+        "inter",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 174,
+      "clubs": [
+        "real",
+        "inter",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 175,
+      "clubs": [
+        "real",
+        "milan",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 176,
+      "clubs": [
+        "real",
+        "milan",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt"
+      ]
+    },
+    {
+      "id": 177,
+      "clubs": [
+        "real",
+        "milan",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr",
+        "gh"
+      ]
+    },
+    {
+      "id": 178,
+      "clubs": [
+        "real",
+        "milan",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it"
+      ]
+    },
+    {
+      "id": 179,
+      "clubs": [
+        "real",
+        "atletico",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt"
+      ]
+    },
+    {
+      "id": 180,
+      "clubs": [
+        "real",
+        "atletico",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 182,
+      "clubs": [
+        "barca",
+        "arsenal",
+        "chelsea"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl",
+        "be",
+        "hr",
+        "cm",
+        "ci"
+      ]
+    },
+    {
+      "id": 183,
+      "clubs": [
+        "barca",
+        "arsenal",
+        "liverpool"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "nl",
+        "hr",
+        "ci"
+      ]
+    },
+    {
+      "id": 184,
+      "clubs": [
+        "barca",
+        "arsenal",
+        "city"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl",
+        "be",
+        "hr",
+        "ci"
+      ]
+    },
+    {
+      "id": 185,
+      "clubs": [
+        "barca",
+        "arsenal",
+        "united"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl",
+        "be",
+        "cm"
+      ]
+    },
+    {
+      "id": 186,
+      "clubs": [
+        "barca",
+        "arsenal",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 187,
+      "clubs": [
+        "barca",
+        "arsenal",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 188,
+      "clubs": [
+        "barca",
+        "arsenal",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "de",
+        "nl",
+        "be",
+        "hr",
+        "cm"
+      ]
+    },
+    {
+      "id": 189,
+      "clubs": [
+        "barca",
+        "arsenal",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 190,
+      "clubs": [
+        "barca",
+        "arsenal",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "nl",
+        "be",
+        "hr"
+      ]
+    },
+    {
+      "id": 191,
+      "clubs": [
+        "barca",
+        "arsenal",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "ci"
+      ]
+    },
+    {
+      "id": 192,
+      "clubs": [
+        "barca",
+        "arsenal",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 193,
+      "clubs": [
+        "barca",
+        "arsenal",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "ci"
+      ]
+    },
+    {
+      "id": 194,
+      "clubs": [
+        "barca",
+        "chelsea",
+        "liverpool"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "it",
+        "hr",
+        "ci"
+      ]
+    },
+    {
+      "id": 195,
+      "clubs": [
+        "barca",
+        "chelsea",
+        "city"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "be",
+        "hr",
+        "ci"
+      ]
+    },
+    {
+      "id": 196,
+      "clubs": [
+        "barca",
+        "chelsea",
+        "united"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "be",
+        "cm"
+      ]
+    },
+    {
+      "id": 197,
+      "clubs": [
+        "barca",
+        "chelsea",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 198,
+      "clubs": [
+        "barca",
+        "chelsea",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "hr"
+      ]
+    },
+    {
+      "id": 199,
+      "clubs": [
+        "barca",
+        "chelsea",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "be",
+        "hr",
+        "cm"
+      ]
+    },
+    {
+      "id": 200,
+      "clubs": [
+        "barca",
+        "chelsea",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "it",
+        "hr"
+      ]
+    },
+    {
+      "id": 201,
+      "clubs": [
+        "barca",
+        "chelsea",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "be",
+        "hr"
+      ]
+    },
+    {
+      "id": 202,
+      "clubs": [
+        "barca",
+        "chelsea",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "ci"
+      ]
+    },
+    {
+      "id": 203,
+      "clubs": [
+        "barca",
+        "chelsea",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 204,
+      "clubs": [
+        "barca",
+        "chelsea",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it",
+        "ci"
+      ]
+    },
+    {
+      "id": 205,
+      "clubs": [
+        "barca",
+        "liverpool",
+        "city"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "it",
+        "hr",
+        "ci"
+      ]
+    },
+    {
+      "id": 206,
+      "clubs": [
+        "barca",
+        "liverpool",
+        "united"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "uy"
+      ]
+    },
+    {
+      "id": 207,
+      "clubs": [
+        "barca",
+        "liverpool",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 208,
+      "clubs": [
+        "barca",
+        "liverpool",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "it",
+        "hr",
+        "uy"
+      ]
+    },
+    {
+      "id": 209,
+      "clubs": [
+        "barca",
+        "liverpool",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "nl",
+        "it",
+        "hr",
+        "uy"
+      ]
+    },
+    {
+      "id": 210,
+      "clubs": [
+        "barca",
+        "liverpool",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "it",
+        "hr"
+      ]
+    },
+    {
+      "id": 211,
+      "clubs": [
+        "barca",
+        "liverpool",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "hr",
+        "uy"
+      ]
+    },
+    {
+      "id": 212,
+      "clubs": [
+        "barca",
+        "liverpool",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "ci"
+      ]
+    },
+    {
+      "id": 213,
+      "clubs": [
+        "barca",
+        "liverpool",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 214,
+      "clubs": [
+        "barca",
+        "liverpool",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it",
+        "ci"
+      ]
+    },
+    {
+      "id": 215,
+      "clubs": [
+        "barca",
+        "city",
+        "united"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "be"
+      ]
+    },
+    {
+      "id": 216,
+      "clubs": [
+        "barca",
+        "city",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 217,
+      "clubs": [
+        "barca",
+        "city",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "hr"
+      ]
+    },
+    {
+      "id": 218,
+      "clubs": [
+        "barca",
+        "city",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "be",
+        "hr"
+      ]
+    },
+    {
+      "id": 219,
+      "clubs": [
+        "barca",
+        "city",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "it",
+        "hr"
+      ]
+    },
+    {
+      "id": 220,
+      "clubs": [
+        "barca",
+        "city",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "be",
+        "hr"
+      ]
+    },
+    {
+      "id": 221,
+      "clubs": [
+        "barca",
+        "city",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "ci"
+      ]
+    },
+    {
+      "id": 222,
+      "clubs": [
+        "barca",
+        "city",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 223,
+      "clubs": [
+        "barca",
+        "city",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it",
+        "ci"
+      ]
+    },
+    {
+      "id": 224,
+      "clubs": [
+        "barca",
+        "united",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de",
+        "nl"
+      ]
+    },
+    {
+      "id": 225,
+      "clubs": [
+        "barca",
+        "united",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "uy",
+        "se"
+      ]
+    },
+    {
+      "id": 226,
+      "clubs": [
+        "barca",
+        "united",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de",
+        "nl",
+        "be",
+        "uy",
+        "cm",
+        "se"
+      ]
+    },
+    {
+      "id": 227,
+      "clubs": [
+        "barca",
+        "united",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "se"
+      ]
+    },
+    {
+      "id": 228,
+      "clubs": [
+        "barca",
+        "united",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "be",
+        "uy"
+      ]
+    },
+    {
+      "id": 229,
+      "clubs": [
+        "barca",
+        "united",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 230,
+      "clubs": [
+        "barca",
+        "united",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl"
+      ]
+    },
+    {
+      "id": 231,
+      "clubs": [
+        "barca",
+        "bayern",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 232,
+      "clubs": [
+        "barca",
+        "bayern",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "pt",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 233,
+      "clubs": [
+        "barca",
+        "bayern",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 234,
+      "clubs": [
+        "barca",
+        "bayern",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "pt",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 235,
+      "clubs": [
+        "barca",
+        "bayern",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 236,
+      "clubs": [
+        "barca",
+        "bayern",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 237,
+      "clubs": [
+        "barca",
+        "juve",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "hr",
+        "uy",
+        "se"
+      ]
+    },
+    {
+      "id": 238,
+      "clubs": [
+        "barca",
+        "juve",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "it",
+        "hr",
+        "se"
+      ]
+    },
+    {
+      "id": 239,
+      "clubs": [
+        "barca",
+        "juve",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "hr",
+        "uy"
+      ]
+    },
+    {
+      "id": 240,
+      "clubs": [
+        "barca",
+        "juve",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 241,
+      "clubs": [
+        "barca",
+        "juve",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 242,
+      "clubs": [
+        "barca",
+        "juve",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it"
+      ]
+    },
+    {
+      "id": 243,
+      "clubs": [
+        "barca",
+        "inter",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "nl",
+        "it",
+        "hr",
+        "se"
+      ]
+    },
+    {
+      "id": 244,
+      "clubs": [
+        "barca",
+        "inter",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "pt",
+        "nl",
+        "be",
+        "hr",
+        "uy"
+      ]
+    },
+    {
+      "id": 245,
+      "clubs": [
+        "barca",
+        "inter",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 246,
+      "clubs": [
+        "barca",
+        "inter",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 247,
+      "clubs": [
+        "barca",
+        "milan",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 248,
+      "clubs": [
+        "barca",
+        "milan",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt"
+      ]
+    },
+    {
+      "id": 249,
+      "clubs": [
+        "barca",
+        "milan",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 250,
+      "clubs": [
+        "barca",
+        "milan",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it"
+      ]
+    },
+    {
+      "id": 251,
+      "clubs": [
+        "barca",
+        "atletico",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt"
+      ]
+    },
+    {
+      "id": 252,
+      "clubs": [
+        "barca",
+        "atletico",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 254,
+      "clubs": [
+        "barca",
+        "monaco",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "ci"
+      ]
+    },
+    {
+      "id": 255,
+      "clubs": [
+        "arsenal",
+        "chelsea",
+        "liverpool"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "nl",
+        "en",
+        "hr",
+        "ci",
+        "ng"
+      ]
+    },
+    {
+      "id": 256,
+      "clubs": [
+        "arsenal",
+        "chelsea",
+        "city"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl",
+        "en",
+        "be",
+        "hr",
+        "ci"
+      ]
+    },
+    {
+      "id": 257,
+      "clubs": [
+        "arsenal",
+        "chelsea",
+        "united"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl",
+        "en",
+        "be",
+        "cm"
+      ]
+    },
+    {
+      "id": 258,
+      "clubs": [
+        "arsenal",
+        "chelsea",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl",
+        "en",
+        "hr"
+      ]
+    },
+    {
+      "id": 259,
+      "clubs": [
+        "arsenal",
+        "chelsea",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 260,
+      "clubs": [
+        "arsenal",
+        "chelsea",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "de",
+        "nl",
+        "be",
+        "hr",
+        "cm",
+        "ng"
+      ]
+    },
+    {
+      "id": 261,
+      "clubs": [
+        "arsenal",
+        "chelsea",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "nl",
+        "en",
+        "hr"
+      ]
+    },
+    {
+      "id": 262,
+      "clubs": [
+        "arsenal",
+        "chelsea",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "nl",
+        "be",
+        "hr"
+      ]
+    },
+    {
+      "id": 263,
+      "clubs": [
+        "arsenal",
+        "chelsea",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "ci"
+      ]
+    },
+    {
+      "id": 264,
+      "clubs": [
+        "arsenal",
+        "chelsea",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 265,
+      "clubs": [
+        "arsenal",
+        "chelsea",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "ci"
+      ]
+    },
+    {
+      "id": 266,
+      "clubs": [
+        "arsenal",
+        "liverpool",
+        "city"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "nl",
+        "en",
+        "hr",
+        "ci"
+      ]
+    },
+    {
+      "id": 267,
+      "clubs": [
+        "arsenal",
+        "liverpool",
+        "united"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "nl",
+        "en"
+      ]
+    },
+    {
+      "id": 268,
+      "clubs": [
+        "arsenal",
+        "liverpool",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "nl",
+        "en",
+        "hr"
+      ]
+    },
+    {
+      "id": 269,
+      "clubs": [
+        "arsenal",
+        "liverpool",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 270,
+      "clubs": [
+        "arsenal",
+        "liverpool",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "nl",
+        "hr",
+        "ng"
+      ]
+    },
+    {
+      "id": 271,
+      "clubs": [
+        "arsenal",
+        "liverpool",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "nl",
+        "en",
+        "hr"
+      ]
+    },
+    {
+      "id": 272,
+      "clubs": [
+        "arsenal",
+        "liverpool",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 273,
+      "clubs": [
+        "arsenal",
+        "liverpool",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "ci"
+      ]
+    },
+    {
+      "id": 274,
+      "clubs": [
+        "arsenal",
+        "liverpool",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 275,
+      "clubs": [
+        "arsenal",
+        "liverpool",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "ci"
+      ]
+    },
+    {
+      "id": 276,
+      "clubs": [
+        "arsenal",
+        "city",
+        "united"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl",
+        "en",
+        "be"
+      ]
+    },
+    {
+      "id": 277,
+      "clubs": [
+        "arsenal",
+        "city",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl",
+        "en",
+        "hr"
+      ]
+    },
+    {
+      "id": 278,
+      "clubs": [
+        "arsenal",
+        "city",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 279,
+      "clubs": [
+        "arsenal",
+        "city",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "de",
+        "nl",
+        "be",
+        "hr"
+      ]
+    },
+    {
+      "id": 280,
+      "clubs": [
+        "arsenal",
+        "city",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "nl",
+        "en",
+        "hr"
+      ]
+    },
+    {
+      "id": 281,
+      "clubs": [
+        "arsenal",
+        "city",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "nl",
+        "be",
+        "hr"
+      ]
+    },
+    {
+      "id": 282,
+      "clubs": [
+        "arsenal",
+        "city",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "ci"
+      ]
+    },
+    {
+      "id": 283,
+      "clubs": [
+        "arsenal",
+        "city",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 284,
+      "clubs": [
+        "arsenal",
+        "city",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "ci"
+      ]
+    },
+    {
+      "id": 285,
+      "clubs": [
+        "arsenal",
+        "united",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl",
+        "en"
+      ]
+    },
+    {
+      "id": 286,
+      "clubs": [
+        "arsenal",
+        "united",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl"
+      ]
+    },
+    {
+      "id": 287,
+      "clubs": [
+        "arsenal",
+        "united",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "de",
+        "nl",
+        "be",
+        "cm"
+      ]
+    },
+    {
+      "id": 288,
+      "clubs": [
+        "arsenal",
+        "united",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "nl",
+        "en"
+      ]
+    },
+    {
+      "id": 289,
+      "clubs": [
+        "arsenal",
+        "united",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "nl",
+        "be"
+      ]
+    },
+    {
+      "id": 290,
+      "clubs": [
+        "arsenal",
+        "united",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de"
+      ]
+    },
+    {
+      "id": 291,
+      "clubs": [
+        "arsenal",
+        "united",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl"
+      ]
+    },
+    {
+      "id": 292,
+      "clubs": [
+        "arsenal",
+        "bayern",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 293,
+      "clubs": [
+        "arsenal",
+        "bayern",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 294,
+      "clubs": [
+        "arsenal",
+        "bayern",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "nl",
+        "en",
+        "hr"
+      ]
+    },
+    {
+      "id": 295,
+      "clubs": [
+        "arsenal",
+        "bayern",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 296,
+      "clubs": [
+        "arsenal",
+        "bayern",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de"
+      ]
+    },
+    {
+      "id": 297,
+      "clubs": [
+        "arsenal",
+        "bayern",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 298,
+      "clubs": [
+        "arsenal",
+        "juve",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 299,
+      "clubs": [
+        "arsenal",
+        "juve",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 300,
+      "clubs": [
+        "arsenal",
+        "juve",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 301,
+      "clubs": [
+        "arsenal",
+        "juve",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "de"
+      ]
+    },
+    {
+      "id": 302,
+      "clubs": [
+        "arsenal",
+        "juve",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 303,
+      "clubs": [
+        "arsenal",
+        "inter",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 304,
+      "clubs": [
+        "arsenal",
+        "inter",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "be",
+        "hr"
+      ]
+    },
+    {
+      "id": 305,
+      "clubs": [
+        "arsenal",
+        "inter",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "de"
+      ]
+    },
+    {
+      "id": 306,
+      "clubs": [
+        "arsenal",
+        "inter",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 307,
+      "clubs": [
+        "arsenal",
+        "milan",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 308,
+      "clubs": [
+        "arsenal",
+        "milan",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es"
+      ]
+    },
+    {
+      "id": 309,
+      "clubs": [
+        "arsenal",
+        "milan",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 310,
+      "clubs": [
+        "arsenal",
+        "atletico",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 312,
+      "clubs": [
+        "arsenal",
+        "monaco",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "ci"
+      ]
+    },
+    {
+      "id": 313,
+      "clubs": [
+        "chelsea",
+        "liverpool",
+        "city"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "it",
+        "hr",
+        "ci"
+      ]
+    },
+    {
+      "id": 314,
+      "clubs": [
+        "chelsea",
+        "liverpool",
+        "united"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "en"
+      ]
+    },
+    {
+      "id": 315,
+      "clubs": [
+        "chelsea",
+        "liverpool",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "hr",
+        "sn"
+      ]
+    },
+    {
+      "id": 316,
+      "clubs": [
+        "chelsea",
+        "liverpool",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "it",
+        "hr"
+      ]
+    },
+    {
+      "id": 317,
+      "clubs": [
+        "chelsea",
+        "liverpool",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "nl",
+        "it",
+        "hr",
+        "ng"
+      ]
+    },
+    {
+      "id": 318,
+      "clubs": [
+        "chelsea",
+        "liverpool",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "it",
+        "hr"
+      ]
+    },
+    {
+      "id": 319,
+      "clubs": [
+        "chelsea",
+        "liverpool",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 320,
+      "clubs": [
+        "chelsea",
+        "liverpool",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "ci"
+      ]
+    },
+    {
+      "id": 321,
+      "clubs": [
+        "chelsea",
+        "liverpool",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 322,
+      "clubs": [
+        "chelsea",
+        "liverpool",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it",
+        "ci"
+      ]
+    },
+    {
+      "id": 323,
+      "clubs": [
+        "chelsea",
+        "city",
+        "united"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "en",
+        "be",
+        "ma"
+      ]
+    },
+    {
+      "id": 324,
+      "clubs": [
+        "chelsea",
+        "city",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "en",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 325,
+      "clubs": [
+        "chelsea",
+        "city",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 326,
+      "clubs": [
+        "chelsea",
+        "city",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "be",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 327,
+      "clubs": [
+        "chelsea",
+        "city",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "it",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 328,
+      "clubs": [
+        "chelsea",
+        "city",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "be",
+        "hr"
+      ]
+    },
+    {
+      "id": 329,
+      "clubs": [
+        "chelsea",
+        "city",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "ci"
+      ]
+    },
+    {
+      "id": 330,
+      "clubs": [
+        "chelsea",
+        "city",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 331,
+      "clubs": [
+        "chelsea",
+        "city",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it",
+        "ci"
+      ]
+    },
+    {
+      "id": 332,
+      "clubs": [
+        "chelsea",
+        "united",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "en",
+        "ma"
+      ]
+    },
+    {
+      "id": 333,
+      "clubs": [
+        "chelsea",
+        "united",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "ma"
+      ]
+    },
+    {
+      "id": 334,
+      "clubs": [
+        "chelsea",
+        "united",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de",
+        "nl",
+        "be",
+        "ma",
+        "cm",
+        "rs"
+      ]
+    },
+    {
+      "id": 335,
+      "clubs": [
+        "chelsea",
+        "united",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "ma"
+      ]
+    },
+    {
+      "id": 336,
+      "clubs": [
+        "chelsea",
+        "united",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "be"
+      ]
+    },
+    {
+      "id": 337,
+      "clubs": [
+        "chelsea",
+        "united",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 338,
+      "clubs": [
+        "chelsea",
+        "united",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "rs"
+      ]
+    },
+    {
+      "id": 339,
+      "clubs": [
+        "chelsea",
+        "bayern",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 340,
+      "clubs": [
+        "chelsea",
+        "bayern",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "pt",
+        "de",
+        "nl",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 341,
+      "clubs": [
+        "chelsea",
+        "bayern",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 342,
+      "clubs": [
+        "chelsea",
+        "bayern",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "pt",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 343,
+      "clubs": [
+        "chelsea",
+        "bayern",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 344,
+      "clubs": [
+        "chelsea",
+        "bayern",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 345,
+      "clubs": [
+        "chelsea",
+        "juve",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 346,
+      "clubs": [
+        "chelsea",
+        "juve",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "it",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 347,
+      "clubs": [
+        "chelsea",
+        "juve",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 348,
+      "clubs": [
+        "chelsea",
+        "juve",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 349,
+      "clubs": [
+        "chelsea",
+        "juve",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 350,
+      "clubs": [
+        "chelsea",
+        "juve",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it"
+      ]
+    },
+    {
+      "id": 351,
+      "clubs": [
+        "chelsea",
+        "inter",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "nl",
+        "it",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 352,
+      "clubs": [
+        "chelsea",
+        "inter",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "pt",
+        "nl",
+        "be",
+        "hr"
+      ]
+    },
+    {
+      "id": 353,
+      "clubs": [
+        "chelsea",
+        "inter",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 354,
+      "clubs": [
+        "chelsea",
+        "inter",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr",
+        "rs"
+      ]
+    },
+    {
+      "id": 355,
+      "clubs": [
+        "chelsea",
+        "milan",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 356,
+      "clubs": [
+        "chelsea",
+        "milan",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt"
+      ]
+    },
+    {
+      "id": 357,
+      "clubs": [
+        "chelsea",
+        "milan",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr",
+        "gh"
+      ]
+    },
+    {
+      "id": 358,
+      "clubs": [
+        "chelsea",
+        "milan",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it"
+      ]
+    },
+    {
+      "id": 359,
+      "clubs": [
+        "chelsea",
+        "atletico",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt"
+      ]
+    },
+    {
+      "id": 360,
+      "clubs": [
+        "chelsea",
+        "atletico",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 362,
+      "clubs": [
+        "chelsea",
+        "monaco",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "ci"
+      ]
+    },
+    {
+      "id": 363,
+      "clubs": [
+        "liverpool",
+        "city",
+        "united"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "en"
+      ]
+    },
+    {
+      "id": 364,
+      "clubs": [
+        "liverpool",
+        "city",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "hr"
+      ]
+    },
+    {
+      "id": 365,
+      "clubs": [
+        "liverpool",
+        "city",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "it",
+        "hr"
+      ]
+    },
+    {
+      "id": 366,
+      "clubs": [
+        "liverpool",
+        "city",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "nl",
+        "it",
+        "hr"
+      ]
+    },
+    {
+      "id": 367,
+      "clubs": [
+        "liverpool",
+        "city",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "it",
+        "hr"
+      ]
+    },
+    {
+      "id": 368,
+      "clubs": [
+        "liverpool",
+        "city",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 369,
+      "clubs": [
+        "liverpool",
+        "city",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "ci"
+      ]
+    },
+    {
+      "id": 370,
+      "clubs": [
+        "liverpool",
+        "city",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 371,
+      "clubs": [
+        "liverpool",
+        "city",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it",
+        "ci"
+      ]
+    },
+    {
+      "id": 372,
+      "clubs": [
+        "liverpool",
+        "united",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "nl",
+        "en"
+      ]
+    },
+    {
+      "id": 373,
+      "clubs": [
+        "liverpool",
+        "united",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "uy"
+      ]
+    },
+    {
+      "id": 374,
+      "clubs": [
+        "liverpool",
+        "united",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "nl",
+        "uy"
+      ]
+    },
+    {
+      "id": 375,
+      "clubs": [
+        "liverpool",
+        "united",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "en"
+      ]
+    },
+    {
+      "id": 376,
+      "clubs": [
+        "liverpool",
+        "united",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "uy"
+      ]
+    },
+    {
+      "id": 377,
+      "clubs": [
+        "liverpool",
+        "united",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt"
+      ]
+    },
+    {
+      "id": 379,
+      "clubs": [
+        "liverpool",
+        "bayern",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 380,
+      "clubs": [
+        "liverpool",
+        "bayern",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "pt",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 381,
+      "clubs": [
+        "liverpool",
+        "bayern",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "hr"
+      ]
+    },
+    {
+      "id": 382,
+      "clubs": [
+        "liverpool",
+        "bayern",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "pt",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 383,
+      "clubs": [
+        "liverpool",
+        "bayern",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt"
+      ]
+    },
+    {
+      "id": 384,
+      "clubs": [
+        "liverpool",
+        "bayern",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 385,
+      "clubs": [
+        "liverpool",
+        "juve",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "nl",
+        "it",
+        "hr",
+        "uy"
+      ]
+    },
+    {
+      "id": 386,
+      "clubs": [
+        "liverpool",
+        "juve",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "it",
+        "hr"
+      ]
+    },
+    {
+      "id": 387,
+      "clubs": [
+        "liverpool",
+        "juve",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "hr",
+        "uy"
+      ]
+    },
+    {
+      "id": 388,
+      "clubs": [
+        "liverpool",
+        "juve",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt"
+      ]
+    },
+    {
+      "id": 389,
+      "clubs": [
+        "liverpool",
+        "juve",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 390,
+      "clubs": [
+        "liverpool",
+        "juve",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it"
+      ]
+    },
+    {
+      "id": 391,
+      "clubs": [
+        "liverpool",
+        "inter",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "nl",
+        "it",
+        "hr"
+      ]
+    },
+    {
+      "id": 392,
+      "clubs": [
+        "liverpool",
+        "inter",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "pt",
+        "nl",
+        "hr",
+        "uy"
+      ]
+    },
+    {
+      "id": 393,
+      "clubs": [
+        "liverpool",
+        "inter",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt"
+      ]
+    },
+    {
+      "id": 394,
+      "clubs": [
+        "liverpool",
+        "inter",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 395,
+      "clubs": [
+        "liverpool",
+        "milan",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 396,
+      "clubs": [
+        "liverpool",
+        "milan",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt"
+      ]
+    },
+    {
+      "id": 397,
+      "clubs": [
+        "liverpool",
+        "milan",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 398,
+      "clubs": [
+        "liverpool",
+        "milan",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it"
+      ]
+    },
+    {
+      "id": 399,
+      "clubs": [
+        "liverpool",
+        "atletico",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt"
+      ]
+    },
+    {
+      "id": 400,
+      "clubs": [
+        "liverpool",
+        "atletico",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 401,
+      "clubs": [
+        "liverpool",
+        "monaco",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "ci"
+      ]
+    },
+    {
+      "id": 402,
+      "clubs": [
+        "city",
+        "united",
+        "bayern"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "en",
+        "ma"
+      ]
+    },
+    {
+      "id": 403,
+      "clubs": [
+        "city",
+        "united",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "ma"
+      ]
+    },
+    {
+      "id": 404,
+      "clubs": [
+        "city",
+        "united",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de",
+        "nl",
+        "be",
+        "ma",
+        "dk"
+      ]
+    },
+    {
+      "id": 405,
+      "clubs": [
+        "city",
+        "united",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "ma"
+      ]
+    },
+    {
+      "id": 406,
+      "clubs": [
+        "city",
+        "united",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "be"
+      ]
+    },
+    {
+      "id": 407,
+      "clubs": [
+        "city",
+        "united",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 408,
+      "clubs": [
+        "city",
+        "united",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl"
+      ]
+    },
+    {
+      "id": 409,
+      "clubs": [
+        "city",
+        "bayern",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 410,
+      "clubs": [
+        "city",
+        "bayern",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "pt",
+        "de",
+        "nl",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 411,
+      "clubs": [
+        "city",
+        "bayern",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 412,
+      "clubs": [
+        "city",
+        "bayern",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "pt",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 413,
+      "clubs": [
+        "city",
+        "bayern",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 414,
+      "clubs": [
+        "city",
+        "bayern",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 415,
+      "clubs": [
+        "city",
+        "juve",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de",
+        "nl",
+        "it",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 416,
+      "clubs": [
+        "city",
+        "juve",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "it",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 417,
+      "clubs": [
+        "city",
+        "juve",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 418,
+      "clubs": [
+        "city",
+        "juve",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 419,
+      "clubs": [
+        "city",
+        "juve",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 420,
+      "clubs": [
+        "city",
+        "juve",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it"
+      ]
+    },
+    {
+      "id": 421,
+      "clubs": [
+        "city",
+        "inter",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "nl",
+        "it",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 422,
+      "clubs": [
+        "city",
+        "inter",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "pt",
+        "nl",
+        "be",
+        "hr"
+      ]
+    },
+    {
+      "id": 423,
+      "clubs": [
+        "city",
+        "inter",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 424,
+      "clubs": [
+        "city",
+        "inter",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 425,
+      "clubs": [
+        "city",
+        "milan",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 426,
+      "clubs": [
+        "city",
+        "milan",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt"
+      ]
+    },
+    {
+      "id": 427,
+      "clubs": [
+        "city",
+        "milan",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 428,
+      "clubs": [
+        "city",
+        "milan",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it"
+      ]
+    },
+    {
+      "id": 429,
+      "clubs": [
+        "city",
+        "atletico",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt"
+      ]
+    },
+    {
+      "id": 430,
+      "clubs": [
+        "city",
+        "atletico",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 432,
+      "clubs": [
+        "city",
+        "monaco",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "ci"
+      ]
+    },
+    {
+      "id": 433,
+      "clubs": [
+        "united",
+        "bayern",
+        "juve"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de",
+        "nl",
+        "ma"
+      ]
+    },
+    {
+      "id": 434,
+      "clubs": [
+        "united",
+        "bayern",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "pt",
+        "de",
+        "nl",
+        "ma"
+      ]
+    },
+    {
+      "id": 435,
+      "clubs": [
+        "united",
+        "bayern",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "nl",
+        "en",
+        "ma"
+      ]
+    },
+    {
+      "id": 436,
+      "clubs": [
+        "united",
+        "bayern",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "pt",
+        "nl"
+      ]
+    },
+    {
+      "id": 437,
+      "clubs": [
+        "united",
+        "bayern",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 438,
+      "clubs": [
+        "united",
+        "bayern",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl"
+      ]
+    },
+    {
+      "id": 439,
+      "clubs": [
+        "united",
+        "juve",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de",
+        "nl",
+        "uy",
+        "ma",
+        "se"
+      ]
+    },
+    {
+      "id": 440,
+      "clubs": [
+        "united",
+        "juve",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "ma",
+        "se"
+      ]
+    },
+    {
+      "id": 441,
+      "clubs": [
+        "united",
+        "juve",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "uy"
+      ]
+    },
+    {
+      "id": 442,
+      "clubs": [
+        "united",
+        "juve",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 443,
+      "clubs": [
+        "united",
+        "juve",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl"
+      ]
+    },
+    {
+      "id": 444,
+      "clubs": [
+        "united",
+        "inter",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "nl",
+        "ma",
+        "se"
+      ]
+    },
+    {
+      "id": 445,
+      "clubs": [
+        "united",
+        "inter",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "pt",
+        "nl",
+        "be",
+        "uy"
+      ]
+    },
+    {
+      "id": 446,
+      "clubs": [
+        "united",
+        "inter",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 447,
+      "clubs": [
+        "united",
+        "inter",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "rs"
+      ]
+    },
+    {
+      "id": 448,
+      "clubs": [
+        "united",
+        "milan",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl"
+      ]
+    },
+    {
+      "id": 449,
+      "clubs": [
+        "united",
+        "milan",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt"
+      ]
+    },
+    {
+      "id": 451,
+      "clubs": [
+        "united",
+        "atletico",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt"
+      ]
+    },
+    {
+      "id": 453,
+      "clubs": [
+        "bayern",
+        "juve",
+        "inter"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "pt",
+        "de",
+        "nl",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 454,
+      "clubs": [
+        "bayern",
+        "juve",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "nl",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 455,
+      "clubs": [
+        "bayern",
+        "juve",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "pt",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 456,
+      "clubs": [
+        "bayern",
+        "juve",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 457,
+      "clubs": [
+        "bayern",
+        "juve",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 458,
+      "clubs": [
+        "bayern",
+        "inter",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "pt",
+        "nl",
+        "hr",
+        "ma"
+      ]
+    },
+    {
+      "id": 459,
+      "clubs": [
+        "bayern",
+        "inter",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "pt",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 460,
+      "clubs": [
+        "bayern",
+        "inter",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 461,
+      "clubs": [
+        "bayern",
+        "inter",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 462,
+      "clubs": [
+        "bayern",
+        "milan",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "pt",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 463,
+      "clubs": [
+        "bayern",
+        "milan",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "es",
+        "pt"
+      ]
+    },
+    {
+      "id": 464,
+      "clubs": [
+        "bayern",
+        "milan",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 465,
+      "clubs": [
+        "bayern",
+        "atletico",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "pt"
+      ]
+    },
+    {
+      "id": 466,
+      "clubs": [
+        "bayern",
+        "atletico",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 468,
+      "clubs": [
+        "juve",
+        "inter",
+        "milan"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "nl",
+        "it",
+        "hr",
+        "ma",
+        "se"
+      ]
+    },
+    {
+      "id": 469,
+      "clubs": [
+        "juve",
+        "inter",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "pt",
+        "nl",
+        "hr",
+        "uy"
+      ]
+    },
+    {
+      "id": 470,
+      "clubs": [
+        "juve",
+        "inter",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt",
+        "de"
+      ]
+    },
+    {
+      "id": 471,
+      "clubs": [
+        "juve",
+        "inter",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "de",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 472,
+      "clubs": [
+        "juve",
+        "milan",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 473,
+      "clubs": [
+        "juve",
+        "milan",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "es",
+        "pt"
+      ]
+    },
+    {
+      "id": 474,
+      "clubs": [
+        "juve",
+        "milan",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 475,
+      "clubs": [
+        "juve",
+        "milan",
+        "om"
+      ],
+      "pays": [
+        "fr",
+        "es",
+        "it"
+      ]
+    },
+    {
+      "id": 476,
+      "clubs": [
+        "juve",
+        "atletico",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt"
+      ]
+    },
+    {
+      "id": 477,
+      "clubs": [
+        "juve",
+        "atletico",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 479,
+      "clubs": [
+        "inter",
+        "milan",
+        "atletico"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "pt",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 480,
+      "clubs": [
+        "inter",
+        "milan",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "br",
+        "ar",
+        "pt"
+      ]
+    },
+    {
+      "id": 481,
+      "clubs": [
+        "inter",
+        "milan",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 482,
+      "clubs": [
+        "inter",
+        "atletico",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "pt"
+      ]
+    },
+    {
+      "id": 483,
+      "clubs": [
+        "inter",
+        "atletico",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr"
+      ]
+    },
+    {
+      "id": 485,
+      "clubs": [
+        "milan",
+        "atletico",
+        "monaco"
+      ],
+      "pays": [
+        "fr",
+        "ar",
+        "es",
+        "pt"
+      ]
+    },
+    {
+      "id": 486,
+      "clubs": [
+        "milan",
+        "atletico",
+        "lyon"
+      ],
+      "pays": [
+        "fr",
+        "nl",
+        "hr"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "nom": "Histoires des joueurs du FC Barcelone",
+      "url": "https://www.fcbarcelona.com/en/club/history/legendary-players"
+    },
+    {
+      "nom": "Archives des joueurs de Premier League",
+      "url": "https://www.premierleague.com/en/players"
+    },
+    {
+      "nom": "Légendes du Real Madrid",
+      "url": "https://www.realmadrid.com/en-US/the-club/history/football-legends"
+    },
+    {
+      "nom": "Luka Modrić, AC Milan",
+      "url": "https://www.acmilan.com/en/news/articles/media/2026-07-23/official-statement-luka-modric"
+    }
+  ]
+}
