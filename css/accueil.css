@@ -56,7 +56,7 @@
 [data-jeu="nom-de-code"]   { --illu: url(../img/jeux/nom-de-code.webp?v=img7dec); }
 [data-jeu="loup-garou"]    { --illu: url(../img/jeux/loup-garou.webp?v=img7dec); }
 [data-jeu="telephone"]     { --illu: url(../img/jeux/telephone.webp?v=img7dec); }
-[data-jeu="puissance-4"]   { --illu: url(../img/jeux/puissance-4.webp?v=2); }
+[data-jeu="puissance-4"]   { --illu: url(../img/jeux/puissance-4.webp?v=3); }
 [data-jeu="memes"]         { --illu: url(../img/jeux/memes.webp?v=img7dec); }
 /* Pastille « Nouveau » sur les derniers jeux arrivés */
 .carte .nouveau { position: absolute; top: 14px; right: 14px; z-index: 2; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
