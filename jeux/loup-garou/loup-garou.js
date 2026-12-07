@@ -125,7 +125,7 @@
       const visable = jeJoue && j.vivant && j.id !== jeu.moi.id && !(p.statut === "loups" && loups.has(j.id));
       const qui = Object.entries(votes).filter(([, c]) => c === j.id).map(([v]) => `<i title="${echapper(jeu.pseudo(v))}">${initiale(jeu.pseudo(v))}</i>`).join("");
       return `<button type="button" class="habitant${j.vivant ? "" : " mort"}${j.id === jeu.moi.id ? " moi" : ""}${monChoix === j.id ? " choisi" : ""}${loups.has(j.id) ? " complice" : ""}"` +
-        ` data-id="${j.id}" ${visable ? "" : "disabled"}>` +
+        ` data-id="${j.id}" data-joueur="${j.id}" ${visable ? "" : "disabled"}>` +
         `<span class="tete-hab">${j.vivant ? initiale(j.pseudo) : "💀"}</span><span class="nom-hab">${echapper(j.pseudo)}</span>` +
         (j.role ? `<span class="role-hab">${ROLES[j.role]?.ico} ${ROLES[j.role]?.nom}</span>` : loups.has(j.id) ? `<span class="role-hab">🐺 Loup</span>` : "") +
         (compte[j.id] ? `<span class="voix">${compte[j.id]}</span>` : "") + (qui ? `<span class="votants">${qui}</span>` : "") + `</button>`;

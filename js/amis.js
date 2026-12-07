@@ -155,7 +155,7 @@
         : recuesIds.has(j.id)
           ? `<button type="button" class="ami-bouton" data-accepter="${j.id}">Accepter</button>`
           : `<button type="button" class="ami-bouton" data-ajouter="${j.id}">+ Ajouter</button>`;
-      return `<div class="ami-ligne"><span class="initiale">${initiale(j.pseudo)}</span>` +
+      return `<div class="ami-ligne" data-joueur="${j.id}"><span class="initiale">${initiale(j.pseudo)}</span>` +
         `<span class="ami-nom">${echapper(j.pseudo)}<small class="ami-detail">dans le salon</small></span>${bouton}</div>`;
     }).join("") : "";
 
@@ -168,7 +168,7 @@
         const bouton = present
           ? `<button type="button" class="ami-bouton fait" disabled>Dans le salon ✓</button>`
           : `<button type="button" class="ami-bouton${deja ? " fait" : ""}" data-inviter="${a.id}" ${deja ? "disabled" : ""}>${deja ? "Invité ✓" : "Inviter"}</button>`;
-        return `<div class="ami-ligne"><span class="initiale">${initiale(a.pseudo)}</span>` +
+        return `<div class="ami-ligne" data-joueur="${a.id}"><span class="initiale">${initiale(a.pseudo)}</span>` +
           `<span class="ami-nom">${echapper(a.pseudo)}${a.enLigne ? '<i class="point-en-ligne" title="En ligne"></i>' : ""}</span>${bouton}</div>`;
       }).join("");
 

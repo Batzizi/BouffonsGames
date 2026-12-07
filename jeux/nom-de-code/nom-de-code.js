@@ -22,7 +22,7 @@
     for (const eq of ["rouge", "bleu"]) {
       const membres = p.joueurs.filter((j) => j.equipe === eq);
       jeu.poser("#membres-" + eq, membres.length ? membres.map((j) =>
-        `<div class="membre${j.id === jeu.moi.id ? " moi" : ""}"><span class="initiale">${initiale(j.pseudo)}</span><span>${echapper(j.pseudo)}</span>` +
+        `<div class="membre${j.id === jeu.moi.id ? " moi" : ""}" data-joueur="${j.id}"><span class="initiale">${initiale(j.pseudo)}</span><span>${echapper(j.pseudo)}</span>` +
         (j.maitre ? `<span class="role-maitre" title="Maître-espion">🕵️</span>` : "") + `</div>`).join("") : `<div class="vide">Personne</div>`);
     }
     const m = monJoueur();
@@ -97,7 +97,7 @@
         : (eq === p.premiere ? 9 : 8) - p.revelees.filter((c) => c === eq).length;
       $("#reste-" + eq).textContent = restants;
       jeu.poser("#liste-" + eq, p.joueurs.filter((j) => j.equipe === eq).map((j) =>
-        `<div class="ligne-score${j.id === jeu.moi.id ? " moi" : ""}"><span class="initiale">${initiale(j.pseudo)}</span>` +
+        `<div class="ligne-score${j.id === jeu.moi.id ? " moi" : ""}" data-joueur="${j.id}"><span class="initiale">${initiale(j.pseudo)}</span>` +
         `<span class="nom">${echapper(j.pseudo)}${j.id === jeu.moi.id ? " <small>toi</small>" : ""}</span>${j.maitre ? `<span class="etat">🕵️ maître</span>` : ""}</div>`).join(""));
     }
     jeu.poser("#historique", (p.historique || []).length ? [...p.historique].reverse().map((h) =>

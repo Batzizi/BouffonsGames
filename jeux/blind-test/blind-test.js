@@ -239,7 +239,7 @@
       const marques = !avecMarques || p.statut !== "manche" ? "" : t.passe && t.a == null && t.t == null
         ? `<span class="marques"><span class="marque passe">passe</span></span>`
         : `<span class="marques"><span class="marque${t.a != null ? " ok" : ""}">A</span><span class="marque${t.t != null ? " ok" : ""}">T</span></span>`;
-      return `<div class="score${j.score === meilleur && meilleur > 0 ? " premier" : ""}"><span class="initiale">${initiale(j.pseudo)}</span>` +
+      return `<div class="score${j.score === meilleur && meilleur > 0 ? " premier" : ""}" data-joueur="${j.id}"><span class="initiale">${initiale(j.pseudo)}</span>` +
         `<span class="nom">${echapper(j.pseudo)}${j.id === moi.id ? '<span class="moi">toi</span>' : ""}</span>${marques}` +
         `<span class="points">${j.score}</span></div>`;
     }).join("");

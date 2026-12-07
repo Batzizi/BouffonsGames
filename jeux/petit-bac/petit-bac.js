@@ -267,7 +267,7 @@
     const fini = new Set(p.ont_fini || []);
     const points = p.resultat?.points || {};
     $("#scores").innerHTML = [...p.joueurs].sort((a, b) => b.score - a.score).map((j, i) =>
-      `<div class="ligne-score${j.id === moi.id ? " moi" : ""}"><span class="rang">${i + 1}</span><span class="initiale">${initiale(j.pseudo)}</span>` +
+      `<div class="ligne-score${j.id === moi.id ? " moi" : ""}" data-joueur="${j.id}"><span class="rang">${i + 1}</span><span class="initiale">${initiale(j.pseudo)}</span>` +
       `<span class="nom">${echapper(j.pseudo)}${j.id === moi.id ? " <small>toi</small>" : ""}</span>` +
       (p.statut === "ecriture" && fini.has(j.id) ? `<span class="badge-fini">fini</span>` : "") +
       (p.statut === "vote" && fini.has(j.id) ? `<span class="badge-fini">✓</span>` : "") +

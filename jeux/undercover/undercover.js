@@ -261,7 +261,7 @@
       }
       $("#cibles").innerHTML = p.joueurs.filter((j) => !j.elimine && j.id !== moi.id).map((j) => {
         const indice = derniersIndices.get(j.id) ?? derniersIndices.get(j.pseudo);
-        return `<button class="cible${choix === j.id ? " choisie" : ""}" data-cible="${j.id}" aria-pressed="${choix === j.id}" ${!vivant || dejaVote ? "disabled" : ""}>` +
+        return `<button class="cible${choix === j.id ? " choisie" : ""}" data-cible="${j.id}" data-joueur="${j.id}" aria-pressed="${choix === j.id}" ${!vivant || dejaVote ? "disabled" : ""}>` +
           `<span class="initiale" aria-hidden="true">${initiale(j.pseudo)}</span><span class="candidat"><strong>${echapper(j.pseudo)}</strong>` +
           `<span class="indice-du-candidat">${indice ? "« " + echapper(indice) + " »" : "Aucun indice"}</span></span></button>`;
       }).join("");

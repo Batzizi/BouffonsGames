@@ -101,7 +101,7 @@
     const rendus = new Set(p.rendus || []);
     jeu.poser("#joueurs-etape", (p.ordre || []).map((id) => {
       const j = p.joueurs.find((x) => x.id === id) || { pseudo: "?" };
-      return `<div class="ligne-score${id === jeu.moi.id ? " moi" : ""}"><span class="initiale">${initiale(j.pseudo)}</span><span class="nom">${echapper(j.pseudo)}</span>` +
+      return `<div class="ligne-score${id === jeu.moi.id ? " moi" : ""}" data-joueur="${id}"><span class="initiale">${initiale(j.pseudo)}</span><span class="nom">${echapper(j.pseudo)}</span>` +
         (["ecrire", "dessiner", "decrire"].includes(p.statut) ? (rendus.has(id) ? `<span class="etat vert">✓</span>` : `<span class="etat">…</span>`) : "") + `</div>`;
     }).join(""));
   }
@@ -126,7 +126,7 @@
   // ------------------------------------------------------------ Album
   function bulle(e, p) {
     const auteur = jeu.pseudo(e.auteur);
-    return `<div class="bulle ${e.type}"><div class="auteur"><span class="initiale">${initiale(auteur)}</span>${echapper(auteur)}` +
+    return `<div class="bulle ${e.type}"><div class="auteur" data-joueur="${e.auteur || ""}"><span class="initiale">${initiale(auteur)}</span>${echapper(auteur)}` +
       `<small>${e.etape === 0 ? "a écrit" : e.type === "dessin" ? "a dessiné" : "a compris"}</small></div>` +
       (e.type === "dessin" ? (e.contenu ? `<img src="${e.contenu}" alt="Dessin de ${echapper(auteur)}">` : `<div class="texte vide">(rien dessiné)</div>`)
         : `<div class="texte">${e.contenu ? echapper(e.contenu) : "<span class='vide'>(rien écrit)</span>"}</div>`) + `</div>`;

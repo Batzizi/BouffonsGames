@@ -93,7 +93,7 @@
     const points = p.statut === "resultats" ? p.resultat?.points || {} : {};
     const fini = new Set(p.statut === "creation" ? p.rendus || [] : Object.keys(p.votes || {}));
     jeu.poser("#scores", [...p.joueurs].sort((a, b) => b.score - a.score).map((j) =>
-      `<div class="ligne-score${j.id === jeu.moi.id ? " moi" : ""}"><span class="initiale">${initiale(j.pseudo)}</span>` +
+      `<div class="ligne-score${j.id === jeu.moi.id ? " moi" : ""}" data-joueur="${j.id}"><span class="initiale">${initiale(j.pseudo)}</span>` +
       `<span class="nom">${echapper(j.pseudo)}${j.id === jeu.moi.id ? " <small>toi</small>" : ""}</span>` +
       (p.statut === "resultats" && points[j.id] ? `<span class="etat vert">+${points[j.id]}</span>` : "") +
       (p.statut !== "resultats" && fini.has(j.id) ? `<span class="etat vert">✓</span>` : "") + `<b>${j.score}</b></div>`).join(""));
@@ -189,7 +189,7 @@
     const ordre = (p.memes || []).map((m, i) => ({ m, i, voix: r.voix?.[i] || 0, auteur: r.auteurs?.[i] })).sort((a, b) => b.voix - a.voix);
     jeu.poser("#grille-memes", ordre.map((x, rang) =>
       `<div class="carte-meme resultat${rang === 0 && x.voix > 0 ? " gagnant" : ""}${x.auteur === jeu.moi.id ? " mien" : ""}">` + meme(x.m.modele, x.m.textes) +
-      `<div class="pied-meme"><span class="initiale">${initiale(jeu.pseudo(x.auteur))}</span><b>${echapper(jeu.pseudo(x.auteur))}</b>` +
+      `<div class="pied-meme" data-joueur="${x.auteur || ""}"><span class="initiale">${initiale(jeu.pseudo(x.auteur))}</span><b>${echapper(jeu.pseudo(x.auteur))}</b>` +
       `<span class="voix">${x.voix} vote${x.voix > 1 ? "s" : ""}</span></div>` + (rang === 0 && x.voix > 0 ? `<span class="tag couronne">👑</span>` : "") + `</div>`).join(""));
     ajuster($("#grille-memes"));
   }

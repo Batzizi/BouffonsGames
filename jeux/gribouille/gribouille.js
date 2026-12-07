@@ -200,7 +200,7 @@
       const rang = i > 0 && tries[i - 1].score === j.score ? "" : i + 1;
       const dessine = !fin && j.id === p.dessinateur && ["choix", "dessin", "revelation"].includes(p.statut);
       const trouve = !fin && p.statut === "dessin" && p.trouves?.some((t) => t.id === j.id);
-      return `<div class="gb-joueur${dessine ? " dessine" : ""}${trouve ? " trouve" : ""}"><span class="rang">${rang}</span>` +
+      return `<div class="gb-joueur${dessine ? " dessine" : ""}${trouve ? " trouve" : ""}" data-joueur="${j.id}"><span class="rang">${rang}</span>` +
         `<span class="initiale">${initiale(j.pseudo)}</span>` +
         `<span class="nom"><b>${echapper(j.pseudo)}${j.id === moi.id ? '<span class="moi">toi</span>' : ""}</b><small>${pts(j.score)}</small></span>` +
         (gains[j.id] ? `<span class="gain">+${gains[j.id]}</span>` : "") +

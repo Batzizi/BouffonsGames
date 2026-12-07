@@ -168,7 +168,7 @@
         etat = c === p.revelation.bonne ? `<span class="etat bon">+1</span>` : `<span class="etat rate">${c ? "✗" : "trop tard"}</span>`;
       }
       const rang = i > 0 && tries[i - 1].score === j.score ? "" : `${i + 1}`;
-      return `<div class="survivant${j.gagne ? " gagnant" : ""}"><span class="rang">${rang}</span><span class="initiale">${initiale(j.pseudo)}</span>` +
+      return `<div class="survivant${j.gagne ? " gagnant" : ""}" data-joueur="${j.id}"><span class="rang">${rang}</span><span class="initiale">${initiale(j.pseudo)}</span>` +
         `<span class="nom">${echapper(j.pseudo)}${j.id === moi.id ? '<span class="moi">toi</span>' : ""}</span>${etat}` +
         `<span class="points">${j.score}</span></div>`;
     }).join("");

@@ -124,12 +124,20 @@
   }
 
   // Le pseudo est souvent un simple texte à côté de la pastille : on l'entoure d'un <span class="nom-j">.
+  const PAS_NOM = ".initiale, .avatar, .cf-avatar, .cf-pastille, .avatar-siege, .tete-hab, small, em, .moi, .rang, .hote, .tag-absent, .etat, .marques, .voix, .role-hab, .role-maitre, .indice-du-candidat";
   function zoneNom(el) {
-    const cible = el.querySelector(".nom-j, .cf-nom, .cf-qui b, .qui strong, .nom-siege, .ami-nom, .nom-joueur") || el;
-    if (cible.classList.contains("nom-j") || cible.classList.contains("nom-siege") || cible.classList.contains("nom-joueur")) return cible;
-    const deja = cible.querySelector(":scope > .nom-j");
+    const deja = el.querySelector(".nom-j");
     if (deja) return deja;
-    const texte = [...cible.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+    const cible = el.querySelector(".nom-siege, .nom-joueur") ;
+    if (cible) return cible;
+    const marche = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => {
+        if (!n.textContent.trim()) return NodeFilter.FILTER_SKIP;
+        const exclu = n.parentElement.closest(PAS_NOM);
+        return exclu && exclu !== el && el.contains(exclu) ? NodeFilter.FILTER_SKIP : NodeFilter.FILTER_ACCEPT;
+      },
+    });
+    const texte = marche.nextNode();
     if (!texte) return null;
     const s = document.createElement("span");
     s.className = "nom-j";
@@ -137,7 +145,7 @@
     s.appendChild(texte);
     return s;
   }
-  const zoneAvatar = (el) => el.querySelector(".initiale, .avatar, .cf-avatar, .cf-pastille, .avatar-siege");
+  const zoneAvatar = (el) => el.querySelector(".initiale, .avatar, .cf-avatar, .cf-pastille, .avatar-siege, .tete-hab");
 
   function decorer(el) {
     const id = el.dataset.joueur;
@@ -159,7 +167,7 @@
     const els = racine.querySelectorAll("[data-joueur]");
     const ids = [];
     els.forEach((el) => {
-      if (el.matches("button, .contester")) return;
+      if (el.matches(".contester") || !el.dataset.joueur) return;
       ids.push(el.dataset.joueur);
       decorer(el);
     });
