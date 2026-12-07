@@ -194,7 +194,7 @@
     const j = BG.joueur || { pseudo: "?" };
     if (cat === "theme") {
       const [fond, a, b] = x.apercu;
-      return `<span class="ap-theme${x.id === "minuit" ? " sombre" : ""}" style="--f:${fond};--a:${a};--b:${b}"><i></i><i></i><b></b><b></b></span>`;
+      return `<span class="ap-theme${x.sombre ? " sombre" : ""}" style="--f:${fond};--a:${a};--b:${b}"><i></i><i></i><b></b><b></b></span>`;
     }
     if (cat === "nom") return `<span class="ap-nom"><span class="${x.id === "classique" ? "" : "nom-colore nom-" + x.id}">${echapper(j.pseudo)}</span></span>`;
     if (cat === "cadre") return `<span class="ap-cadre"><span class="ap-avatar${BG.classePhoto(j.avatar)}${x.id === "aucun" ? "" : " cadre cadre-" + x.id}" style="${BG.stylePhoto(j.avatar)}">${echapper((j.pseudo || "?")[0].toUpperCase())}</span></span>`;

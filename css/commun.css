@@ -366,22 +366,78 @@ html[data-theme="ocean"]   { --th-a: #2E6BFF; --th-b: #12A5C9; }
 html[data-theme="braise"]  { --th-a: #FF8A3D; --th-b: #D92B4B; }
 html[data-theme="menthe"]  { --th-a: #3DDC84; --th-b: #12A594; }
 html[data-theme="lavande"] { --th-a: #E86BD0; --th-b: #7B4FE0; }
-html[data-theme]:not([data-theme="minuit"]) .logo .pastille { background: linear-gradient(140deg, var(--th-a), var(--th-b)); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 14px -6px var(--th-b); }
-html[data-theme]:not([data-theme="minuit"]) body > header::after { background: linear-gradient(90deg, transparent, var(--th-a) 25%, var(--th-b) 75%, transparent); opacity: .55; }
+html[data-theme] .logo .pastille { background: linear-gradient(140deg, var(--th-a), var(--th-b)); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 14px -6px var(--th-b); }
+html[data-theme] body > header::after { background: linear-gradient(90deg, transparent, var(--th-a) 25%, var(--th-b) 75%, transparent); opacity: .55; }
 
-/* Minuit : tout le site passe en sombre (inversion des couleurs), les images et les blocs déjà sombres restent tels quels. */
-html[data-theme="minuit"] { filter: invert(.94) hue-rotate(180deg); background: #fff; }
-html[data-theme="minuit"] body { --fond-chaud: #EFEDF4; }
-html[data-theme="minuit"] body[data-ambiance] { --lueur-1: 91 91 214; --lueur-2: 255 106 43; --lueur-3: 142 78 198; --lueur-4: 46 107 255; }
-html[data-theme="minuit"] :is(img, video, canvas, iframe, .a-photo, .carte.dispo, .cf, .carte-profil, .notif, .bombe, .de, .bandeau-salon, .ba-session, [data-garder-couleurs]) { filter: invert(1) hue-rotate(180deg); }
-html[data-theme="minuit"] :is(.carte.dispo, .cf, .carte-profil, .notif, .bombe, .ba-session, [data-garder-couleurs]) :is(img, video, canvas, .a-photo, .de, .bombe) { filter: none; }
-/* Pseudos colorés et cadres gardent leurs vraies couleurs */
-html[data-theme="minuit"] .nom-colore { filter: invert(1) hue-rotate(180deg); }
-html[data-theme="minuit"] .nom-neon { filter: invert(1) hue-rotate(180deg) drop-shadow(0 0 4px rgba(255,47,180,.55)); }
-html[data-theme="minuit"] .cadre::after { filter: invert(1) hue-rotate(180deg); }
-html[data-theme="minuit"] :is(.cf, .carte-profil, .notif, [data-garder-couleurs]) .nom-colore,
-html[data-theme="minuit"] :is(.cf, .carte-profil, .notif, [data-garder-couleurs]) .cadre::after { filter: none; }
-html[data-theme="minuit"] :is(.cf, .carte-profil, .notif, [data-garder-couleurs]) .nom-neon { filter: drop-shadow(0 0 4px rgba(255,47,180,.55)); }
+/* ---------- Thèmes clairs à ambiance ---------- */
+html[data-theme="coucher"] { --th-a: #FF9A3D; --th-b: #E8366F; }
+html[data-theme="coucher"] body { --fond-chaud: #FFD9C2; }
+html[data-theme="coucher"] body[data-ambiance] { background: linear-gradient(170deg, #FFE2B8 0%, #FFAE9A 45%, #D98AE0 100%) fixed;
+  --lueur-1: 255 154 61; --lueur-2: 232 54 111; --lueur-3: 200 109 215; --lueur-4: 255 120 90; }
+html[data-theme="coucher"] body > header { background: rgba(255,236,220,.6); }
+html[data-theme="bonbon"] { --th-a: #FF8FC7; --th-b: #8FC9FF; --police-titre: "Fredoka", "Inter Variable", sans-serif; }
+html[data-theme="bonbon"] body { --fond-chaud: #FFF1F7; }
+html[data-theme="bonbon"] body[data-ambiance] { --lueur-1: 255 143 199; --lueur-2: 143 201 255; --lueur-3: 255 214 120; --lueur-4: 183 156 255; }
+html[data-theme="bonbon"] body > header { background: rgba(255,255,255,.78); }
+html[data-theme="bonbon"] .carte.dispo { box-shadow: 0 6px 0 #FFC4E1; border: 3px solid #fff; }
+html[data-theme="arctique"] { --th-a: #7FDBFF; --th-b: #2E86DE; }
+html[data-theme="arctique"] body { --fond-chaud: #EAF6FC; }
+html[data-theme="arctique"] body[data-ambiance] { --lueur-1: 127 219 255; --lueur-2: 170 225 255; --lueur-3: 46 134 222; --lueur-4: 200 240 255; }
+html[data-theme="arctique"] body > header { background: rgba(240,249,255,.6); }
+html[data-theme="sakura"] { --th-a: #FFB7C5; --th-b: #E85A8A; --police-titre: "Fraunces", Georgia, serif; }
+html[data-theme="sakura"] body { --fond-chaud: #FFF5F7; }
+html[data-theme="sakura"] body[data-ambiance] { --lueur-1: 255 183 197; --lueur-2: 232 90 138; --lueur-3: 255 201 212; --lueur-4: 124 154 106; }
+html[data-theme="sakura"] body[data-ambiance]::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background:
+  radial-gradient(9px 6px at 12% 30%, #FFB7C5 99%, transparent), radial-gradient(7px 5px at 30% 82%, #FFC9D4 99%, transparent),
+  radial-gradient(10px 6px at 58% 22%, #FFB7C5 99%, transparent), radial-gradient(7px 5px at 88% 66%, #FFA9BB 99%, transparent),
+  radial-gradient(6px 5px at 74% 92%, #FFC9D4 99%, transparent), radial-gradient(8px 5px at 42% 55%, #FFD3DD 99%, transparent); }
+html[data-theme="sakura"] body > header { background: rgba(255,245,247,.82); }
+
+/* ---------- Thèmes sombres ----------
+   Le shell (fond, en-tête, menus) est ici ; le reste des pages (panneaux blancs, textes noirs…) est converti
+   automatiquement par js/perso.js, qui génère la version sombre de chaque règle de style. */
+html[data-sombre][data-theme] { color-scheme: dark; --fond: var(--s-fond); --fond-chaud: var(--s-fond); --gris-clair: var(--s-surface2); --gris-trait: var(--s-bord); --gris-texte: var(--s-doux); }
+html[data-sombre][data-theme] body { background: var(--s-fond); color: var(--s-texte); --fond-chaud: var(--s-fond); }
+html[data-sombre][data-theme] body > header, html[data-sombre][data-theme] body[data-ambiance] > header { background: color-mix(in srgb, var(--s-entete) 88%, transparent); border-bottom-color: var(--s-bord); }
+html[data-sombre][data-theme] .nav-onglets, html[data-sombre][data-theme] .badge { background: var(--s-surface); border-color: var(--s-bord); box-shadow: none; }
+html[data-sombre][data-theme] .nav-onglets a { color: var(--s-doux); }
+html[data-sombre][data-theme] .nav-onglets a:hover, html[data-sombre][data-theme] .nav-onglets a[aria-current="page"] { background: var(--s-surface2); color: var(--s-texte); }
+html[data-sombre][data-theme] .badge:hover, html[data-sombre][data-theme] .badge[aria-current="page"] { background: var(--s-surface2); }
+html[data-sombre][data-theme] .logo-nom > span { color: var(--s-doux); }
+html[data-sombre][data-theme] footer { border-top-color: var(--s-bord); color: var(--s-doux); }
+html[data-theme="dark"] { --s-accent: #5B5FC7; --s-fond: #1E1F22; --s-entete: #18191C; --s-surface: #2B2D31; --s-surface2: #383A40; --s-bord: #3F4147; --s-texte: #F2F3F5; --s-doux: #A3A6AA; --th-a: #FF7A3D; --th-b: #8E4EC6; }
+html[data-theme="dark"] body[data-ambiance] { --lueur-1: 255 106 43; --lueur-2: 142 78 198; --lueur-3: 46 107 255; --lueur-4: 229 72 77; }
+html[data-theme="dark"] body[data-ambiance]::before { opacity: .25; }
+html[data-theme="neon"] { --s-accent: #B5179E; --s-fond: #12081F; --s-entete: #10061C; --s-surface: #1E0F33; --s-surface2: #2A1548; --s-bord: #4A2470; --s-texte: #FDF2FF; --s-doux: #B9A3D6; --th-a: #FF2FB4; --th-b: #22D3EE; }
+html[data-theme="neon"] body[data-ambiance] { --lueur-1: 255 47 180; --lueur-2: 34 211 238; --lueur-3: 123 47 247; --lueur-4: 255 47 180; }
+html[data-theme="neon"] body[data-ambiance]::before { opacity: .55; }
+html[data-theme="neon"] body[data-ambiance]::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 38vh; z-index: -1; pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgba(34,211,238,.22) 0 1px, transparent 1px 64px), repeating-linear-gradient(0deg, rgba(255,47,180,.25) 0 1px, transparent 1px 36px);
+  -webkit-mask: linear-gradient(transparent, #000); mask: linear-gradient(transparent, #000); }
+html[data-theme="neon"] .logo-nom, html[data-theme="neon"] .carte .nom { font-family: "Orbitron", sans-serif; letter-spacing: 0; }
+html[data-theme="neon"] .carte.dispo { box-shadow: 0 0 0 1px rgba(34,211,238,.55), 0 0 22px -6px rgba(34,211,238,.7); }
+html[data-theme="neon"] body > header { border-bottom-color: rgba(255,47,180,.4); }
+html[data-theme="arcade"] { --s-accent: #EE4266; --s-fond: #1B1B2F; --s-entete: #141426; --s-surface: #23233D; --s-surface2: #2E2E50; --s-bord: #3BCEAC; --s-texte: #FFFFFF; --s-doux: #A8A8C8; --th-a: #EE4266; --th-b: #EE4266; }
+html[data-theme="arcade"] body[data-ambiance]::before { opacity: 0; }
+html[data-theme="arcade"] body[data-ambiance]::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 2px, transparent 2px 4px); }
+html[data-theme="arcade"] .logo-nom { font-family: "Press Start 2P", monospace; font-size: 12px; }
+html[data-theme="arcade"] .carte .nom { font-family: "Press Start 2P", monospace; font-size: 13px; line-height: 1.4; }
+html[data-theme="arcade"] .carte.dispo, html[data-theme="arcade"] .logo .pastille { border-radius: 0; }
+html[data-theme="arcade"] .carte.dispo { box-shadow: 0 0 0 3px #FFD23F, 7px 7px 0 3px #0D0D1A; }
+html[data-theme="arcade"] body > header { border-bottom: 3px solid #FFD23F; }
+html[data-theme="foret"] { --s-accent: #2E7D4F; --s-fond: #0D1A14; --s-entete: #0A1510; --s-surface: #13241B; --s-surface2: #1B3226; --s-bord: #24402F; --s-texte: #E8F3EA; --s-doux: #8FAE98; --th-a: #7BD389; --th-b: #2E7D4F; }
+html[data-theme="foret"] body[data-ambiance] { --lueur-1: 123 211 137; --lueur-2: 46 125 79; --lueur-3: 242 193 78; --lueur-4: 46 125 79; }
+html[data-theme="foret"] body[data-ambiance]::before { opacity: .35; }
+html[data-theme="foret"] body[data-ambiance]::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background:
+  radial-gradient(3px 3px at 15% 40%, #F2C14E 99%, transparent), radial-gradient(2.5px 2.5px at 45% 85%, #F2C14E 99%, transparent),
+  radial-gradient(3.5px 3.5px at 72% 18%, #FFE08A 99%, transparent), radial-gradient(2.5px 2.5px at 92% 60%, #F2C14E 99%, transparent),
+  radial-gradient(3px 3px at 30% 12%, #FFE08A 99%, transparent), radial-gradient(2px 2px at 60% 55%, #F2C14E 99%, transparent);
+  animation: lucioles 4s ease-in-out infinite alternate; }
+@keyframes lucioles { from { opacity: .45; } to { opacity: 1; } }
+html[data-theme="volcan"] { --s-accent: #C2410C; --s-fond: #151111; --s-entete: #100D0D; --s-surface: #1F1918; --s-surface2: #2A2120; --s-bord: #3A2A26; --s-texte: #F7ECE8; --s-doux: #A8918A; --th-a: #FFB000; --th-b: #FF4D00; }
+html[data-theme="volcan"] body[data-ambiance]::before { opacity: 0; }
+html[data-theme="volcan"] body[data-ambiance]::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(70vw 30vh at 50% 108%, rgba(255,77,0,.5), transparent 70%), radial-gradient(40vw 22vh at 92% 100%, rgba(255,160,0,.3), transparent 70%); }
 
 /* ---------- Pseudos colorés ---------- */
 .nom-colore { -webkit-background-clip: text; background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent; background-size: 200% 100%; }

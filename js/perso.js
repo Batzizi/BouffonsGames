@@ -20,7 +20,15 @@
       { id: "braise", nom: "Braise", prix: 200, apercu: ["#FBECE8", "#E5484D", "#FF8A3D"] },
       { id: "menthe", nom: "Menthe", prix: 200, apercu: ["#E7F5EE", "#12A594", "#3DDC84"] },
       { id: "lavande", nom: "Lavande", prix: 200, apercu: ["#F0EAFB", "#8E4EC6", "#E86BD0"] },
-      { id: "minuit", nom: "Minuit", prix: 400, apercu: ["#101016", "#5B5BD6", "#FF6A2B"] },
+      { id: "coucher", nom: "Coucher de soleil", prix: 300, apercu: ["#FFD9B0", "#E8366F", "#C86DD7"] },
+      { id: "bonbon", nom: "Bonbon", prix: 300, apercu: ["#FFF1F7", "#FF8FC7", "#8FC9FF"] },
+      { id: "arctique", nom: "Arctique", prix: 300, apercu: ["#EAF6FC", "#7FDBFF", "#2E86DE"] },
+      { id: "sakura", nom: "Sakura", prix: 300, apercu: ["#FFF5F7", "#FFB7C5", "#E85A8A"] },
+      { id: "dark", nom: "Dark", prix: 400, sombre: true, apercu: ["#1E1F22", "#5B5FC7", "#FF6A2B"] },
+      { id: "neon", nom: "Néon", prix: 500, sombre: true, apercu: ["#12081F", "#FF2FB4", "#22D3EE"] },
+      { id: "arcade", nom: "Arcade", prix: 500, sombre: true, apercu: ["#1B1B2F", "#EE4266", "#FFD23F"] },
+      { id: "foret", nom: "Forêt de nuit", prix: 400, sombre: true, apercu: ["#0D1A14", "#7BD389", "#F2C14E"] },
+      { id: "volcan", nom: "Volcan", prix: 400, sombre: true, apercu: ["#151111", "#FF4D00", "#FFB000"] },
     ],
     nom: [
       { id: "classique", nom: "Normal", prix: 0 },
@@ -62,13 +70,128 @@
   const trouver = (cat, id) => CATALOGUE[cat]?.find((x) => x.id === id) || CATALOGUE[cat]?.find((x) => x.id === DEFAUT[cat]);
 
   // ---------------------------------------------------------------- Mes choix
-  const mesChoix = () => ({ ...DEFAUT, ...(BG.joueur?.cosmetiques || {}) });
+  const mesChoix = () => {
+    const c = { ...DEFAUT, ...(BG.joueur?.cosmetiques || {}) };
+    if (c.theme === "minuit") c.theme = "dark";
+    return c;
+  };
+
+  // Polices propres à certains thèmes (chargées seulement pour eux).
+  const POLICES = { neon: "Orbitron:wght@700;900", arcade: "Press+Start+2P", bonbon: "Fredoka:wght@500;600;700", sakura: "Fraunces:opsz,wght@9..144,600;9..144,700" };
+  const ALIAS = { minuit: "dark" };   // ancien nom du thème sombre
 
   function appliquerTheme(id) {
-    const t = id && id !== "classique" && trouver("theme", id)?.id === id ? id : "";
-    if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
-    try { t ? localStorage.setItem("bg_theme", t) : localStorage.removeItem("bg_theme"); } catch {}
+    id = ALIAS[id] || id;
+    const th = id && id !== "classique" ? CATALOGUE.theme.find((x) => x.id === id) : null;
+    const html = document.documentElement;
+    if (th) html.dataset.theme = th.id; else delete html.dataset.theme;
+    if (th?.sombre) html.dataset.sombre = ""; else delete html.dataset.sombre;
+    try { th ? localStorage.setItem("bg_theme", th.id) : localStorage.removeItem("bg_theme"); } catch {}
+    const police = th && POLICES[th.id];
+    if (police && !document.querySelector(`link[data-police="${th.id}"]`)) {
+      const l = document.createElement("link");
+      l.rel = "stylesheet"; l.dataset.police = th.id;
+      l.href = "https://fonts.googleapis.com/css2?family=" + police + "&display=swap";
+      document.head.appendChild(l);
+    }
+    if (th?.sombre) genererSombre();
   }
+
+  // ---------------------------------------------------------------- Thèmes sombres
+  // Plutôt que d'inverser la page (images grisâtres, couleurs bizarres), on relit chaque règle de style du site et on
+  // en écrit la version sombre : fond blanc -> panneau gris foncé, texte noir -> texte clair, traits clairs -> traits sombres.
+  // Les blocs déjà sombres (cartes des jeux, podium, notifications…) ne bougent pas. Le résultat est gardé par page
+  // pour s'afficher dès le chargement suivant, sans flash blanc.
+  const ILOTS_SOMBRES = /\.(cf|cf-[a-z-]+|carte\.dispo|notif|carte-profil|ba-session|bombe|de|bandeau-salon|profil-haut|svg-bombe|fleche|nouveau|chiffre|grand-avatar|a-photo|cadre)\b|\[data-sombre\]|\[data-theme/;
+  const couleur = (v) => {
+    v = (v || "").trim().toLowerCase();
+    if (v === "white") return [255, 255, 255, 1];
+    if (v === "black") return [0, 0, 0, 1];
+    let m = v.match(/^#([0-9a-f]{3,8})$/);
+    if (m) {
+      let h = m[1];
+      if (h.length <= 4) h = [...h].map((c) => c + c).join("");
+      return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1];
+    }
+    m = v.match(/^rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/);
+    if (!m) return null;
+    const a = m[4] == null ? 1 : m[4].endsWith("%") ? parseFloat(m[4]) / 100 : parseFloat(m[4]);
+    return [+m[1], +m[2], +m[3], a];
+  };
+  const lum = ([r, g, b]) => (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  const sat = ([r, g, b]) => (Math.max(r, g, b) - Math.min(r, g, b)) / 255;
+  const avecAlpha = (base, a) => (a >= 0.999 ? base : `color-mix(in srgb, ${base} ${Math.round(a * 100)}%, transparent)`);
+  const ecrire = (c) => `rgba(${c[0]},${c[1]},${c[2]},${c[3]})`;
+
+  function fondSombre(v) {
+    if (/var\(--noir\)/.test(v)) return "var(--s-accent)";
+    const c = couleur(v); if (!c || c[3] === 0) return null;
+    const L = lum(c), S = sat(c);
+    if (L > 0.88 && S < 0.12) return avecAlpha(L > 0.97 ? "var(--s-surface)" : "var(--s-surface2)", c[3]);
+    if (L > 0.82) return avecAlpha(`color-mix(in srgb, ${ecrire([...c.slice(0, 3), 1])} 16%, var(--s-surface))`, c[3]);   // pastel -> teinte sombre
+    if (L < 0.15 && c[3] < 0.3) return `rgba(255,255,255,${Math.min(0.22, c[3] * 1.6 + 0.02).toFixed(3)})`;                 // voile noir de survol
+    if (L < 0.12 && S < 0.1 && c[3] > 0.9) return "var(--s-accent)";                                                     // bouton noir
+    return null;
+  }
+  function texteSombre(v) {
+    if (/var\(--noir\)/.test(v)) return "var(--s-texte)";
+    const c = couleur(v); if (!c || c[3] < 0.3) return null;
+    const L = lum(c), S = sat(c);
+    if (L < 0.3 && S < 0.2) return "var(--s-texte)";
+    if (L < 0.5 && S < 0.15) return "var(--s-doux)";
+    if (L < 0.45) return `color-mix(in srgb, ${ecrire([...c.slice(0, 3), 1])} 55%, #fff)`;   // texte coloré foncé : éclairci
+    return null;
+  }
+  function bordSombre(v) {
+    if (/var\(--noir\)/.test(v)) return "var(--s-texte)";
+    const c = couleur(v); if (!c || c[3] === 0) return null;
+    if (lum(c) > 0.78 && sat(c) < 0.2) return avecAlpha("var(--s-bord)", c[3]);
+    if (lum(c) < 0.15 && c[3] < 0.35) return `rgba(255,255,255,${Math.min(0.2, c[3] + 0.05).toFixed(3)})`;
+    return null;
+  }
+
+  function convertirRegles(regles) {
+    let sortie = "";
+    for (const r of regles) {
+      if (r.cssRules && r.media) { const dedans = convertirRegles(r.cssRules); if (dedans) sortie += `@media ${r.media.mediaText}{${dedans}}`; continue; }
+      if (r.cssRules && r.conditionText != null && !r.selectorText) { const dedans = convertirRegles(r.cssRules); if (dedans) sortie += `@supports ${r.conditionText}{${dedans}}`; continue; }
+      if (!r.selectorText || !r.style || ILOTS_SOMBRES.test(r.selectorText)) continue;
+      const st = r.style, decl = [];
+      const imp = (p) => (st.getPropertyPriority(p) ? " !important" : "");
+      const fondBrut = st.getPropertyValue("background-color") || (/^(#|rgb|white|black|var\(--noir\))/.test(st.getPropertyValue("background").trim()) ? st.getPropertyValue("background") : "");
+      const fond = fondBrut ? fondSombre(fondBrut) : null;
+      if (fond) decl.push(`background-color:${fond}${imp("background-color")}`);
+      // Texte : seulement si la règle n'a pas son propre fond coloré (pastilles, badges…), sinon il reste lisible tel quel.
+      const fondColore = (fondBrut && !fond) || /gradient|url\(/.test(st.getPropertyValue("background") + st.getPropertyValue("background-image"));
+      const t = st.getPropertyValue("color");
+      if (t && !fondColore) { const n = texteSombre(t); if (n) decl.push(`color:${n}${imp("color")}`); }
+      for (const cote of ["top", "right", "bottom", "left"]) {
+        const p = `border-${cote}-color`, v = st.getPropertyValue(p);
+        if (v) { const n = bordSombre(v); if (n) decl.push(`${p}:${n}${imp(p)}`); }
+      }
+      if (!decl.length) continue;
+      const sel = r.selectorText.split(/,(?![^(]*\))/).map((x) => x.trim().replace(/^(html|:root)/, "&")).join(",");
+      sortie += `${sel}{${decl.join(";")}}`;
+    }
+    return sortie;
+  }
+
+  function genererSombre() {
+    if (!document.documentElement.hasAttribute("data-sombre")) return;
+    let css = "";
+    for (const feuille of document.styleSheets) {
+      if (feuille.ownerNode?.id === "bg-sombre") continue;
+      let regles; try { regles = feuille.cssRules; } catch { continue; }   // feuilles d'un autre site (polices)
+      css += convertirRegles(regles);
+    }
+    css = `html[data-sombre]{${css}}`;
+    let el = document.getElementById("bg-sombre");
+    if (!el) { el = document.createElement("style"); el.id = "bg-sombre"; document.head.appendChild(el); }
+    if (el.textContent !== css) el.textContent = css;
+    try { localStorage.setItem("bg_sombre_css:" + location.pathname, css); } catch {}
+  }
+  // Styles ajoutés après coup par les scripts (podium…) : on refait la conversion une fois la page chargée.
+  addEventListener("load", () => setTimeout(genererSombre, 0));
 
   async function choisir(cat, id) {
     if (!BG.joueur) throw new Error("non_connecte");
