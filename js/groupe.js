@@ -7,7 +7,7 @@
   const sb = BG.sb;
   const RACINE = BG.amis?.RACINE || new URL("..", document.currentScript.src).href;
   const NOMS_JEUX = { "roland-gamos": "Roland Gamos", casting: "Casting", undercover: "Undercover", "blind-test": "Blind Test",
-    "plus-ou-moins": "Plus ou moins", gribouille: "Gribouille", "chrono-mots": "Chrono Mots", "petit-bac": "Petit Bac Express", motus: "Motus", "nom-de-code": "Nom de code", "loup-garou": "Loup-garou", telephone: "Téléphone dessiné", memes: "Mèmes", session: "une session" };
+    "plus-ou-moins": "Plus ou moins", gribouille: "Gribouille", "chrono-mots": "Chrono Mots", "petit-bac": "Petit Bac Express", motus: "Motus", "nom-de-code": "Nom de code", "loup-garou": "Loup-garou", telephone: "Téléphone dessiné", memes: "Jeu des mèmes", session: "une session" };
   const COULEURS = ["#FF6A2B", "#E5484D", "#8E4EC6", "#2E6BFF", "#12A594", "#D9822B", "#0A0A0A"];
 
   const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

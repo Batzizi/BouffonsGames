@@ -14,7 +14,7 @@
     "petit-bac":       { nom: "Petit Bac Express", detail: "Une lettre, tes catégories, STOP !", page: "petit-bac", rpc: "petit_bac", illu: "petit-bac.webp?v=1" },
     "nom-de-code":     { nom: "Nom de code", detail: "Deux équipes, des indices, un assassin", page: "nom-de-code", rpc: "nom_de_code", illu: "nom-de-code.webp?v=1" },
     "loup-garou":      { nom: "Loup-garou", detail: "Les loups contre le village", page: "loup-garou", rpc: "loup_garou", illu: "loup-garou.webp?v=1" },
-    memes:             { nom: "Mèmes", detail: "La meilleure légende gagne", page: "memes", rpc: "memes", illu: "memes.webp?v=1" },
+    memes:             { nom: "Jeu des mèmes", detail: "La meilleure légende gagne", page: "memes", rpc: "memes", illu: "memes.webp?v=1" },
   };
 
   const $ = (s) => document.querySelector(s);
