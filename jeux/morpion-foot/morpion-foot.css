@@ -26,7 +26,7 @@ body[data-ambiance="morpion-foot"] > header::after { height: 1px; background: li
 .introduction h1 { margin: 18px 0; font: 800 clamp(66px, 7.6vw, 110px)/.87 var(--police-titre); letter-spacing: -.065em; }
 .introduction h1 span { color: var(--vert); }
 .description { max-width: 29ch; margin-top: 21px; color: #c1d0c4; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
-.visuel-foot { position: relative; background: linear-gradient(90deg,#142d24,transparent 28%), url("../../img/jeux/morpion-foot.webp") 63% center / cover no-repeat, #163c2a; }
+.visuel-foot { position: relative; background: linear-gradient(90deg,#142d24,transparent 28%), url("../../img/jeux/morpion-foot-stade.webp") 63% center / cover no-repeat, #163c2a; }
 .visuel-foot::after { content: ""; pointer-events: none; position: absolute; inset: 14px; border: 1px solid #d5efb526; border-radius: 18px; }
 .actions-accueil { max-width: 415px; margin-top: 28px; }
 .bouton { border-radius: 12px; }
