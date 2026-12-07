@@ -1,0 +1,74 @@
+/* ================= Loup-garou ================= */
+[data-ambiance="loup-garou"] { --lueur-1: 142 78 198; --lueur-2: 46 60 140; --lueur-3: 229 72 77; --lueur-4: 90 60 180; }
+:root { --lg-nuit: #14122B; --lg-lune: #F5E7B2; --lg-sang: #E5484D; --lg-village: #12A594; }
+
+/* La nuit, toute la page s'assombrit */
+body[data-ambiance="loup-garou"] { transition: background .8s; }
+body[data-ambiance="loup-garou"][data-ciel="nuit"][data-vue="jeu"] { background: #0E0C1F; color: #ECEAF7; --gris-texte: #9C98B8; --gris-trait: #2B2848; }
+body[data-ciel="nuit"][data-vue="jeu"]::before { opacity: .35; }
+body[data-ciel="nuit"][data-vue="jeu"] header { background: rgba(14,12,31,.92); border-bottom-color: rgba(255,255,255,.06); }
+body[data-ciel="nuit"][data-vue="jeu"] header a, body[data-ciel="nuit"][data-vue="jeu"] .logo-nom { color: #ECEAF7; }
+body[data-ciel="nuit"][data-vue="jeu"] .colonne-principale, body[data-ciel="nuit"][data-vue="jeu"] .bloc {
+  background: rgba(30,27,58,.82); border-color: rgba(255,255,255,.06); box-shadow: 0 24px 50px -30px rgba(0,0,0,.8); }
+body[data-ciel="nuit"][data-vue="jeu"] footer { color: #6E6A8C; border-top-color: rgba(255,255,255,.06); }
+
+/* ---------- Ciel ---------- */
+.ciel { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.ciel .astre { font-size: 46px; line-height: 1; filter: drop-shadow(0 0 18px rgba(245,231,178,.55)); animation: flotte 4s ease-in-out infinite; }
+.ciel h2 { font-family: var(--police-titre); font-size: clamp(22px, 2.6vw, 30px); font-weight: 780; letter-spacing: -0.03em; line-height: 1.1; }
+.ciel .petit-titre { margin-bottom: 4px; }
+@keyframes flotte { 50% { transform: translateY(-4px); } }
+
+.action { min-height: 48px; font-size: 16px; line-height: 1.5; margin-bottom: 16px; }
+.dors { font-size: 18px; color: var(--gris-texte); padding: 6px 0; }
+.annonce-mort { padding: 12px 14px; border-radius: 14px; background: rgba(229,72,77,.1); color: inherit; margin-bottom: 10px; }
+.annonce-mort.calme { background: rgba(18,165,148,.1); }
+.boutons-sorciere { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+.boutons-sorciere .bouton.lien { margin-top: 0; }
+
+/* ---------- Village ---------- */
+.village { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.habitant { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px 12px; border-radius: 18px;
+  border: 1.5px solid transparent; background: #fff; color: var(--noir); font: inherit; cursor: default; transition: transform .15s, border-color .15s, opacity .3s; }
+body[data-ciel="nuit"] .habitant { background: #25223F; color: #ECEAF7; }
+.village.actif .habitant:not(:disabled) { cursor: pointer; }
+.village.actif .habitant:not(:disabled):hover { transform: translateY(-3px); border-color: var(--lg-lune); }
+.habitant.choisi { border-color: var(--lg-sang); box-shadow: 0 0 0 3px rgba(229,72,77,.25); }
+.habitant.moi .nom-hab { text-decoration: underline; text-underline-offset: 3px; }
+.habitant.complice .tete-hab { background: #6B2A2E; }
+.habitant.mort { opacity: .42; }
+.tete-hab { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: #3B3560; color: #fff;
+  font-family: var(--police-titre); font-size: 20px; font-weight: 800; }
+.nom-hab { font-size: 14px; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.role-hab { font-size: 11.5px; font-weight: 600; color: var(--gris-texte); }
+.voix { position: absolute; top: 8px; right: 8px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; background: var(--lg-sang); color: #fff;
+  font-size: 12px; font-weight: 800; display: grid; place-items: center; }
+.votants { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; }
+.votants i { font-style: normal; width: 18px; height: 18px; border-radius: 50%; background: var(--lg-sang); color: #fff; font-size: 9px; font-weight: 800; display: grid; place-items: center; }
+.minuteur { margin-top: 20px; }
+body[data-ciel="nuit"] .minuteur { background: #2B2848; }
+body[data-ciel="nuit"] .minuteur .barre { background: var(--lg-lune); }
+
+/* ---------- Carte de rôle ---------- */
+.carte-role { text-align: center; }
+.role-ico { font-size: 54px; line-height: 1.1; margin: 4px 0 6px; }
+.role-nom { font-family: var(--police-titre); font-size: 26px; font-weight: 800; letter-spacing: -0.03em; }
+.role-nom.loups { color: var(--lg-sang); } .role-nom.village { color: var(--lg-village); }
+.carte-role p { font-size: 13.5px; color: var(--gris-texte); line-height: 1.45; margin-top: 8px; }
+.complices, .vus { margin-top: 10px; font-size: 13.5px; text-align: left; display: flex; flex-direction: column; gap: 4px; }
+.potions { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+.potions span { font-size: 13px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: rgba(18,165,148,.14); }
+.potions span.vide { opacity: .35; text-decoration: line-through; }
+.mort-texte { margin-top: 12px; font-size: 13.5px; font-weight: 600; color: var(--lg-sang); }
+.compo-jeu { display: flex; flex-direction: column; gap: 6px; }
+.ligne-compo { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; }
+.ligne-compo small { color: var(--gris-texte); font-weight: 500; }
+.journal { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--gris-texte); max-height: 220px; overflow-y: auto; }
+.vide { color: var(--gris-texte); font-size: 13px; }
+
+/* ---------- Fin ---------- */
+.roles-fin { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; width: 100%; margin: 4px 0 18px; }
+.role-fin { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 8px; border-radius: 16px; background: #fff; border-top: 4px solid var(--c, #ccc); }
+.role-fin.loups { --c: var(--lg-sang); } .role-fin.village { --c: var(--lg-village); }
+.role-fin span { font-size: 28px; } .role-fin b { font-size: 14px; } .role-fin small { font-size: 12px; color: var(--gris-texte); }
+.role-fin.mort { opacity: .6; }

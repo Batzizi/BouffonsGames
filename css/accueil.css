@@ -51,6 +51,13 @@
 [data-jeu="chrono-mots"]   { --illu: url(../img/jeux/chrono-mots.webp); }
 [data-jeu="petit-bac"]     { --illu: url(../img/jeux/petit-bac.webp?v=2); }
 [data-jeu="motus"]         { --illu: url(../img/jeux/motus.webp?v=2); }
+[data-jeu="nom-de-code"]   { --illu: url(../img/jeux/nom-de-code.webp?v=1); }
+[data-jeu="loup-garou"]    { --illu: url(../img/jeux/loup-garou.webp?v=1); }
+[data-jeu="telephone"]     { --illu: url(../img/jeux/telephone.webp?v=1); }
+[data-jeu="memes"]         { --illu: url(../img/jeux/memes.webp?v=1); }
+/* Pastille « Nouveau » sur les derniers jeux arrivés */
+.carte .nouveau { position: absolute; top: 14px; right: 14px; z-index: 2; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+  padding: 5px 10px; border-radius: 999px; color: #1B1300; background: linear-gradient(135deg, #FFE27A, #F5B700); box-shadow: 0 6px 16px -6px rgba(245,183,0,.7); }
 /* 5e jeu : carte en longueur sous les autres */
 .carte.large { grid-column: 1 / -1; aspect-ratio: 32 / 9; }
 .carte.large::after { background:
