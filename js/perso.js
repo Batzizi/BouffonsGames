@@ -181,6 +181,7 @@
     let css = "";
     for (const feuille of document.styleSheets) {
       if (feuille.ownerNode?.id === "bg-sombre") continue;
+      if (/undercover\.css/.test(feuille.href || "")) continue;   // déjà pensé en sombre (ambiance nuit)
       let regles; try { regles = feuille.cssRules; } catch { continue; }   // feuilles d'un autre site (polices)
       css += convertirRegles(regles);
     }
