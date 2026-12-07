@@ -8,52 +8,172 @@
 .choix-mode.petit button { padding: 7px 14px; }
 .choix-mode button:disabled { cursor: default; }
 
-/* Carte du mot secret : cachée par défaut, on appuie pour la voir */
-.carte-mot { width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; background: var(--noir); color: #fff;
-  border-radius: 24px; padding: 26px 28px; position: relative; overflow: hidden; }
-.carte-mot::before { content: ""; position: absolute; inset: auto -20% -70% auto; width: 60%; aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(circle, rgba(46,107,255,.5), transparent 65%); filter: blur(20px); }
-.carte-mot > * { position: relative; }
-.carte-mot .petit-titre { color: rgba(255,255,255,.55); }
-.carte-mot .mot { font-size: clamp(34px, 5vw, 52px); font-weight: 750; letter-spacing: -0.04em; line-height: 1.05; min-height: 1.05em; }
-/* Mot caché : on n'affiche pas le vrai mot flouté (sa longueur se devinerait) mais un bloc de taille fixe, le même pour tous. */
-.carte-mot .mot .masque { display: none; width: 7.5ch; max-width: 100%; height: 1em; border-radius: 14px; vertical-align: middle;
-  background: linear-gradient(90deg, rgba(255,255,255,.55), rgba(255,255,255,.3), rgba(255,255,255,.55)); filter: blur(10px); }
-.carte-mot.cache .mot .vrai { display: none; }
-.carte-mot.cache .mot .masque { display: inline-block; }
-.carte-mot .mot-aide { font-size: 13px; color: rgba(255,255,255,.5); margin-top: 8px; }
+/* Plateau en partie */
+#vue-jeu {
+  --encre: #261b32;
+  --texte-doux: #655b6e;
+  --prune: #683093;
+  --trait: #e4dce9;
+  color: var(--encre);
+}
+.scene:has(#vue-jeu.active) { padding: clamp(18px, 3vw, 40px) max(16px, calc((100% - 1280px) / 2)) 72px; }
+.plateau-uc {
+  max-width: 1240px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-areas: "joueurs centre partie";
+  grid-template-columns: minmax(160px, 1fr) minmax(0, 680px) minmax(160px, 1fr);
+  align-items: start;
+  gap: clamp(16px, 2vw, 30px);
+}
+.centre-jeu { grid-area: centre; min-width: 0; display: grid; gap: 14px; }
+.entete-jeu, .entete-indices, #vue-jeu .statut-tour {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.entete-jeu { flex-wrap: wrap; row-gap: 5px; }
+.entete-jeu h1, .entete-indices h2, .question, .panneau-lateral summary {
+  font-family: var(--police-titre); line-height: 1.1; letter-spacing: -.04em;
+}
+.entete-jeu h1 { font-size: clamp(32px, 4vw, 46px); font-weight: 800; }
+.repere-tour, #nombre-indices {
+  flex-shrink: 0; font-size: 13px; font-weight: 650; color: var(--texte-doux); font-variant-numeric: tabular-nums;
+}
+.repere-tour { padding: 6px 11px; border: 1px solid #d5c7de; border-radius: 999px; background: #ffffffa6; }
 
-/* Vote */
-.zone-vote-uc { display: none; margin-top: 20px; }
-.zone-vote-uc.visible { display: block; }
-.cibles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.cible { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--gris-trait); border-radius: 16px;
-  padding: 10px 12px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; text-align: left; transition: border-color .2s, background .2s; }
-.cible:hover:not(:disabled) { border-color: var(--noir); }
-.cible.choisie { background: var(--noir); color: #fff; border-color: var(--noir); }
-.cible:disabled { cursor: default; opacity: .55; }
-.cible .initiale { width: 28px; height: 28px; border-radius: 50%; background: var(--noir); color: #fff; display: grid; place-items: center;
-  font-size: 12px; font-weight: 700; flex-shrink: 0; }
-.cible.choisie .initiale { background: #fff; color: var(--noir); }
+/* La carte reste identique pour tous les rôles tant qu'elle est fermée. */
+.carte-mot {
+  display: grid; justify-items: center; align-content: center; gap: 7px;
+  position: relative; isolation: isolate; overflow: hidden; width: 100%; min-height: 144px;
+  padding: 16px 21px; border: 1px solid #40224f; border-radius: 22px;
+  background: linear-gradient(110deg, #261135, #311345 55%, #200b32);
+  color: #fff; font: inherit; text-align: center; cursor: pointer;
+  box-shadow: 0 9px 24px -16px #301338;
+}
+.carte-mot::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 0 0 auto; width: 40%;
+  background: url("../../img/jeux/undercover.webp") 70% 40% / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 62%);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 62%);
+  opacity: .8;
+}
+.carte-mot:disabled { cursor: default; }
+.carte-libelle { color: #eddaff; font-size: 12px; font-weight: 650; letter-spacing: .03em; }
+.carte-mot .mot { max-width: 100%; font: 760 clamp(28px, 4vw, 46px)/1.1 var(--police-titre); letter-spacing: -.045em; overflow-wrap: anywhere; }
+.carte-mot .masque { display: block; color: #f5e5ff; letter-spacing: .13em; line-height: 1; }
+.carte-mot[aria-pressed="true"] .masque { display: none; }
+.mot-aide { padding: 5px 13px; border: 1px solid #ffffff54; border-radius: 999px; background: #1a092e85; color: #fff; font-size: 12px; font-weight: 600; }
+.carte-mot:hover:not(:disabled) .mot-aide { background: #ffffff26; }
 
-/* Choix après un tour d'indices */
-.zone-choix { display: none; margin-top: 20px; }
-.zone-choix.visible { display: block; }
-.boutons-choix { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.boutons-choix .cible { justify-content: center; text-align: center; }
-.puce-joueur .choix-fait { margin-left: auto; font-size: 11px; color: #2F9E5B; font-weight: 600; text-decoration: none; }
+.table-indices {
+  padding: clamp(18px, 2.4vw, 28px); border: 1px solid var(--trait); border-radius: 22px;
+  background: #fff; box-shadow: 0 14px 36px -29px #45224e;
+}
+#vue-jeu .statut-tour { font-size: 16px; font-weight: 650; }
+#phase { min-width: 0; overflow-wrap: anywhere; }
+#phase.a-toi { color: var(--prune); }
+#vue-jeu .secondes {
+  padding: 4px 9px; min-width: 48px; border-radius: 8px; background: #f3edf7; color: #5b326e;
+  text-align: center; white-space: nowrap; font-size: 13px; font-variant-numeric: tabular-nums;
+}
+#vue-jeu .minuteur { margin: 10px 0 0; height: 4px; background: #eee8f2; }
+#vue-jeu .barre { background: #8c58ac; }
+#vue-jeu .barre.urgent { background: #bf354b; }
+#zone-indice, #zone-devine { display: none; margin-top: 16px; }
+#zone-indice.visible, #zone-devine.visible { display: flex; gap: 8px; }
+#vue-jeu .zone-saisie input {
+  flex: 1; min-width: 0; padding: 11px 13px; border: 1px solid #cfc2d7; border-radius: 12px; font-size: 16px;
+}
+#vue-jeu .zone-saisie input:focus { border-color: var(--prune); box-shadow: 0 0 0 3px #6830931a; }
+.envoyer { padding: 10px 16px; min-height: 44px; border: 0; border-radius: 12px; background: #51276c; color: #fff; font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
+.envoyer:hover:not(:disabled) { background: #3d1c53; }
+.envoyer:disabled { opacity: .6; cursor: default; }
+#erreur-jeu { min-height: 0; color: #a42e40; }
+#erreur-jeu:empty { display: none; }
 
-#zone-indice, #zone-devine { display: none; }
-#zone-indice.visible, #zone-devine.visible { display: block; }
+.entete-indices { margin: 22px 0 12px; }
+.entete-indices h2 { font-size: clamp(22px, 3vw, 28px); }
+.grille-indices {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 9px; list-style: none;
+}
+.indice {
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 7px; min-width: 0;
+  padding: 13px 10px; text-align: center; background: #f8f6fa; border: 1px solid #e8e2ed; border-radius: 14px;
+}
+.indice.recent { background: #f3e9fb; border-color: #c9a8df; }
+.indice .texte { font: 730 clamp(19px, 2.1vw, 24px)/1.12 var(--police-titre); letter-spacing: -.03em; overflow-wrap: anywhere; max-width: 100%; }
+.indice .qui { max-width: 100%; color: var(--texte-doux); font-size: 12px; line-height: 1.3; overflow-wrap: anywhere; }
+.indice.passe .texte { font-size: 16px; font-weight: 550; color: var(--texte-doux); }
+.indices-vides { padding: 20px 10px; border: 1px dashed #d6c9dd; border-radius: 14px; text-align: center; color: var(--texte-doux); font-size: 14px; }
+.historique-indices { margin-top: 16px; border-top: 1px solid var(--trait); }
+.historique-indices summary, .panneau-lateral summary { cursor: pointer; }
+.historique-indices summary { padding-top: 14px; font-size: 14px; font-weight: 650; }
+.historique-indices h3 { margin: 16px 0 8px; font-size: 13px; color: var(--texte-doux); }
+.historique-indices .indice { padding-block: 9px; }
+.historique-indices .indice .texte { font-size: 18px; }
 
-/* Liste des indices par manche */
-.indices { display: flex; flex-direction: column; gap: 6px; max-height: 460px; overflow-y: auto; }
-.indices .manche { font-size: 11px; font-weight: 600; color: var(--gris-texte); text-transform: uppercase; letter-spacing: .06em; margin: 8px 2px 2px; }
-.indices .manche:first-child { margin-top: 0; }
-.indice { display: flex; justify-content: space-between; gap: 10px; background: #fff; border-radius: 12px; padding: 8px 12px; font-size: 14px; }
-.indice .qui { color: var(--gris-texte); font-size: 13px; }
-.indice .texte { font-weight: 600; text-align: right; }
+.rail-joueurs { grid-area: joueurs; }
+.rail-partie { grid-area: partie; }
+.rail-joueurs, .rail-partie { min-width: 0; margin-top: 63px; }
+.panneau-lateral {
+  border: 1px solid #ded5e4; border-radius: 18px; padding: 16px; background: #fffc;
+}
+.panneau-lateral summary { display: flex; align-items: center; gap: 7px; font-size: 19px; font-weight: 700; list-style: none; }
+.panneau-lateral summary::-webkit-details-marker { display: none; }
+.panneau-lateral summary::after {
+  content: ""; width: 7px; height: 7px; margin-left: auto; margin-right: 3px; border: solid var(--texte-doux);
+  border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+}
+.panneau-lateral[open] summary::after { transform: rotate(225deg); }
+.total-joueurs { background: #eee8f2; border-radius: 6px; padding: 2px 6px; color: #5d486b; font: 600 12px var(--police); }
+#jeu-joueurs { margin-top: 14px; gap: 6px; }
+#jeu-joueurs .puce-joueur { gap: 6px; flex-wrap: wrap; border-radius: 12px; padding: 4px; }
+#jeu-joueurs .puce-joueur:not(.elimine) { background: transparent; }
+#jeu-joueurs .puce-joueur.son-tour { background: #f4eafa; border-color: #c7a6da; }
+#jeu-joueurs .nom-joueur { flex: 1; min-width: 4ch; overflow-wrap: anywhere; }
+#jeu-joueurs .puce-joueur:not(.elimine) .initiale { background: #60436e; }
+#jeu-joueurs .initiale { flex-shrink: 0; }
+.rail-partie dt, .derniere-action h2 { font-size: 13px; color: var(--texte-doux); font-weight: 600; }
+.rail-partie dd { margin-top: 5px; font: 750 25px var(--police-titre); letter-spacing: .13em; }
+.derniere-action { margin-top: 15px; border-top: 1px solid var(--trait); padding-top: 14px; }
+.derniere-action p { margin-top: 6px; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.derniere-action:has(p:empty) { display: none; }
 
+/* Actions de manche */
+.zone-vote-uc, .zone-choix { display: none; margin-top: 18px; }
+.zone-vote-uc.visible, .zone-choix.visible { display: block; }
+.question { font-size: 20px; margin-bottom: 10px; }
+.cibles, .boutons-choix { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr)); gap: 8px; }
+.cible {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 10px;
+  background: #fff; border: 1px solid #cfc2d7; border-radius: 12px; font: 600 14px var(--police); color: var(--encre);
+  cursor: pointer; overflow-wrap: anywhere;
+}
+.cible:hover:not(:disabled) { border-color: var(--prune); background: #f6f0fa; }
+.cible.choisie { background: #51276c; border-color: #51276c; color: #fff; }
+.cible:disabled { cursor: default; }
+.cible:disabled:not(.choisie) { color: var(--texte-doux); background: #f5f3f6; }
+.cible .initiale { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #f1e7f6; color: #592f70; font-size: 12px; flex-shrink: 0; }
+.cibles .cible { justify-content: flex-start; text-align: left; }
+.candidat { display: grid; min-width: 0; gap: 3px; }
+.indice-du-candidat { font-size: 13px; font-weight: 450; line-height: 1.3; }
+.puce-joueur .choix-fait { margin-left: auto; font-size: 11px; color: #276d45; font-weight: 600; }
+#vue-jeu :is(button, summary):focus-visible { outline: 3px solid #9252bb; outline-offset: 3px; }
+
+@media (max-width: 1060px) {
+  .plateau-uc { max-width: 700px; grid-template-areas: "centre centre" "joueurs partie"; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .rail-joueurs, .rail-partie { margin-top: 0; }
+}
+@media (max-width: 600px) {
+  .plateau-uc { grid-template-columns: minmax(0, 1fr); grid-template-areas: "centre" "joueurs" "partie"; gap: 10px; }
+  .centre-jeu { gap: 10px; }
+  .repere-tour { font-size: 11px; padding: 5px 8px; }
+  .carte-mot { min-height: 118px; border-radius: 17px; }
+  .table-indices { padding: 16px; border-radius: 17px; }
+  .grille-indices { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .entete-indices { margin-top: 18px; }
+  .envoyer { padding-inline: 12px; }
+}
 /* Couleurs des rôles : vert = civil, rouge = Undercover, violet = Mr White */
 :root { --civil: #2F9E5B; --undercover: #E5484D; --mrwhite: #6E56CF; }
 .puce-joueur .role { margin-left: auto; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; color: #fff; text-decoration: none; }
@@ -112,3 +232,8 @@
 .mots-fin strong { font-size: 22px; letter-spacing: -0.03em; }
 #fin-roles .puce-joueur { padding-right: 6px; }
 #fin-roles .role { margin-left: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  #vue-jeu.active, .annonce.visible .annonce-avatar { animation: none; }
+  .annonce.visible .annonce-carte { animation: none; opacity: 1; transform: none; }
+}
