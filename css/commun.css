@@ -375,6 +375,13 @@ html[data-theme="minuit"] body { --fond-chaud: #EFEDF4; }
 html[data-theme="minuit"] body[data-ambiance] { --lueur-1: 91 91 214; --lueur-2: 255 106 43; --lueur-3: 142 78 198; --lueur-4: 46 107 255; }
 html[data-theme="minuit"] :is(img, video, canvas, iframe, .a-photo, .carte.dispo, .cf, .carte-profil, .notif, .bombe, .de, .bandeau-salon, .ba-session, [data-garder-couleurs]) { filter: invert(1) hue-rotate(180deg); }
 html[data-theme="minuit"] :is(.carte.dispo, .cf, .carte-profil, .notif, .bombe, .ba-session, [data-garder-couleurs]) :is(img, video, canvas, .a-photo, .de, .bombe) { filter: none; }
+/* Pseudos colorés et cadres gardent leurs vraies couleurs */
+html[data-theme="minuit"] .nom-colore { filter: invert(1) hue-rotate(180deg); }
+html[data-theme="minuit"] .nom-neon { filter: invert(1) hue-rotate(180deg) drop-shadow(0 0 4px rgba(255,47,180,.55)); }
+html[data-theme="minuit"] .cadre::after { filter: invert(1) hue-rotate(180deg); }
+html[data-theme="minuit"] :is(.cf, .carte-profil, .notif, [data-garder-couleurs]) .nom-colore,
+html[data-theme="minuit"] :is(.cf, .carte-profil, .notif, [data-garder-couleurs]) .cadre::after { filter: none; }
+html[data-theme="minuit"] :is(.cf, .carte-profil, .notif, [data-garder-couleurs]) .nom-neon { filter: drop-shadow(0 0 4px rgba(255,47,180,.55)); }
 
 /* ---------- Pseudos colorés ---------- */
 .nom-colore { -webkit-background-clip: text; background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent; background-size: 200% 100%; }
@@ -410,8 +417,8 @@ html[data-theme="minuit"] :is(.carte.dispo, .cf, .carte-profil, .notif, .bombe, 
 
 /* ---------- Dés (skins) ---------- */
 .de { --taille: 46px; display: inline-grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 0; padding: 16%;
-  width: var(--taille); height: var(--taille); border-radius: 22%; background: var(--de-fond); box-shadow: inset 0 -3px 0 rgba(0,0,0,.18), 0 0 0 1.5px var(--de-bord), 0 8px 14px -8px rgba(0,0,0,.45); }
-.de i, .de b { display: block; place-self: center; width: 72%; height: 72%; border-radius: 50%; }
+  width: var(--taille); height: var(--taille); border-radius: 22%; background: var(--de-fond); padding: 12%; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18), 0 0 0 1.5px var(--de-bord), 0 8px 14px -8px rgba(0,0,0,.45); }
+.de i, .de b { display: block; place-self: center; width: 84%; height: 84%; border-radius: 50%; }
 .de i { background: var(--de-point); box-shadow: inset 0 1px 1px rgba(0,0,0,.35); }
 .de.brillant { box-shadow: inset 0 -3px 0 rgba(0,0,0,.18), inset 0 6px 8px -4px rgba(255,255,255,.7), 0 0 0 1.5px var(--de-bord), 0 8px 14px -8px rgba(0,0,0,.45); }
 .de.lueur { box-shadow: 0 0 0 1.5px var(--de-bord), 0 0 14px -2px var(--de-bord), inset 0 0 10px rgba(138,43,226,.5); }

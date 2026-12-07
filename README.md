@@ -14,3 +14,16 @@ Hub de mini-jeux en ligne entre potes.
 - `js/chaine.js`, `css/chaine.css` : moteur commun des jeux en chaîne (chaque page fixe `window.CHAINE`)
 - `jeux/<jeu>/` : un dossier par jeu
 - `supabase/` : schéma SQL et fonctions serveur (déjà déployés sur le projet Supabase)
+
+## Personnalisation (skins)
+
+Choisie dans la page profil, enregistrée dans `joueurs.cosmetiques` (`js/perso.js` + fin de `css/commun.css`).
+Tout est gratuit pour l'instant ; chaque objet a déjà un `prix` dans le catalogue pour la future monnaie.
+
+Dans un jeu :
+- Tout élément `[data-joueur="<id>"]` reçoit tout seul la photo, le cadre et le pseudo coloré du joueur.
+- `BG.perso.charger([ids])` puis `BG.perso.skin(id, "des")` → le skin de dés choisi par ce joueur.
+- `BG.perso.htmlDe(valeur, skin)` → un dé (1 à 6) prêt à afficher, ex. `BG.perso.htmlDe(4, BG.perso.skin(idJoueur, "des"))`.
+- Écouter `bg:perso` pour redessiner quand les choix des joueurs arrivent.
+- Pour ajouter une catégorie (ex. pions du Monopoly) : l'ajouter dans `CATALOGUE` (js/perso.js), dans la liste
+  des catégories de `changer_cosmetiques` (supabase/32_personnalisation.sql) et un onglet dans profil/index.html.
