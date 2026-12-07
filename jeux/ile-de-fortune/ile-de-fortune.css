@@ -94,7 +94,7 @@
   background: #fff; border: 0; border-radius: 1.1cqw;
   box-shadow: inset 0 0 0 1px rgba(0,0,0,.05), 0 1px 2px rgba(16,16,20,.05);
   color: var(--noir); font: 700 clamp(6.5px, 1.05cqw, 10.5px)/1.1 var(--police); text-align: center;
-  overflow-wrap: anywhere; hyphens: auto;
+  overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto;
   transition: background .2s, box-shadow .2s, transform .2s;
 }
 .fortune-case small { font-size: .9em; font-weight: 650; color: var(--gris-texte); font-variant-numeric: tabular-nums; }
@@ -154,11 +154,12 @@ button.fortune-case:hover, button.fortune-case:focus-visible { z-index: 2; trans
 /* Dés 3D */
 .fortune-des { display: flex; gap: 3cqw; min-height: 9cqw; align-items: center; perspective: 600px; }
 .fortune-cube { --taille: clamp(36px, 7.4cqw, 58px); width: var(--taille); height: var(--taille); position: relative;
-  transform-style: preserve-3d; transform: var(--rotation); transition: transform 1.4s cubic-bezier(.15,.55,.3,1);
-  filter: drop-shadow(0 10px 10px rgba(0,0,0,.22)); }
+  transform-style: preserve-3d; transform: var(--rotation); transition: transform 1.4s cubic-bezier(.15,.55,.3,1); }
+/* L'ombre est sur le conteneur : un filtre sur le dé lui-même l'aplatirait (on ne verrait qu'une tranche). */
+.fortune-des { filter: drop-shadow(0 10px 10px rgba(0,0,0,.22)); }
 .fortune-cube.roule { transform: rotateX(770deg) rotateY(510deg) translateZ(12px); transition: none; }
 .fortune-face { position: absolute; display: grid; inset: 0; transform: var(--face) translateZ(calc(var(--taille) / 2)); }
-.fortune-face .de { display: grid; grid-template: repeat(3,1fr) / repeat(3,1fr); gap: 3px; padding: 16%;
+.fortune-face .de { width: 100%; height: 100%; box-sizing: border-box; display: grid; grid-template: repeat(3,1fr) / repeat(3,1fr); gap: 3px; padding: 16%;
   background: var(--de-fond); border: 1px solid var(--de-bord); border-radius: 22%; box-shadow: inset 0 -4px 8px rgba(0,0,0,.12), inset 0 3px 4px rgba(255,255,255,.6); }
 .fortune-face .de i { display: block; align-self: center; justify-self: center; width: 70%; aspect-ratio: 1; border-radius: 50%; background: var(--de-point);
   box-shadow: inset 0 1px 2px rgba(0,0,0,.35); }
