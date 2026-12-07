@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="../../css/commun.css?v=perso-3">
 <script>try{var t=localStorage.getItem("bg_theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="../../css/chaine.css?v=202612040135">
-<link rel="stylesheet" href="undercover.css?v=nuit-1">
+<link rel="stylesheet" href="undercover.css?v=nuit-2">
 </head>
 <body data-compte-requis data-ambiance="undercover">
 
@@ -42,7 +42,7 @@
       </button>
       <input id="volume-musique" type="range" min="0" max="100" step="1" value="24" aria-label="Volume de la musique">
     </div>
-    <div class="code-discret"><span>Salon</span> <strong id="jeu-code"></strong></div>
+    <div class="code-discret"><span>Salon</span> <strong id="salon-code"></strong><strong id="jeu-code"></strong></div>
   </div>
   <audio id="piste-uc" src="minuit.flac" loop preload="none"></audio>
 
@@ -63,8 +63,7 @@
 
   <section class="vue" id="vue-salon">
     <div class="panneau centre">
-      <div class="etiquette">Code de la partie</div>
-      <div class="code" id="salon-code"></div>
+      <h1>Salon Undercover</h1>
       <button class="bouton leger petit" id="copier-lien">Copier le lien d'invitation</button>
       <div class="liste-joueurs" id="salon-joueurs"></div>
       <div class="inviter-amis" id="inviter-amis"></div>
