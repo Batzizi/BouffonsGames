@@ -4,8 +4,8 @@
   const zone = document.getElementById("bandeau-amis");
   if (!zone) return;
 
-  const NOM_JEU = { rap: "Roland Gamos", cinema: "Casting", films: "Casting", undercover: "Undercover", "blind-test": "Blind Test", "plus-ou-moins": "Plus ou moins", gribouille: "Gribouille", "petit-bac": "Petit Bac Express" };
-  const PAGE_JEU = { rap: "roland-gamos", cinema: "casting", films: "casting", undercover: "undercover", "blind-test": "blind-test", "plus-ou-moins": "plus-ou-moins", gribouille: "gribouille", "petit-bac": "petit-bac" };
+  const NOM_JEU = { rap: "Roland Gamos", cinema: "Casting", films: "Casting", undercover: "Undercover", "blind-test": "Blind Test", "plus-ou-moins": "Plus ou moins", gribouille: "Gribouille", "petit-bac": "Petit Bac Express", motus: "Motus" };
+  const PAGE_JEU = { rap: "roland-gamos", cinema: "casting", films: "casting", undercover: "undercover", "blind-test": "blind-test", "plus-ou-moins": "plus-ou-moins", gribouille: "gribouille", "petit-bac": "petit-bac", motus: "motus" };
   const COULEURS = ["#FF6A2B", "#E5484D", "#8E4EC6", "#2E6BFF", "#12A594", "#D9822B", "#0A0A0A"];
 
   const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -148,7 +148,7 @@
     if (ecoute || !BG.joueur) return;
     ecoute = true;
     let canal = BG.sb.channel("accueil-parties");
-    for (const table of ["rg_parties", "uc_parties", "bt_parties", "pm_parties", "gb_parties", "pb_parties"]) {
+    for (const table of ["rg_parties", "uc_parties", "bt_parties", "pm_parties", "gb_parties", "pb_parties", "mo_parties"]) {
       canal = canal
         .on("postgres_changes", { event: "INSERT", schema: "public", table }, bientot)
         .on("postgres_changes", { event: "UPDATE", schema: "public", table, filter: "statut=eq.salon" }, bientot)

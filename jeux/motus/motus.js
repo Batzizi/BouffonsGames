@@ -1,0 +1,402 @@
+// Motus : affichage et saisie. Le mot, les couleurs, les tours et les points sont gérés par la fonction SQL public.motus.
+// Les lettres de ta grille se lisent dans mo_grilles (seule ton équipe y a accès) ; des adversaires, on ne voit que les couleurs.
+(function () {
+  const ESSAIS = 6;
+  const RANGEES = ["AZERTYUIOP", "QSDFGHJKLM", "WXCVBN"];
+
+  const $ = (s) => document.querySelector(s);
+  const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const initiale = (p) => echapper((p || "?")[0].toUpperCase());
+
+  let moi = null, partie = null, canal = null, sondage = null, tempsEnvoye = null;
+  let mesEssais = [], grilleDe = null, saisie = "", envoiEnCours = false;
+  let dico = null;
+
+  // Dictionnaire des mots acceptés (6 à 8 lettres, sans accents), chargé une fois.
+  const dicoPret = fetch("mots.txt?v=1").then((r) => r.text()).then((t) => { dico = new Set(t.split("\n")); }).catch(() => { dico = null; });
+
+  // ------------------------------------------------------------ Serveur
+
+  let decalage = 0, meilleur = Infinity;
+  const maintenant = () => Date.now() + decalage;
+
+  async function appel(action, options = {}, code = partie?.code) {
+    if (!moi) { BG.ouvrirPseudo(); throw new Error("Choisis d'abord ton pseudo."); }
+    const t0 = Date.now();
+    const { data, error } = await BG.sb.rpc("motus", { action, p_code: code ?? null, options });
+    const t1 = Date.now();
+    if (error) throw new Error(error.message || "Connexion au serveur impossible. Réessaie.");
+    if (data?.maj_le && t1 - t0 < meilleur && (!partie || data.version > partie.version)) {
+      meilleur = t1 - t0; decalage = new Date(data.maj_le).getTime() - (t0 + t1) / 2;
+    }
+    return data;
+  }
+
+  function recevoir(nouvelle) {
+    if (!nouvelle || !nouvelle.id) return;
+    if (partie && nouvelle.id === partie.id && nouvelle.version < partie.version) return;
+    const avant = partie;
+    partie = nouvelle;
+    if (!avant || avant.manche !== partie.manche) { saisie = ""; mesEssais = []; grilleDe = null; }
+    rendu();
+    chargerMaGrille();
+  }
+
+  function suivre(p) {
+    arreterSuivi();
+    recevoir(p);
+    history.replaceState(null, "", "?code=" + p.code);
+    canal = BG.sb.channel("mo-" + p.id)
+      .on("postgres_changes", { event: "*", schema: "public", table: "mo_parties", filter: "id=eq." + p.id }, (e) => {
+        if (e.eventType === "DELETE") return quitterVue();
+        recevoir(e.new);
+      })
+      .subscribe();
+    sondage = setInterval(async () => {
+      if (!partie) return;
+      const { data } = await BG.sb.from("mo_parties").select("*").eq("id", partie.id).maybeSingle();
+      if (data) recevoir(data); else quitterVue();
+    }, 4000);
+  }
+  function arreterSuivi() {
+    if (canal) BG.sb.removeChannel(canal);
+    if (sondage) clearInterval(sondage);
+    canal = sondage = null;
+  }
+  function quitterVue() {
+    arreterSuivi();
+    partie = null;
+    history.replaceState(null, "", location.pathname);
+    montrer("accueil");
+  }
+
+  // Lettres de ma grille : relues quand mon équipe a un essai de plus.
+  async function chargerMaGrille() {
+    const p = partie, eq = monEquipe();
+    if (!p || eq < 0 || !["jeu", "fin_manche"].includes(p.statut)) return;
+    const cle = `${p.id}:${p.manche}:${p.equipes[eq].couleurs.length}`;
+    if (grilleDe === cle) return;
+    const { data } = await BG.sb.from("mo_grilles").select("essais").eq("partie_id", p.id).eq("manche", p.manche).eq("equipe", eq).maybeSingle();
+    if (!data || partie !== p) return;
+    grilleDe = cle;
+    mesEssais = data.essais || [];
+    renduJeu();
+  }
+
+  // ------------------------------------------------------------ Outils
+
+  const montrer = (nom) => document.querySelectorAll(".vue").forEach((v) => v.classList.toggle("active", v.id === "vue-" + nom));
+  const pseudo = (id) => partie?.joueurs.find((j) => j.id === id)?.pseudo || "?";
+  const monEquipe = () => (partie?.equipes || []).findIndex((e) => e.joueurs.includes(moi.id));
+  const nomEquipe = (i) => {
+    const e = partie.equipes[i];
+    return e ? e.joueurs.map(pseudo).join(" & ") : "";
+  };
+  function aQuiLeTour(e) { return e.joueurs[e.tour % e.joueurs.length]; }
+  function peuxJouer() {
+    const p = partie, i = monEquipe();
+    if (!p || p.statut !== "jeu" || i < 0) return false;
+    const e = p.equipes[i];
+    return !e.trouve && !e.fini && aQuiLeTour(e) === moi.id && maintenant() >= new Date(p.debut).getTime() && maintenant() < new Date(p.fin_phase).getTime();
+  }
+
+  // Lettres bien placées connues : on les montre en fond sur la ligne en cours, comme au vrai Motus.
+  function lettresConnues() {
+    const p = partie, e = p.equipes[monEquipe()];
+    const connues = Array(p.longueur).fill(null);
+    connues[0] = p.lettre;
+    (e?.couleurs || []).forEach((c, l) => { const mot = mesEssais[l]; if (mot) [...c].forEach((x, k) => { if (x === "R") connues[k] = mot[k]; }); });
+    return connues;
+  }
+
+  // ------------------------------------------------------------ Affichage
+
+  function rendu() {
+    if (!partie) return montrer("accueil");
+    if (!partie.joueurs.some((j) => j.id === moi.id)) return quitterVue();
+    if (partie.statut === "salon") return renduSalon();
+    if (partie.statut === "finie") return renduFin();
+    renduJeu();
+  }
+
+  // ---------- Salon
+  function renduSalon() {
+    montrer("salon");
+    const hote = partie.hote === moi.id;
+    const r = partie.reglages || {};
+    const duo = r.mode === "duo";
+    $("#salon-code").textContent = partie.code;
+    document.querySelectorAll("#choix-mode button").forEach((b) => { b.classList.toggle("actif", b.dataset.mode === r.mode); b.disabled = !hote; });
+
+    const puce = (j) => `<div class="puce-joueur" data-joueur="${j.id}"><span class="initiale">${initiale(j.pseudo)}</span>${echapper(j.pseudo)}` +
+      (j.id === partie.hote ? `<span class="hote">hôte</span>` : "") + `</div>`;
+    if (duo) {
+      $("#salon-joueurs").innerHTML = "";
+      $("#equipes-salon").innerHTML = [0, 1].map((i) => {
+        const membres = partie.joueurs.filter((j) => (j.equipe ?? 0) === i);
+        return `<div class="equipe-salon e${i}"><div class="nom-equipe">Équipe ${i + 1}</div>` +
+          `<div class="liste-joueurs verticale">${membres.map(puce).join("") || `<span class="vide">Personne</span>`}</div></div>`;
+      }).join("") + `<div class="actions-equipes">` +
+        `<button type="button" class="bouton leger petit" id="changer-equipe">Changer d'équipe</button>` +
+        (hote ? `<button type="button" class="bouton leger petit" id="melanger">Mélanger</button>` : "") + `</div>`;
+    } else {
+      $("#salon-joueurs").innerHTML = partie.joueurs.map(puce).join("");
+      $("#equipes-salon").innerHTML = "";
+    }
+    BG.amis?.blocInviter($("#inviter-amis"), partie.code);
+
+    $("#reglage-longueur").innerHTML = [[0, "Au hasard"], [6, "6"], [7, "7"], [8, "8"]].map(([v, t]) =>
+      `<button type="button" class="pastille${(r.longueur ?? 0) === v ? " actif" : ""}" data-longueur="${v}" ${hote ? "" : "disabled"}>${t}</button>`).join("");
+    $("#reglage-objectif").innerHTML = [2, 3, 5].map((v) =>
+      `<button type="button" class="pastille${(r.objectif ?? 3) === v ? " actif" : ""}" data-objectif="${v}" ${hote ? "" : "disabled"}>${v}</button>`).join("");
+
+    const n = partie.joueurs.length;
+    $("#salon-info").textContent = duo
+      ? (n === 4 ? (hote ? "Les équipes sont prêtes ? Lance la partie." : "En attente que l'hôte lance la partie…") : `Le 2 contre 2 se joue à 4 : encore ${4 - n} joueur${4 - n > 1 ? "s" : ""}.`)
+      : (!hote ? "En attente que l'hôte lance la partie…" : n === 1 ? "Tu peux t'entraîner seul, ou inviter tes potes (jusqu'à 6)." : `${n} joueurs, chacun sa grille.`);
+    $("#lancer").style.display = hote ? "" : "none";
+  }
+
+  async function configurer(changements) {
+    $("#erreur-salon").textContent = "";
+    try { recevoir(await appel("configurer", { ...partie.reglages, ...changements })); }
+    catch (err) { $("#erreur-salon").textContent = err.message; }
+  }
+  $("#choix-mode").addEventListener("click", (e) => { const b = e.target.closest("[data-mode]"); if (b && !b.disabled) configurer({ mode: b.dataset.mode }); });
+  $("#reglage-longueur").addEventListener("click", (e) => { const b = e.target.closest("[data-longueur]"); if (b && !b.disabled) configurer({ longueur: Number(b.dataset.longueur) }); });
+  $("#reglage-objectif").addEventListener("click", (e) => { const b = e.target.closest("[data-objectif]"); if (b && !b.disabled) configurer({ objectif: Number(b.dataset.objectif) }); });
+  $("#equipes-salon").addEventListener("click", async (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    $("#erreur-salon").textContent = "";
+    try { recevoir(await appel(b.id === "melanger" ? "melanger" : "changer_equipe")); } catch (err) { $("#erreur-salon").textContent = err.message; }
+  });
+
+  // ---------- Partie
+  function renduJeu() {
+    if (!partie || !["jeu", "fin_manche"].includes(partie.statut)) return;
+    montrer("jeu");
+    const p = partie, eqI = monEquipe(), e = p.equipes[eqI];
+    const objectif = p.reglages?.objectif || 3;
+    $("#titre-manche").textContent = `Manche ${p.manche} · ${p.longueur} lettres · premier à ${objectif}`;
+
+    // Ma grille
+    const connues = lettresConnues();
+    const lignes = [];
+    for (let l = 0; l < ESSAIS; l++) {
+      const couleurs = e?.couleurs[l];
+      let cases = "";
+      for (let k = 0; k < p.longueur; k++) {
+        if (couleurs) {
+          const lettre = mesEssais[l]?.[k] ?? "";
+          const c = couleurs[k] === "R" ? "bien" : couleurs[k] === "J" ? "mal" : "rate";
+          cases += `<span class="case ${c} revele" style="--i:${k}"><b>${lettre}</b></span>`;
+        } else if (l === e?.couleurs.length && p.statut === "jeu" && !e.trouve && !e.fini) {
+          const tape = saisie[k];
+          cases += `<span class="case active${tape ? " tapee" : ""}"><b>${tape || ""}</b>${!tape && connues[k] ? `<i>${connues[k]}</i>` : ""}</span>`;
+        } else {
+          cases += `<span class="case"></span>`;
+        }
+      }
+      const qui = e?.essayeurs[l] && e.joueurs.length > 1 ? `<span class="auteur">${echapper(pseudo(e.essayeurs[l]))}</span>` : "";
+      lignes.push(`<div class="ligne" style="--n:${p.longueur}">${cases}${qui}</div>`);
+    }
+    $("#grille").innerHTML = lignes.join("");
+
+    // À qui de jouer
+    const tour = $("#tour");
+    if (p.statut !== "jeu" || !e) tour.textContent = "";
+    else if (e.trouve) tour.textContent = "Trouvé !";
+    else if (e.fini) tour.textContent = "Plus d'essais…";
+    else if (e.joueurs.length > 1) {
+      const quiJoue = aQuiLeTour(e);
+      tour.textContent = quiJoue === moi.id ? "À toi de jouer" : `Au tour de ${pseudo(quiJoue)}`;
+    } else tour.textContent = "";
+    tour.classList.toggle("a-moi", p.statut === "jeu" && e && !e.trouve && !e.fini && aQuiLeTour(e) === moi.id);
+
+    renduClavier();
+
+    // Scores
+    const meilleurScore = Math.max(...(p.scores || [0]));
+    $("#scores").innerHTML = p.equipes.map((x, i) =>
+      `<div class="ligne-score${i === eqI ? " moi" : ""}"><span class="nom">${echapper(nomEquipe(i))}${i === eqI ? " <small>toi</small>" : ""}</span>` +
+      `<span class="points">${Array.from({ length: objectif }, (_, k) => `<i class="${k < (p.scores[i] || 0) ? "plein" : ""}"></i>`).join("")}</span></div>`).join("");
+
+    // Grilles des adversaires : juste les couleurs
+    $("#adversaires").innerHTML = p.equipes.map((x, i) => i === eqI ? "" :
+      `<div class="mini"><div class="mini-nom">${echapper(nomEquipe(i))}${x.trouve ? " · trouvé !" : x.fini ? " · perdu" : ""}</div><div class="mini-grille">` +
+      Array.from({ length: ESSAIS }, (_, l) => `<div class="mini-ligne">` + Array.from({ length: p.longueur }, (_, k) => {
+        const c = x.couleurs[l]?.[k];
+        return `<span class="${c === "R" ? "bien" : c === "J" ? "mal" : c ? "rate" : ""}"></span>`;
+      }).join("") + `</div>`).join("") + `</div></div>`).join("") || `<div class="vide">Tu joues seul.</div>`;
+
+    // Fin de manche : on annonce le mot
+    const annonce = $("#annonce");
+    if (p.statut === "fin_manche") {
+      const gagnant = p.gagnant;
+      $("#annonce-titre").textContent = gagnant === null ? "Personne n'a trouvé" : gagnant === eqI ? "Bien joué !" : `${nomEquipe(gagnant)} gagne la manche`;
+      $("#annonce-mot").innerHTML = [...(p.mot_revele || "")].map((l, k) => `<span style="--i:${k}">${l}</span>`).join("");
+      $("#annonce-detail").textContent = p.scores.map((s, i) => `${nomEquipe(i)} ${s}`).join(" · ");
+      annonce.classList.toggle("victoire", gagnant !== null && gagnant === eqI);
+      annonce.classList.add("visible");
+    } else annonce.classList.remove("visible");
+  }
+
+  function renduClavier() {
+    const p = partie, e = p.equipes[monEquipe()];
+    const etat = {};
+    (e?.couleurs || []).forEach((c, l) => {
+      const mot = mesEssais[l]; if (!mot) return;
+      [...c].forEach((x, k) => {
+        const lettre = mot[k], v = x === "R" ? 3 : x === "J" ? 2 : 1;
+        if (!etat[lettre] || etat[lettre] < v) etat[lettre] = v;
+      });
+    });
+    const nom = { 3: "bien", 2: "mal", 1: "rate" };
+    const actif = peuxJouer();
+    $("#clavier").classList.toggle("inactif", !actif);
+    $("#clavier").innerHTML = RANGEES.map((r, i) => `<div class="rangee">` +
+      (i === 2 ? `<button type="button" class="touche large" data-touche="Enter">Entrée</button>` : "") +
+      [...r].map((l) => `<button type="button" class="touche ${nom[etat[l]] || ""}" data-touche="${l}">${l}</button>`).join("") +
+      (i === 2 ? `<button type="button" class="touche large" data-touche="Backspace" aria-label="Effacer">⌫</button>` : "") + `</div>`).join("");
+  }
+
+  function message(t, erreur = false) {
+    const m = $("#message");
+    m.textContent = t; m.classList.toggle("erreur-msg", erreur);
+    if (erreur) { const l = document.querySelector(".case.active")?.parentElement; l?.classList.remove("secoue"); void l?.offsetWidth; l?.classList.add("secoue"); }
+    clearTimeout(message.minuteur);
+    message.minuteur = setTimeout(() => { m.textContent = ""; }, 2200);
+  }
+
+  async function touche(k) {
+    if (!peuxJouer() || envoiEnCours) return;
+    const p = partie;
+    if (k === "Backspace") { saisie = saisie.slice(0, -1); return renduJeu(); }
+    if (k === "Enter") return valider();
+    if (!/^[A-Z]$/.test(k)) return;
+    if (!saisie && k !== p.lettre) saisie = p.lettre;   // la 1re lettre est déjà donnée
+    if (saisie.length < p.longueur) saisie += k;
+    renduJeu();
+  }
+
+  async function valider() {
+    const p = partie;
+    if (saisie.length < p.longueur) return message(`Il faut ${p.longueur} lettres.`, true);
+    if (saisie[0] !== p.lettre) return message(`Le mot commence par ${p.lettre}.`, true);
+    await dicoPret;
+    if (dico && !dico.has(saisie)) return message("Mot inconnu du dictionnaire.", true);
+    if (mesEssais.includes(saisie)) return message("Déjà essayé.", true);
+    envoiEnCours = true;
+    const mot = saisie;
+    try {
+      const r = await appel("proposer", { mot });
+      saisie = "";
+      mesEssais = [...mesEssais, mot];
+      grilleDe = null;
+      recevoir(r);
+    } catch (err) { message(err.message, true); }
+    finally { envoiEnCours = false; }
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (!partie || partie.statut !== "jeu" || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.closest("input, textarea")) return;
+    const k = e.key === "Enter" || e.key === "Backspace" ? e.key : e.key.length === 1 ? e.key.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase() : "";
+    if (!k) return;
+    e.preventDefault();
+    touche(k);
+  });
+  $("#clavier").addEventListener("click", (e) => { const b = e.target.closest("[data-touche]"); if (b) touche(b.dataset.touche); });
+
+  // ---------- Fin
+  function renduFin() {
+    montrer("fin");
+    const p = partie;
+    const meilleurScore = Math.max(...(p.scores || [0]));
+    const gagnantes = (p.equipes || []).map((_, i) => i).filter((i) => p.scores[i] === meilleurScore);
+    const nb = p.joueurs.length;
+    $("#fin-titre").textContent = nb === 1 ? `${meilleurScore} mot${meilleurScore > 1 ? "s" : ""} trouvé${meilleurScore > 1 ? "s" : ""}`
+      : gagnantes.length === 1 ? `${nomEquipe(gagnantes[0])} gagne${p.equipes[gagnantes[0]].joueurs.length > 1 ? "nt" : ""} !` : "Égalité !";
+    $("#fin-detail").textContent = `${p.manche} manche${p.manche > 1 ? "s" : ""} jouée${p.manche > 1 ? "s" : ""}`;
+    $("#fin-scores").innerHTML = (p.equipes || []).map((x, i) => ({ i, s: p.scores[i] || 0 })).sort((a, b) => b.s - a.s).map(({ i, s }) =>
+      `<div class="ligne-score${partie.equipes[i].joueurs.includes(moi.id) ? " moi" : ""}${s === meilleurScore && nb > 1 ? " gagne" : ""}">` +
+      `<span class="nom">${s === meilleurScore && nb > 1 ? "🏆 " : ""}${echapper(nomEquipe(i))}</span><b>${s}</b></div>`).join("");
+    $("#fin-mots").innerHTML = (p.historique || []).length
+      ? `<div class="petit-titre">Les mots</div><div class="liste-mots">` + p.historique.map((h) =>
+        `<span class="${h.gagnant === null ? "personne" : ""}" title="${h.gagnant === null ? "Personne n'a trouvé" : "Trouvé par " + echapper(nomEquipe(h.gagnant))}">${echapper(h.mot)}</span>`).join("") + `</div>` : "";
+    $("#rejouer").style.display = p.hote === moi.id ? "" : "none";
+  }
+
+  // ------------------------------------------------------------ Chrono
+
+  setInterval(() => {
+    const p = partie;
+    if (!p || !["jeu", "fin_manche"].includes(p.statut) || !p.fin_phase) return;
+    const t = maintenant(), fin = new Date(p.fin_phase).getTime();
+    const reste = Math.max(0, fin - t);
+    if (p.statut === "jeu") {
+      const debut = new Date(p.debut).getTime();
+      const total = 180000;
+      $("#barre").style.width = (t < debut ? 100 : Math.min(100, (reste / total) * 100)) + "%";
+      $("#barre").classList.toggle("urgent", reste < 20000);
+      $("#phase").textContent = t < debut ? "Prêts ?" : "À vous de trouver le mot";
+      const sec = Math.ceil(reste / 1000);
+      $("#secondes").textContent = t < debut ? "" : `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+      const actif = peuxJouer();
+      if ($("#clavier").classList.contains("inactif") === actif) renduJeu();
+    } else {
+      $("#phase").textContent = "Manche suivante…";
+      $("#secondes").textContent = Math.ceil(reste / 1000) + " s";
+      $("#barre").style.width = Math.min(100, (reste / 6000) * 100) + "%";
+    }
+    const cle = `${p.id}:${p.statut}:${p.manche}:${p.version}`;
+    if (t > fin + 1100 && tempsEnvoye !== cle) {
+      tempsEnvoye = cle;
+      appel("temps").then(recevoir).catch(() => { tempsEnvoye = null; });
+    }
+  }, 200);
+
+  // ------------------------------------------------------------ Boutons
+
+  function bouton(sel, zone, action) {
+    $(sel).addEventListener("click", async (e) => {
+      e.preventDefault();
+      const b = e.currentTarget; b.disabled = true; $(zone).textContent = "";
+      try { await action(); } catch (err) { $(zone).textContent = err.message; }
+      finally { b.disabled = false; if (partie?.statut === "salon") renduSalon(); }
+    });
+  }
+  bouton("#creer", "#erreur-accueil", async () => suivre(await appel("creer", {}, null)));
+  bouton("#lancer", "#erreur-salon", async () => recevoir(await appel("lancer")));
+  bouton("#quitter", "#erreur-salon", async () => { await appel("quitter"); quitterVue(); });
+  bouton("#rejouer", "#erreur-fin", async () => recevoir(await appel("rejouer")));
+
+  $("#form-rejoindre").addEventListener("submit", async (e) => {
+    e.preventDefault(); $("#erreur-accueil").textContent = "";
+    try { suivre(await appel("rejoindre", {}, $("#champ-code").value)); }
+    catch (err) { $("#erreur-accueil").textContent = err.message; }
+  });
+  $("#champ-code").addEventListener("input", (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, ""); });
+  $("#copier-lien").addEventListener("click", async (e) => {
+    const lien = location.origin + location.pathname + "?code=" + partie.code;
+    try { await navigator.clipboard.writeText(lien); e.target.textContent = "Lien copié !"; } catch { e.target.textContent = lien; }
+    setTimeout(() => { e.target.textContent = "Copier le lien d'invitation"; }, 2500);
+  });
+
+  // ------------------------------------------------------------ Démarrage
+
+  async function demarrer(joueur) {
+    if (!joueur || moi) return;
+    moi = joueur;
+    const code = new URLSearchParams(location.search).get("code");
+    if (!code) return montrer("accueil");
+    try { suivre(await appel("rejoindre", {}, code)); }
+    catch (err) { montrer("accueil"); $("#erreur-accueil").textContent = err.message; }
+  }
+  montrer("accueil");
+  document.addEventListener("bg:joueur", (e) => demarrer(e.detail));
+  BG.pret.then(() => demarrer(BG.joueur));
+
+  // Pour vérifier l'affichage sans serveur.
+  BG.motus = { apercu: (j, p, essais = [], tape = "") => { moi = j; partie = null; recevoir(p); mesEssais = essais; saisie = tape; grilleDe = "test"; renduJeu(); } };
+})();

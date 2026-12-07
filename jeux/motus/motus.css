@@ -1,0 +1,129 @@
+/* ================= Motus ================= */
+/* Le plateau reprend les codes du jeu télé : fond bleu nuit, carré rouge = bien placée, rond jaune = mal placée. */
+[data-ambiance="motus"] { --lueur-1: 46 107 255; --lueur-2: 229 72 77; --lueur-3: 255 196 0; --lueur-4: 46 107 255; }
+:root { --mo-fond: #0B1A4A; --mo-case: #13286B; --mo-trait: #22408F; --mo-rouge: #E5303B; --mo-jaune: #FFC400; }
+.panneau.large { max-width: 600px; }
+
+/* ---------- Salon ---------- */
+.choix-mode { margin-top: 18px; }
+.choix-mode button:disabled { cursor: default; }
+.equipes-salon { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 10px; }
+.equipes-salon:empty { display: none; }
+.equipe-salon { background: #fff; border-radius: 18px; padding: 12px; text-align: left; border-top: 4px solid var(--mo-rouge); }
+.equipe-salon.e1 { border-top-color: var(--mo-jaune); }
+.nom-equipe { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--gris-texte); margin-bottom: 8px; }
+.equipe-salon .liste-joueurs { gap: 6px; }
+.equipe-salon .vide { font-size: 13px; color: var(--gris-texte); }
+.actions-equipes { grid-column: 1 / -1; display: flex; justify-content: center; gap: 8px; }
+.reglages-mo { width: 100%; display: flex; flex-direction: column; gap: 10px; margin: 8px 0 14px; }
+.reglage-mo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #fff; border-radius: 18px;
+  padding: 12px 14px; font-size: 15px; font-weight: 600; }
+.pastilles { display: flex; gap: 6px; flex-wrap: wrap; }
+.pastille { font: inherit; font-size: 14px; font-weight: 700; min-width: 44px; padding: 8px 12px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid var(--gris-trait); background: #fff; color: var(--noir); }
+.pastille.actif { background: var(--noir); border-color: var(--noir); color: #fff; }
+.pastille:disabled { cursor: default; }
+
+/* ---------- Plateau ---------- */
+.colonne-principale.plateau { background: radial-gradient(120% 80% at 80% 0%, #1E3FA8 0%, var(--mo-fond) 55%, #070F2E 100%); color: #fff; }
+.tete { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+.pilule { background: rgba(255,255,255,.1); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; }
+.tour { font-size: 14px; font-weight: 700; color: rgba(255,255,255,.7); }
+.tour.a-moi { color: var(--mo-jaune); animation: clignote 1.2s infinite; }
+@keyframes clignote { 50% { opacity: .55; } }
+
+.grille { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ligne { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 6px; width: min(100%, calc(var(--n) * 64px)); }
+.ligne .auteur { position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%); font-size: 12px; font-weight: 600;
+  color: rgba(255,255,255,.55); white-space: nowrap; }
+.case { position: relative; aspect-ratio: 1; display: grid; place-items: center; background: var(--mo-case); border: 2px solid var(--mo-trait);
+  border-radius: 10px; font-family: var(--police-titre); font-weight: 800; font-size: clamp(20px, 3.4vw, 32px); text-transform: uppercase; }
+.case b { position: relative; z-index: 2; }
+.case i { position: absolute; font-style: normal; color: rgba(255,255,255,.28); }
+.case.active { border-color: rgba(255,255,255,.45); }
+.case.tapee { border-color: #fff; animation: tape .12s ease-out; }
+@keyframes tape { 50% { transform: scale(1.08); } }
+.case.revele { animation: retourne .45s ease both; animation-delay: calc(var(--i) * 70ms); }
+@keyframes retourne { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
+.case.bien { background: var(--mo-rouge); border-color: var(--mo-rouge); }
+.case.mal { background: var(--mo-case); border-color: var(--mo-trait); }
+.case.mal::before { content: ""; position: absolute; inset: 8%; border-radius: 50%; background: var(--mo-jaune); }
+.case.mal b { color: var(--mo-fond); }
+.case.rate { background: #0E1D52; border-color: #0E1D52; color: rgba(255,255,255,.75); }
+.ligne.secoue { animation: secoue .35s; }
+@keyframes secoue { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+.message { min-height: 22px; margin: 12px 0 4px; text-align: center; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.8); }
+.message.erreur-msg { color: #FF8A8A; }
+
+/* Clavier AZERTY */
+.clavier { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 6px; transition: opacity .2s; }
+.clavier.inactif { opacity: .45; pointer-events: none; }
+.rangee { display: flex; gap: 5px; width: 100%; justify-content: center; }
+.touche { flex: 1 1 0; max-width: 46px; height: 50px; border: 0; border-radius: 9px; cursor: pointer; font: inherit; font-weight: 700; font-size: 15px;
+  color: #fff; background: rgba(255,255,255,.14); transition: background .15s, transform .1s; }
+.touche:hover { background: rgba(255,255,255,.24); }
+.touche:active { transform: scale(.94); }
+.touche.large { max-width: 84px; flex-grow: 1.7; font-size: 13px; }
+.touche.bien { background: var(--mo-rouge); }
+.touche.mal { background: var(--mo-jaune); color: var(--mo-fond); }
+.touche.rate { background: rgba(255,255,255,.05); color: rgba(255,255,255,.35); }
+
+.plateau .minuteur { background: rgba(255,255,255,.12); }
+.plateau .minuteur .barre { background: #fff; }
+.plateau .minuteur .barre.urgent { background: var(--mo-rouge); }
+.plateau .statut-tour { color: #fff; }
+.plateau .secondes { color: rgba(255,255,255,.65); }
+
+/* ---------- Colonne : scores et grilles adverses ---------- */
+.tableau-scores { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.ligne-score { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff; border-radius: 14px; padding: 10px 12px; font-size: 14.5px; }
+.ligne-score .nom { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.ligne-score .nom small { font-weight: 500; color: var(--gris-texte); font-size: 11px; }
+.ligne-score.moi { box-shadow: inset 0 0 0 1.5px var(--noir); }
+.ligne-score.gagne { background: #FFF4CC; }
+.ligne-score b { font-family: var(--police-titre); font-size: 20px; }
+.points { display: flex; gap: 4px; flex: none; }
+.points i { width: 14px; height: 14px; border-radius: 4px; background: #E5E5EA; }
+.points i.plein { background: var(--mo-rouge); }
+.mini-grilles { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
+.mini-grilles .vide { font-size: 13px; color: var(--gris-texte); }
+.mini-nom { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.mini-grille { display: inline-flex; flex-direction: column; gap: 3px; background: var(--mo-fond); padding: 8px; border-radius: 12px; }
+.mini-ligne { display: flex; gap: 3px; }
+.mini-ligne span { width: 16px; height: 16px; border-radius: 4px; background: var(--mo-case); position: relative; }
+.mini-ligne span.bien { background: var(--mo-rouge); }
+.mini-ligne span.mal::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: var(--mo-jaune); }
+.mini-ligne span.rate { background: #0E1D52; }
+
+/* ---------- Annonce de fin de manche ---------- */
+.annonce { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(5,10,30,.55); backdrop-filter: blur(4px);
+  opacity: 0; pointer-events: none; transition: opacity .3s; }
+.annonce.visible { opacity: 1; }
+.annonce-boite { text-align: center; color: #fff; padding: 30px; transform: scale(.9); transition: transform .4s cubic-bezier(.2,.9,.3,1.3); }
+.annonce.visible .annonce-boite { transform: scale(1); }
+.annonce-titre { font-family: var(--police-titre); font-size: clamp(26px, 5vw, 44px); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 18px; }
+.annonce.victoire .annonce-titre { color: var(--mo-jaune); }
+.annonce-mot { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.annonce-mot span { width: clamp(40px, 8vw, 64px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 12px; background: var(--mo-rouge);
+  font-family: var(--police-titre); font-weight: 800; font-size: clamp(22px, 4.5vw, 36px); box-shadow: 0 10px 24px -10px rgba(229,48,59,.9);
+  animation: retourne .5s ease both; animation-delay: calc(var(--i) * 80ms); }
+.annonce-detail { margin-top: 18px; font-size: 15px; font-weight: 600; color: rgba(255,255,255,.8); }
+
+/* ---------- Fin ---------- */
+.tableau-scores.fin { width: 100%; margin: 6px 0 18px; }
+.mots-joues { width: 100%; text-align: left; margin-bottom: 20px; }
+.liste-mots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.liste-mots span { background: var(--mo-fond); color: #fff; font-weight: 800; letter-spacing: .08em; font-size: 13px; padding: 7px 10px; border-radius: 8px; }
+.liste-mots span.personne { background: #E5E5EA; color: var(--gris-texte); }
+
+@media (max-width: 760px) {
+  .ligne { gap: 4px; }
+  .grille { gap: 4px; }
+  .case { border-radius: 8px; }
+  .ligne .auteur { display: none; }
+  .touche { height: 46px; font-size: 14px; }
+  .rangee { gap: 4px; }
+  .equipes-salon { grid-template-columns: 1fr; }
+}
+#salon-joueurs:empty { display: none; }

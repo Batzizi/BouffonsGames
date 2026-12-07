@@ -50,6 +50,7 @@
 [data-jeu="gribouille"]    { --illu: url(../img/jeux/gribouille.webp?v=3); }
 [data-jeu="chrono-mots"]   { --illu: url(../img/jeux/chrono-mots.webp); }
 [data-jeu="petit-bac"]     { --illu: url(../img/jeux/petit-bac.webp?v=2); }
+[data-jeu="motus"]         { --illu: url(../img/jeux/motus.webp?v=1); }
 /* 5e jeu : carte en longueur sous les autres */
 .carte.large { grid-column: 1 / -1; aspect-ratio: 32 / 9; }
 .carte.large::after { background:
