@@ -157,11 +157,47 @@
       el.style.setProperty("--depuis", `calc(${-(l + 1.15)} * var(--case))`);
       el.style.setProperty("--duree", duree + "s");
       el.classList.add("tombe");
-      setTimeout(() => { BG.son(150 + (5 - l) * 12, 0.09, "sine", 0.14); }, duree * 1000);
+      setTimeout(() => sonJeton(l), duree * 1000);
     }
     $("#p4-jetons").appendChild(el);
     jetons.set(i, el);
     return el;
+  }
+
+  // ------------------------------------------------------------ Son du jeton qui tombe
+  // Un « clac » de jeton : petit choc (bruit très court), tintement aigu, puis un second clac plus doux au rebond.
+  let ctx = null;
+  function sonJeton(l) {
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === "suspended") ctx.resume();
+      const t0 = ctx.currentTime;
+      const sortie = ctx.createGain(); sortie.gain.value = 0.9; sortie.connect(ctx.destination);
+      const clac = (t, force) => {
+        // Choc : bruit filtré très court
+        const n = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.03), ctx.sampleRate), d = n.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+        const src = ctx.createBufferSource(); src.buffer = n;
+        const filtre = ctx.createBiquadFilter(); filtre.type = "bandpass"; filtre.frequency.value = 3200; filtre.Q.value = 0.9;
+        const gb = ctx.createGain(); gb.gain.value = 0.55 * force;
+        src.connect(filtre).connect(gb).connect(sortie); src.start(t);
+        // Tintement : deux notes aiguës qui s'éteignent vite (plus aigu quand le jeton tombe moins bas)
+        const base = 1650 + (5 - l) * 70;
+        [[base, 0.22], [base * 1.52, 0.12], [base * 2.31, 0.06]].forEach(([f, v]) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(v * force, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+          o.connect(g).connect(sortie); o.start(t); o.stop(t + 0.18);
+        });
+        // Petit corps grave, très court
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "triangle"; o.frequency.setValueAtTime(320, t); o.frequency.exponentialRampToValueAtTime(140, t + 0.06);
+        g.gain.setValueAtTime(0.25 * force, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+        o.connect(g).connect(sortie); o.start(t); o.stop(t + 0.1);
+      };
+      clac(t0, 1);
+      clac(t0 + 0.11, 0.35);
+    } catch { /* pas de son */ }
   }
 
   // ------------------------------------------------------------ Jouer
