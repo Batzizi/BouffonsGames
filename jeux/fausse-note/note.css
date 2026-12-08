@@ -329,3 +329,11 @@ html[data-theme-jeu="fausse-note"] .fin-actions .bouton{width:100%;}
 }
 @media(prefers-reduced-motion:reduce){html[data-theme-jeu="fausse-note"] *,html[data-theme-jeu="fausse-note"] *:before,html[data-theme-jeu="fausse-note"] *:after{animation:none!important;transition:none!important;}
 }
+html[data-theme-jeu="fausse-note"] header .nav-onglets{background:#203e47;border-color:#47616a;}
+html[data-theme-jeu="fausse-note"] .boite,html[data-theme-jeu="fausse-note"] .profil{--noir:#193a43;--gris-texte:#526b70;--gris-trait:#cbd8d4;--gris-clair:#edf2eb;background:#f8f2e7;color:#193a43;}
+html[data-theme-jeu="fausse-note"] .boite h2{color:#193a43;}
+html[data-theme-jeu="fausse-note"] .boite input{color:#193a43;background:#edf2eb;border-color:#b4c7c7;}
+html[data-theme-jeu="fausse-note"] .boite input:focus{background:#fff;border-color:#193a43;}
+html[data-theme-jeu="fausse-note"] .boite button[type=submit]{background:#ddec94;color:#203b3d;}
+html[data-theme-jeu="fausse-note"] .boite button[type=submit]:hover{background:#cddd7e;}
+html[data-theme-jeu="fausse-note"] .boite .erreur{color:#ac3227;}
