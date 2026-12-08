@@ -1,4 +1,4 @@
--- Vérifications de transitions pures. À lancer dans la base locale après les migrations 35, 37, 38 et 41.
+-- Vérifications de transitions pures. À lancer dans la base locale après les migrations 35, 37, 38 et 42.
 begin;
 create or replace function ile_fortune.des() returns integer[] language sql volatile set search_path='' as $$
   select array[3,3]
