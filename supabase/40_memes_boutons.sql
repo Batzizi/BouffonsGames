@@ -1,0 +1,2 @@
+-- Le texte reste dans la partie blanche, au-dessus des deux boutons.
+update public.me_modeles set cadre = $cadre${"zones":[{"label":"Bouton de gauche","x":9,"y":8.5,"w":31,"h":9.8,"color":"#15151b","outline":0,"font":"Arial","upper":false,"quad":[[9,12],[37,8.5],[40,14.5],[12,18.3]]},{"label":"Bouton de droite","x":44,"y":6,"w":26,"h":7.2,"color":"#15151b","outline":0,"font":"Arial","upper":false,"quad":[[44,8.5],[65.5,6],[69.3,10.8],[48,13.2]]}]}$cadre$::jsonb where id='1g8my4';
