@@ -220,7 +220,7 @@
     if (etat.phase === "enchere") return etat.enchere.tour ?? etat.actif;
     return etat.actif;
   }
-  function dessinerJoueurs(positionAnimee, precedent) {
+  function dessinerJoueurs(positionAnimee, precedent, garderSoldes = false) {
     const ids = ordonner();
     const emplacements = {
       2:["gauche","droite"],3:["haut","gauche","droite"],4:["haut","droite","gauche","bas"],
@@ -247,10 +247,11 @@
       const infos = [nombre + (nombre > 1 ? " titres" : " titre"), j.liberte?.length && "🗝 " + j.liberte.length,
         j.prison && "En prison", deconnecte && "Déconnecté", j.afk === 1 && "Inactif", j.elimine && "Éliminé"].filter(Boolean);
       qui.append(el("small", infos.join(" · ")));
-      const solde = el("span", j.elimine ? "—" : argent(j.solde), "fortune-solde");
+      const montant = garderSoldes ? precedent?.joueurs[id]?.solde ?? j.solde : j.solde;
+      const solde = el("span", j.elimine ? "—" : argent(montant), "fortune-solde");
       const pile = el("div", null, "fortune-pile");
       pile.setAttribute("aria-hidden", "true");
-      actualiserPile(pile, j.elimine ? 0 : j.solde);
+      actualiserPile(pile, j.elimine ? 0 : montant);
       soldes.set(id, {solde,pile});
       carte.append(jeton, qui, pile, solde);
       if (actif) carte.append(el("span",
@@ -311,7 +312,7 @@
     $("des").replaceChildren(...cubes);
   }
 
-  function jouerTrajet(trajet, id) {
+  function jouerTrajet(trajet, id, terminer) {
     const cle = trajet && etat.id + ":" + id + ":" + trajet.debut + ":" + trajet.cible;
     if (mouvement?.cle === cle) return;
     if (mouvement) {
@@ -330,12 +331,14 @@
     $("plateau").append(marque);
     mouvement = {cle,marque,total,destination};
     const debut = Date.parse(trajet.debut);
+    const dureePas = trajet.dureePas ?? 145;
+    marque.style.setProperty("--pas", dureePas + "ms");
     let ancien;
     function avancer() {
       if (mouvement?.cle !== cle) return;
       const ecoule = Date.now() + decalage - debut;
-      const pas = Math.max(0, Math.min(trajet.pas, Math.floor((ecoule - trajet.attente) / 145) + 1));
-      const arrive = ecoule >= trajet.attente + trajet.pas * 145;
+      const pas = Math.max(0, Math.min(trajet.pas, Math.floor((ecoule - trajet.attente) / dureePas) + 1));
+      const arrive = ecoule >= trajet.attente + trajet.pas * dureePas;
       const position = arrive ? trajet.cible : (trajet.origine + pas * trajet.sens + 40) % 40;
       if (position !== ancien) {
         const c = casesDom[position].n;
@@ -344,7 +347,7 @@
         if (ancien != null) {
           son("pas");
           if (!roulant && !mouvementReduit.matches) {
-            marque.animate([{translate:"0 0"},{translate:"0 -8px"},{translate:"0 0"}],{duration:145});
+            marque.animate([{translate:"0 0"},{translate:"0 -8px"},{translate:"0 0"}],{duration:dureePas});
           }
         }
         ancien = position;
@@ -354,6 +357,7 @@
         destination.append(total);
       }
       if (!arrive) requestAnimationFrame(avancer);
+      else terminer?.();
     }
     avancer();
   }
@@ -557,7 +561,11 @@
     const {phase,moi,actif,joueurs,bonus} = etat;
     const a = [];
     const moiActif = actif===moi;
-    const bloque = ["deplacement","revelation"].includes(phase);
+    const bloque = Boolean(mouvement?.local) || ["deplacement","revelation"].includes(phase);
+    if (mouvement?.local) {
+      $("commandes").replaceChildren();
+      return;
+    }
     if (phase==="ordre") {
       const doitJouer=etat.tirage.includes(moi)&&!etat.jets[moi]&&!joueurs[moi].elimine;
       if (doitJouer) a.push(bouton("Tirer l’ordre","ordre",{},bloque));
@@ -662,6 +670,7 @@
     const phase=etat?.phase ?? "accueil";
     document.querySelectorAll("main .vue").forEach(v=>v.classList.toggle("active",v.id==="vue-"+(
       ["accueil","salon","fin"].includes(phase) ? phase : "jeu")));
+    if (["accueil","salon","fin"].includes(phase)) jouerTrajet(null,null);
     if (phase==="accueil") return;
     if (phase==="salon") { dessinerSalon(); return; }
     if (phase==="fin") {
@@ -687,23 +696,54 @@
     const ageLancer = Date.now() + decalage - Date.parse(etat.animation);
     const roule = Boolean(avant && etat.animation !== avant.animation && etat.des &&
       ageLancer < 1100 && !mouvementReduit.matches && !document.hidden);
-    const anime = phase === "deplacement" && etat.trajet ? etat.actif : null;
+    const trajetServeur = phase === "deplacement" ? etat.trajet : null;
+    const lanceur = etat.lanceur;
+    const origine = avant?.joueurs[lanceur]?.position;
+    const cible = etat.joueurs[lanceur]?.position;
+    // Un serveur ancien peut déjà avoir livré l'état d'arrivée, tout comme une
+    // reconnexion qui a manqué la phase de déplacement.
+    const reconstituer = !trajetServeur && avant && avant.phase !== "deplacement" &&
+      etat.animation !== avant.animation && !mouvementReduit.matches && !document.hidden &&
+      origine != null && cible != null && origine !== cible && etat.total > 0;
     if (roule) son("des");
     dessinerDes(roule);
-    dessinerJoueurs(anime, avant);
-    jouerTrajet(anime ? etat.trajet : null, anime);
-    animerSoldes(avant);
+    if (reconstituer) {
+      const pas = !etat.sautDirect && (origine + etat.total) % 40 === cible ? etat.total : 0;
+      const trajet = {origine,cible,fin:cible,pas,sens:1,attente:1400,dureePas:220,
+        debut:new Date(Date.now()+decalage).toISOString()};
+      dessinerJoueurs(lanceur, avant, true);
+      jouerTrajet(trajet, lanceur, () => {
+        jouerTrajet(null,null);
+        dessinerJoueurs(null,avant);
+        animerSoldes(avant);
+        dessinerCommandes();
+        texte("planque",argent(etat.planque));
+        annoncer(avant);
+        annoncerSignal(avant);
+      });
+      mouvement.local = lanceur;
+    } else if (trajetServeur || !mouvement?.local) {
+      const anime = trajetServeur ? etat.actif : null;
+      dessinerJoueurs(anime, avant);
+      jouerTrajet(trajetServeur, anime);
+      animerSoldes(avant);
+    }
     texte("etat-tour",phase==="ordre" ? "Tirage de l’ordre" : nom(statutActif())+" "+(actionsPhase[phase] ?? "joue…"));
-    texte("planque",argent(etat.planque));
+    if (!mouvement?.local) texte("planque",argent(etat.planque));
     texte("statut-centre",phase==="dette" ? nom(etat.dette.joueur)+" doit "+argent(etat.dette.montant)
       +" · manque "+argent(etat.dette.montant-etat.joueurs[etat.dette.joueur].solde)
       : etat.total && phase !== "deplacement" ? "Total des dés : "+etat.total : "");
     dessinerCommandes();
-    annoncer(avant);
-    const prochain=etat.id+":"+etat.signal+":"+etat.animation+":"+etat.chantier+":"+JSON.stringify(etat.biens);
-    if (signal!==prochain && precedent?.id===etat.id) son(etat.signal);
-    signal=prochain;
+    if (!mouvement?.local) {
+      annoncer(avant);
+      annoncerSignal(avant);
+    }
     horloge();
+  }
+  function annoncerSignal(avant) {
+    const prochain=etat.id+":"+etat.signal+":"+etat.animation+":"+etat.chantier+":"+JSON.stringify(etat.biens);
+    if (signal!==prochain && avant?.id===etat.id) son(etat.signal);
+    signal=prochain;
   }
   function estGagnant(gagnants) { return gagnants.some(j=>j.id===etat.moi); }
 

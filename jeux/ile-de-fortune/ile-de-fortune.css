@@ -309,7 +309,7 @@ button.fortune-case:hover, button.fortune-case:focus-visible { z-index: 2; trans
 .fortune-plateau .fortune-pion { transform: rotate(-45deg) scale(1.15); }
 .fortune-plateau .fortune-pion-animation {
   transform: translate(-50%,-55%) rotate(-45deg) scale(1.22);
-  transition: left .145s linear,top .145s linear; z-index: 8;
+  transition: left var(--pas,.145s) linear,top var(--pas,.145s) linear; z-index: 8;
 }
 .fortune-pion.chaussure { background-image: url(pions/chaussure.webp); }
 .fortune-prison {
