@@ -3,6 +3,7 @@
   const $ = (s) => document.querySelector(s);
   const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const JEUX = {
+    "fausse-note": "Fausse Note",
     "roland-gamos": "Roland Gamos", casting: "Casting", undercover: "Undercover", "blind-test": "Blind Test",
     "plus-ou-moins": "Plus ou moins", gribouille: "Gribouille", "petit-bac": "Petit Bac", motus: "Motus",
     "nom-de-code": "Code Name", "loup-garou": "Loup-garou", memes: "Jeu des mèmes", "bombe-des-mots": "Jeu de la bombe", "puissance-4": "Puissance 4", "ile-de-fortune": "Monopoly",
@@ -10,7 +11,7 @@
   // Profil d'un ami : profil/?id=<son id>. Sinon, c'est mon profil.
   const cible = (new URLSearchParams(location.search).get("id") || "").toLowerCase();
   const ami = () => /^[0-9a-f-]{36}$/.test(cible) && !!BG.joueur && cible !== BG.joueur.id;
-  const image = (jeu) => `../img/jeux/${jeu}.webp`;
+  const image = (jeu) => jeu === "fausse-note" ? "../img/jeux/fausse-note.svg?v=1" : `../img/jeux/${jeu}.webp`;
   const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 
   // ------------------------------------------------------------ En-tête de la page
