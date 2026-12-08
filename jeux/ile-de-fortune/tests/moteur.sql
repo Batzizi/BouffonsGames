@@ -1,4 +1,4 @@
--- Vérifications de transitions pures. À lancer dans la base locale après la migration 35.
+-- Vérifications de transitions pures. À lancer dans la base locale après les migrations 35, 37, 38 et 41.
 begin;
 create or replace function ile_fortune.des() returns integer[] language sql volatile set search_path='' as $$
   select array[3,3]
@@ -31,6 +31,9 @@ begin
     s := ile_fortune.moteur(s,'carte','a','{}',t);
     assert s->>'phase' not in ('resolution','fin');
     assert (s->'joueurs'->'a'->>'solde')::int >=0;
+    if s->>'phase'='deplacement' then
+      s := ile_fortune.moteur(s,'tic',null,offres,(s->>'limite')::timestamptz);
+    end if;
     if carte.c->>'action'='gain' then
       assert (s->'joueurs'->'a'->>'solde')::int = 1500+(carte.c->>'valeur')::int;
     elsif carte.c->>'action'='anniversaire' then
@@ -46,24 +49,31 @@ begin
 
   s := jsonb_set(source,'{joueurs,a,position}','34')||'{"phase":"avant","doubles":0}'::jsonb;
   s := ile_fortune.moteur(s,'lancer','a','{}',t);
+  assert s->>'phase'='deplacement' and (s#>>'{joueurs,a,solde}')::int=1500;
+  s := ile_fortune.moteur(s,'tic',null,offres,(s->>'limite')::timestamptz);
   assert (s->'joueurs'->'a'->>'position')::int=0;
   assert (s->'joueurs'->'a'->>'solde')::int=1700 and (s->>'bonus')::boolean;
   s := jsonb_set(source,'{joueurs,a,position}','37')||'{"phase":"avant","doubles":2}'::jsonb;
   s := ile_fortune.moteur(s,'lancer','a','{}',t);
+  assert s->>'phase'='deplacement' and (s#>>'{joueurs,a,solde}')::int=1500;
+  s := ile_fortune.moteur(s,'tic',null,offres,(s->>'limite')::timestamptz);
   assert (s->'joueurs'->'a'->>'position')::int=10 and (s->'joueurs'->'a'->>'prison')::boolean;
   assert (s->'joueurs'->'a'->>'solde')::int=1500 and s->>'actif'='b';
   s := jsonb_set(source,'{joueurs,a,position}','10')||'{"phase":"avant"}'::jsonb;
   s := jsonb_set(s,'{joueurs,a,prison}','true');
   s := ile_fortune.moteur(s,'lancer','a','{}',t);
+  assert s->>'phase'='deplacement' and (s#>>'{joueurs,a,solde}')::int=1500;
+  s := ile_fortune.moteur(s,'tic',null,offres,(s->>'limite')::timestamptz);
   assert (s->'joueurs'->'a'->>'position')::int=16 and not (s->'joueurs'->'a'->>'prison')::boolean;
   assert not (s->>'bonus')::boolean;
 
   s := source||'{"phase":"achat","case":1}'::jsonb;
   s := ile_fortune.moteur(s,'refuser','a','{}',t);
-  assert s->>'phase'='enchere' and s->>'limite' is null;
+  assert s->>'phase'='enchere' and s#>>'{enchere,tour}'='b';
   s := ile_fortune.moteur(s,'encherir','b','{"increment":10}',t);
-  s := ile_fortune.moteur(s,'passer-enchere','a','{}',t);
+  assert s#>>'{enchere,tour}'='c';
   s := ile_fortune.moteur(s,'passer-enchere','c','{}',t);
+  s := ile_fortune.moteur(s,'passer-enchere','a','{}',t);
   assert s->'biens'->'1'->>'proprio'='b';
   assert (s->'joueurs'->'b'->>'solde')::int=1490;
 
@@ -96,7 +106,7 @@ begin
   s := ile_fortune.moteur(s,'hypothequer','a','{"case":1}',t);
   assert (s->'joueurs'->'a'->>'solde')::int=10 and (s->'joueurs'->'b'->>'solde')::int=1520;
 
-  s := jsonb_set(source,'{joueurs,a,afk}','1')||'{"biens":{"1":{"proprio":"a","niveau":1,"hypotheque":false}},"maisons":31}'::jsonb;
+  s := jsonb_set(source,'{joueurs,a,afk}','2')||'{"biens":{"1":{"proprio":"a","niveau":1,"hypotheque":false}},"maisons":31}'::jsonb;
   s := ile_fortune.moteur(s,'tic',null,offres,t+interval '61 seconds');
   assert (s->'joueurs'->'a'->>'elimine')::boolean;
   assert not (s->'biens' ? '1') and (s->>'maisons')::int=32;
