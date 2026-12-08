@@ -22,7 +22,7 @@
       puces: (joueurs, extra = () => "") => joueurs.map((j) => `<div class="puce-joueur" data-joueur="${j.id}"><span class="initiale">${initiale(j.pseudo)}</span>${echapper(j.pseudo)}` +
         (j.id === jeu.partie?.hote ? `<span class="hote">hôte</span>` : "") + extra(j) + `</div>`).join(""),
     };
-    let canal = null, sondage = null, tempsEnvoye = null;
+    let canal = null, sondage = null, tempsEnvoye = null, prochainEssaiTemps = 0;
     let decalage = 0, meilleurAllerRetour = Infinity;
 
     async function appel(action, options = {}, code = jeu.partie?.code) {
@@ -117,9 +117,13 @@
       if (!p.fin_phase) return;
       const fin = new Date(p.fin_phase).getTime();
       const cle = `${p.id}:${p.statut}:${p.version}`;
-      if (t > fin + GRACE_MS && tempsEnvoye !== cle) {
+      if (t > fin + (cfg.graceMs ?? GRACE_MS) && tempsEnvoye !== cle && Date.now() >= prochainEssaiTemps) {
         tempsEnvoye = cle;
-        appel("temps").then(recevoir).catch(() => { tempsEnvoye = null; });
+        prochainEssaiTemps = Date.now() + 1000;
+        appel("temps").then((suivante) => {
+          if (tempsEnvoye === cle && !(suivante?.version > p.version)) tempsEnvoye = null;
+          recevoir(suivante);
+        }).catch(() => { if (tempsEnvoye === cle) tempsEnvoye = null; });
       }
     }, 200);
 
