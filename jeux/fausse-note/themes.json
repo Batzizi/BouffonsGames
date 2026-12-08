@@ -1,0 +1,1430 @@
+[
+  {
+    "id": "assiette-001",
+    "famille": "assiette",
+    "titre": "Un plat de cantine",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-002",
+    "famille": "assiette",
+    "titre": "Une garniture de pizza",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-003",
+    "famille": "assiette",
+    "titre": "Un bonbon",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-004",
+    "famille": "assiette",
+    "titre": "Un parfum de glace",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-005",
+    "famille": "assiette",
+    "titre": "Un sandwich",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-006",
+    "famille": "assiette",
+    "titre": "Une sauce pour les frites",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-007",
+    "famille": "assiette",
+    "titre": "Un plat à commander à 2 h du matin",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-008",
+    "famille": "assiette",
+    "titre": "Un aliment à manger tous les jours",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-009",
+    "famille": "assiette",
+    "titre": "Un dessert de boulangerie",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-010",
+    "famille": "assiette",
+    "titre": "Une boisson sans alcool",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-011",
+    "famille": "assiette",
+    "titre": "Un petit-déjeuner",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-012",
+    "famille": "assiette",
+    "titre": "Une saveur de chips",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-013",
+    "famille": "assiette",
+    "titre": "Un plat de la cuisine française",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-014",
+    "famille": "assiette",
+    "titre": "Une spécialité asiatique",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-015",
+    "famille": "assiette",
+    "titre": "Un gâteau d’anniversaire",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-016",
+    "famille": "assiette",
+    "titre": "Un fromage",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-017",
+    "famille": "assiette",
+    "titre": "Un accompagnement de kebab",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-018",
+    "famille": "assiette",
+    "titre": "Un ingrédient dans un burger",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-019",
+    "famille": "assiette",
+    "titre": "Un fruit",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-020",
+    "famille": "assiette",
+    "titre": "Un légume",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-021",
+    "famille": "assiette",
+    "titre": "Un aliment qui sent fort",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-022",
+    "famille": "assiette",
+    "titre": "Un repas à cuisiner pour un premier rendez-vous",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-023",
+    "famille": "assiette",
+    "titre": "Un mélange sucré-salé",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-024",
+    "famille": "assiette",
+    "titre": "Un snack de station-service",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-025",
+    "famille": "assiette",
+    "titre": "Un repas de lendemain de soirée",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-026",
+    "famille": "assiette",
+    "titre": "Un plat à réchauffer au micro-ondes",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-027",
+    "famille": "assiette",
+    "titre": "Un aliment en version géante",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-028",
+    "famille": "assiette",
+    "titre": "Un parfum de bubble tea",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-029",
+    "famille": "assiette",
+    "titre": "Une viennoiserie",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-030",
+    "famille": "assiette",
+    "titre": "Une soupe",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-031",
+    "famille": "assiette",
+    "titre": "Un repas de pique-nique",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "assiette-032",
+    "famille": "assiette",
+    "titre": "Un aliment à tremper dans du chocolat",
+    "bas": "immangeable",
+    "haut": "incroyable"
+  },
+  {
+    "id": "ecran-001",
+    "famille": "ecran",
+    "titre": "Un film à revoir dix fois",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-002",
+    "famille": "ecran",
+    "titre": "Une série",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-003",
+    "famille": "ecran",
+    "titre": "Un film d’animation",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-004",
+    "famille": "ecran",
+    "titre": "Une saga de cinéma",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-005",
+    "famille": "ecran",
+    "titre": "Un film français",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-006",
+    "famille": "ecran",
+    "titre": "Un film de super-héros",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-007",
+    "famille": "ecran",
+    "titre": "Une comédie",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-008",
+    "famille": "ecran",
+    "titre": "Un film d’horreur",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-009",
+    "famille": "ecran",
+    "titre": "Une fin de film, sans spoiler",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-010",
+    "famille": "ecran",
+    "titre": "Une série à regarder en une nuit",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-011",
+    "famille": "ecran",
+    "titre": "Un film pour un date",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-012",
+    "famille": "ecran",
+    "titre": "Un méchant de cinéma",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-013",
+    "famille": "ecran",
+    "titre": "Un héros de film",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-014",
+    "famille": "ecran",
+    "titre": "Un duo de cinéma",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-015",
+    "famille": "ecran",
+    "titre": "Un personnage de série",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-016",
+    "famille": "ecran",
+    "titre": "Un film qui mérite une suite",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-017",
+    "famille": "ecran",
+    "titre": "Un générique de série",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-018",
+    "famille": "ecran",
+    "titre": "Un film à voir au cinéma",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-019",
+    "famille": "ecran",
+    "titre": "Un film des années 2000",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-020",
+    "famille": "ecran",
+    "titre": "Un film de science-fiction",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-021",
+    "famille": "ecran",
+    "titre": "Une adaptation de jeu vidéo",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-022",
+    "famille": "ecran",
+    "titre": "Une série à conseiller à tes parents",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-023",
+    "famille": "ecran",
+    "titre": "Un film avec un animal",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-024",
+    "famille": "ecran",
+    "titre": "Un remake",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-025",
+    "famille": "ecran",
+    "titre": "Une bande originale de film",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-026",
+    "famille": "ecran",
+    "titre": "Un film à regarder un dimanche pluvieux",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-027",
+    "famille": "ecran",
+    "titre": "Une série dont tu aimerais vivre dans l’univers",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "ecran-028",
+    "famille": "ecran",
+    "titre": "Un personnage comme colocataire",
+    "bas": "à éviter",
+    "haut": "chef-d’œuvre"
+  },
+  {
+    "id": "animanga-001",
+    "famille": "animanga",
+    "titre": "Un animé",
+    "bas": "très mauvais choix",
+    "haut": "parfait"
+  },
+  {
+    "id": "animanga-002",
+    "famille": "animanga",
+    "titre": "Un manga",
+    "bas": "très mauvais choix",
+    "haut": "parfait"
+  },
+  {
+    "id": "animanga-003",
+    "famille": "animanga",
+    "titre": "Un personnage principal d’animé",
+    "bas": "très mauvais choix",
+    "haut": "parfait"
+  },
+  {
+    "id": "animanga-004",
+    "famille": "animanga",
+    "titre": "Un antagoniste d’animé",
+    "bas": "très mauvais choix",
+    "haut": "parfait"
+  },
+  {
+    "id": "animanga-005",
+    "famille": "animanga",
+    "titre": "Un pouvoir d’animé pour la vie quotidienne",
+    "bas": "très mauvais choix",
+    "haut": "parfait"
+  },
+  {
+    "id": "animanga-006",
+    "famille": "animanga",
+    "titre": "Un opening d’animé",
+    "bas": "très mauvais choix",
+    "haut": "parfait"
+  },
+  {
+    "id": "animanga-007",
+    "famille": "animanga",
+    "titre": "Un univers de manga où passer une semaine",
+    "bas": "très mauvais choix",
+    "haut": "parfait"
+  },
+  {
+    "id": "animanga-008",
+    "famille": "animanga",
+    "titre": "Un personnage comme garde du corps",
+    "bas": "très mauvais choix",
+    "haut": "parfait"
+  },
+  {
+    "id": "animanga-009",
+    "famille": "animanga",
+    "titre": "Un personnage d’animé comme professeur",
+    "bas": "très mauvais choix",
+    "haut": "parfait"
+  },
+  {
+    "id": "animanga-010",
+    "famille": "animanga",
+    "titre": "Un duo d’animé",
+    "bas": "très mauvais choix",
+    "haut": "parfait"
+  },
+  {
+    "id": "animanga-011",
+    "famille": "animanga",
+    "titre": "Une équipe de manga",
+    "bas": "très mauvais choix",
+    "haut": "parfait"
+  },
+  {
+    "id": "animanga-012",
+    "famille": "animanga",
+    "titre": "Un combat d’animé, sans spoiler",
+    "bas": "très mauvais choix",
+    "haut": "parfait"
+  },
+  {
+    "id": "animanga-013",
+    "famille": "animanga",
+    "titre": "Un personnage comme colocataire",
+    "bas": "très mauvais choix",
+    "haut": "parfait"
+  },
+  {
+    "id": "animanga-014",
+    "famille": "animanga",
+    "titre": "Une transformation d’animé",
+    "bas": "très mauvais choix",
+    "haut": "parfait"
+  },
+  {
+    "id": "animanga-015",
+    "famille": "animanga",
+    "titre": "Un personnage pour cuisiner ton repas",
+    "bas": "très mauvais choix",
+    "haut": "parfait"
+  },
+  {
+    "id": "animanga-016",
+    "famille": "animanga",
+    "titre": "Un objet de manga à posséder",
+    "bas": "très mauvais choix",
+    "haut": "parfait"
+  },
+  {
+    "id": "animanga-017",
+    "famille": "animanga",
+    "titre": "Un personnage pour garder ton chat",
+    "bas": "très mauvais choix",
+    "haut": "parfait"
+  },
+  {
+    "id": "animanga-018",
+    "famille": "animanga",
+    "titre": "Une adaptation de manga en prises de vues réelles",
+    "bas": "très mauvais choix",
+    "haut": "parfait"
+  },
+  {
+    "id": "animanga-019",
+    "famille": "animanga",
+    "titre": "Un personnage à inviter à ton anniversaire",
+    "bas": "très mauvais choix",
+    "haut": "parfait"
+  },
+  {
+    "id": "animanga-020",
+    "famille": "animanga",
+    "titre": "Un personnage pour former une équipe de foot",
+    "bas": "très mauvais choix",
+    "haut": "parfait"
+  },
+  {
+    "id": "animanga-021",
+    "famille": "animanga",
+    "titre": "Un mentor d’animé",
+    "bas": "très mauvais choix",
+    "haut": "parfait"
+  },
+  {
+    "id": "animanga-022",
+    "famille": "animanga",
+    "titre": "Un monde d’animé pour partir en vacances",
+    "bas": "très mauvais choix",
+    "haut": "parfait"
+  },
+  {
+    "id": "animanga-023",
+    "famille": "animanga",
+    "titre": "Un personnage d’animé comme patron",
+    "bas": "très mauvais choix",
+    "haut": "parfait"
+  },
+  {
+    "id": "animanga-024",
+    "famille": "animanga",
+    "titre": "Un animé pour quelqu’un qui débute",
+    "bas": "très mauvais choix",
+    "haut": "parfait"
+  },
+  {
+    "id": "gaming-001",
+    "famille": "gaming",
+    "titre": "Un jeu vidéo",
+    "bas": "le cauchemar",
+    "haut": "le rêve"
+  },
+  {
+    "id": "gaming-002",
+    "famille": "gaming",
+    "titre": "Un jeu multijoueur entre amis",
+    "bas": "le cauchemar",
+    "haut": "le rêve"
+  },
+  {
+    "id": "gaming-003",
+    "famille": "gaming",
+    "titre": "Une console",
+    "bas": "le cauchemar",
+    "haut": "le rêve"
+  },
+  {
+    "id": "gaming-004",
+    "famille": "gaming",
+    "titre": "Une arme de jeu vidéo",
+    "bas": "le cauchemar",
+    "haut": "le rêve"
+  },
+  {
+    "id": "gaming-005",
+    "famille": "gaming",
+    "titre": "Un personnage jouable",
+    "bas": "le cauchemar",
+    "haut": "le rêve"
+  },
+  {
+    "id": "gaming-006",
+    "famille": "gaming",
+    "titre": "Un jeu à finir à 100 %",
+    "bas": "le cauchemar",
+    "haut": "le rêve"
+  },
+  {
+    "id": "gaming-007",
+    "famille": "gaming",
+    "titre": "Une carte de jeu multijoueur",
+    "bas": "le cauchemar",
+    "haut": "le rêve"
+  },
+  {
+    "id": "gaming-008",
+    "famille": "gaming",
+    "titre": "Un boss de jeu vidéo",
+    "bas": "le cauchemar",
+    "haut": "le rêve"
+  },
+  {
+    "id": "gaming-009",
+    "famille": "gaming",
+    "titre": "Un jeu pour jouer en couple",
+    "bas": "le cauchemar",
+    "haut": "le rêve"
+  },
+  {
+    "id": "gaming-010",
+    "famille": "gaming",
+    "titre": "Un jeu à expliquer à tes parents",
+    "bas": "le cauchemar",
+    "haut": "le rêve"
+  },
+  {
+    "id": "gaming-011",
+    "famille": "gaming",
+    "titre": "Un objet de Mario Kart",
+    "bas": "le cauchemar",
+    "haut": "le rêve"
+  },
+  {
+    "id": "gaming-012",
+    "famille": "gaming",
+    "titre": "Un jeu mobile",
+    "bas": "le cauchemar",
+    "haut": "le rêve"
+  },
+  {
+    "id": "gaming-013",
+    "famille": "gaming",
+    "titre": "Un jeu à lancer quand tu n’as que dix minutes",
+    "bas": "le cauchemar",
+    "haut": "le rêve"
+  },
+  {
+    "id": "gaming-014",
+    "famille": "gaming",
+    "titre": "Un personnage de jeu comme coéquipier",
+    "bas": "le cauchemar",
+    "haut": "le rêve"
+  },
+  {
+    "id": "gaming-015",
+    "famille": "gaming",
+    "titre": "Un jeu d’enfance",
+    "bas": "le cauchemar",
+    "haut": "le rêve"
+  },
+  {
+    "id": "gaming-016",
+    "famille": "gaming",
+    "titre": "Une mécanique de jeu vidéo",
+    "bas": "le cauchemar",
+    "haut": "le rêve"
+  },
+  {
+    "id": "gaming-017",
+    "famille": "gaming",
+    "titre": "Un véhicule de jeu vidéo",
+    "bas": "le cauchemar",
+    "haut": "le rêve"
+  },
+  {
+    "id": "gaming-018",
+    "famille": "gaming",
+    "titre": "Une musique de jeu vidéo",
+    "bas": "le cauchemar",
+    "haut": "le rêve"
+  },
+  {
+    "id": "gaming-019",
+    "famille": "gaming",
+    "titre": "Un jeu à découvrir sans rien savoir",
+    "bas": "le cauchemar",
+    "haut": "le rêve"
+  },
+  {
+    "id": "gaming-020",
+    "famille": "gaming",
+    "titre": "Un personnage de jeu comme colocataire",
+    "bas": "le cauchemar",
+    "haut": "le rêve"
+  },
+  {
+    "id": "gaming-021",
+    "famille": "gaming",
+    "titre": "Un jeu coopératif",
+    "bas": "le cauchemar",
+    "haut": "le rêve"
+  },
+  {
+    "id": "gaming-022",
+    "famille": "gaming",
+    "titre": "Un endroit de jeu vidéo où habiter",
+    "bas": "le cauchemar",
+    "haut": "le rêve"
+  },
+  {
+    "id": "gaming-023",
+    "famille": "gaming",
+    "titre": "Un objet de jeu à avoir dans la vraie vie",
+    "bas": "le cauchemar",
+    "haut": "le rêve"
+  },
+  {
+    "id": "gaming-024",
+    "famille": "gaming",
+    "titre": "Un jeu pour départager une dispute",
+    "bas": "le cauchemar",
+    "haut": "le rêve"
+  },
+  {
+    "id": "quotidien-001",
+    "famille": "quotidien",
+    "titre": "Une façon de se réveiller",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-002",
+    "famille": "quotidien",
+    "titre": "Un endroit où passer un dimanche",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-003",
+    "famille": "quotidien",
+    "titre": "Un moyen de transport pour aller en cours",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-004",
+    "famille": "quotidien",
+    "titre": "Une place dans une salle de cinéma",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-005",
+    "famille": "quotidien",
+    "titre": "Un cadeau d’anniversaire",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-006",
+    "famille": "quotidien",
+    "titre": "Une activité à faire quand il pleut",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-007",
+    "famille": "quotidien",
+    "titre": "Un message à recevoir à 3 h du matin",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-008",
+    "famille": "quotidien",
+    "titre": "Une excuse pour être en retard",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-009",
+    "famille": "quotidien",
+    "titre": "Un endroit pour faire une sieste",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-010",
+    "famille": "quotidien",
+    "titre": "Une activité pour un premier date",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-011",
+    "famille": "quotidien",
+    "titre": "Une tâche ménagère",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-012",
+    "famille": "quotidien",
+    "titre": "Un bruit du quotidien",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-013",
+    "famille": "quotidien",
+    "titre": "Une odeur",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-014",
+    "famille": "quotidien",
+    "titre": "Une façon de passer une heure sans téléphone",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-015",
+    "famille": "quotidien",
+    "titre": "Un sujet de conversation avec des inconnus",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-016",
+    "famille": "quotidien",
+    "titre": "Une activité pour un trajet en train",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-017",
+    "famille": "quotidien",
+    "titre": "Un endroit où perdre ses clés",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-018",
+    "famille": "quotidien",
+    "titre": "Un moment pour recevoir un appel",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-019",
+    "famille": "quotidien",
+    "titre": "Une activité à faire en groupe",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-020",
+    "famille": "quotidien",
+    "titre": "Une application sur ton téléphone",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-021",
+    "famille": "quotidien",
+    "titre": "Un objet à emporter sur une île",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-022",
+    "famille": "quotidien",
+    "titre": "Une météo pour sortir",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-023",
+    "famille": "quotidien",
+    "titre": "Un repas à manger dans les transports",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-024",
+    "famille": "quotidien",
+    "titre": "Une façon d’apprendre une bonne nouvelle",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-025",
+    "famille": "quotidien",
+    "titre": "Un objet à retrouver dans une vieille veste",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-026",
+    "famille": "quotidien",
+    "titre": "Un cadeau à offrir avec 10 euros",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-027",
+    "famille": "quotidien",
+    "titre": "Une activité après les cours",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "quotidien-028",
+    "famille": "quotidien",
+    "titre": "Une façon de dépenser 100 euros",
+    "bas": "catastrophique",
+    "haut": "parfait"
+  },
+  {
+    "id": "insolite-001",
+    "famille": "insolite",
+    "titre": "Un animal comme colocataire",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-002",
+    "famille": "insolite",
+    "titre": "Un objet pour survivre à une apocalypse zombie",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-003",
+    "famille": "insolite",
+    "titre": "Un super-pouvoir pour arriver à l’heure",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-004",
+    "famille": "insolite",
+    "titre": "Un objet à offrir à un extraterrestre",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-005",
+    "famille": "insolite",
+    "titre": "Un animal comme moyen de transport",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-006",
+    "famille": "insolite",
+    "titre": "Un lieu pour organiser un combat de coussins",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-007",
+    "famille": "insolite",
+    "titre": "Un personnage fictif pour gérer ton argent",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-008",
+    "famille": "insolite",
+    "titre": "Un objet qui mérite sa propre bande-annonce",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-009",
+    "famille": "insolite",
+    "titre": "Un pouvoir inutile qui deviendrait utile au travail",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-010",
+    "famille": "insolite",
+    "titre": "Un animal comme chef de restaurant",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-011",
+    "famille": "insolite",
+    "titre": "Un objet à emmener dans le passé",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-012",
+    "famille": "insolite",
+    "titre": "Un lieu pour cacher un trésor",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-013",
+    "famille": "insolite",
+    "titre": "Un personnage fictif comme avocat",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-014",
+    "famille": "insolite",
+    "titre": "Un robot pour remplacer une tâche du quotidien",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-015",
+    "famille": "insolite",
+    "titre": "Un nom de code pour une mission secrète",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-016",
+    "famille": "insolite",
+    "titre": "Un objet pour négocier avec un dragon",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-017",
+    "famille": "insolite",
+    "titre": "Un moyen de prévenir ton toi du futur",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-018",
+    "famille": "insolite",
+    "titre": "Un animal comme gardien de but",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-019",
+    "famille": "insolite",
+    "titre": "Un objet pour te défendre dans un film d’horreur",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-020",
+    "famille": "insolite",
+    "titre": "Un endroit où ouvrir un parc d’attractions",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-021",
+    "famille": "insolite",
+    "titre": "Un pouvoir pour réussir une soirée entre amis",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-022",
+    "famille": "insolite",
+    "titre": "Un accessoire pour devenir un super-vilain",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-023",
+    "famille": "insolite",
+    "titre": "Un animal qui ferait un bon président de club",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-024",
+    "famille": "insolite",
+    "titre": "Un cadeau pour quelqu’un qui a déjà tout",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-025",
+    "famille": "insolite",
+    "titre": "Un métier à confier à un fantôme",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-026",
+    "famille": "insolite",
+    "titre": "Un objet dont tu aimerais comprendre les pensées",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-027",
+    "famille": "insolite",
+    "titre": "Un endroit où installer un bouton « pause »",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "insolite-028",
+    "famille": "insolite",
+    "titre": "Une invention à présenter dans un concours improbable",
+    "bas": "la pire idée",
+    "haut": "l’idée du siècle"
+  },
+  {
+    "id": "culture-001",
+    "famille": "culture",
+    "titre": "Un style de musique",
+    "bas": "pas pour moi",
+    "haut": "j’adore"
+  },
+  {
+    "id": "culture-002",
+    "famille": "culture",
+    "titre": "Un instrument à écouter pendant une heure",
+    "bas": "pas pour moi",
+    "haut": "j’adore"
+  },
+  {
+    "id": "culture-003",
+    "famille": "culture",
+    "titre": "Un artiste à voir en concert",
+    "bas": "pas pour moi",
+    "haut": "j’adore"
+  },
+  {
+    "id": "culture-004",
+    "famille": "culture",
+    "titre": "Une émission de télévision",
+    "bas": "pas pour moi",
+    "haut": "j’adore"
+  },
+  {
+    "id": "culture-005",
+    "famille": "culture",
+    "titre": "Un personnage de dessin animé",
+    "bas": "pas pour moi",
+    "haut": "j’adore"
+  },
+  {
+    "id": "culture-006",
+    "famille": "culture",
+    "titre": "Un jeu de société",
+    "bas": "pas pour moi",
+    "haut": "j’adore"
+  },
+  {
+    "id": "culture-007",
+    "famille": "culture",
+    "titre": "Une attraction de fête foraine",
+    "bas": "pas pour moi",
+    "haut": "j’adore"
+  },
+  {
+    "id": "culture-008",
+    "famille": "culture",
+    "titre": "Une tendance Internet",
+    "bas": "pas pour moi",
+    "haut": "j’adore"
+  },
+  {
+    "id": "culture-009",
+    "famille": "culture",
+    "titre": "Un mème",
+    "bas": "pas pour moi",
+    "haut": "j’adore"
+  },
+  {
+    "id": "culture-010",
+    "famille": "culture",
+    "titre": "Un livre à offrir",
+    "bas": "pas pour moi",
+    "haut": "j’adore"
+  },
+  {
+    "id": "culture-011",
+    "famille": "culture",
+    "titre": "Une chanson pour entrer sur un ring",
+    "bas": "pas pour moi",
+    "haut": "j’adore"
+  },
+  {
+    "id": "culture-012",
+    "famille": "culture",
+    "titre": "Un objet des années 2000",
+    "bas": "pas pour moi",
+    "haut": "j’adore"
+  },
+  {
+    "id": "culture-013",
+    "famille": "culture",
+    "titre": "Un personnage de jeu télévisé",
+    "bas": "pas pour moi",
+    "haut": "j’adore"
+  },
+  {
+    "id": "culture-014",
+    "famille": "culture",
+    "titre": "Une application à montrer à tes grands-parents",
+    "bas": "pas pour moi",
+    "haut": "j’adore"
+  },
+  {
+    "id": "culture-015",
+    "famille": "culture",
+    "titre": "Une chaîne de vidéos pour apprendre quelque chose",
+    "bas": "pas pour moi",
+    "haut": "j’adore"
+  },
+  {
+    "id": "culture-016",
+    "famille": "culture",
+    "titre": "Un déguisement",
+    "bas": "pas pour moi",
+    "haut": "j’adore"
+  },
+  {
+    "id": "culture-017",
+    "famille": "culture",
+    "titre": "Un slogan publicitaire",
+    "bas": "pas pour moi",
+    "haut": "j’adore"
+  },
+  {
+    "id": "culture-018",
+    "famille": "culture",
+    "titre": "Une chanson pour le générique de ta vie",
+    "bas": "pas pour moi",
+    "haut": "j’adore"
+  },
+  {
+    "id": "culture-019",
+    "famille": "culture",
+    "titre": "Un lieu de fiction à visiter",
+    "bas": "pas pour moi",
+    "haut": "j’adore"
+  },
+  {
+    "id": "culture-020",
+    "famille": "culture",
+    "titre": "Un jeu de cour de récréation",
+    "bas": "pas pour moi",
+    "haut": "j’adore"
+  },
+  {
+    "id": "sport-001",
+    "famille": "sport",
+    "titre": "Un sport à pratiquer entre amis",
+    "bas": "mauvais choix",
+    "haut": "excellent choix"
+  },
+  {
+    "id": "sport-002",
+    "famille": "sport",
+    "titre": "Un joueur de football",
+    "bas": "mauvais choix",
+    "haut": "excellent choix"
+  },
+  {
+    "id": "sport-003",
+    "famille": "sport",
+    "titre": "Un poste dans une équipe de foot",
+    "bas": "mauvais choix",
+    "haut": "excellent choix"
+  },
+  {
+    "id": "sport-004",
+    "famille": "sport",
+    "titre": "Une célébration après un but",
+    "bas": "mauvais choix",
+    "haut": "excellent choix"
+  },
+  {
+    "id": "sport-005",
+    "famille": "sport",
+    "titre": "Un sport à découvrir aux Jeux olympiques",
+    "bas": "mauvais choix",
+    "haut": "excellent choix"
+  },
+  {
+    "id": "sport-006",
+    "famille": "sport",
+    "titre": "Un équipement de sport",
+    "bas": "mauvais choix",
+    "haut": "excellent choix"
+  },
+  {
+    "id": "sport-007",
+    "famille": "sport",
+    "titre": "Un exercice à la salle",
+    "bas": "mauvais choix",
+    "haut": "excellent choix"
+  },
+  {
+    "id": "sport-008",
+    "famille": "sport",
+    "titre": "Une activité pour un week-end sportif",
+    "bas": "mauvais choix",
+    "haut": "excellent choix"
+  },
+  {
+    "id": "sport-009",
+    "famille": "sport",
+    "titre": "Un sport à regarder à la télévision",
+    "bas": "mauvais choix",
+    "haut": "excellent choix"
+  },
+  {
+    "id": "sport-010",
+    "famille": "sport",
+    "titre": "Un lieu pour faire du sport",
+    "bas": "mauvais choix",
+    "haut": "excellent choix"
+  },
+  {
+    "id": "sport-011",
+    "famille": "sport",
+    "titre": "Un sport à pratiquer quand il pleut",
+    "bas": "mauvais choix",
+    "haut": "excellent choix"
+  },
+  {
+    "id": "sport-012",
+    "famille": "sport",
+    "titre": "Un défi à lancer à ton meilleur ami",
+    "bas": "mauvais choix",
+    "haut": "excellent choix"
+  },
+  {
+    "id": "sport-013",
+    "famille": "sport",
+    "titre": "Une activité pour un échauffement",
+    "bas": "mauvais choix",
+    "haut": "excellent choix"
+  },
+  {
+    "id": "sport-014",
+    "famille": "sport",
+    "titre": "Un accessoire pour un tournoi entre amis",
+    "bas": "mauvais choix",
+    "haut": "excellent choix"
+  },
+  {
+    "id": "sport-015",
+    "famille": "sport",
+    "titre": "Un sport à apprendre à un débutant",
+    "bas": "mauvais choix",
+    "haut": "excellent choix"
+  },
+  {
+    "id": "sport-016",
+    "famille": "sport",
+    "titre": "Un joueur pour tirer le dernier penalty",
+    "bas": "mauvais choix",
+    "haut": "excellent choix"
+  },
+  {
+    "id": "sport-017",
+    "famille": "sport",
+    "titre": "Un sport à pratiquer à la plage",
+    "bas": "mauvais choix",
+    "haut": "excellent choix"
+  },
+  {
+    "id": "sport-018",
+    "famille": "sport",
+    "titre": "Une activité pour une journée sans écran",
+    "bas": "mauvais choix",
+    "haut": "excellent choix"
+  },
+  {
+    "id": "sport-019",
+    "famille": "sport",
+    "titre": "Un sport qui mérite plus de supporters",
+    "bas": "mauvais choix",
+    "haut": "excellent choix"
+  },
+  {
+    "id": "sport-020",
+    "famille": "sport",
+    "titre": "Un personnage fictif comme coach",
+    "bas": "mauvais choix",
+    "haut": "excellent choix"
+  }
+]

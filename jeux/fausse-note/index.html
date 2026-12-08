@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr" data-theme-jeu="fausse-note"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light">
+<title>Fausse Note · Undercover des notes · Bouffons Games</title>
+<meta name="description" content="Une note secrète, des thèmes inattendus et un imposteur à démasquer. Fausse Note se joue de 3 à 12 amis.">
+<link rel="preload" href="../../fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../css/commun.css?v=theme-1"><link rel="stylesheet" href="note.css?v=1">
+</head><body data-compte-requis data-ambiance="fausse-note">
+<header>
+  <a href="../../" class="logo"><span class="pastille">B</span><span class="logo-nom">Bouffons<span> Games</span></span></a>
+  <nav>
+    <span class="nav-onglets"><a href="../../" aria-current="page"><svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx="1.6" stroke="currentColor" stroke-width="1.6"/><rect x="9" y="2" width="5" height="5" rx="1.6" stroke="currentColor" stroke-width="1.6"/><rect x="2" y="9" width="5" height="5" rx="1.6" stroke="currentColor" stroke-width="1.6"/><rect x="9" y="9" width="5" height="5" rx="1.6" stroke="currentColor" stroke-width="1.6"/></svg><span>Jeux</span></a>
+    <a href="../../classement/"><svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M5 2.5h6v3.2a3 3 0 0 1-6 0zM5 3.6H2.8c0 2 .9 3 2.4 3.2M11 3.6h2.2c0 2-.9 3-2.4 3.2M8 8.7v2.6M5.5 13.5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Classement</span></a>
+    <a href="../../amis/" data-nav="amis"><svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="2.6" stroke="currentColor" stroke-width="1.6"/><path d="M1.5 13.5c.5-2.6 2.3-4 4.5-4s4 1.4 4.5 4M11 2.8a2.4 2.4 0 0 1 0 4.6M12.5 9.7c1.2.6 1.9 1.9 2.1 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Amis</span></a></span>
+    <a href="#" class="connexion" id="bouton-connexion">Connexion</a>
+    <span class="badge" id="badge-joueur"><span class="initiale"></span><span class="pseudo"></span></span>
+  </nav>
+</header>
+<div class="fond-notes" aria-hidden="true"><i></i><i></i><i></i></div>
+<main class="scene">
+<section id="vue-accueil" class="vue">
+ <div class="hero-note">
+  <div class="hero-texte"><span class="kicker"><i></i>Undercover, version notes</span>
+   <h1>Fausse<br><em>Note.</em><span class="titre-etoile" aria-hidden="true">✷</span></h1>
+   <p class="accroche">Vos goûts vous trahissent.</p><p class="description">Tout le monde reçoit la même note sur 10. Sauf une personne. Répondez aux thèmes, comparez vos idées et trouvez qui n’est pas dans le ton.</p>
+   <div class="porte-entree"><button id="creer" type="button" class="bouton plein grand">Créer un salon <span aria-hidden="true">↗</span></button>
+    <div class="ou">ou rejoins la bande</div><form id="form-rejoindre" class="rejoindre" autocomplete="off"><label for="champ-code" class="sr-only">Code du salon</label><input id="champ-code" maxlength="4" placeholder="CODE" autocomplete="off" spellcheck="false"><button class="bouton secondaire" type="submit">Rejoindre</button></form>
+    <div class="erreur" id="erreur-accueil" role="alert"></div>
+   </div><div class="meta-jeu"><span>3–12 joueurs</span><span>Manches enchaînées</span><span>204 thèmes</span></div>
+  </div>
+  <div class="hero-illustration" aria-label="Exemple : deux notes de 8 sur 10 et une note de 2 sur 10">
+   <div class="orbite"></div><span class="annotation">Même thème.<br>Pas tout à fait les mêmes goûts.</span>
+   <div class="carte-demo demo-a"><span>Note secrète</span><b>8<small>/10</small></b><div class="petites-barres"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><em>« Une pizza »</em></div>
+   <div class="carte-demo demo-b"><span>Note secrète</span><b>8<small>/10</small></b><em>« Un bon burger »</em></div>
+   <div class="carte-demo demo-c"><span>Note secrète</span><b>2<small>/10</small></b><em>« Une soupe froide »</em><strong>La fausse note ?</strong></div>
+   <span class="theme-demo">Thème : un plat</span><span class="etoile-demo" aria-hidden="true">✦</span>
+  </div>
+ </div>
+ <div class="regles-express"><div><b>01</b><span><strong>Garde ta note secrète.</strong>Tu ignores si c’est toi l’imposteur.</span></div><div><b>02</b><span><strong>Donne une idée qui la mérite.</strong>Les réponses se dévoilent ensemble.</span></div><div><b>03</b><span><strong>Écoute, compare et vote.</strong>Une nouvelle manche redistribue les notes.</span></div></div>
+</section>
+<section id="vue-salon" class="vue">
+ <div class="salon-entete"><div><span class="kicker">Avant de jouer</span><h1>Accordez-vous.</h1><p>Rassemble la bande. Le hasard s’occupe des notes.</p></div><div class="code-bloc"><span>Code du salon</span><b id="salon-code"></b><button type="button" id="copier-lien" class="bouton discret">Copier le lien d’invitation</button></div></div>
+ <div class="salon-grille"><div class="surface"><span class="micro-titre">La bande</span><div id="salon-joueurs" class="liste-joueurs"></div><div id="inviter-amis"></div><p id="salon-info" class="description"></p><button id="lancer" class="bouton plein grand" type="button">Distribuer les notes ↗</button><button id="quitter" class="bouton discret" type="button">Quitter le salon</button><div class="erreur" id="erreur-salon" role="alert"></div></div>
+ <div class="surface reglages"><span class="micro-titre">Le programme</span><div class="reglage"><span>Manches</span><div id="reglage-manches" class="pastilles"></div></div><div class="reglage"><span>Thèmes par manche<small>La note reste la même</small></span><div id="reglage-indices" class="pastilles"></div></div><div class="reglage"><span>Temps par réponse</span><div id="reglage-secondes" class="pastilles"></div></div><div class="reglage-familles"><span class="micro-titre">Les univers</span><p class="description">Choisis vos terrains de jeu, ou mélange tout.</p><div id="reglage-familles"></div></div><details class="aide"><summary>Comment gagne-t-on des points ?</summary><p>Si l’imposteur est trouvé, chaque autre joueur gagne 100 points. S’il échappe au vote, il gagne 200 points. Chaque vote juste rapporte aussi 50 points. En cas d’égalité, l’imposteur s’en sort. Personne n’est éliminé.</p></details></div></div>
+</section>
+<section id="vue-jeu" class="vue">
+ <div class="ruban"><a href="../../">← Les jeux</a><div class="parcours" id="parcours"></div><span class="code-mini">Salon <b id="code-en-jeu"></b></span></div>
+ <div class="plateau"><div class="jeu-central">
+  <div class="entete-manche"><div><span id="compteur-manche" class="micro-titre"></span><h1 id="titre-phase"></h1></div><div class="chrono"><b id="secondes"></b><small id="phase"></small></div></div>
+  <div class="minuteur"><div id="barre"></div></div><div class="erreur" id="erreur-jeu" role="alert"></div>
+  <div class="carte-theme" id="carte-theme"><div class="theme-meta"><span id="theme-famille"></span><span id="theme-numero"></span></div><h2 id="theme-titre"></h2><div class="echelle-theme"><span><b>1</b><span id="theme-bas"></span></span><div aria-hidden="true"><i></i></div><span><span id="theme-haut"></span><b>10</b></span></div></div>
+  <div class="espace-perso" id="espace-perso">
+   <div class="carte-secrete"><span class="micro-titre">Ta note, rien qu’à toi</span><div class="note-cachee" id="note-personnelle"><span>••</span><small>/10</small></div><button id="voir-note" type="button" class="bouton discret" aria-pressed="false">Voir ma note</button><small id="note-aide">Garde le numéro pour toi.</small></div>
+   <form id="form-reponse" class="composer"><label for="reponse">Une idée qui mérite ta note</label><p>Un mot ou une courte réponse. Ne donne pas le numéro.</p><div><input id="reponse" maxlength="80" placeholder="Ton idée…" autocomplete="off"><button type="submit" id="envoyer-reponse" class="bouton plein">Envoyer ↗</button></div><span id="etat-reponse" role="status"></span></form>
+  </div>
+  <div id="message-phase" class="message-phase"></div>
+  <div id="mur-reponses" class="mur-reponses"></div>
+  <div id="vote-actions"><button type="button" id="abstention" class="bouton secondaire">Je m’abstiens</button><p id="retour-vote" role="status"></p></div>
+  <div id="revelation" class="revelation"></div>
+  <div id="actions-phase" class="actions-phase"><span id="suite-compte"></span><div><button id="pret" type="button" class="bouton plein">C’est lu</button><button id="avancer" type="button" class="bouton discret">Accélérer →</button></div></div>
+  <div id="anciens-indices" class="anciens-indices"></div>
+ </div><aside class="score-cote"><span class="micro-titre">Les points</span><h2>Dans le ton.</h2><p>Total des manches</p><div id="scores" class="scores"></div><details class="aide"><summary>Le barème</summary><p>Imposteur trouvé : 100 points par autre joueur. Imposteur qui s’échappe : 200 points. Vote juste : +50 points.</p></details></aside></div>
+</section>
+<section id="vue-fin" class="vue">
+ <div class="fin-hero"><span class="kicker">Le verdict de la bande</span><h1 id="fin-titre"></h1><p id="fin-detail"></p></div><div id="fin-classement"></div><div class="fin-actions"><button id="rejouer" class="bouton plein" type="button">Rejouer avec la bande ↗</button><a href="../../" class="bouton secondaire">Tous les jeux</a></div><div class="erreur" id="erreur-fin" role="alert"></div><div id="recap-manches" class="recap-manches"></div>
+</section>
+</main>
+<div class="fenetre" id="fenetre-pseudo">
+  <form class="boite" id="form-pseudo" autocomplete="off">
+    <button type="button" class="fermer" id="fermer-pseudo" aria-label="Fermer">×</button>
+    <h2>Choisis ton pseudo</h2>
+    <p>Lié à cet appareil, modifiable dans ton profil.</p>
+    <input id="champ-pseudo" maxlength="20" placeholder="Ton pseudo" required>
+    <div class="erreur" id="erreur-pseudo"></div>
+    <button type="submit" id="valider-pseudo">C'est parti</button>
+  </form>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="../../js/config.js"></script><script src="../../js/compte.js?v=perso-1"></script><script src="../../js/perso.js?v=8"></script><script src="../../js/amis.js?v=fausse-note-1"></script><script src="../../js/bandeau-session.js?v=textes-1"></script><script src="../../js/podium.js?v=3"></script><script src="../../js/partie-commune.js?v=studio-1"></script><script src="note.js?v=1"></script>
+</body></html>
