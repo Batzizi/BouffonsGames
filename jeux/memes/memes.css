@@ -1,58 +1,341 @@
-/* ================= Mèmes ================= */
-[data-ambiance="memes"] { --lueur-1: 255 200 61; --lueur-2: 255 106 43; --lueur-3: 142 78 198; --lueur-4: 61 190 110; }
+html[data-theme-jeu="memes"] body[data-ambiance="memes"]{
+ --fond:#55cfe6;--gris-clair:#dceef8;--gris-trait:#a6c8df;--gris-texte:#496684;--noir:#173554;--accent:#cb207c;
+ --lueur-1:108 70 210;--lueur-2:108 70 210;--lueur-3:108 70 210;--lueur-4:108 70 210;
+ background-color:#55cfe6!important;color:#173554!important;
+ background-image:radial-gradient(ellipse at 87% 14%,#46bee355,transparent 55%),radial-gradient(#ffffff35 1px,transparent 1px)!important;
+ background-size:auto,22px 22px!important;min-height:100dvh;
+}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] header{background:#f2fcffed!important;border-bottom:1px solid #18426720;color:#173554;backdrop-filter:blur(16px);}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] header .logo .pastille{background:#cb207c;color:#fff;border:0;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] header .badge,html[data-theme-jeu="memes"] [data-ambiance="memes"] nav a[aria-current]{background:#d5eaf7;color:#173554;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] nav .connexion{background:#cb207c;color:#fff;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .scene{width:min(1480px,100%);max-width:1480px;margin:auto;padding:30px 44px 60px;flex:1;background:none;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .vue.active{animation:studio-arrive .25s ease both;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .panneau{background:#f1faff!important;color:#173554;border:1px solid #9bc7df!important;box-shadow:0 24px 80px #19729b1f;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] h1,html[data-theme-jeu="memes"] [data-ambiance="memes"] h2{color:#173554;letter-spacing:-.045em;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .sous-titre{color:#4e708c;line-height:1.6;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .petit-titre{color:#4e708c;font:650 11px var(--police);letter-spacing:.13em;text-transform:uppercase;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .bouton{border-radius:12px;min-height:44px;font:700 14px var(--police);transition:transform .15s,background .15s;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .bouton.plein{background:#cb207c!important;color:#e7f6fc!important;border:1px solid #cb207c!important;box-shadow:0 4px 0 #962064;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .bouton.plein:hover:not(:disabled){background:#ff65b1!important;transform:translateY(-1px);}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .bouton.leger{background:#e0f0fa!important;color:#173554!important;border:1px solid #8cbed6!important;box-shadow:none;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .bouton.lien{color:#4e708c;background:transparent;border:0;box-shadow:none;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .bouton:disabled{opacity:.5;cursor:default;transform:none;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] button:focus-visible,html[data-theme-jeu="memes"] [data-ambiance="memes"] a:focus-visible,html[data-theme-jeu="memes"] [data-ambiance="memes"] summary:focus-visible,html[data-theme-jeu="memes"] [data-ambiance="memes"] input:focus-visible,html[data-theme-jeu="memes"] [data-ambiance="memes"] select:focus-visible{outline:3px solid #cb207c;outline-offset:4px;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .studio-label{display:inline-flex;align-items:center;gap:8px;color:#cb207c;background:#cb207c10;border:1px solid #cb207c26;border-radius:6px;padding:7px 10px;font-size:10px;font-weight:650;letter-spacing:.12em;text-transform:uppercase;}
+html[data-theme-jeu="memes"] .studio-label i{width:5px;height:5px;border-radius:50%;background:#cb207c;}
+html[data-theme-jeu="memes"] .accueil-studio{display:grid;grid-template-columns:1fr 1fr;gap:7%;align-items:center;min-height:580px;padding:28px 5% 48px;}
+html[data-theme-jeu="memes"] .intro-studio h1{font-size:clamp(48px,5.3vw,82px);line-height:1.01;font-weight:750;margin:24px 0;}
+html[data-theme-jeu="memes"] .intro-studio h1 em{color:#cb207c;font-style:normal;}
+html[data-theme-jeu="memes"] .intro-studio .sous-titre{max-width:400px;font-size:15px;}
+html[data-theme-jeu="memes"] .actions-accueil{width:min(345px,100%);margin-top:26px;}
+html[data-theme-jeu="memes"] .actions-accueil #creer{width:100%;display:flex;justify-content:space-between;padding:18px 22px;font-size:15px;}
+html[data-theme-jeu="memes"] .actions-accueil .ou{margin:22px 0 12px;color:#476d88;font-size:12px;}
+html[data-theme-jeu="memes"] .actions-accueil .ou:before,html[data-theme-jeu="memes"] .actions-accueil .ou:after{background:#87bad6;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .rejoindre{display:flex;gap:9px;justify-content:stretch;width:100%;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] #champ-code{width:0;flex:1;min-width:0;background:#f1faff;color:#fff;border:1px solid #8bbdd5;border-radius:12px;font-size:17px;letter-spacing:.15em;}
+html[data-theme-jeu="memes"] .infos-accueil{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:10px;color:#476d88;margin-top:24px;}
+html[data-theme-jeu="memes"] .infos-accueil span:before{content:"";display:inline-block;width:4px;height:4px;background:#f24c9d;border-radius:50%;margin:0 6px 2px 0;}
+html[data-theme-jeu="memes"] .mur-memes{position:relative;min-width:0;min-height:470px;}
+html[data-theme-jeu="memes"] .affiche{position:absolute;background:#fff;color:#163554;padding:10px 10px 30px;border-radius:3px;box-shadow:0 24px 55px #0005;}
+html[data-theme-jeu="memes"] .affiche img{display:block;width:100%;border-radius:2px;}
+html[data-theme-jeu="memes"] .affiche figcaption{text-align:center;font:800 clamp(12px,1.3vw,19px)/1.2 Arial,sans-serif;padding:12px 4px 0;}
+html[data-theme-jeu="memes"] .affiche-fr{width:88%;left:0;top:24px;transform:rotate(-8deg);}
+html[data-theme-jeu="memes"] .affiche-chill{width:48%;right:-4%;bottom:16px;transform:rotate(10deg);border:8px solid #eaf6ff;padding:0 0 12px;}
+html[data-theme-jeu="memes"] .affiche-chill img{aspect-ratio:1;object-fit:cover;}
+html[data-theme-jeu="memes"] .affiche-chill figcaption{font-size:14px;}
+html[data-theme-jeu="memes"] .coin-affiche{display:block;font:800 9px var(--police);color:#5f7c92;letter-spacing:.17em;margin-top:12px;text-align:center;}
+html[data-theme-jeu="memes"] .scotch{position:absolute;top:-16px;left:40%;width:80px;height:30px;background:#cb207c8c;transform:rotate(4deg);}
+html[data-theme-jeu="memes"] .star{position:absolute;top:-24px;right:-12px;font:100px/1 var(--police-titre);color:#ffe166;transform:rotate(8deg);z-index:1;}
+html[data-theme-jeu="memes"] .annotation{position:absolute;left:0;bottom:15px;color:#277595;font:italic 15px/1.5 Georgia,serif;transform:rotate(-7deg);}
+html[data-theme-jeu="memes"] .mode-emploi{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;border-top:1px solid #65a8c277;padding:24px 5% 0;}
+html[data-theme-jeu="memes"] .mode-emploi>div{display:flex;gap:16px;align-items:flex-start;}
+html[data-theme-jeu="memes"] .mode-emploi>div>b{color:#cb207c;font:700 28px var(--police-titre);}
+html[data-theme-jeu="memes"] .mode-emploi span{font-size:11px;color:#476d88;line-height:1.6;}
+html[data-theme-jeu="memes"] .mode-emploi strong{display:block;color:#173554;font-size:13px;font-weight:650;}
+html[data-theme-jeu="memes"] .salon-studio{max-width:680px!important;padding:36px 40px!important;}
+html[data-theme-jeu="memes"] .salon-studio h1{font-size:36px;margin:20px 0 26px;}
+html[data-theme-jeu="memes"] .invitation-salon{display:flex;align-items:center;justify-content:space-between;width:100%;padding:16px 20px;border:1px dashed #76abc5;border-radius:16px;margin-bottom:24px;text-align:left;}
+html[data-theme-jeu="memes"] .invitation-salon .code{font-size:32px;margin:2px 0 0;color:#cb207c;letter-spacing:.15em;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .puce-joueur{background:#dcf0fa;color:#183a58;border:1px solid #98bed4;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .puce-joueur .initiale{background:#3095c3;color:#fff;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .reglage,html[data-theme-jeu="memes"] [data-ambiance="memes"] .regles div{background:#def0f9;color:#244c68;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .reglage small{color:#56758b;font-weight:400;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .regles strong{color:#cb207c;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .pastilles .pastille{background:transparent;color:#d0c3df;border-color:#8bb6ce;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .pastilles .pastille.actif{background:#cb207c;color:#241a30;border-color:#cb207c;}
+html[data-theme-jeu="memes"] .ruban-partie{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #347d9b40;padding:0 0 20px;margin-bottom:30px;font-size:12px;color:#366781;}
+html[data-theme-jeu="memes"] .parcours{display:flex;gap:28px;}
+html[data-theme-jeu="memes"] .parcours span{display:flex;align-items:center;gap:8px;}
+html[data-theme-jeu="memes"] .parcours i{font-style:normal;font-size:9px;display:grid;place-items:center;width:22px;height:22px;border:1px solid #6ea5c0;border-radius:50%;}
+html[data-theme-jeu="memes"] .parcours .actif{color:#cb207c;}
+html[data-theme-jeu="memes"] .parcours .actif i{border-color:#cb207c77;background:#cb207c11;}
+html[data-theme-jeu="memes"] .code-discret{font-size:10px;color:#427591;white-space:nowrap;}
+html[data-theme-jeu="memes"] .code-discret b{letter-spacing:.12em;color:#285f80;margin-left:4px;font-weight:500;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .grille-jeu.me{display:grid;grid-template-columns:minmax(0,1fr) 242px;gap:30px;width:100%;max-width:none;padding:0;}
+html[data-theme-jeu="memes"] .colonne-principale{min-width:0;}
+html[data-theme-jeu="memes"] .tete-studio{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;}
+html[data-theme-jeu="memes"] .tete-studio h1{font-size:clamp(29px,3.2vw,46px);line-height:1.1;margin:7px 0 9px;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .consigne{font-size:12px;color:#4c708a;line-height:1.6;margin:0;}
+html[data-theme-jeu="memes"] .horloge{display:flex;flex-direction:column;align-items:flex-end;flex:none;padding-top:4px;gap:5px;min-width:115px;}
+html[data-theme-jeu="memes"] .horloge .secondes{font:650 32px var(--police-titre);font-variant-numeric:tabular-nums;color:#cb207c;white-space:nowrap;}
+html[data-theme-jeu="memes"] .horloge #phase{font-size:10px;color:#4c708a;white-space:nowrap;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .minuteur{height:3px;background:#b3d5e4;margin:20px 0 22px;border-radius:2px;overflow:hidden;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .minuteur .barre{height:100%;width:100%;background:#ef4395;transition:width .2s linear;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .minuteur .barre.urgent{background:#d5454b;}
+html[data-theme-jeu="memes"] .zone-creation,html[data-theme-jeu="memes"] .grille-memes{display:none;}
+html[data-theme-jeu="memes"] [data-statut="creation"] .zone-creation{display:block;}
+html[data-theme-jeu="memes"] [data-statut="vote"] .grille-memes,html[data-theme-jeu="memes"] [data-statut="resultats"] .grille-memes{display:grid;}
+html[data-theme-jeu="memes"] .zone-creation .selection-modeles,html[data-theme-jeu="memes"] .zone-creation .atelier{display:none;}
+html[data-theme-jeu="memes"] .zone-creation[data-etape="choisir"] .selection-modeles{display:block;}
+html[data-theme-jeu="memes"] .zone-creation[data-etape="ecrire"] .atelier{display:grid;}
+html[data-theme-jeu="memes"] .tete-selection{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;}
+html[data-theme-jeu="memes"] #nombre-modeles{font-size:10px;color:#4c7390;white-space:nowrap;}
+html[data-theme-jeu="memes"] .filtres{display:flex;gap:5px;flex-wrap:wrap;}
+html[data-theme-jeu="memes"] .filtres button{font:600 11px var(--police);padding:8px 12px;border:1px solid #92bbd1;border-radius:7px;background:transparent;color:#426987;cursor:pointer;}
+html[data-theme-jeu="memes"] .filtres button.actif{color:#cb207c;background:#cb207c10;border-color:#cb207c44;}
+html[data-theme-jeu="memes"] .choix-memes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch;}
+html[data-theme-jeu="memes"] .carte-meme{position:relative;min-width:0;padding:8px;border:1px solid #98bed4;border-radius:13px;background:#f3faff;color:#163b59;text-align:left;font:inherit;}
+html[data-theme-jeu="memes"] button.carte-meme{cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s;}
+html[data-theme-jeu="memes"] button.carte-meme:hover:not(:disabled){transform:translateY(-4px);border-color:#b4d57c;box-shadow:0 12px 28px #08041155;}
+html[data-theme-jeu="memes"] button.carte-meme:disabled{cursor:default;}
+html[data-theme-jeu="memes"] .vignette-modele{display:flex;align-items:center;justify-content:center;aspect-ratio:1.4;background:#deedf6;border-radius:7px;overflow:hidden;}
+html[data-theme-jeu="memes"] .vignette-modele img{width:100%;height:100%;object-fit:contain;}
+html[data-theme-jeu="memes"] .pied-meme{display:flex;align-items:center;gap:7px;padding:10px 3px 4px;min-width:0;font-size:11px;}
+html[data-theme-jeu="memes"] .pied-meme b{font-weight:550;min-width:0;overflow-wrap:anywhere;line-height:1.35;flex:1;}
+html[data-theme-jeu="memes"] .pied-meme small{margin-left:auto;color:#54768f;font-size:8px;border:1px solid #9dc0d3;border-radius:4px;padding:3px 5px;flex:none;}
+html[data-theme-jeu="memes"] .meme{position:relative;overflow:hidden;width:100%;border-radius:7px;background:#fff;}
+html[data-theme-jeu="memes"] .meme canvas{display:block;width:100%;height:100%;object-fit:contain;}
+html[data-theme-jeu="memes"] .erreur-image{position:absolute;inset:0;background:#d8edf8f5;color:#993e58;font-size:12px;padding:20px;align-content:center;text-align:center;}
+html[data-theme-jeu="memes"] .meme-vide{aspect-ratio:4/3;display:grid;place-items:center;font-size:12px;color:#47728d;background:#d8eaf5;}
+html[data-theme-jeu="memes"] .atelier{grid-template-columns:minmax(0,1.2fr) minmax(240px,1fr);gap:24px;align-items:start;}
+html[data-theme-jeu="memes"] .table-image{background:repeating-conic-gradient(#cce8f4 0 25%,#d6edf7 0 50%) 0 0/24px 24px;border:1px solid #9ec3d7;border-radius:18px;padding:18px;position:sticky;top:100px;}
+html[data-theme-jeu="memes"] .apercu{max-width:590px;margin:auto;box-shadow:0 8px 30px #0004;border-radius:7px;}
+html[data-theme-jeu="memes"] .nom-modele{margin-top:14px;font-size:10px;color:#507791;text-align:center;}
+html[data-theme-jeu="memes"] .table-textes>.petit-titre{margin:1px 0 18px;color:#315f7b;}
+html[data-theme-jeu="memes"] .champs{display:flex;flex-direction:column;gap:15px;}
+html[data-theme-jeu="memes"] .champ-legende>span{display:flex;align-items:center;gap:8px;font-size:11px;color:#355e78;margin-bottom:7px;}
+html[data-theme-jeu="memes"] .champ-legende i{font-size:8px;font-style:normal;color:#cb207c;border:1px solid #95b8cb;padding:3px 4px;border-radius:3px;}
+html[data-theme-jeu="memes"] .champ-legende textarea{resize:vertical;min-height:76px;width:100%;font:500 14px/1.45 var(--police);color:#fff;background:#e9f5fc;border:1px solid #8db4ce;border-radius:10px;padding:12px;outline:none;}
+html[data-theme-jeu="memes"] .champ-legende textarea::placeholder{color:#61859d;}
+html[data-theme-jeu="memes"] .champ-legende textarea:focus{border-color:#cb207c;box-shadow:0 0 0 3px #cb207c0c;}
+html[data-theme-jeu="memes"] .champ-legende textarea:disabled{opacity:.55;}
+html[data-theme-jeu="memes"] .placement{margin-top:18px;border:1px solid #95bed4;border-radius:10px;color:#52728f;font-size:10px;}
+html[data-theme-jeu="memes"] .placement summary{padding:12px;cursor:pointer;}
+html[data-theme-jeu="memes"] #placement{display:flex;flex-direction:column;gap:10px;padding:4px 12px 12px;}
+html[data-theme-jeu="memes"] #placement select{width:100%;background:#ebf6fc;color:#265675;border:1px solid #83abc4;border-radius:6px;padding:8px;font:inherit;}
+html[data-theme-jeu="memes"] .curseur{display:grid;grid-template-columns:63px 1fr 40px;gap:8px;align-items:center;font-size:9px;}
+html[data-theme-jeu="memes"] .curseur input{min-width:0;width:100%;accent-color:#cb207c;}
+html[data-theme-jeu="memes"] .curseur output{text-align:right;font-variant-numeric:tabular-nums;}
+html[data-theme-jeu="memes"] .boutons-creation{display:flex;flex-direction:column;gap:9px;margin-top:20px;}
+html[data-theme-jeu="memes"] .attente-autres{font-size:10px;line-height:1.6;color:#3f7f55;margin:14px 0 0;text-align:center;min-height:32px;}
+html[data-theme-jeu="memes"] .scores-studio{position:sticky;top:100px;border:1px solid #95bfd3;border-radius:15px;padding:20px 14px;background:#e7f6fc;box-shadow:none;}
+html[data-theme-jeu="memes"] .scores-studio>.petit-titre{font-size:9px;color:#236383;}
+html[data-theme-jeu="memes"] .scores-studio h2{font-size:21px;margin:7px 0;}
+html[data-theme-jeu="memes"] .scores-studio>p{font-size:9px;color:#5b7f96;margin:0 0 22px;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .ligne-score{background:transparent;border-bottom:1px solid #18618c10;border-radius:0;padding:10px 0;gap:7px;font-size:11px;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .ligne-score.moi{box-shadow:none;}
+html[data-theme-jeu="memes"] .ligne-score.moi .nom{color:#cb207c;}
+html[data-theme-jeu="memes"] .rang-score{font:500 10px var(--police);color:#5a8097;width:12px;flex:none;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .ligne-score .initiale,html[data-theme-jeu="memes"] .pied-meme .initiale{display:grid;place-items:center;background:#2d90be;color:#fff;border-radius:50%;width:24px;height:24px;flex:none;font-size:10px;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .ligne-score .nom{font-size:10px;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .ligne-score .nom small{font-size:8px;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .ligne-score b{font-size:17px;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .etat.vert{background:#cb207c15;color:#cb207c;font-size:8px;padding:3px 5px;}
+html[data-theme-jeu="memes"] .note-score{border-top:1px dashed #9dc1d2;font-size:10px;line-height:1.7;color:#4e7e98;margin-top:22px;padding-top:16px;}
+html[data-theme-jeu="memes"] .note-score span{color:#cb207c;float:left;margin-right:8px;font-size:18px;}
+html[data-theme-jeu="memes"] .grille-memes{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;align-items:start;}
+html[data-theme-jeu="memes"] .carte-meme.choisi{border:2px solid #cb207c;box-shadow:0 0 0 3px #cb207c15;}
+html[data-theme-jeu="memes"] .carte-meme.mien{border-style:dashed;opacity:.65;}
+html[data-theme-jeu="memes"] .carte-meme.resultat{animation:studio-arrive .3s ease both;}
+html[data-theme-jeu="memes"] .carte-meme.gagnant{border-color:#cb207c;}
+html[data-theme-jeu="memes"] .pied-meme .voix{font-size:10px;color:#276e7e;white-space:nowrap;}
+html[data-theme-jeu="memes"] .pied-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #88b4ca77;padding:9px 3px 0;}
+html[data-theme-jeu="memes"] .pied-actions>small{font-size:9px;color:#567a91;}
+html[data-theme-jeu="memes"] .sauver{padding:7px 9px;border-radius:6px;font:600 10px var(--police);background:#cb207c12;border:1px solid #cb207c33;color:#cb207c;cursor:pointer;white-space:nowrap;}
+html[data-theme-jeu="memes"] .sauver:hover{background:#cb207c25;}
+html[data-theme-jeu="memes"] .retour-sauvegarde{font-size:10px;line-height:1.5;color:#4c7893;padding:0 4px;}
+html[data-theme-jeu="memes"] .retour-sauvegarde:not(:empty){padding-top:10px;}
+html[data-theme-jeu="memes"] .suite-manche{display:flex;align-items:center;justify-content:space-between;gap:18px;background:#e5f4fb;border:1px solid #98c2d9;border-radius:12px;padding:16px 20px;margin-top:24px;}
+html[data-theme-jeu="memes"] .suite-manche>span{font-size:12px;color:#426c89;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] [hidden]{display:none!important;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .erreur{color:#b12855;font-size:12px;line-height:1.5;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .erreur:not(:empty){margin:12px 0;padding:10px;border:1px solid #bd376a40;border-radius:8px;background:#fff0f5;}
+html[data-theme-jeu="memes"] .fin-studio{max-width:1180px!important;width:100%;padding:36px!important;}
+html[data-theme-jeu="memes"] .fin-studio>h1{font-size:clamp(32px,4vw,55px);margin:22px 0 10px;}
+html[data-theme-jeu="memes"] .fin-studio #fin-classement{width:min(680px,100%);margin:auto;color:#173554;}
+html[data-theme-jeu="memes"] .fin-studio #fin-classement .podium-carte,html[data-theme-jeu="memes"] .fin-studio #fin-classement .classement-ligne{background:#d5eef8;color:#fff;}
+html[data-theme-jeu="memes"] .actions-fin{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:26px 0 44px;}
+html[data-theme-jeu="memes"] .meilleurs{width:100%;text-align:left;}
+html[data-theme-jeu="memes"] .tete-galerie{display:flex;align-items:center;justify-content:space-between;gap:20px;border-top:1px solid #92bad0;padding-top:28px;margin-bottom:22px;}
+html[data-theme-jeu="memes"] .tete-galerie h2{font-size:25px;margin-top:8px;}
+html[data-theme-jeu="memes"] .tete-galerie>span{color:#567a91;font-size:11px;white-space:nowrap;}
+html[data-theme-jeu="memes"] .meilleurs-grille{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start;}
+html[data-theme-jeu="memes"] .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+@keyframes studio-arrive{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media(min-width:1450px){html[data-theme-jeu="memes"] .choix-memes{grid-template-columns:repeat(4,minmax(0,1fr));}
+}
+@media(max-width:1100px){html[data-theme-jeu="memes"] [data-ambiance="memes"] .scene{padding:26px 24px 45px;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .grille-jeu.me{grid-template-columns:minmax(0,1fr) 205px;gap:20px;}
+html[data-theme-jeu="memes"] .atelier{grid-template-columns:minmax(0,1fr);}
+html[data-theme-jeu="memes"] .table-image{position:static;}
+html[data-theme-jeu="memes"] .apercu{max-width:420px;}
+html[data-theme-jeu="memes"] .table-textes{max-width:600px;width:100%;margin:auto;}
+html[data-theme-jeu="memes"] .accueil-studio{padding-left:2%;padding-right:2%;gap:3%;}
+html[data-theme-jeu="memes"] .affiche-chill{right:0;}
 
-/* Chaque partie de l'écran n'apparaît que dans sa phase */
-.zone-creation, .grille-memes { display: none; }
-[data-statut="creation"] .zone-creation { display: block; }
-[data-statut="vote"] .grille-memes, [data-statut="resultats"] .grille-memes { display: grid; }
+}
+@media(max-width:800px){html[data-theme-jeu="memes"] [data-ambiance="memes"] .grille-jeu.me{grid-template-columns:minmax(0,1fr);}
+html[data-theme-jeu="memes"] .scores-studio{position:static;margin-top:18px;padding:18px;}
+html[data-theme-jeu="memes"] .scores-studio .scores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;}
+html[data-theme-jeu="memes"] .note-score{margin-top:12px;padding-top:12px;}
+html[data-theme-jeu="memes"] .accueil-studio{min-height:500px;}
+html[data-theme-jeu="memes"] .intro-studio h1{font-size:51px;}
+html[data-theme-jeu="memes"] .mur-memes{min-height:350px;}
+html[data-theme-jeu="memes"] .annotation{font-size:12px;bottom:0;}
+html[data-theme-jeu="memes"] .affiche-chill{bottom:22px;}
+html[data-theme-jeu="memes"] .star{font-size:70px;}
+html[data-theme-jeu="memes"] .parcours{gap:15px;}
+html[data-theme-jeu="memes"] .mode-emploi{gap:16px;padding-left:0;padding-right:0;}
+html[data-theme-jeu="memes"] .mode-emploi>div{gap:9px;}
 
-/* ---------- Le mème ---------- */
-.meme { position: relative; width: 100%; overflow: hidden; border-radius: 14px; background: #111; container-type: inline-size; }
-.meme img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; display: block; }
-.meme-vide { aspect-ratio: 4 / 3; display: grid; place-items: center; color: #777; }
-.legende { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; pointer-events: none; }
-.legende span { font-family: Impact, "Anton", "Arial Black", "Helvetica Neue", sans-serif; font-weight: 900; text-transform: uppercase; color: #fff;
-  line-height: 1.05; letter-spacing: .01em; overflow-wrap: anywhere; max-width: 100%;
-  text-shadow: 2px 2px 0 #000, -2px 2px 0 #000, 2px -2px 0 #000, -2px -2px 0 #000, 0 2px 0 #000, 2px 0 0 #000, 0 -2px 0 #000, -2px 0 0 #000; }
+}
+@media(max-width:560px){html[data-theme-jeu="memes"] [data-ambiance="memes"] .scene{padding:20px 16px 35px;}
+html[data-theme-jeu="memes"] .accueil-studio{grid-template-columns:1fr;padding:10px 2% 25px;gap:16px;}
+html[data-theme-jeu="memes"] .intro-studio h1{font-size:56px;}
+html[data-theme-jeu="memes"] .intro-studio .sous-titre{font-size:13px;max-width:340px;}
+html[data-theme-jeu="memes"] .mur-memes{min-height:305px;max-width:350px;width:100%;margin:20px auto 0;}
+html[data-theme-jeu="memes"] .affiche-fr{width:78%;left:1%;top:20px;}
+html[data-theme-jeu="memes"] .affiche-chill{width:43%;right:1%;bottom:12px;}
+html[data-theme-jeu="memes"] .affiche figcaption{font-size:13px;}
+html[data-theme-jeu="memes"] .affiche-chill figcaption{font-size:10px;}
+html[data-theme-jeu="memes"] .annotation{font-size:11px;bottom:8px;}
+html[data-theme-jeu="memes"] .star{top:-12px;right:5px;}
+html[data-theme-jeu="memes"] .mode-emploi{grid-template-columns:1fr;gap:20px;padding:22px 8px 0;}
+html[data-theme-jeu="memes"] .mode-emploi>div>b{width:32px;}
+html[data-theme-jeu="memes"] .mode-emploi span{font-size:11px;}
+html[data-theme-jeu="memes"] .ruban-partie{padding-bottom:14px;margin-bottom:23px;flex-wrap:wrap;gap:14px;}
+html[data-theme-jeu="memes"] .parcours{order:3;justify-content:space-between;width:100%;gap:12px;}
+html[data-theme-jeu="memes"] .parcours span{font-size:10px;}
+html[data-theme-jeu="memes"] .parcours i{width:19px;height:19px;font-size:8px;}
+html[data-theme-jeu="memes"] .tete-studio{gap:10px;}
+html[data-theme-jeu="memes"] .tete-studio h1{font-size:29px;}
+html[data-theme-jeu="memes"] .tete-studio .consigne{font-size:10px;}
+html[data-theme-jeu="memes"] .horloge{min-width:82px;}
+html[data-theme-jeu="memes"] .horloge .secondes{font-size:26px;}
+html[data-theme-jeu="memes"] .horloge #phase{font-size:8px;}
+html[data-theme-jeu="memes"] .tete-selection{flex-wrap:wrap;gap:10px;}
+html[data-theme-jeu="memes"] .filtres{gap:4px;}
+html[data-theme-jeu="memes"] .filtres button{padding:7px 10px;font-size:10px;}
+html[data-theme-jeu="memes"] .choix-memes{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+html[data-theme-jeu="memes"] .carte-meme{padding:6px;border-radius:10px;}
+html[data-theme-jeu="memes"] .choix .pied-meme{gap:4px;flex-wrap:wrap;align-items:flex-start;min-height:48px;padding:8px 2px 3px;}
+html[data-theme-jeu="memes"] .choix .pied-meme b{font-size:10px;flex-basis:100%;}
+html[data-theme-jeu="memes"] .choix .pied-meme small{margin:0;font-size:7px;}
+html[data-theme-jeu="memes"] .vignette-modele{aspect-ratio:1.2;}
+html[data-theme-jeu="memes"] .atelier{gap:20px;}
+html[data-theme-jeu="memes"] .table-image{padding:12px;border-radius:13px;}
+html[data-theme-jeu="memes"] .grille-memes{grid-template-columns:1fr;gap:18px;}
+html[data-theme-jeu="memes"] .suite-manche{padding:14px;flex-wrap:wrap;}
+html[data-theme-jeu="memes"] .suite-manche .bouton{width:100%;}
+html[data-theme-jeu="memes"] .suite-manche>span{font-size:11px;}
+html[data-theme-jeu="memes"] .salon-studio,html[data-theme-jeu="memes"] .fin-studio{padding:24px 16px!important;}
+html[data-theme-jeu="memes"] .salon-studio h1{font-size:30px;}
+html[data-theme-jeu="memes"] .invitation-salon{padding:12px;gap:12px;}
+html[data-theme-jeu="memes"] .invitation-salon .code{font-size:25px;}
+html[data-theme-jeu="memes"] .invitation-salon .bouton{font-size:10px;padding:10px;max-width:145px;}
+html[data-theme-jeu="memes"] .meilleurs-grille{grid-template-columns:1fr;}
+html[data-theme-jeu="memes"] .tete-galerie{align-items:flex-start;}
+html[data-theme-jeu="memes"] .tete-galerie h2{font-size:24px;}
+html[data-theme-jeu="memes"] .tete-galerie>span{font-size:9px;}
+html[data-theme-jeu="memes"] .fin-studio .actions-fin .bouton{width:100%;}
+html[data-theme-jeu="memes"] .infos-accueil{font-size:9px;}
 
-/* ---------- Création ---------- */
-.apercu { max-width: 520px; margin: 0 auto; }
-.nom-modele { text-align: center; font-size: 13px; color: var(--gris-texte); margin: 8px 0 14px; min-height: 18px; }
-.champs { display: flex; flex-direction: column; gap: 8px; }
-.champs input { font: inherit; font-size: 17px; font-weight: 650; padding: 13px 16px; border-radius: 14px; border: 1.5px solid var(--gris-trait); background: #fff; outline: none; }
-.champs input:focus { border-color: var(--noir); }
-.champs input:disabled { background: #FAFAFA; color: var(--gris-texte); }
-.boutons-creation { display: grid; grid-template-columns: auto 1fr; gap: 8px; margin-top: 12px; }
-.attente-autres { min-height: 22px; margin-top: 10px; text-align: center; font-size: 14px; font-weight: 600; color: #12A594; }
+}
+@media(prefers-reduced-motion:reduce){html[data-theme-jeu="memes"] [data-ambiance="memes"] *,html[data-theme-jeu="memes"] [data-ambiance="memes"] *:before,html[data-theme-jeu="memes"] [data-ambiance="memes"] *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}
+}
+html[data-theme-jeu="memes"] body[data-ambiance="memes"]{--fond:#55cfe6;--noir:#173554;--accent:#ee3f95;--gris-texte:#4d708a;--gris-clair:#e5f4fc;--gris-trait:#a0c6db;isolation:isolate;background-image:radial-gradient(ellipse at 12% 0%,#a7f6ed99,transparent 58%),linear-gradient(135deg,#50d4e4,#54c9ea 50%,#89c8ed)!important;background-size:auto!important;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] header{background:#eefaffed!important;border-bottom:1px solid #6aa9c9;color:#143a59;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] header .logo .pastille{background:#f5449e;color:#fff;box-shadow:0 3px 0 #b02779;transform:rotate(-5deg);}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] header nav .connexion{background:#f5449e;color:#fff;box-shadow:0 3px 0 #b02779;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .bouton{border-radius:16px;letter-spacing:-.01em;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .bouton.plein{background:#f4429a!important;border:2px solid #ff8ac2!important;color:#fff!important;box-shadow:0 5px 0 #b4297a,0 8px 14px #b4297a15;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .bouton.plein:hover:not(:disabled){background:#ff62b0!important;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .bouton.plein:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #b4297a;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .bouton.leger{color:#245271!important;background:#e8f6ff!important;border:2px solid #98c6dc!important;box-shadow:0 3px 0 #77a8c5;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .colonne-principale{background:#f2fbfff2!important;border:2px solid #ffffffc9!important;padding:26px!important;border-radius:26px;box-shadow:0 7px 0 #268dad44,0 18px 35px #126f9c16;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .colonne-cote{min-width:0;background:none;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .scores-studio{background:#f0fafff5;border:2px solid #ffffffba;box-shadow:0 6px 0 #2a8eb333;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .scene{position:relative;z-index:1;}
+html[data-theme-jeu="memes"] .intro-studio h1{font-weight:800;text-shadow:0 3px 0 #ffffff66;}
+html[data-theme-jeu="memes"] .intro-studio h1 em{color:#e82c8a;text-shadow:0 3px 0 #ffd8ef;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .studio-label{background:#fff8cc;color:#795b00;border:2px solid #fff9d8;box-shadow:0 3px 0 #e7b84844;border-radius:9px;}
+html[data-theme-jeu="memes"] .studio-label i{background:#ed4f99;}
+html[data-theme-jeu="memes"] .actions-accueil #creer{font-size:16px;min-height:62px;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] #champ-code{background:#effaff;border:2px solid #78b6d2;color:#1c4b6c;}
+html[data-theme-jeu="memes"] .mur-memes .scotch{background:#ffdb6bbb;}
+html[data-theme-jeu="memes"] .mur-memes .star{color:#ffe872;text-shadow:0 5px 0 #d9955444;}
+html[data-theme-jeu="memes"] .affiche{border-radius:12px;box-shadow:0 8px 0 #268dad44,0 20px 35px #146a9e33;}
+html[data-theme-jeu="memes"] .affiche img{border-radius:6px;}
+html[data-theme-jeu="memes"] .affiche-chill{border:6px solid #fff1a6;}
+html[data-theme-jeu="memes"] .mode-emploi{border-color:#2b7c9a55;}
+html[data-theme-jeu="memes"] .mode-emploi>div>b{color:#c02079;}
+html[data-theme-jeu="memes"] .mode-emploi strong{color:#183f5e;}
+html[data-theme-jeu="memes"] .mode-emploi span,html[data-theme-jeu="memes"] .infos-accueil{color:#245a77;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .pastilles .pastille.actif{background:#f4429a;border-color:#f4429a;color:#fff;}
+html[data-theme-jeu="memes"] .filtres button{background:#e2f0f8;border-radius:9px;border-width:2px;}
+html[data-theme-jeu="memes"] .filtres button.actif{background:#ffebf5;border-color:#f064a8;color:#a52368;}
+html[data-theme-jeu="memes"] .carte-meme{border-width:2px;border-radius:16px;box-shadow:0 4px 0 #78a8c22b;}
+html[data-theme-jeu="memes"] button.carte-meme:hover:not(:disabled){border-color:#ef52a1;box-shadow:0 6px 0 #e57bb451,0 12px 20px #26759a1a;}
+html[data-theme-jeu="memes"] .vignette-modele{border-radius:9px;background:repeating-conic-gradient(#dceaf3 0 25%,#e9f3f9 0 50%) 0 0/18px 18px;}
+html[data-theme-jeu="memes"] .pied-meme{color:#193f5e;}
+html[data-theme-jeu="memes"] .pied-meme b{font-weight:650;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .champ-legende textarea{color:#1b3c58;background:#fff;border:2px solid #a6c9df;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .champ-legende textarea:focus{border-color:#ea64ab;box-shadow:0 0 0 3px #f27bba12;}
+html[data-theme-jeu="memes"] .champ-legende i{background:#ffdf72;color:#795800;border-color:#f6cb51;}
+html[data-theme-jeu="memes"] .atelier .table-image{background:repeating-conic-gradient(#cae5f3 0 25%,#d9edf7 0 50%) 0 0/24px 24px;border:2px solid #aad0e1;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .ligne-score.moi .nom{color:#b9277a;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .ligne-score b{color:#204966;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .etat.vert{background:#dff4e3;color:#257e58;}
+html[data-theme-jeu="memes"] .carte-meme.choisi,html[data-theme-jeu="memes"] .carte-meme.gagnant{border-color:#ef4c9e;box-shadow:0 0 0 3px #ef4c9e19;}
+html[data-theme-jeu="memes"] .sauver{color:#ad2873;background:#ffe9f5;border-color:#edb3d1;}
+html[data-theme-jeu="memes"] .sauver:hover{background:#ffd9ee;}
+html[data-theme-jeu="memes"] .parcours .actif{color:#ac216e;}
+html[data-theme-jeu="memes"] .parcours .actif i{background:#ffedf7;border-color:#ed75b3;}
+html[data-theme-jeu="memes"] .fin-studio #fin-classement{color:#204966;}
+html[data-theme-jeu="memes"] .decor-fete{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden;}
+html[data-theme-jeu="memes"] .decor-fete:before{content:"";position:absolute;inset:-180px;background-image:radial-gradient(ellipse at center,transparent 46%,#ffffff25 47% 60%,transparent 61%),linear-gradient(35deg,transparent 45%,#ffffff18 46% 52%,transparent 53%);background-size:230px 230px,340px 310px;transform:rotate(-12deg);animation:motifs-defilent 48s linear infinite;}
+html[data-theme-jeu="memes"] .decor-fete i{position:absolute;width:74px;height:120px;border:12px solid #fff3;border-radius:38px;transform:rotate(25deg);animation:flotte-fete 13s ease-in-out infinite alternate;}
+html[data-theme-jeu="memes"] .decor-fete i:nth-child(1){left:2%;top:12%;border-color:#ffdf7277;}
+html[data-theme-jeu="memes"] .decor-fete i:nth-child(2){right:3%;top:36%;width:115px;height:115px;border-radius:50%;border-color:#ee5ca644;animation-delay:-5s;}
+html[data-theme-jeu="memes"] .decor-fete i:nth-child(3){left:11%;bottom:3%;width:35px;height:90px;border:0;background:#ffffff30;transform:rotate(32deg);animation-delay:-9s;}
+html[data-theme-jeu="memes"] .decor-fete i:nth-child(4){right:15%;top:-2%;width:55px;height:95px;border-color:#ffffff30;animation-delay:-7s;}
+html[data-theme-jeu="memes"] .decor-fete i:nth-child(5){left:47%;bottom:9%;width:70px;height:70px;border-radius:19px;border-color:#ffdf7250;animation-delay:-3s;}
+html[data-theme-jeu="memes"] .decor-fete i:nth-child(6){right:1%;bottom:4%;width:48px;height:100px;border:0;background:#ee5ca630;animation-delay:-11s;}
+@keyframes motifs-defilent{to{background-position:230px 230px,340px 310px;}}
+@keyframes flotte-fete{from{translate:0 -14px;rotate:-7deg;}to{translate:18px 24px;rotate:12deg;}}
+html[data-theme-jeu="memes"] .controle-musique{position:fixed;right:22px;bottom:18px;z-index:25;display:flex;align-items:center;gap:12px;background:#effaffee;border:2px solid #fff;border-radius:18px;padding:8px 12px;box-shadow:0 4px 0 #3099b655,0 8px 20px #126b8a22;backdrop-filter:blur(10px);}
+html[data-theme-jeu="memes"] .controle-musique button{display:flex;align-items:center;gap:9px;font:700 11px var(--police);border:0;background:none;color:#27546e;cursor:pointer;min-height:30px;}
+html[data-theme-jeu="memes"] .notes-musique{display:flex;gap:2px;align-items:center;height:17px;}
+html[data-theme-jeu="memes"] .notes-musique i{width:3px;height:6px;background:#ea4599;border-radius:2px;}
+html[data-theme-jeu="memes"] .notes-musique i:nth-child(2){height:13px;}
+html[data-theme-jeu="memes"] .notes-musique i:nth-child(3){height:9px;}
+html[data-theme-jeu="memes"] .controle-musique[data-joue="oui"] .notes-musique i{animation:note-vibre 1s ease-in-out infinite alternate;}
+html[data-theme-jeu="memes"] .controle-musique .notes-musique i:nth-child(2){animation-delay:-.4s;}
+html[data-theme-jeu="memes"] .controle-musique .notes-musique i:nth-child(3){animation-delay:-.7s;}
+html[data-theme-jeu="memes"] .controle-musique input{width:60px;accent-color:#e34996;cursor:pointer;}
+html[data-theme-jeu="memes"] .controle-musique output{font-size:9px;color:#577d93;min-width:28px;}
+@keyframes note-vibre{to{scale:1 .4;}}
+html[data-theme-jeu="memes"] .image-manquante{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;color:#90657a;text-align:center;font-size:11px;padding:12px;}
+@media(max-width:560px){html[data-theme-jeu="memes"] [data-ambiance="memes"] .scene{padding-bottom:90px;}
+html[data-theme-jeu="memes"] [data-ambiance="memes"] .colonne-principale{padding:16px!important;border-radius:21px;}
+html[data-theme-jeu="memes"] .controle-musique{right:12px;bottom:12px;padding:6px 10px;gap:8px;}
+html[data-theme-jeu="memes"] .controle-musique input{width:48px;}
+html[data-theme-jeu="memes"] .decor-fete i{opacity:.6;}
+html[data-theme-jeu="memes"] .intro-studio h1{font-size:52px;}
 
-/* ---------- Vote et résultats ---------- */
-.grille-memes { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; align-items: start; }
-.carte-meme { position: relative; display: block; padding: 8px; border-radius: 20px; border: 2px solid transparent; background: #fff; font: inherit; text-align: left;
-  cursor: pointer; transition: transform .15s, border-color .15s, box-shadow .15s; }
-.carte-meme:hover:not(:disabled):not(.resultat) { transform: translateY(-3px); box-shadow: 0 16px 30px -18px rgba(0,0,0,.4); }
-.carte-meme.choisi { border-color: #12A594; box-shadow: 0 0 0 4px rgba(18,165,148,.18); }
-.carte-meme.mien { cursor: default; opacity: .7; }
-.carte-meme.resultat { cursor: default; animation: arrive .45s cubic-bezier(.2,.8,.2,1) backwards; }
-.carte-meme.resultat:nth-child(2) { animation-delay: .08s; } .carte-meme.resultat:nth-child(3) { animation-delay: .16s; }
-.carte-meme.resultat.mien { opacity: 1; }
-.carte-meme.gagnant { border-color: #F5C542; box-shadow: 0 0 0 4px rgba(245,197,66,.25); }
-.tag { position: absolute; top: 14px; left: 14px; font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: var(--noir); color: #fff; }
-.tag.vote { background: #12A594; }
-.tag.couronne { left: auto; right: 12px; top: 8px; background: none; font-size: 26px; padding: 0; }
-.pied-meme { display: flex; align-items: center; gap: 8px; padding: 8px 4px 2px; font-size: 14px; }
-.pied-meme .initiale { width: 24px; height: 24px; border-radius: 50%; background: var(--noir); color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 800; }
-.pied-meme .voix { margin-left: auto; font-size: 12.5px; font-weight: 700; color: var(--gris-texte); }
-@keyframes arrive { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
-.minuteur { margin-top: 18px; }
+}
+@media(prefers-reduced-motion:reduce){html[data-theme-jeu="memes"] .decor-fete:before,html[data-theme-jeu="memes"] .decor-fete i,html[data-theme-jeu="memes"] .notes-musique i{animation:none!important;}
+}
 
-/* ---------- Fin ---------- */
-.meilleurs { width: 100%; text-align: left; margin-bottom: 18px; }
-.meilleurs-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
-#vue-fin .panneau.large { max-width: 760px; }
-
-/* ---------- Choix du mème (3 propositions) ---------- */
-.choix-memes { display: none; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
-.zone-creation[data-etape="choisir"] .choix-memes { display: grid; }
-.zone-creation[data-etape="choisir"] > :not(.choix-memes):not(.attente-autres) { display: none; }
-.carte-meme.choix .pied-meme { justify-content: center; text-align: center; font-size: 13px; }
-@media (max-width: 640px) { .choix-memes { grid-template-columns: 1fr; } }
+html[data-theme-jeu="memes"] body{--police-titre:"Bricolage Grotesque Variable","Inter Variable",Arial,sans-serif;--police:"Inter Variable",Arial,sans-serif;}
