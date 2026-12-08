@@ -13,7 +13,7 @@
   const joueursCouleurs = ["#E5484D","#2E6BFF","#E0A800","#12A594","#8E4EC6","#FF6A2B"];
   const icones = { depart:"🏁", visite:"🚓", planque:"💰", prison:"👮", chance:"?", communaute:"📦", taxe:"💸", gare:"🚆", compagnie:"⚡" };
   const actionsPhase = { ordre:"tire l’ordre…", avant:"lance les dés…", achat:"choisit une propriété…",
-    deplacement:"avance…", revelation:"pioche une carte…", dette:"règle une dette…", offre:"négocie un échange…", enchere:"participe à une enchère…", gestion:"gère ses propriétés…" };
+    deplacement:"avance…", revelation:"révèle les cartes…", "choix-carte":"choisit une carte…", dette:"règle une dette…", offre:"négocie un échange…", enchere:"participe à une enchère…", gestion:"gère ses propriétés…" };
   const rotations = ["rotateY(0deg)","rotateY(90deg)","rotateX(-90deg)","rotateX(90deg)","rotateY(-90deg)","rotateY(180deg)"];
   const finales = [[0,0],[0,-90],[90,0],[-90,0],[0,90],[0,180]];
   const casesDom = [];
@@ -236,10 +236,37 @@
       const carte = el("div", null, "fortune-joueur" + (actif ? " actif" : "") + (j.elimine ? " elimine" : "") + (id === etat.moi ? " moi" : ""));
       carte.dataset.joueur = id;
       carte.style.setProperty("--proprio", joueursCouleurs[i]);
-      const jeton = el("span", null, "fortune-jeton");
+      const jeton = el("div", null, "fortune-jeton");
       const avatar = el("span",m.pseudo[0],"initiale");
       BG.poserAvatar?.(avatar,m.pseudo,BG.perso?.infos(id)?.avatar);
-      jeton.append(avatar);
+      if (id !== etat.moi && !j.elimine) {
+        const menu = el("details",null,"fortune-menu-joueur");
+        const profil = el("summary",null,"fortune-avatar-bouton");
+        profil.setAttribute("aria-label","Actions pour " + m.pseudo);
+        profil.append(avatar);
+        const actions = el("div",null,"fortune-menu-actions");
+        const offre = etat.offre && [etat.offre.de,etat.offre.vers].includes(id);
+        const disponible = !etat.joueurs[etat.moi].elimine && !mouvement?.local && !garderSoldes &&
+          (etat.phase === "dette" ? etat.dette.joueur === etat.moi :
+            etat.actif === etat.moi && ["avant","gestion"].includes(etat.phase));
+        actions.append(
+          bouton(offre ? "Voir l’offre" : "Échanger",()=>{
+            menu.open = false;
+            if (offre) voirOffre();
+            else choixOffre(id);
+          },{},!offre && !disponible,true),
+          bouton("Voir les propriétés",()=>{
+            menu.open = false;
+            mesBiens(id);
+          },{},false,true));
+        menu.append(profil,actions);
+        menu.addEventListener("toggle",()=>{
+          if (menu.open) for (const autre of $("joueurs").querySelectorAll(".fortune-menu-joueur[open]")) {
+            if (menu !== autre) autre.open = false;
+          }
+        });
+        jeton.append(menu);
+      } else jeton.append(avatar);
       const nombre = Object.values(etat.biens).filter(b => b.proprio === id).length;
       const deconnecte = Date.now() + decalage - Date.parse(m.vu) > 45000;
       const qui = el("div", null, "fortune-qui");
@@ -482,78 +509,127 @@
     g.append(...enfants);
     return g;
   }
-  function mesBiens() {
-    const items = Object.entries(etat.biens).filter(([,b]) => b.proprio === etat.moi)
-      .map(([i]) => bouton(catalogue.cases[i].nom,()=>fiche(Number(i)),{},false,true));
-    ouvrir("Tes propriétés",[items.length ? groupe(...items) : el("p","Tu ne possèdes encore aucun titre.")],{type:"biens"});
+  function mesBiens(id = etat.moi) {
+    const items = Object.entries(etat.biens).filter(([,b]) => b.proprio === id)
+      .map(([i]) => carteTitre(Number(i),()=>fiche(Number(i))));
+    ouvrir(id === etat.moi ? "Tes propriétés" : "Propriétés de " + nom(id),[
+      items.length ? grilleTitres(items) : el("p","Aucun titre pour le moment.")
+    ],{type:"biens"});
   }
-  function choixOffre(contre) {
-    const form = el("form",null,"fortune-offre");
-    const select = el("select");
-    select.setAttribute("aria-label","Destinataire");
-    const adversaires = Object.entries(etat.joueurs).filter(([id,j]) => id!==etat.moi && !j.elimine);
-    adversaires.forEach(([id]) => select.add(new Option(nom(id),id)));
-    if (contre) { select.value=etat.offre.de; select.disabled=true; }
-    form.append(select);
-    const choix = el("div");
-    function panier(titre, id, initial) {
-      const field = el("fieldset");
-      field.append(el("legend",titre));
-      const label = el("label","Argent ");
-      const montant = el("input");
-      montant.type="number"; montant.min="0"; montant.step="1"; montant.max=etat.joueurs[id].solde;
-      montant.value=initial?.argent ?? 0;
-      label.append(montant);
-      field.append(label);
-      const biens=[];
-      const cartes=[];
-      const cocher = (liste,valeur,titre, coche) => {
-        const label = el("label");
-        const check = el("input");
-        check.type="checkbox";
-        check.checked=!!coche;
-        label.append(check,document.createTextNode(" "+titre));
-        field.append(label); liste.push({check,valeur});
-      };
-      for (const [i,b] of Object.entries(etat.biens)) {
-        if (b.proprio===id) cocher(biens,Number(i),catalogue.cases[i].nom,initial?.biens.includes(Number(i)));
+
+  function grilleTitres(items) {
+    const grille = el("div",null,"fortune-grille-titres");
+    grille.append(...items);
+    return grille;
+  }
+
+  function carteTitre(i, action, coche, indisponible = false) {
+    const c = catalogue.cases[i];
+    const carte = action ? bouton("",action,{},indisponible) : el("div");
+    carte.className = "fortune-titre-echange";
+    carte.style.setProperty("--famille",couleurs[c.groupe] ?? "#687d70");
+    carte.append(el("small",c.groupe ?? (c.type === "gare" ? "Gare" : "Compagnie")),
+      el("strong",c.nom),el("small",argent(c.prix)));
+    if (coche != null) {
+      carte.setAttribute("aria-pressed",String(coche));
+      carte.append(el("span","✓","fortune-titre-coché"));
+    }
+    if (indisponible) carte.title = "Le groupe comporte des bâtiments";
+    return carte;
+  }
+
+  function panierEchange(id, initial, editable) {
+    const field = el("fieldset",null,"fortune-panier");
+    field.append(el("legend",id === etat.moi ? "Toi" : nom(id)));
+    const titres = [];
+    const biens = new Set(initial?.biens);
+    const cartes = new Set(initial?.cartes);
+    for (const [i,b] of Object.entries(etat.biens)) {
+      if (b.proprio !== id || !editable && !biens.has(Number(i))) continue;
+      const n = Number(i);
+      const c = catalogue.cases[n];
+      const construit = c.groupe && Object.entries(etat.biens).some(([j,autre]) =>
+        autre.niveau > 0 && catalogue.cases[j].groupe === c.groupe);
+      const titre = carteTitre(n,editable ? ()=>{
+        if (biens.delete(n)) titre.setAttribute("aria-pressed","false");
+        else {
+          biens.add(n);
+          titre.setAttribute("aria-pressed","true");
+        }
+      } : null,editable ? biens.has(n) : null,construit);
+      titres.push(titre);
+    }
+    for (const idCarte of etat.joueurs[id].liberte ?? []) {
+      if (!editable && !cartes.has(idCarte)) continue;
+      const carte = editable ? bouton("",()=>{
+        if (cartes.delete(idCarte)) carte.setAttribute("aria-pressed","false");
+        else {
+          cartes.add(idCarte);
+          carte.setAttribute("aria-pressed","true");
+        }
+      }) : el("div");
+      carte.className = "fortune-titre-echange";
+      if (editable) carte.setAttribute("aria-pressed",String(cartes.has(idCarte)));
+      carte.append(el("span","🗝"),el("strong","Sortie de prison"),el("small",idCarte));
+      titres.push(carte);
+    }
+    field.append(titres.length ? grilleTitres(titres) : el("p",editable ? "Aucune propriété." : "Aucune carte proposée."));
+    const label = el("label","Montant en M","fortune-montant-echange");
+    const montant = el("input");
+    montant.type = "number";
+    montant.min = "0";
+    montant.step = "1";
+    montant.max = etat.joueurs[id].solde;
+    montant.value = initial?.argent ?? 0;
+    montant.readOnly = !editable;
+    label.append(montant);
+    field.append(label);
+    return {field,lire:()=>({argent:Number(montant.value),biens:[...biens],cartes:[...cartes]})};
+  }
+
+  function choixOffre(id, contre = false) {
+    const o = contre ? etat.offre : null;
+    if (!etat.joueurs[id] || etat.joueurs[id].elimine || contre && o?.vers !== etat.moi) return;
+    const donne = panierEchange(etat.moi,o?.recoit,true);
+    const recoit = panierEchange(id,o?.donne,true);
+    const form = el("form",null,"fortune-offre fortune-echange");
+    const envoyer = el("button","Accepter et envoyer","bouton plein");
+    envoyer.type = "submit";
+    donne.field.append(envoyer);
+    recoit.field.append(el("p","En attente de ton offre","fortune-consentement"));
+    form.append(donne.field,el("span","⇄","fortune-sens-echange"),recoit.field);
+    form.onsubmit = (e)=>{
+      e.preventDefault();
+      const gauche = donne.lire();
+      const droite = recoit.lire();
+      if (![gauche,droite].some(p=>p.argent || p.biens.length || p.cartes.length)) {
+        afficherErreur("Ajoute une propriété, une carte ou un montant.");
+        return;
       }
-      for (const carte of etat.joueurs[id].liberte) cocher(cartes,carte,"Sortie de prison (" + carte + ")",initial?.cartes.includes(carte));
-      return {field, lire:()=>({argent:Number(montant.value),
-        biens:biens.filter(x=>x.check.checked).map(x=>x.valeur),
-        cartes:cartes.filter(x=>x.check.checked).map(x=>x.valeur)})};
-    }
-    function champs() {
-      const donne=panier("Tu donnes",etat.moi,contre ? etat.offre.recoit : null);
-      const recoit=panier("Tu reçois",select.value,contre ? etat.offre.donne : null);
-      choix.replaceChildren(donne.field,recoit.field);
-      form.onsubmit=(e) => {
-        e.preventDefault();
-        appeler(contre ? "contre-offre" : "offrir",{vers:select.value,donne:donne.lire(),recoit:recoit.lire()});
-      };
-    }
-    if (!select.value) return;
-    select.addEventListener("change",champs);
-    champs();
-    const envoyer=el("button",contre ? "Envoyer la contre-offre" : "Envoyer l’offre","bouton plein");
-    form.append(choix,envoyer);
-    ouvrir(contre ? "Contre-offre" : "Proposer un échange",[form],{type:"formulaire-offre"});
+      appeler(contre ? "contre-offre" : "offrir",{vers:id,donne:gauche,recoit:droite});
+    };
+    ouvrir(contre ? "Contre-offre à " + nom(id) : "Échange avec " + nom(id),[form],{type:"formulaire-offre"});
   }
-  function inclut(items) {
-    return [items.argent && argent(items.argent),...items.biens.map(i=>catalogue.cases[i].nom),
-      ...items.cartes.map(()=>"Carte de sortie de prison")].filter(Boolean).join(" · ") || "Rien";
-  }
+
   function voirOffre() {
     const o = etat.offre;
     if (!o) return;
     const dest = o.vers === etat.moi;
+    const autre = dest ? o.de : o.vers;
+    const gauche = panierEchange(etat.moi,dest ? o.recoit : o.donne,false);
+    const droite = panierEchange(autre,dest ? o.donne : o.recoit,false);
+    const accepter = bouton("Accepter","accepter-offre",o.id ? {offre:o.id} : {});
+    gauche.field.append(dest ? accepter : el("p","✓ Tu as accepté","fortune-consentement valide"));
+    droite.field.append(el("p",dest ? "✓ Offre acceptée" : "En attente de son accord",
+      "fortune-consentement" + (dest ? " valide" : "")));
+    const tableau = el("div",null,"fortune-offre fortune-echange");
+    tableau.append(gauche.field,el("span","⇄","fortune-sens-echange"),droite.field);
     const chrono = el("p");
     chrono.dataset.delai = "";
-    ouvrir(dest ? "Échange proposé par " + nom(o.de) : "Échange envoyé à " + nom(o.vers), [
-      el("p","Tu donnes : " + inclut(dest ? o.recoit : o.donne)),
-      el("p","Tu reçois : " + inclut(dest ? o.donne : o.recoit)),chrono,
-      ...(dest ? [groupe(bouton("Accepter","accepter-offre"),bouton("Refuser","refuser-offre",{},false,true),
-        bouton("Contre-proposer",()=>choixOffre(true),{},false,true))] : []),
+    ouvrir("Échange avec " + nom(autre),[
+      tableau,chrono,
+      ...(dest ? [groupe(bouton("Refuser","refuser-offre",{},false,true),
+        bouton("Contre-proposer",()=>choixOffre(autre,true),{},false,true))] : []),
     ],{type:"offre"});
   }
 
@@ -561,7 +637,7 @@
     const {phase,moi,actif,joueurs,bonus} = etat;
     const a = [];
     const moiActif = actif===moi;
-    const bloque = Boolean(mouvement?.local) || ["deplacement","revelation"].includes(phase);
+    const bloque = Boolean(mouvement?.local) || ["deplacement","choix-carte","revelation"].includes(phase);
     if (mouvement?.local) {
       $("commandes").replaceChildren();
       return;
@@ -575,7 +651,6 @@
         const lancer = bouton(bonus ? "Relancer les dés" : "Lancer les dés","lancer",{},bloque);
         lancer.classList.add("fortune-lancer");
         a.push(lancer);
-        a.push(bouton("Échanger",()=>choixOffre(false),{},bloque,true));
         if (joueurs[moi].prison) {
           a.push(bouton("Payer 50 M","liberer",{},bloque,true));
           if (joueurs[moi].liberte.length) a.push(bouton("Utiliser une carte de sortie","carte-liberte",{},bloque,true));
@@ -584,7 +659,6 @@
       if (phase==="achat" && moiActif) a.push(bouton("Voir la proposition",()=>fiche(etat.case,true),{},bloque));
       if (phase==="gestion" && moiActif) {
         a.push(bouton("Finir le tour","terminer",{},bloque));
-        a.push(bouton("Échanger",()=>choixOffre(false),{},bloque,true));
       }
       if (phase==="dette" && etat.dette.joueur===moi) {
         // Sans action avant la fin du temps, le jeu vend et hypothèque automatiquement (faillite seulement si ça ne suffit pas).
@@ -592,7 +666,6 @@
         const reste=el("span",""); reste.dataset.delai=""; info.append(reste);
         a.unshift(info);
         a.push(bouton("Vendre et payer automatiquement","liquider",{},bloque));
-        a.push(bouton("Échanger",()=>choixOffre(false),{},bloque,true));
         a.push(bouton("Déclarer faillite",()=>demanderFaillite(),{},bloque,true));
       }
       if (phase==="offre" && etat.offre) a.push(bouton("Voir l’offre",voirOffre,{},false,true));
@@ -631,6 +704,9 @@
   }
 
   function dessinerPioche() {
+    if (etat.pioche && ["choix-carte","revelation"].includes(etat.phase)) {
+      return dessinerChoixCartes(etat.pioche);
+    }
     if (etat.phase !== "revelation") {
       panneauCarte = null;
       return null;
@@ -652,11 +728,68 @@
     return carte;
   }
 
+  function dessinerChoixCartes(pioche) {
+    const cachees = etat.phase === "choix-carte";
+    const cle = etat.id + ":" + pioche.debut + ":" + etat.phase;
+    if (panneauCarte?.dataset.cle === cle) return panneauCarte;
+    const chance = pioche.paquet === "CH";
+    const titre = chance ? "Chance" : "Caisse de communauté";
+    const actif = etat.actif === etat.moi;
+    const panneau = el("section",null,"fortune-tirage" + (chance ? "" : " communaute"));
+    panneau.dataset.cle = cle;
+    panneau.append(el("h2",titre),el("p",cachees ? actif ? "Choisis une carte" : nom(etat.actif) + " choisit une carte"
+      : actif ? "Ton tirage" : "Tirage de " + nom(etat.actif)));
+    if (cachees) {
+      const chrono = el("small"); chrono.dataset.delai = "";
+      panneau.append(chrono);
+    }
+    const grille = el("div",null,"fortune-trois-cartes");
+    const age = 4200 - (Date.parse(etat.limite) - Date.now() - decalage);
+    const image = {gain:"billets",anniversaire:"billets",avance:"gare",prochain:"gare",recul:"gare",
+      prison:"cles",liberte:"cles",travaux:"travaux",amende:"amende",frais:"amende"};
+    for (let i=0; i<(pioche.nombre ?? pioche.cartes.length); i++) {
+      const choisie = !cachees && i === pioche.choix;
+      const c = cachees ? null : catalogue.cartes[pioche.cartes[i]];
+      const emplacement = el("div",null,"fortune-emplacement-carte");
+      const carte = cachees && actif ? bouton("", "choisir-carte",{index:i}) : el("div");
+      carte.className = "fortune-carte-tirage" + (choisie ? " choisie" : "");
+      carte.setAttribute("aria-label", "Carte " + (i+1));
+      const dos = el("span",chance ? "?" : null,"fortune-carte-dos");
+      carte.append(dos);
+      if (c) {
+        const face = el("div",null,"fortune-carte-face");
+        const illu = el("span",null,"fortune-illustration-carte " + (image[c.action] ?? "coffre"));
+        const valeur = ["gain","amende","frais"].includes(c.action) ? (c.action === "gain" ? "+" : "−") + argent(c.valeur) : "";
+        face.append(illu,el("p",c.texte));
+        if (valeur) face.append(el("strong",valeur,c.action === "gain" ? null : "perte"));
+        face.setAttribute("aria-hidden","true");
+        carte.append(face);
+        const etatCarte = el("small",choisie ? "Carte choisie" : "Non choisie","fortune-resultat-carte");
+        etatCarte.hidden = true;
+        emplacement.append(carte,etatCarte);
+        const retourner = ()=>{
+          carte.classList.add("face");
+          face.removeAttribute("aria-hidden");
+          etatCarte.hidden = false;
+        };
+        const delai = (choisie ? 180 : 1050 + i * 120) - age;
+        if (mouvementReduit.matches || delai <= 0) retourner();
+        else setTimeout(retourner,delai);
+      } else {
+        emplacement.append(carte);
+      }
+      grille.append(emplacement);
+    }
+    panneau.append(grille);
+    panneauCarte = panneau;
+    return panneau;
+  }
+
   function annoncer(avant) {
     const cle = etat.id+":"+etat.phase+":"+etat.actif+":"+etat.case+":"+etat.carte+":"+JSON.stringify(etat.offre);
     if (cle===cleAnnonce) return;
     cleAnnonce=cle;
-    if (etat.phase==="offre" && etat.offre?.vers===etat.moi) voirOffre();
+    if (etat.phase==="offre" && etat.offre && dialogue?.type!=="formulaire-offre") voirOffre();
     else if (etat.phase==="achat" && etat.actif===etat.moi) fiche(etat.case,true);
     else if (etat.carte && avant && avant.carte !== etat.carte && !["revelation","deplacement"].includes(etat.phase) && !dialogue) {
       const c = catalogue.cartes[etat.carte];
@@ -691,7 +824,9 @@
       if (precedent?.phase!=="fin") { confettis(); son(estGagnant(gagnants) ? "fin" : "defaite"); }
       return;
     }
-    if (dialogue?.type==="offre" && phase!=="offre" || dialogue?.type==="achat" && phase!=="achat") fermer();
+    if (dialogue?.type==="offre" && phase!=="offre" ||
+      dialogue?.type==="achat" && phase!=="achat" ||
+      ["choix-carte","revelation"].includes(phase) && ["fiche","biens","formulaire-offre"].includes(dialogue?.type)) fermer();
     const avant = precedent?.id === etat.id ? precedent : null;
     const ageLancer = Date.now() + decalage - Date.parse(etat.animation);
     const roule = Boolean(avant && etat.animation !== avant.animation && etat.des &&
@@ -777,7 +912,7 @@
     const s=delai(etat.fin);
     texte("chrono",Number.isFinite(s) ? Math.floor(s/60)+":"+String(s%60).padStart(2,"0") : "—");
     const d=delai(etat.limite);
-    document.querySelectorAll("[data-delai]").forEach(n=>{n.textContent=d+" s restantes";});
+    document.querySelectorAll("[data-delai]").forEach(n=>{n.textContent=Number.isFinite(d) ? d+" s restantes" : "";});
     const cle=etat.limite+":"+d;
     // Bip des dernières secondes seulement pour le joueur concerné par le minuteur
     const concerne = etat.phase==="enchere" ? (etat.enchere?.tour ? etat.enchere.tour===etat.moi : etat.enchere?.joueurs.includes(etat.moi))
@@ -825,7 +960,7 @@
   let derniereLecture = 0;
   setInterval(()=>{
     if (!etat || enCours) return;
-    const delai = ["deplacement","revelation"].includes(etat.phase) ? 250 : 1700;
+    const delai = ["deplacement","choix-carte","revelation"].includes(etat.phase) ? 250 : 1700;
     if (Date.now() - derniereLecture < delai) return;
     derniereLecture = Date.now();
     appeler("etat");
