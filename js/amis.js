@@ -40,7 +40,7 @@
   async function chercher(q) {
     const texte = q.trim().replace(/[%_]/g, "");
     if (texte.length < 2) return [];
-    const { data } = await sb.from("joueurs").select("id, pseudo, vu_le, avatar").ilike("pseudo", `%${texte}%`).neq("id", moi.id).limit(8);
+    const { data } = await sb.from("joueurs").select("id, pseudo, vu_le, avatar").ilike("pseudo", `%${texte}%`).neq("id", moi.id).eq("testeur", false).limit(8);
     return (data || []).map((p) => ({ id: p.id, pseudo: p.pseudo, enLigne: enLigne(p.vu_le) }));
   }
 
@@ -280,6 +280,12 @@
   BG.amis = { lister, chercher, demander, accepter, retirer, inviter, blocInviter, majBadge, enLigne, RACINE };
 
   // Groupe d'amis (panneau de l'accueil, invitations de groupe, départ en groupe vers les jeux) : sur toutes les pages.
+  // Bouton « + Joueur test » dans les salons des jeux (pas dans les fenêtres de test elles-mêmes).
+  if (!window.BG_TESTEUR && jeuDeLaPage() && !document.querySelector('script[src*="js/testeurs.js"]')) {
+    const s = document.createElement("script");
+    s.src = RACINE + "js/testeurs.js?v=1";
+    document.head.appendChild(s);
+  }
   if (!document.querySelector('script[src*="js/groupe.js"]')) {
     const s = document.createElement("script");
     s.src = RACINE + "js/groupe.js?v=timesup-1";

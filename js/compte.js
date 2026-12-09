@@ -7,7 +7,10 @@
   }
 
   const { supabaseUrl, supabaseCle } = window.BG_CONFIG;
-  const sb = window.supabase.createClient(supabaseUrl, supabaseCle);
+  // Fenêtre de joueur test : session à part (sinon elle prendrait ou modifierait la tienne).
+  const sb = window.BG_TESTEUR
+    ? window.supabase.createClient(supabaseUrl, supabaseCle, { auth: { storageKey: "sb-bg-testeur-" + window.BG_TESTEUR } })
+    : window.supabase.createClient(supabaseUrl, supabaseCle);
   window.BG = { sb, joueur: null };
   // Écrit un texte seulement s'il a changé (les chronos tournent 5 à 10 fois par seconde : inutile de tout redessiner).
   window.BG.texte = (sel, t) => { const el = typeof sel === "string" ? document.querySelector(sel) : sel; if (el && el.textContent !== String(t)) el.textContent = t; };
@@ -68,6 +71,8 @@
       // Réseau lent ou coupé : on garde le pseudo connu sur cet ordinateur au lieu d'afficher « déconnecté ».
       if (rep.error && window.BG.joueur?.id === session.user.id) data = window.BG.joueur;
     }
+    // Joueur test : compte créé tout seul, pseudo T1_… à T8_… suivi du pseudo de celui qui teste.
+    if (!data && window.BG_TESTEUR) data = await creerTesteur().catch(() => null);
     afficherJoueur(data || null);
     // Page qui demande un compte (un jeu) : on propose tout de suite le pseudo.
     if (!data && document.body.dataset.compteRequis !== undefined) ouvrir();
@@ -95,6 +100,17 @@
       throw new Error("Impossible de créer le compte. Réessaie.");
     }
     return joueur;
+  }
+
+  async function creerTesteur() {
+    let chef = "";
+    try { chef = window.parent.BG?.joueur?.pseudo || ""; } catch {}
+    const base = ("T" + window.BG_TESTEUR + "_" + chef.replace(/[^A-Za-z0-9À-ÿ_.\-]/g, "")).slice(0, 20);
+    const essais = [base.length >= 4 ? base : base + "test", ("T" + window.BG_TESTEUR + "_" + Math.random().toString(36).slice(2, 8))];
+    for (const pseudo of essais) {
+      try { return await creerCompte(pseudo); } catch (err) { if (!/déjà pris/.test(err.message)) throw err; }
+    }
+    return null;
   }
 
   // Pseudo déjà connu sur cet ordinateur : on l'affiche tout de suite, la vérification suit.
