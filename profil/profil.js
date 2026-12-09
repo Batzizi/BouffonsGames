@@ -244,12 +244,34 @@
     }
   });
 
+  const deconnecter = $("#deconnecter");
+  deconnecter.addEventListener("click", async () => {
+    if (!BG.joueur || ami() || deconnecter.disabled) return;
+    const message = $("#erreur-deconnexion");
+    message.hidden = true;
+    deconnecter.disabled = true;
+    try {
+      const { error } = await BG.sb.auth.signOut({ scope: "local" });
+      if (error) throw error;
+      for (const cle of ["bg_bandeau", "bg_page_amis"]) {
+        try { localStorage.removeItem(cle); } catch {}
+      }
+      BG.majJoueur(null);
+      location.replace("../");
+    } catch {
+      message.textContent = "Impossible de se déconnecter. Réessaie.";
+      message.hidden = false;
+      deconnecter.disabled = false;
+    }
+  });
+
   // ------------------------------------------------------------ Démarrage
 
   let statsPour = null;
   function demarrer() {
     const modeAmi = ami();
     document.body.classList.toggle("profil-ami", modeAmi);
+    $("#bloc-deconnexion").hidden = !BG.joueur || modeAmi;
     if (modeAmi) {
       document.getElementById("badge-joueur")?.removeAttribute("aria-current");
       $("#titre-jeux").textContent = "Ses jeux";
