@@ -340,7 +340,10 @@ nav .connexion {
 }
 
 /* Photo de profil posée en fond d'une pastille d'initiale (BG.stylePhoto / BG.poserAvatar). */
-.a-photo { background-size: cover !important; background-position: center !important; background-color: #ddd !important; color: transparent !important; }
+.a-photo { background-size: cover !important; background-position: center !important; background-color: #ddd !important; color: transparent !important;
+  font-size: 0 !important; -webkit-user-select: none; user-select: none; }   /* la lettre cachée sous la photo ne réapparaît pas quand on sélectionne */
+/* Les lettres des pastilles ne font pas partie du texte qu'on sélectionne */
+.initiale, .avatar, .cf-avatar, .cf-pastille, .avatar-siege, .tete-hab, .grand-avatar { -webkit-user-select: none; user-select: none; }
 .badge[aria-current="page"] { background: #fff; }
 
 /* Membre d'un groupe : seul le chef crée les parties (js/groupe.js) */
