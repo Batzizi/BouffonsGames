@@ -27,6 +27,7 @@
   let cleDes;
   let cleCosmetiques;
   let mouvement;
+  let relireApres = false;   // un changement est arrivé pendant un appel : on relit dès qu'il se termine
   let panneauCarte;
   const soldes = new Map();
   const mouvementReduit = matchMedia("(prefers-reduced-motion: reduce)");
@@ -70,7 +71,10 @@
     canal = null;
     if (code) canal = BG.sb.channel("fortune:" + code).on("postgres_changes", {
       event:"UPDATE", schema:"public", table:"fortune_signaux", filter:"code=eq." + code,
-    }, ({new:s}) => { if (etat?.code === code && s.revision > etat.revision) appeler("etat"); }).subscribe();
+    }, ({new:s}) => {
+      if (etat?.code !== code || s.revision <= etat.revision) return;
+      if (enCours) relireApres = true; else appeler("etat");
+    }).subscribe();
   }
   function afficherErreur(s) {
     texte("erreur", s);
@@ -127,7 +131,11 @@
         }
       }
       relancer = Boolean(data.erreur && !secondeTentative && data.phase === "salon" &&
-        ["pion", "reglages", "demarrer", "quitter"].includes(action));
+        ["pion", "reglages", "demarrer", "quitter"].includes(action)) ||
+        Boolean(data.erreur === "La partie a avancé. Réessaie." && !secondeTentative && precedent &&
+          data.phase === precedent.phase && data.actif === precedent.actif &&
+          ["ordre","lancer","acheter","refuser","terminer","liberer","carte-liberte","construire","vendre",
+            "hypothequer","lever","liquider","passer-enchere","encherir"].includes(action));
       if ((action !== "etat" || data.erreur) && !relancer) afficherErreur(data.erreur ?? "");
       if (action !== "etat" && !data.erreur && ["offrir","contre-offre","accepter-offre","refuser-offre","acheter","refuser"].includes(action)) fermer();
       if (dernierRendu !== etat?.revision || precedent?.code !== etat?.code || precedent?.phase !== etat?.phase) {
@@ -141,6 +149,7 @@
       lectureEnCours = false;
       finir();
       if (relancer) appeler(action, options, code, true);
+      else if (relireApres) { relireApres = false; setTimeout(() => appeler("etat"), 0); }
     }
   }
 
@@ -285,13 +294,23 @@
         etat.signal === "construire" ? "construit…" : actionsPhase[etat.phase] ?? "joue…","fortune-bulle"));
       groupes[emplacements[i]].append(carte);
     }
+    const menuOuvert = $("joueurs").querySelector(".fortune-menu-joueur[open]")?.closest("[data-joueur]")?.dataset.joueur;
     $("joueurs").replaceChildren(...Object.values(groupes));
-    const ici = etat.phase === "enchere" ? etat.enchere?.case : etat.phase === "achat" ? etat.case : etat.joueurs[statutActif()]?.position;
-    casesDom.forEach(({n, proprio, batiments, pions}, i) => {
+    if (menuOuvert) { const m = $("joueurs").querySelector(`[data-joueur="${menuOuvert}"] .fortune-menu-joueur`); if (m) m.open = true; }
+    const iciCase = etat.phase === "enchere" ? etat.enchere?.case : etat.phase === "achat" ? etat.case : etat.joueurs[statutActif()]?.position;
+    casesDom.forEach((caseDom, i) => {
+      const {n, proprio, batiments, pions} = caseDom;
       const bien = etat.biens[i];
-      n.classList.toggle("ici", i === ici && !positionAnimee);
+      const nouveau = Boolean(bien && precedent && bien.proprio !== precedent.biens[i]?.proprio);
+      const ici = i === iciCase && !positionAnimee;
+      const presents = ids.filter(id => id !== positionAnimee && etat.joueurs[id].position === i && !etat.joueurs[id].elimine);
+      const signature = [bien?.proprio, bien?.niveau, bien?.hypotheque, ici, nouveau, etat.chantier === i && etat.signal,
+        ids.indexOf(bien?.proprio), presents.map(id => etat.membres[id].pion).join()].join("|");
+      if (caseDom.signature === signature) return;
+      caseDom.signature = signature;
+      n.classList.toggle("ici", ici);
       n.classList.toggle("possede", !!bien);
-      n.classList.toggle("nouveau-proprio", Boolean(bien && precedent && bien.proprio !== precedent.biens[i]?.proprio));
+      n.classList.toggle("nouveau-proprio", nouveau);
       if (bien) n.style.setProperty("--proprio", joueursCouleurs[ids.indexOf(bien.proprio)]);
       n.classList.toggle("hypotheque", !!bien?.hypotheque);
       n.classList.toggle("chantier", etat.chantier === i && ["construire","vendre"].includes(etat.signal));
@@ -303,8 +322,7 @@
       batiments.replaceChildren(...Array.from({length:bien?.niveau === 5 ? 1 : bien?.niveau ?? 0}, () =>
         el("span",null,"fortune-maison" + (bien.niveau === 5 ? " hotel" : ""))));
       if (bien && !bien.niveau && !bien.hypotheque) batiments.append(el("span",null,"fortune-marque-proprio"));
-      pions.replaceChildren(...ids.filter(id => id !== positionAnimee && etat.joueurs[id].position === i && !etat.joueurs[id].elimine)
-        .map(id => pion(etat.membres[id].pion)));
+      pions.replaceChildren(...presents.map(id => pion(etat.membres[id].pion)));
     });
   }
 
@@ -369,12 +387,13 @@
       const position = arrive ? trajet.cible : (trajet.origine + pas * trajet.sens + 40) % 40;
       if (position !== ancien) {
         const c = casesDom[position].n;
-        marque.style.left = c.offsetLeft + c.offsetWidth / 2 + "px";
-        marque.style.top = c.offsetTop + c.offsetHeight / 2 + "px";
+        if (ancien == null) marque.style.transition = "none";   // première pose : pas de glissade depuis le coin
+        marque.style.translate = (c.offsetLeft + c.offsetWidth / 2) + "px " + (c.offsetTop + c.offsetHeight / 2) + "px";
+        if (ancien == null) { void marque.offsetWidth; marque.style.transition = ""; }
         if (ancien != null) {
           son("pas");
           if (!roulant && !mouvementReduit.matches) {
-            marque.animate([{translate:"0 0"},{translate:"0 -8px"},{translate:"0 0"}],{duration:dureePas});
+            marque.animate([{top:"0px"},{top:"-8px"},{top:"0px"}],{duration:dureePas});
           }
         }
         ancien = position;
@@ -960,10 +979,18 @@
   let derniereLecture = 0;
   setInterval(()=>{
     if (!etat || enCours) return;
-    const delai = ["deplacement","choix-carte","revelation"].includes(etat.phase) ? 250 : 1700;
-    if (Date.now() - derniereLecture < delai) return;
-    derniereLecture = Date.now();
+    const maintenant = Date.now();
+    const rapide = ["deplacement","choix-carte","revelation"].includes(etat.phase);
+    let delai = document.hidden ? 5000 : 1700;   // le temps réel prévient des changements ; ceci n'est qu'un filet
+    if (rapide) {
+      // Le serveur passe à la suite à l'échéance : inutile de le solliciter avant, mais on y est dès qu'elle tombe.
+      const reste = etat.limite ? Date.parse(etat.limite) - (maintenant + decalage) : 0;
+      if (reste > 40) return;
+      delai = 150;
+    }
+    if (maintenant - derniereLecture < delai) return;
+    derniereLecture = maintenant;
     appeler("etat");
-  },250);
+  },50);
   setInterval(horloge,300);
 })();

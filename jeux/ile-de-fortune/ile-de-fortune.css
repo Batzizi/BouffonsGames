@@ -148,8 +148,8 @@ button.fortune-case:hover, button.fortune-case:focus-visible { z-index: 2; trans
 .fortune-pions-case { position: absolute; inset: auto 0 .3cqw; display: flex; justify-content: center; pointer-events: none; z-index: 3; }
 .fortune-pions-case .fortune-pion { width: 3.3cqw; height: 3.3cqw; min-width: 18px; min-height: 18px; margin-inline: -.5cqw;
   filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)) drop-shadow(0 0 1px #fff); }
-.fortune-pion-animation { position: absolute; z-index: 5; pointer-events: none; transform: translate(-50%, -60%); width: 4.4cqw; height: 4.4cqw;
-  filter: drop-shadow(0 6px 5px rgba(0,0,0,.35)); transition: left .09s linear, top .09s linear; }
+.fortune-pion-animation { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; transform: translate(-50%, -60%); width: 4.4cqw; height: 4.4cqw;
+  filter: drop-shadow(0 6px 5px rgba(0,0,0,.35)); transition: translate .09s linear; will-change: translate; }
 
 /* Dés 3D */
 .fortune-des { display: flex; gap: 3cqw; min-height: 9cqw; align-items: center; perspective: 600px; }
@@ -270,7 +270,7 @@ button.fortune-case:hover, button.fortune-case:focus-visible { z-index: 2; trans
   --ivoire: #fff1d9;
   display: block; position: relative; max-width: 1440px; isolation: isolate;
   padding: clamp(8px,2vw,24px); border-radius: 30px;
-  background: linear-gradient(150deg,#14252de8,#192c34a8 40%,#13272ce8),url(ambiance.webp) center/cover,#20343b;
+  background: linear-gradient(150deg,#14252de8,#192c34a8 40%,#13272ce8),url(ambiance.webp?v=2) center/cover,#20343b;
   box-shadow: 0 28px 60px -30px #152022b8;
 }
 .fortune-table { position: relative; container-type: inline-size; }
@@ -298,7 +298,7 @@ button.fortune-case:hover, button.fortune-case:focus-visible { z-index: 2; trans
 .fortune-plateau .fortune-case.ici { outline: 2px solid #ffbd55; outline-offset: -2px; }
 .fortune-plateau .fortune-case.arrivee {
   outline: 3px solid #ffbf53; outline-offset: -2px; background: #ffe2a9;
-  box-shadow: 0 0 16px #fbbf51; z-index: 4; animation: fortune-lumiere .45s alternate infinite;
+  box-shadow: 0 0 16px #fbbf51; z-index: 4; animation: fortune-lumiere .45s alternate 8;   /* quelques pulsations, pas à l'infini */
 }
 @keyframes fortune-lumiere { to { box-shadow: 0 0 3px #fbbf51; } }
 .fortune-arrivee-total {
@@ -309,7 +309,7 @@ button.fortune-case:hover, button.fortune-case:focus-visible { z-index: 2; trans
 .fortune-plateau .fortune-pion { transform: rotate(-45deg) scale(1.15); }
 .fortune-plateau .fortune-pion-animation {
   transform: translate(-50%,-55%) rotate(-45deg) scale(1.22);
-  transition: left var(--pas,.145s) linear,top var(--pas,.145s) linear; z-index: 8;
+  transition: translate var(--pas,.145s) linear; z-index: 8;
 }
 .fortune-pion.chaussure { background-image: url(pions/chaussure.webp); }
 .fortune-prison {
@@ -536,7 +536,7 @@ button.fortune-carte-tirage:is(:hover,:focus-visible) { outline: 2px solid #ffdf
 .fortune-carte-tirage.face .fortune-carte-dos { transform: rotateY(180deg); }
 .fortune-carte-tirage.face .fortune-carte-face { transform: rotateY(0); }
 .fortune-illustration-carte {
-  background: url(cartes-illustrations.webp) 100% 100%/300% 200%;
+  background: url(cartes-illustrations.webp?v=2) 100% 100%/300% 200%;
   border-radius: 5px; min-height: 16px;
 }
 .fortune-illustration-carte.billets { background-position: 0 0; }
