@@ -15,20 +15,8 @@
   // prix : en pièces, pour plus tard (boutique). Pour l'instant tout est débloqué.
   const CATALOGUE = {
     theme: [
-      { id: "classique", nom: "Classique", prix: 0, apercu: ["#F3F0EA", "#FF6A2B", "#8E4EC6"] },
-      { id: "ocean", nom: "Océan", prix: 200, apercu: ["#E8F0FB", "#2E6BFF", "#12A5C9"] },
-      { id: "braise", nom: "Braise", prix: 200, apercu: ["#FBECE8", "#E5484D", "#FF8A3D"] },
-      { id: "menthe", nom: "Menthe", prix: 200, apercu: ["#E7F5EE", "#12A594", "#3DDC84"] },
-      { id: "lavande", nom: "Lavande", prix: 200, apercu: ["#F0EAFB", "#8E4EC6", "#E86BD0"] },
-      { id: "coucher", nom: "Coucher de soleil", prix: 300, apercu: ["#FFD9B0", "#E8366F", "#C86DD7"] },
-      { id: "bonbon", nom: "Bonbon", prix: 300, apercu: ["#FFF1F7", "#FF8FC7", "#8FC9FF"] },
-      { id: "arctique", nom: "Arctique", prix: 300, apercu: ["#EAF6FC", "#7FDBFF", "#2E86DE"] },
-      { id: "sakura", nom: "Sakura", prix: 300, apercu: ["#FFF5F7", "#FFB7C5", "#E85A8A"] },
-      { id: "dark", nom: "Dark", prix: 400, sombre: true, apercu: ["#1E1F22", "#5B5FC7", "#FF6A2B"] },
-      { id: "neon", nom: "Néon", prix: 500, sombre: true, apercu: ["#12081F", "#FF2FB4", "#22D3EE"] },
-      { id: "arcade", nom: "Arcade", prix: 500, sombre: true, apercu: ["#1B1B2F", "#EE4266", "#FFD23F"] },
-      { id: "foret", nom: "Forêt de nuit", prix: 400, sombre: true, apercu: ["#0D1A14", "#7BD389", "#F2C14E"] },
-      { id: "volcan", nom: "Volcan", prix: 400, sombre: true, apercu: ["#151111", "#FF4D00", "#FFB000"] },
+      { id: "classique", nom: "Clair", prix: 0, apercu: ["#F3F0EA", "#FF6A2B", "#8E4EC6"] },
+      { id: "dark", nom: "Sombre", prix: 0, sombre: true, apercu: ["#1E1F22", "#5B5FC7", "#FF6A2B"] },
     ],
     nom: [
       { id: "classique", nom: "Normal", prix: 0 },
@@ -72,13 +60,13 @@
   // ---------------------------------------------------------------- Mes choix
   const mesChoix = () => {
     const c = { ...DEFAUT, ...(BG.joueur?.cosmetiques || {}) };
-    if (c.theme === "minuit") c.theme = "dark";
+    c.theme = ALIAS[c.theme] || (c.theme === "dark" ? "dark" : "classique");
     return c;
   };
 
   // Polices propres à certains thèmes (chargées seulement pour eux).
-  const POLICES = { neon: "Orbitron:wght@700;900", arcade: "Press+Start+2P", bonbon: "Fredoka:wght@500;600;700", sakura: "Fraunces:opsz,wght@9..144,600;9..144,700" };
-  const ALIAS = { minuit: "dark" };   // ancien nom du thème sombre
+  // Anciens thèmes (retirés) : les sombres deviennent « Sombre », les clairs reviennent au mode clair.
+  const ALIAS = { minuit: "dark", neon: "dark", arcade: "dark", foret: "dark", volcan: "dark" };
 
   function appliquerTheme(id) {
     id = ALIAS[id] || id;
@@ -87,13 +75,6 @@
     if (th) html.dataset.theme = th.id; else delete html.dataset.theme;
     if (th?.sombre) html.dataset.sombre = ""; else delete html.dataset.sombre;
     try { th ? localStorage.setItem("bg_theme", th.id) : localStorage.removeItem("bg_theme"); } catch {}
-    const police = th && POLICES[th.id];
-    if (police && !document.querySelector(`link[data-police="${th.id}"]`)) {
-      const l = document.createElement("link");
-      l.rel = "stylesheet"; l.dataset.police = th.id;
-      l.href = "https://fonts.googleapis.com/css2?family=" + police + "&display=swap";
-      document.head.appendChild(l);
-    }
     if (th?.sombre) genererSombre();
   }
 
