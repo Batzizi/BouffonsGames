@@ -268,7 +268,7 @@ body[data-ambiance] footer { border-top-color: rgba(0,0,0,.07); }
 body > header, body[data-ambiance] > header {
   padding-top: 12px; padding-bottom: 12px;
   background: rgba(247,244,238,.72);
-  -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);   /* flou plus léger : moins de travail à chaque défilement */
   border-bottom: 1px solid rgba(16,16,20,.06);
 }
 /* Fin liseré coloré sous l'en-tête, aux couleurs du site */
@@ -452,22 +452,22 @@ html[data-theme="volcan"] body[data-ambiance]::after { content: ""; position: fi
 /* ---------- Cadres autour de la photo ---------- */
 @property --cadre-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
 .cadre { position: relative; overflow: visible !important; }
-.cadre::after { content: ""; position: absolute; inset: calc(var(--cadre-ep, 3px) * -1.6); border-radius: 50%; pointer-events: none;
+.cadre::after { content: ""; will-change: transform; position: absolute; inset: calc(var(--cadre-ep, 3px) * -1.6); border-radius: 50%; pointer-events: none;
   padding: var(--cadre-ep, 3px); background: var(--cadre-fond);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-.cadre-or { --cadre-fond: conic-gradient(from var(--cadre-angle), #FFF3B0, #E0A82E, #8A5A10, #F5C542, #FFF3B0); }
-.cadre-argent { --cadre-fond: conic-gradient(from var(--cadre-angle), #FFFFFF, #AEB5BF, #6C737D, #E3E7EC, #FFFFFF); }
-.cadre-arc { --cadre-fond: conic-gradient(from var(--cadre-angle), #FF4D4D, #FF9F1C, #FFD60A, #3DDC84, #2E9BFF, #8E4EC6, #FF4D9D, #FF4D4D); }
-.cadre-feu { --cadre-fond: conic-gradient(from var(--cadre-angle), #FFC23D, #FF6A2B, #C81D25, #FF6A2B, #FFE08A, #FF6A2B, #FFC23D); }
-.cadre-glace { --cadre-fond: conic-gradient(from var(--cadre-angle), #FFFFFF, #A6E3F5, #3D8DB3, #DDF7FF, #6CC3E0, #FFFFFF); }
-.cadre-neon { --cadre-fond: conic-gradient(from var(--cadre-angle), #FF2FB4, #B84DFF, #2EC8FF, #B84DFF, #FF2FB4); }
+.cadre-or { --cadre-fond: conic-gradient(#FFF3B0, #E0A82E, #8A5A10, #F5C542, #FFF3B0); }
+.cadre-argent { --cadre-fond: conic-gradient(#FFFFFF, #AEB5BF, #6C737D, #E3E7EC, #FFFFFF); }
+.cadre-arc { --cadre-fond: conic-gradient(#FF4D4D, #FF9F1C, #FFD60A, #3DDC84, #2E9BFF, #8E4EC6, #FF4D9D, #FF4D4D); }
+.cadre-feu { --cadre-fond: conic-gradient(#FFC23D, #FF6A2B, #C81D25, #FF6A2B, #FFE08A, #FF6A2B, #FFC23D); }
+.cadre-glace { --cadre-fond: conic-gradient(#FFFFFF, #A6E3F5, #3D8DB3, #DDF7FF, #6CC3E0, #FFFFFF); }
+.cadre-neon { --cadre-fond: conic-gradient(#FF2FB4, #B84DFF, #2EC8FF, #B84DFF, #FF2FB4); }
 .cadre-or::after, .cadre-argent::after, .cadre-glace::after { animation: cadre-tourne 6s linear infinite; }
 .cadre-arc::after, .cadre-neon::after { animation: cadre-tourne 3s linear infinite; }
 .cadre-feu::after { animation: cadre-tourne 1.8s linear infinite; }
 .cadre-neon::after { filter: drop-shadow(0 0 4px rgba(255,47,180,.8)); }
 .cadre-feu::after { filter: drop-shadow(0 0 3px rgba(255,106,43,.8)); }
-@keyframes cadre-tourne { to { --cadre-angle: 360deg; } }
+@keyframes cadre-tourne { to { transform: rotate(360deg); } }
 /* Grandes photos : cadre plus épais */
 .grand-avatar.cadre, .cf-marche .cf-avatar.cadre { --cadre-ep: 5px; }
 
@@ -489,3 +489,12 @@ html[data-theme="volcan"] body[data-ambiance]::after { content: ""; position: fi
 .cadre.cadre > .statut { z-index: 2; right: -5px; bottom: -5px; width: 15px; height: 15px; border-width: 3px; }
 #amis .ami-ligne[data-joueur] { cursor: pointer; transition: background .2s; }
 #amis .ami-ligne[data-joueur]:hover { background: #F6F6F8; }
+
+/* ================= Fluidité ================= */
+/* Passage d'une page à l'autre en fondu au lieu d'un flash blanc ; l'en-tête ne bouge pas. */
+@view-transition { navigation: auto; }
+body > header { view-transition-name: entete; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+/* Effets animés en continu (pseudos, cadres) : coupés pour ceux qui réduisent les animations. */
+@media (prefers-reduced-motion: reduce) { .nom-colore, .cadre::after { animation: none !important; } }

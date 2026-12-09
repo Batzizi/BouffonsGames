@@ -195,4 +195,16 @@
   window.BG.ouvrirPseudo = ouvrir;
   window.BG.majJoueur = afficherJoueur;
   window.BG.FORMAT_PSEUDO = FORMAT_PSEUDO;
+
+  // Pages suivantes préchargées au survol d'un lien (Chrome, Edge) : le changement de page est quasi instantané.
+  // Simple téléchargement de la page, aucun script n'y est exécuté avant le clic.
+  try {
+    if (HTMLScriptElement.supports?.("speculationrules")) {
+      const base = new URL("../", document.querySelector('script[src*="js/compte.js"]').src).pathname;
+      const regles = document.createElement("script");
+      regles.type = "speculationrules";
+      regles.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: base + "*" }, { not: { href_matches: "*\\?*" } }] }, eagerness: "moderate" }] });
+      document.head.appendChild(regles);
+    }
+  } catch (e) {}
 })();
