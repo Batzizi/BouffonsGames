@@ -3,6 +3,9 @@
   const COULEUR = { R: "r", J: "j" };
   const NOM_COULEUR = { R: "Rouge", J: "Jaune" };
   const jeton = (k, extra = "") => `<span class="jeton ${COULEUR[k] || ""}${extra}"></span>`;
+  // Photo de profil (ou initiale) avec le jeton de sa couleur en médaillon. La photo et le cadre
+  // sont posés tout seuls par js/perso.js grâce à data-joueur sur l'élément parent.
+  const identite = (j, k) => `<span class="p4-identite ${COULEUR[k] || ""}"><span class="initiale p4-pp">${echapper((j.pseudo || "?")[0].toUpperCase())}</span>${jeton(k, " p4-medaillon")}</span>`;
 
   let jetons = new Map();       // case -> élément du jeton affiché
   let grilleAffichee = null;    // grille actuellement dessinée
@@ -46,7 +49,7 @@
     const hote = p.hote === jeu.moi.id;
     const [a, b] = p.joueurs;
     const siege = (j, k) => j
-      ? `<div class="siege${j.id === jeu.moi.id ? " moi" : ""}" data-garder-couleurs>${jeton(k)}<b>${echapper(j.pseudo)}</b><small>${NOM_COULEUR[k]}</small></div>`
+      ? `<div class="siege${j.id === jeu.moi.id ? " moi" : ""}" data-joueur="${j.id}" data-garder-couleurs>${identite(j, k)}<b>${echapper(j.pseudo)}</b><small>${j.id === jeu.moi.id ? "Toi · " : ""}${NOM_COULEUR[k]}</small></div>`
       : `<div class="siege vide" data-garder-couleurs>${jeton(k)}<b>En attente…</b><small>Invite un ami</small></div>`;
     jeu.poser("#duel-salon", siege(a, "R") + `<span class="vs">VS</span>` + siege(b, "J"));
     const file = p.joueurs.slice(2);
@@ -68,8 +71,8 @@
     // On ne reconstruit les cartes que si les joueurs changent : sinon seules les classes bougent,
     // ce qui laisse les transitions CSS animer le passage d'un tour à l'autre.
     if (boite.dataset.cle !== cle) {
-      const carte = (k, j, cote) => `<div class="joueur-p4 ${COULEUR[k]} ${cote}" data-k="${k}" data-garder-couleurs>${jeton(k)}<div class="qui">` +
-        `<b>${echapper(j.pseudo || "?")}${j.id === jeu.moi.id ? " (toi)" : ""}</b><small>${NOM_COULEUR[k]}</small>` +
+      const carte = (k, j, cote) => `<div class="joueur-p4 ${COULEUR[k]} ${cote}" data-k="${k}" data-joueur="${j.id || ""}" data-garder-couleurs>${identite(j, k)}<div class="qui">` +
+        `<b>${echapper(j.pseudo || "?")}</b><small>${j.id === jeu.moi.id ? "Toi · " : ""}${NOM_COULEUR[k]}</small>` +
         `</div><span class="chrono" data-k="${k}"></span></div>`;
       boite.innerHTML = carte("R", R, "gauche") + `<div class="p4-vs">VS</div>` + carte("J", J, "droite");
       boite.dataset.cle = cle;
@@ -296,7 +299,7 @@
     const R = joueurDe(p, "R"), J = joueurDe(p, "J");
     $("#fin-detail").textContent = p.raison === "abandon" ? "Victoire par abandon."
       : p.raison === "absent" ? "L'adversaire ne jouait plus : victoire par forfait." : "4 jetons alignés.";
-    const cote = (j) => j ? `<div class="cote${j.id === p.gagnant ? " gagne" : ""}" data-garder-couleurs>${jeton(j.couleur)}<span>${echapper(j.pseudo)}</span>${j.id === p.gagnant ? "<em>🏆</em>" : ""}</div>` : "";
+    const cote = (j) => j ? `<div class="cote${j.id === p.gagnant ? " gagne" : ""}" data-joueur="${j.id}" data-garder-couleurs>${identite(j, j.couleur)}<span>${echapper(j.pseudo)}</span>${j.id === p.gagnant ? "<em>🏆</em>" : ""}</div>` : "";
     jeu.poser("#fin-score", cote(R) + `<span class="vs">VS</span>` + cote(J));
     // Qui joue la suivante : le premier qui attendait (sinon le perdant) contre le gagnant.
     const perdant = p.joueurs.find((j) => j.couleur && j.id !== p.gagnant);
