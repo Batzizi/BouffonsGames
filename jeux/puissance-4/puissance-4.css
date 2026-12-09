@@ -1,29 +1,34 @@
 /* ================= Puissance 4 ================= */
 [data-ambiance="puissance-4"] { --lueur-1: 46 107 255; --lueur-2: 245 197 66; --lueur-3: 229 72 77; --lueur-4: 91 140 255; }
 :root {
-  --p4-bleu-1: #3C7BFF; --p4-bleu-2: #2257E8; --p4-bleu-3: #1740B8;
+  --p4-bleu-1: #3F6FD1; --p4-bleu-2: #2A52B4; --p4-bleu-3: #1D3B8A;
   --p4-rouge: #E5484D; --p4-jaune: #F5C542;
 }
 
 /* ---------- Jetons (partout : accueil, salon, partie, fin) ---------- */
 .jeton {
   position: relative; display: block; border-radius: 50%; aspect-ratio: 1;
-  background: radial-gradient(circle at 34% 28%, var(--j-clair) 0%, var(--j-base) 46%, var(--j-fonce) 100%);
-  box-shadow: inset 0 -3px 6px rgba(0,0,0,.22), inset 0 2px 3px rgba(255,255,255,.35), 0 2px 4px rgba(0,0,0,.18);
+  background:
+    radial-gradient(circle at 50% 120%, rgba(255,255,255,.22) 0%, transparent 42%),
+    radial-gradient(circle at 32% 26%, var(--j-clair) 0%, var(--j-base) 48%, var(--j-fonce) 100%);
+  box-shadow:
+    inset 0 -4px 7px rgba(0,0,0,.2), inset 0 3px 4px rgba(255,255,255,.32), inset 0 0 0 1px rgba(0,0,0,.06),
+    0 1px 1px rgba(0,0,0,.14), 0 4px 8px -3px rgba(0,0,0,.25);
 }
-/* Le rebord intérieur en relief, comme un vrai jeton */
+/* Rebord intérieur, comme un vrai jeton moulé */
 .jeton::before {
-  content: ""; position: absolute; inset: 17%; border-radius: 50%;
-  background: radial-gradient(circle at 60% 70%, var(--j-clair) 0%, transparent 55%), var(--j-base);
-  box-shadow: inset 0 2px 3px rgba(0,0,0,.22), inset 0 -2px 2px rgba(255,255,255,.3), 0 1px 0 rgba(255,255,255,.35);
+  content: ""; position: absolute; inset: 19%; border-radius: 50%;
+  background: radial-gradient(circle at 62% 72%, var(--j-clair) 0%, transparent 60%), var(--j-base);
+  box-shadow: inset 0 2px 3px rgba(0,0,0,.2), inset 0 -1px 2px rgba(255,255,255,.28), 0 1px 0 rgba(255,255,255,.3), 0 -1px 0 rgba(0,0,0,.06);
 }
-/* Petit reflet */
+/* Reflet brillant, net en haut à gauche */
 .jeton::after {
-  content: ""; position: absolute; left: 22%; top: 14%; width: 26%; height: 15%; border-radius: 50%;
-  background: rgba(255,255,255,.55); filter: blur(1.5px); transform: rotate(-28deg);
+  content: ""; position: absolute; left: 20%; top: 11%; width: 34%; height: 19%; border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.85), rgba(255,255,255,.25) 60%, transparent 72%);
+  transform: rotate(-30deg);
 }
-.jeton.r, .r > .jeton { --j-clair: #FF9A9C; --j-base: #E5484D; --j-fonce: #A3202A; }
-.jeton.j, .j > .jeton { --j-clair: #FFF0B3; --j-base: #F5C542; --j-fonce: #C48A0C; }
+.jeton.r, .r > .jeton { --j-clair: #FF8E91; --j-base: #E5484D; --j-fonce: #9C1D27; }
+.jeton.j, .j > .jeton { --j-clair: #FFEFA6; --j-base: #F5C542; --j-fonce: #B67F08; }
 
 /* ---------- Accueil du jeu : 4 jetons en ligne ---------- */
 .p4-logo { display: flex; gap: 8px; margin: 22px 0 0; }
@@ -54,104 +59,119 @@
 .attendant .bouton { padding: 6px 12px; font-size: 12px; }
 
 /* ---------- Partie ---------- */
-.p4-partie { --case: min(76px, calc((100vw - 64px) / 7.4), calc((100vh - 330px) / 6.6)); max-width: calc(var(--case) * 7 + 120px); margin: 0 auto;
+.p4-partie { --case: min(70px, calc((100vw - 64px) / 7.6), calc((100vh - 350px) / 6.8)); max-width: calc(var(--case) * 7 + 120px); margin: 0 auto;
   display: flex; flex-direction: column; align-items: center; }
-@media (max-width: 700px) { .p4-partie { --case: min(76px, calc((100vw - 40px) / 7.3)); } }
+@media (max-width: 700px) { .p4-partie { --case: min(70px, calc((100vw - 44px) / 7.4)); } }
 
 /* Bandeau des deux joueurs */
 .p4-duel { width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: stretch; }
-.joueur-p4 { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 20px; min-width: 0;
-  background: rgba(255,255,255,.82); border: 1px solid rgba(255,255,255,.95);
-  box-shadow: 0 1px 2px rgba(16,16,20,.04), 0 10px 26px -20px rgba(16,16,20,.35);
-  transition: box-shadow .35s, transform .35s, opacity .35s; overflow: hidden; }
+.joueur-p4 { position: relative; display: flex; align-items: center; gap: 11px; padding: 9px 14px; border-radius: 18px; min-width: 0;
+  background: rgba(255,255,255,.8); border: 1px solid rgba(16,16,20,.06);
+  box-shadow: 0 1px 2px rgba(16,16,20,.03), 0 8px 22px -18px rgba(16,16,20,.25);
+  transition: border-color .45s ease, background-color .45s ease, box-shadow .45s ease, opacity .45s ease; overflow: hidden; }
 .joueur-p4.droite { flex-direction: row-reverse; text-align: right; }
-.joueur-p4 .jeton { width: 40px; flex: none; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.joueur-p4 .jeton { width: 34px; flex: none; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
 .joueur-p4 .qui { min-width: 0; flex: 1; }
-.joueur-p4 .qui b { display: block; font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.joueur-p4 .qui small { display: block; margin-top: 2px; font-size: 12px; color: var(--gris-texte); font-weight: 600; }
+.joueur-p4 .qui b { display: block; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.joueur-p4 .qui small { display: block; margin-top: 1px; font-size: 11.5px; color: var(--gris-texte); font-weight: 600; }
 .manches { display: flex; gap: 4px; margin-top: 5px; }
 .droite .manches { justify-content: flex-end; }
 .manches i { width: 9px; height: 9px; border-radius: 50%; background: #E3E3E8; transition: background .3s, transform .3s; }
 .r .manches i.ok { background: var(--p4-rouge); } .j .manches i.ok { background: var(--p4-jaune); }
 .manches i.ok { transform: scale(1.15); }
-/* Joueur dont c'est le tour : liseré de sa couleur et jeton qui ressort */
-.joueur-p4.actif { box-shadow: 0 0 0 2.5px var(--c), 0 14px 30px -18px var(--c); }
-.joueur-p4.actif .jeton { transform: scale(1.08) rotate(-8deg); }
+/* Joueur dont c'est le tour : fin liseré et léger voile de sa couleur ; l'autre s'efface un peu */
+.joueur-p4.actif { border-color: color-mix(in srgb, var(--c) 55%, transparent); background-color: color-mix(in srgb, var(--c) 5%, #fff);
+  box-shadow: 0 1px 2px rgba(16,16,20,.03), 0 10px 26px -18px color-mix(in srgb, var(--c) 60%, transparent); }
+.joueur-p4.actif .jeton { transform: scale(1.06); }
 .joueur-p4.r { --c: var(--p4-rouge); } .joueur-p4.j { --c: #E0A800; }
-.joueur-p4:not(.actif) { opacity: .78; }
+.joueur-p4:not(.actif) { opacity: .62; }
 .p4-duel.fini .joueur-p4 { opacity: 1; }
-.joueur-p4 .chrono { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--c); transform-origin: left; transform: scaleX(0); }
+.joueur-p4 .chrono { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--c); opacity: .75; transform-origin: left; transform: scaleX(0); }
 .droite .chrono { transform-origin: right; }
 .joueur-p4 .chrono.urgent { animation: p4-clignote .5s ease-in-out infinite alternate; }
 @keyframes p4-clignote { to { opacity: .35; } }
-.p4-vs { align-self: center; font-family: var(--police-titre); font-weight: 800; font-size: 20px; color: var(--gris-texte); letter-spacing: -0.02em; padding: 0 4px; }
+.p4-vs { align-self: center; font-size: 11px; font-weight: 700; letter-spacing: .14em; color: #A6A6AD; padding: 0 2px; }
 .p4-manche { align-self: center; text-align: center; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gris-texte); line-height: 1.3; }
 .p4-manche b { display: block; font-family: var(--police-titre); font-size: 26px; letter-spacing: -0.03em; color: var(--noir); text-transform: none; }
 
-.p4-etat { min-height: 30px; margin: 16px 0 4px; font-size: 16px; font-weight: 600; color: var(--gris-texte); text-align: center; display: flex; align-items: center; gap: 8px; }
+.p4-etat { min-height: 30px; margin: 14px 0 2px; transition: color .3s; font-size: 16px; font-weight: 600; color: var(--gris-texte); text-align: center; display: flex; align-items: center; gap: 8px; }
 .p4-etat b { color: var(--noir); }
-.p4-etat .secondes { font-variant-numeric: tabular-nums; font-size: 13px; padding: 3px 9px; border-radius: 999px; background: rgba(10,10,10,.06); color: var(--noir); }
-.p4-etat .secondes.urgent { background: #FFE5E6; color: #D1323A; }
+.p4-etat .secondes { font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 600; color: #A6A6AD; transition: color .3s; }
+.p4-etat .secondes.urgent { color: #D1323A; }
 .p4-etat.a-toi { color: var(--noir); }
 .p4-etat .pastille-tour { width: 16px; height: 16px; flex: none; }
 
 /* Le plateau : façade bleue percée (masque), jetons derrière, rebords des trous devant */
 .p4-zone { position: relative; padding-top: calc(var(--case) * 1.05); }
 .p4-fantome { position: absolute; top: 0; left: calc(var(--case) * .22); width: var(--case); height: var(--case); pointer-events: none;
-  transform: translateX(calc(var(--col, 3) * var(--case))); transition: transform .16s cubic-bezier(.2,.8,.2,1), opacity .2s; opacity: 0; display: grid; place-items: center; }
-.p4-fantome .jeton { width: 84%; animation: p4-flotte 1.6s ease-in-out infinite; }
-.p4-zone.mon-tour.survol .p4-fantome { opacity: 1; }
+  transform: translateX(calc(var(--col, 3) * var(--case))) translateY(-6px); transition: transform .22s cubic-bezier(.2,.8,.2,1), opacity .25s ease; opacity: 0; display: grid; place-items: center; }
+.p4-fantome .jeton { width: 84%; animation: p4-flotte 1.8s ease-in-out infinite; }
+.p4-zone.mon-tour.survol .p4-fantome { opacity: .95; transform: translateX(calc(var(--col, 3) * var(--case))); }
 @keyframes p4-flotte { 50% { transform: translateY(-4px); } }
 
 .p4-plateau { position: relative; width: calc(var(--case) * 7 + var(--case) * .44); height: calc(var(--case) * 6 + var(--case) * .44);
   border-radius: calc(var(--case) * .36); isolation: isolate;
-  box-shadow: 0 22px 40px -14px rgba(23,64,184,.45), 0 4px 10px -4px rgba(23,64,184,.3); }
+  box-shadow: 0 30px 50px -24px rgba(20,40,100,.42), 0 8px 18px -10px rgba(20,40,100,.25); }
 /* Fond vu à travers les trous vides */
 .p4-plateau::before { content: ""; position: absolute; inset: 6px; border-radius: inherit; z-index: -1;
-  background: radial-gradient(120% 80% at 50% 0%, #F4F7FE, #DCE4F6); }
+  background: radial-gradient(120% 80% at 50% 0%, #EEF2FB, #D3DCEF); }
 .p4-jetons, .p4-trous, .p4-colonnes { position: absolute; inset: calc(var(--case) * .22); }
 .p4-jetons { z-index: 1; }
 .p4-jetons .jeton { position: absolute; width: calc(var(--case) * .84); left: calc(var(--c) * var(--case) + var(--case) * .08); top: calc(var(--l) * var(--case) + var(--case) * .08); }
 .p4-facade { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .p4-facade svg { display: block; width: 100%; height: 100%; }
-.p4-zone::after { content: ""; position: absolute; left: 4%; right: 4%; bottom: -14px; height: 24px; border-radius: 50%; background: rgba(23,40,110,.22); filter: blur(12px); z-index: -1; }
+.p4-zone::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: -16px; height: 26px; border-radius: 50%; background: rgba(20,36,90,.16); filter: blur(16px); z-index: -1; }
 /* Rebord de chaque trou : ombre intérieure pour la profondeur */
 .p4-trous { z-index: 3; display: grid; grid-template-columns: repeat(7, var(--case)); grid-template-rows: repeat(6, var(--case)); pointer-events: none; }
-.p4-trous i { margin: calc(var(--case) * .1); border-radius: 50%;
-  box-shadow: inset 0 3px 4px rgba(10,30,90,.45), inset 0 -1px 1px rgba(255,255,255,.35), 0 1px 0 rgba(255,255,255,.18); }
+.p4-trous i { --creux: inset 0 calc(var(--case) * .06) calc(var(--case) * .09) rgba(8,20,60,.5), inset 0 calc(var(--case) * -.02) calc(var(--case) * .03) rgba(255,255,255,.22), 0 1px 0 rgba(255,255,255,.14);
+  margin: calc(var(--case) * .1); border-radius: 50%; box-shadow: var(--creux); }
 .p4-colonnes { z-index: 4; display: grid; grid-template-columns: repeat(7, var(--case)); }
 .p4-colonnes button { all: unset; cursor: default; border-radius: calc(var(--case) * .3); transition: background .2s; }
 .mon-tour .p4-colonnes button:not(:disabled) { cursor: pointer; }
-.mon-tour .p4-colonnes button:not(:disabled):hover { background: rgba(255,255,255,.1); }
+.mon-tour .p4-colonnes button:not(:disabled):hover { background: rgba(255,255,255,.06); }
 .p4-colonnes button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
 /* Pieds du plateau */
 .p4-pied { display: flex; justify-content: space-between; width: calc(var(--case) * 7 + var(--case) * .44); padding: 0 calc(var(--case) * .2); margin-top: -2px; }
 .p4-pied span { width: calc(var(--case) * .5); height: calc(var(--case) * .26); border-radius: 0 0 10px 10px;
-  background: linear-gradient(180deg, var(--p4-bleu-3), #12338F); box-shadow: inset 0 -2px 0 rgba(0,0,0,.2); }
+  background: linear-gradient(180deg, var(--p4-bleu-3), #172F6E); box-shadow: inset 0 -2px 0 rgba(0,0,0,.2); }
 
 /* Chute d'un jeton (avec un petit rebond) */
-.jeton.tombe { animation: p4-chute var(--duree, .5s) cubic-bezier(.5, 0, 1, 1) both, p4-rebond .26s cubic-bezier(.2,.8,.3,1) var(--duree, .5s) both; }
-@keyframes p4-chute { from { transform: translateY(var(--depuis)); } to { transform: translateY(0); } }
-@keyframes p4-rebond { 0% { transform: translateY(0); } 45% { transform: translateY(-10%); } 100% { transform: translateY(0); } }
+.jeton.tombe { will-change: transform;
+  animation: p4-chute var(--duree, .5s) cubic-bezier(.55, .06, .9, .6) both, p4-rebond .34s ease-out var(--duree, .5s) both; }
+@keyframes p4-chute {
+  from { transform: translateY(var(--depuis)); filter: drop-shadow(0 10px 8px rgba(0,0,0,.22)); }
+  to { transform: translateY(0); filter: drop-shadow(0 3px 3px rgba(0,0,0,.18)); } }
+@keyframes p4-rebond {
+  0% { transform: translateY(0) scale(1.03, .97); filter: drop-shadow(0 3px 3px rgba(0,0,0,.18)); }
+  35% { transform: translateY(-9%) scale(1); }
+  65% { transform: translateY(0) scale(1.01, .99); }
+  82% { transform: translateY(-2.5%); }
+  100% { transform: translateY(0); filter: none; } }
 /* Fin de manche : la grille se vide par le bas */
 .p4-jetons.vidage .jeton { transition: transform .55s cubic-bezier(.55, 0, 1, .45) calc(var(--c) * 25ms), opacity .3s .35s; transform: translateY(calc(var(--case) * 7)); opacity: 0; }
 /* Dernier jeton posé : anneau blanc autour du trou */
-.p4-trous i { transition: box-shadow .3s; }
-.p4-trous i.dernier { box-shadow: inset 0 3px 4px rgba(10,30,90,.45), 0 0 0 3px rgba(255,255,255,.9); }
-.p4-trous i.gagnant { --g: #fff; animation: p4-trou-gagne .9s ease-in-out .15s infinite alternate; }
-.p4-trous i.gagnant.r { --g: #FF6B70; } .p4-trous i.gagnant.j { --g: #FFD84D; }
-@keyframes p4-trou-gagne { from { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--g), 0 0 14px 6px var(--g); }
-  to { box-shadow: 0 0 0 3px #fff, 0 0 0 7px var(--g), 0 0 26px 12px var(--g); } }
-/* Les 4 gagnants brillent, les autres s'effacent */
-.p4-jetons.fin .jeton:not(.gagnant) { filter: saturate(.35) brightness(.92); opacity: .55; transition: filter .5s, opacity .5s; }
-.jeton.gagnant { animation: p4-gagne 1s ease-in-out .15s infinite alternate; }
-@keyframes p4-gagne { to { filter: brightness(1.15) saturate(1.1); } }
+.p4-trous i { transition: box-shadow .35s ease; }
+.p4-trous i.dernier { box-shadow: var(--creux), 0 0 0 2px rgba(255,255,255,.75); }
+/* Case où le jeton va tomber (aperçu au survol) */
+.p4-trous.r i.cible { box-shadow: var(--creux), 0 0 0 2px rgba(255,142,145,.85); }
+.p4-trous.j i.cible { box-shadow: var(--creux), 0 0 0 2px rgba(255,224,130,.9); }
+.p4-trous i.gagnant { --g: rgba(255,255,255,.7); animation: p4-trou-gagne 1.4s ease-in-out .2s infinite alternate; }
+.p4-trous i.gagnant.r { --g: rgba(255,120,124,.75); } .p4-trous i.gagnant.j { --g: rgba(255,214,90,.8); }
+@keyframes p4-trou-gagne { from { box-shadow: 0 0 0 2px #fff, 0 0 8px 2px var(--g); }
+  to { box-shadow: 0 0 0 2.5px #fff, 0 0 16px 5px var(--g); } }
+/* Les 4 gagnants ressortent doucement, les autres s'estompent un peu */
+.p4-jetons .jeton { transition: filter .6s ease, opacity .6s ease; }
+.p4-jetons.fin .jeton:not(.gagnant) { filter: saturate(.55) brightness(.9); opacity: .6; }
+.jeton.gagnant { animation: p4-gagne 1.4s ease-in-out .2s infinite alternate; }
+@keyframes p4-gagne { to { filter: brightness(1.1); transform: scale(1.03); } }
 
 .p4-bas { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; min-height: 40px; }
 .p4-spectateurs { font-size: 13.5px; color: var(--gris-texte); text-align: left; }
 .p4-spectateurs b { color: var(--noir); }
 .p4-bas .bouton.lien { margin-top: 0; }
-#abandonner.confirmer { color: #D1323A; font-weight: 700; }
+#abandonner { color: var(--gris-texte); border-radius: 999px; padding: 8px 14px; transition: color .2s, background-color .2s; }
+#abandonner:hover, #abandonner:focus-visible { color: #D1323A; background-color: rgba(209,50,58,.07); }
+#abandonner.confirmer { color: #D1323A; font-weight: 700; background-color: rgba(209,50,58,.07); }
 
 /* ---------- Fin ---------- */
 .p4-trophee { position: relative; width: 92px; margin: 44px 0 0; }
@@ -169,9 +189,9 @@
 
 @media (max-width: 700px) {
   .p4-duel { grid-template-columns: 1fr auto 1fr; gap: 6px; }
-  .p4-vs { font-size: 14px; padding: 0; }
-  .joueur-p4 { padding: 10px 12px; gap: 9px; }
-  .joueur-p4 .jeton { width: 32px; }
+  .p4-vs { font-size: 10px; padding: 0; }
+  .joueur-p4 { padding: 8px 11px; gap: 8px; }
+  .joueur-p4 .jeton { width: 28px; }
   .p4-etat { font-size: 15px; margin-top: 12px; }
   .p4-bas { flex-direction: column; align-items: center; text-align: center; }
 }
@@ -179,4 +199,5 @@
 @media (hover: none) { .p4-zone { padding-top: 14px; } .p4-fantome { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .jeton.tombe, .jeton.gagnant, .p4-logo .jeton, .p4-fantome .jeton, .p4-trous i.gagnant { animation: none; }
+  .joueur-p4, .joueur-p4 .jeton, .p4-fantome, .p4-jetons .jeton { transition: none; }
 }

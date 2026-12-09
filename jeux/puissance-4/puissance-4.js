@@ -27,8 +27,8 @@
     for (let l = 0; l < 6; l++) for (let c = 0; c < 7; c++) trous += `<circle cx="${B + C / 2 + c * C}" cy="${B + C / 2 + l * C}" r="40"/>`;
     $(".p4-facade").innerHTML = `<svg viewBox="0 0 ${L} ${H}" preserveAspectRatio="none" aria-hidden="true">
       <defs>
-        <linearGradient id="p4-bleu" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#4A86FF"/><stop offset=".55" stop-color="#2257E8"/><stop offset="1" stop-color="#173FB5"/></linearGradient>
-        <radialGradient id="p4-reflet" cx=".5" cy="-.05" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <linearGradient id="p4-bleu" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#3F6FD1"/><stop offset=".55" stop-color="#2A52B4"/><stop offset="1" stop-color="#1D3B8A"/></linearGradient>
+        <radialGradient id="p4-reflet" cx=".5" cy="-.05" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
         <mask id="p4-masque"><rect width="${L}" height="${H}" fill="#fff"/><g fill="#000">${trous}</g></mask>
       </defs>
       <g mask="url(#p4-masque)">
@@ -62,16 +62,22 @@
 
   // ------------------------------------------------------------ Partie
   function bandeau(p) {
-    const carte = (k, cote) => {
-      const j = joueurDe(p, k) || {};
-      const actif = p.phase === "coup" && p.tour === k;
-      return `<div class="joueur-p4 ${COULEUR[k]} ${cote}${actif ? " actif" : ""}" data-garder-couleurs>${jeton(k)}<div class="qui">` +
+    const boite = $("#p4-duel");
+    const R = joueurDe(p, "R") || {}, J = joueurDe(p, "J") || {};
+    const cle = `${R.id}|${J.id}|${R.pseudo}|${J.pseudo}`;
+    // On ne reconstruit les cartes que si les joueurs changent : sinon seules les classes bougent,
+    // ce qui laisse les transitions CSS animer le passage d'un tour à l'autre.
+    if (boite.dataset.cle !== cle) {
+      const carte = (k, j, cote) => `<div class="joueur-p4 ${COULEUR[k]} ${cote}" data-k="${k}" data-garder-couleurs>${jeton(k)}<div class="qui">` +
         `<b>${echapper(j.pseudo || "?")}${j.id === jeu.moi.id ? " (toi)" : ""}</b><small>${NOM_COULEUR[k]}</small>` +
         `</div><span class="chrono" data-k="${k}"></span></div>`;
-    };
-    jeu.poser("#p4-duel", carte("R", "gauche") + `<div class="p4-vs">VS</div>` + carte("J", "droite"));
-    $("#p4-duel").classList.toggle("fini", p.phase !== "coup");
+      boite.innerHTML = carte("R", R, "gauche") + `<div class="p4-vs">VS</div>` + carte("J", J, "droite");
+      boite.dataset.cle = cle;
+    }
+    boite.querySelectorAll(".joueur-p4").forEach((c) => c.classList.toggle("actif", p.phase === "coup" && p.tour === c.dataset.k));
+    boite.classList.toggle("fini", p.phase !== "coup");
   }
+
 
   function texteEtat(p) {
     const m = monJoueur();
@@ -100,6 +106,7 @@
     document.querySelectorAll("#p4-colonnes button").forEach((b) => { b.disabled = !monTour || p.grille[+b.dataset.c] !== "."; });
 
     dessinerGrille(p);
+    if ($(".p4-zone").classList.contains("survol")) apercu(colonneSurvol);
 
     const specs = p.joueurs.filter((j) => !j.couleur);
     $("#p4-spectateurs").innerHTML = specs.length
@@ -157,6 +164,8 @@
       el.style.setProperty("--depuis", `calc(${-(l + 1.15)} * var(--case))`);
       el.style.setProperty("--duree", duree + "s");
       el.classList.add("tombe");
+      // Animation finie : on retire la classe, sinon elle bloquerait l'effet « estompé » de fin de manche.
+      el.addEventListener("animationend", (e) => { if (e.animationName === "p4-rebond") el.classList.remove("tombe"); });
       setTimeout(() => sonJeton(l), duree * 1000);
     }
     $("#p4-jetons").appendChild(el);
@@ -219,20 +228,36 @@
       $("#erreur-jeu").textContent = err.message; jeu.rendu();
     }
   }
-  $("#p4-colonnes").addEventListener("click", (e) => { const b = e.target.closest("button[data-c]"); if (b && !b.disabled) jouer(+b.dataset.c); });
+  // Aperçu au survol : jeton au-dessus de la colonne et case d'arrivée marquée (souris et clavier seulement ;
+  // au doigt, un appui joue directement, sans aperçu qui gênerait).
+  function apercu(c) {
+    colonneSurvol = c;
+    $("#p4-fantome").style.setProperty("--col", c);
+    $(".p4-zone").classList.add("survol");
+    const p = jeu.partie, m = monJoueur();
+    let cible = -1;
+    if (p && p.phase === "coup" && m.couleur === p.tour && !enCours)
+      for (let l = 5; l >= 0; l--) if (p.grille[l * 7 + c] === ".") { cible = l * 7 + c; break; }
+    document.querySelectorAll("#p4-trous i").forEach((t, i) => t.classList.toggle("cible", i === cible));
+    $("#p4-trous").className = "p4-trous " + (COULEUR[m.couleur] || "");
+  }
+  function finApercu() {
+    $(".p4-zone").classList.remove("survol");
+    document.querySelectorAll("#p4-trous i.cible").forEach((t) => t.classList.remove("cible"));
+  }
+  $("#p4-colonnes").addEventListener("click", (e) => { const b = e.target.closest("button[data-c]"); if (b && !b.disabled) { finApercu(); jouer(+b.dataset.c); } });
   $("#p4-colonnes").addEventListener("pointerover", (e) => {
-    const b = e.target.closest("button[data-c]"); if (!b) return;
-    colonneSurvol = +b.dataset.c; $("#p4-fantome").style.setProperty("--col", colonneSurvol); $(".p4-zone").classList.add("survol");
+    const b = e.target.closest("button[data-c]"); if (!b || e.pointerType === "touch") return;
+    apercu(+b.dataset.c);
   });
-  $("#p4-colonnes").addEventListener("pointerleave", () => $(".p4-zone").classList.remove("survol"));
+  $("#p4-colonnes").addEventListener("pointerleave", finApercu);
   // Clavier : flèches pour choisir la colonne, Entrée ou Espace pour jouer, ou directement 1 à 7.
   document.addEventListener("keydown", (e) => {
     if (document.body.dataset.vue !== "jeu" || e.target.closest("input, textarea")) return;
-    if (/^[1-7]$/.test(e.key)) { jouer(+e.key - 1); return; }
+    if (/^[1-7]$/.test(e.key)) { finApercu(); jouer(+e.key - 1); return; }
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-      colonneSurvol = Math.max(0, Math.min(6, colonneSurvol + (e.key === "ArrowLeft" ? -1 : 1)));
-      $("#p4-fantome").style.setProperty("--col", colonneSurvol); $(".p4-zone").classList.add("survol"); e.preventDefault();
-    } else if ((e.key === "Enter" || e.key === " ") && $(".p4-zone").classList.contains("survol")) { jouer(colonneSurvol); e.preventDefault(); }
+      apercu(Math.max(0, Math.min(6, colonneSurvol + (e.key === "ArrowLeft" ? -1 : 1)))); e.preventDefault();
+    } else if ((e.key === "Enter" || e.key === " ") && $(".p4-zone").classList.contains("survol")) { const c = colonneSurvol; finApercu(); jouer(c); e.preventDefault(); }
   });
 
   // Abandon en deux clics (pas de fenêtre de confirmation)
