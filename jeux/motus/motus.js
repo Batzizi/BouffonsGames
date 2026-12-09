@@ -12,8 +12,8 @@
   let mesEssais = [], grilleDe = null, saisie = "", envoiEnCours = false;
   let dico = null;
 
-  // Dictionnaire des mots acceptés (6 à 8 lettres, sans accents), chargé une fois.
-  const dicoPret = fetch("mots.txt?v=1").then((r) => r.text()).then((t) => { dico = new Set(t.split("\n")); }).catch(() => { dico = null; });
+  // Dictionnaire des mots acceptés (5 à 8 lettres, sans accents), chargé une fois.
+  const dicoPret = fetch("mots.txt?v=2").then((r) => r.text()).then((t) => { dico = new Set(t.split("\n")); }).catch(() => { dico = null; });
 
   // ------------------------------------------------------------ Serveur
 
@@ -145,9 +145,9 @@
     }
     BG.amis?.blocInviter($("#inviter-amis"), partie.code);
 
-    $("#reglage-longueur").innerHTML = [[0, "Au hasard"], [6, "6"], [7, "7"], [8, "8"]].map(([v, t]) =>
+    $("#reglage-longueur").innerHTML = [[5, "5 lettres"], [6, "6 lettres"], [0, "Aléatoire"]].map(([v, t]) =>
       `<button type="button" class="pastille${(r.longueur ?? 0) === v ? " actif" : ""}" data-longueur="${v}" ${hote ? "" : "disabled"}>${t}</button>`).join("");
-    $("#reglage-objectif").innerHTML = [2, 3, 5].map((v) =>
+    $("#reglage-objectif").innerHTML = [1, 2, 3].map((v) =>
       `<button type="button" class="pastille${(r.objectif ?? 3) === v ? " actif" : ""}" data-objectif="${v}" ${hote ? "" : "disabled"}>${v}</button>`).join("");
 
     const n = partie.joueurs.length;
@@ -191,7 +191,7 @@
       let cases = "";
       const cleLigne = `${p.id}:${p.manche}:${l}:${mesEssais[l] || ""}`;
       const retourner = couleurs && !lignesRetournees.has(cleLigne);
-      if (retourner) lignesRetournees.add(cleLigne);
+      if (retourner) { lignesRetournees.add(cleLigne); revelation = { ligne: l, fin: Date.now() + (p.longueur - 1) * 90 + 520 }; }
       for (let k = 0; k < p.longueur; k++) {
         if (couleurs) {
           const lettre = mesEssais[l]?.[k] ?? "";
@@ -251,11 +251,15 @@
     } else annonce.classList.remove("visible");
   }
 
+  // Les touches prennent leur couleur une fois la ligne retournée, pas avant.
+  let revelation = { ligne: -1, fin: 0 }, minuteurClavier = null;
   function renduClavier() {
     const p = partie, e = p.equipes[monEquipe()];
     const etat = {};
+    const enCours = Date.now() < revelation.fin ? revelation.ligne : -1;
+    if (enCours >= 0) { clearTimeout(minuteurClavier); minuteurClavier = setTimeout(() => partie && renduClavier(), revelation.fin - Date.now() + 20); }
     (e?.couleurs || []).forEach((c, l) => {
-      const mot = mesEssais[l]; if (!mot) return;
+      const mot = mesEssais[l]; if (!mot || l === enCours) return;
       [...c].forEach((x, k) => {
         const lettre = mot[k], v = x === "R" ? 3 : x === "J" ? 2 : 1;
         if (!etat[lettre] || etat[lettre] < v) etat[lettre] = v;
@@ -263,10 +267,19 @@
     });
     const nom = { 3: "bien", 2: "mal", 1: "rate" };
     const actif = peuxJouer();
-    $("#clavier").classList.toggle("inactif", !actif);
-    $("#clavier").innerHTML = RANGEES.map((r, i) => `<div class="rangee">` +
+    const clavier = $("#clavier");
+    clavier.classList.toggle("inactif", !actif);
+    if (clavier.querySelector("[data-touche]")) {
+      clavier.querySelectorAll("[data-touche]").forEach((b) => {
+        if (b.dataset.touche.length !== 1) return;
+        const c = nom[etat[b.dataset.touche]] || "";
+        if ((b.dataset.etat || "") !== c) { if (b.dataset.etat) b.classList.remove(b.dataset.etat); if (c) b.classList.add(c); b.dataset.etat = c; }
+      });
+      return;
+    }
+    clavier.innerHTML = RANGEES.map((r, i) => `<div class="rangee">` +
       (i === 2 ? `<button type="button" class="touche large" data-touche="Enter">Entrée</button>` : "") +
-      [...r].map((l) => `<button type="button" class="touche ${nom[etat[l]] || ""}" data-touche="${l}">${l}</button>`).join("") +
+      [...r].map((l) => `<button type="button" class="touche ${nom[etat[l]] || ""}" data-touche="${l}" data-etat="${nom[etat[l]] || ""}">${l}</button>`).join("") +
       (i === 2 ? `<button type="button" class="touche large" data-touche="Backspace" aria-label="Effacer">⌫</button>` : "") + `</div>`).join("");
   }
 
@@ -314,6 +327,8 @@
     const k = e.key === "Enter" || e.key === "Backspace" ? e.key : e.key.length === 1 ? e.key.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase() : "";
     if (!k) return;
     e.preventDefault();
+    const b = $(`#clavier [data-touche="${k}"]`);
+    if (b) { b.classList.remove("appuie"); void b.offsetWidth; b.classList.add("appuie"); setTimeout(() => b.classList.remove("appuie"), 140); }
     touche(k);
   });
   $("#clavier").addEventListener("click", (e) => { const b = e.target.closest("[data-touche]"); if (b) touche(b.dataset.touche); });
