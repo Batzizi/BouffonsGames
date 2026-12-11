@@ -1,149 +1,395 @@
-// Point Barre : l’arbitre humain choisit ; le serveur garde les identités et les scores.
-(function(){
- const FAMILLES={crossovers:"Crossovers",anime:"Animés & mangas",heros:"Super-héros",gaming:"Gaming",cinema:"Cinéma & séries",animation:"Animation"};
- let prive=null,priveCle=null,visible=true,enCours=false,configEnCours=false,choisis=new Set(),saisieCle=null,regieCle=null,essaiAuto=null,choixPerso=null;
- const jeu=BG.partieCommune({rpc:"triple_jeu",table:"tj_parties",minJoueurs:4,salonJoueursPerso:true,graceMs:1100,
-  rendu:{salon:renduSalon,jeu:renduJeu,fin:renduFin},
-  avantRendu(p,avant){
-   if(!avant||p.numero!==avant.numero||p.manche!==avant.manche){prive=null;priveCle=null;visible=true;choixPerso=null;}
-   if(avant&&p.statut!==avant.statut){$("#erreur-jeu").textContent="";if(p.statut==="verdict"){BG.son(p.dernier_verdict?.gagnants?.length?660:280,.12,"triangle",.04);}requestAnimationFrame(()=>window.scrollTo({top:0,behavior:"instant"}));}
-   if(p.statut!=="salon"&&p.arbitre===jeu.moi?.id)chargerPrive(p);
-  },
-  tic(p,t){
-   const total=p.statut==="tour"?((p.plateau[p.tour]?.bot?3:p.reglages.secondes)*1000):p.statut==="arbitrage"?60000:p.statut==="presentation"?5000:p.statut==="deviner"?45000:p.statut==="verdict"?8000:20000;
-   const reste=jeu.chrono(p,t,total);
-   $("#suite-compte").textContent=reste>0?"Suite automatique dans "+Math.ceil(reste/1000)+" s":"Le plateau se prépare…";
-   if(p.statut==="tour"&&p.plateau[p.tour]?.id===jeu.moi?.id&&reste<1300&&essaiAuto!==cle(p)&&!enCours&&$("#proposition").value.trim()){essaiAuto=cle(p);proposer(true);}
+// Point Barre : 2 à 5 joueurs + 1 arbitre. Chaque joueur a un perso secret tiré au sort ; il affirme « Je suis le plus… »,
+// l'arbitre (qui voit tous les persos) donne le point. En fin de manche, chacun devine qui avait quel perso.
+(function () {
+  const THEMES = [["mix", "Mélange"], ["anime", "Anime"], ["heros", "Super-héros"], ["jeux", "Jeux vidéo"], ["animation", "Dessins animés"], ["films", "Films & séries"]];
+  const NOM_THEME = Object.fromEntries(THEMES);
+  const IDEES = [
+    "Je suis le plus fort.", "Je suis le plus rapide.", "Je suis le plus intelligent.", "Je suis le plus riche.", "Je suis le plus drôle.",
+    "Je suis le plus vieux.", "Je suis le plus jeune.", "Je suis le plus grand.", "Je suis le plus petit.", "Je suis le plus célèbre.",
+    "Je suis le plus méchant.", "Je suis le plus courageux.", "Je suis le plus peureux.", "Je suis le plus beau.", "Je suis le plus flemmard.",
+    "Je suis le plus bavard.", "Je suis le plus stylé.", "Je mange le plus.", "J'ai le plus d'amis.", "Je cuisine le mieux.",
+    "Je gagne un combat contre tous les autres.", "Je survis le plus longtemps sur une île déserte.", "J'ai les pires notes à l'école.",
+    "Je suis le plus connu des enfants.", "Je suis le plus maladroit.", "J'ai le plus mauvais caractère.", "Je suis le meilleur en sport.",
+    "Je suis le plus dangereux.", "J'ai la plus grosse famille.", "Je suis le plus gentil.",
+  ];
+  const TEINTES = ["#8E4EC6", "#2E6BFF", "#FF6A2B", "#12A594", "#E5484D", "#E0A21B", "#D6409F", "#0090FF"];
+
+  let secret = null, cleSecret = "", chargementSecret = null;
+  let choisis = new Set();            // arbitre : joueurs sélectionnés pour le point
+  let devinettes = {};                // joueur : {cible: perso_id}
+  let persoCache = localStorage.getItem("bg_pb_cache") === "1";
+  let derniereCleScene = "", dernierVerdict = "";
+
+  const jeu = BG.partieCommune({
+    rpc: "point_barre", table: "ptb_parties", minJoueurs: 3, salonJoueursPerso: true,
+    rendu: { salon: renduSalon, jeu: renduJeu, fin: renduFin },
+    avantRendu: (p, avant) => {
+      if (!avant || avant.manche !== p.manche || avant.numero !== p.numero) { choisis = new Set(); devinettes = {}; }
+      if (avant && avant.phase !== p.phase) $("#erreur-jeu").textContent = "";
+      if (p.statut === "jeu") chargerSecret(p);
+      if (avant && avant.phase === "verdict" && p.phase === "resultat" && (p.gagnants || []).length) BG.son(880, 0.16, "triangle", 0.07);
+      if (avant && avant.phase !== "revelation" && p.phase === "revelation") BG.son(523, 0.2, "sine", 0.06);
+    },
+    tic: (p, t) => {
+      const total = p.phase === "affirmation" ? (p.reglages.temps || 45) * 1000 : p.phase === "verdict" ? 60000 : p.phase === "devinettes" ? 75000
+        : p.phase === "revelation" ? 40000 : p.phase === "decouverte" ? 7000 : 4000;
+      jeu.chrono(p, t, total);
+    },
+  });
+  const { $, echapper, initiale, pseudo } = jeu;
+
+  // ------------------------------------------------------------ Outils
+
+  const teinte = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return TEINTES[h % TEINTES.length]; };
+  const monogramme = (nom) => {
+    const mots = String(nom).replace(/^(l'|le |la |les )/i, "").split(/[\s'-]+/).filter((m) => m.length > 1 || /^[A-Z0-9]$/.test(m));
+    return echapper(((mots[0] || nom)[0] + (mots[1] ? mots[1][0] : "")).toUpperCase());
+  };
+  const moiId = () => jeu.moi.id;
+  const suisArbitre = (p) => p.arbitre === moiId();
+  const suisJoueur = (p) => (p.ordre || []).includes(moiId());
+  const persoDe = (id) => jeu.partie?.en_jeu?.find((x) => x.id === id);
+
+  // Carte d'un perso. taille : "grande" | "moyenne" | "mini"
+  function carte(perso, taille = "moyenne", extra = "") {
+    if (!perso) return "";
+    return `<div class="pb-perso ${taille}" style="--t:${teinte(perso.id)}" ${extra}>` +
+      `<span class="pb-mono">${monogramme(perso.nom)}</span>` +
+      `<span class="pb-perso-texte"><b>${echapper(perso.nom)}</b><small>${echapper(perso.univers)}</small></span></div>`;
   }
- });
- const {$,echapper,initiale}=jeu;
- const cle=p=>[p.id,p.numero,p.manche,p.compteur].join(":");
- const identite=p=>({numero:p.numero,manche:p.manche,compteur:p.compteur,statut:p.statut});
- const nom=id=>jeu.partie?.plateau?.find(j=>j.id===id)?.pseudo||jeu.pseudo(id);
- const montrer=(sel,oui)=>{$(sel).hidden=!oui;};
- const embleme=nom=>echapper(String(nom||"?").replace(/^(Le |La |Les |L’)/,"").slice(0,1).toUpperCase());
- function reglage(id,valeurs,actuel,cleReg,hote,suffixe=""){
-  jeu.poser(id,valeurs.map(v=>'<button type="button" class="reglage-bouton'+(v===actuel?' active':'')+'" data-reglage="'+cleReg+'" data-valeur="'+v+'" aria-pressed="'+(v===actuel)+'" '+(!hote?"disabled":"")+'>'+v+suffixe+'</button>').join(""));
- }
- function renduSalon(p){
-  const h=p.hote===jeu.moi.id&&!configEnCours,r=p.reglages,n=p.joueurs.length;
-  jeu.poser("#salon-joueurs",p.joueurs.map(j=>'<div class="joueur-salon" data-joueur="'+j.id+'"><span class="initiale">'+initiale(j.pseudo)+'</span><b>'+echapper(j.pseudo)+'</b><small>'+(j.id===p.arbitre?"ARBITRE":j.id===p.hote?"HÔTE":"JOUEUR")+'</small></div>').join("")+Array.from({length:Math.max(0,4-n)},()=>'<div class="joueur-salon place-vide"><span class="initiale">+</span><span>On attend un ami…</span></div>').join(""));
-  jeu.poser("#choix-arbitre",'<label class="sr-only" for="select-arbitre">L’arbitre de la partie</label><select id="select-arbitre" '+(!h?"disabled":"")+'>'+p.joueurs.map(j=>'<option value="'+j.id+'" '+(j.id===p.arbitre?"selected":"")+'>'+echapper(j.pseudo)+(j.id===jeu.moi.id?" (toi)":"")+'</option>').join("")+'</select>');
-  reglage("#reglage-manches",[1,3,5],r.manches,"manches",h);reglage("#reglage-tours",[2,3,4],r.tours,"tours",h);reglage("#reglage-secondes",[30,45,60],r.secondes,"secondes",h," s");
-  jeu.poser("#reglage-familles",[['tout',"Tout mélanger"],...Object.entries(FAMILLES)].map(([f,t])=>'<button type="button" class="reglage-bouton'+((f==="tout"?!r.familles.length:r.familles.includes(f))?' active':'')+'" data-famille="'+f+'" aria-pressed="'+(f==="tout"?!r.familles.length:r.familles.includes(f))+'" '+(!h?"disabled":"")+'>'+t+'</button>').join(""));
-  $("#resume-reglages").textContent=r.manches+" manche"+(r.manches>1?"s":"")+" · "+r.tours+" tours par joueur · "+r.secondes+" s";
-  $("#lancer").disabled=n!==4||configEnCours;$("#lancer").textContent="C’est parti ↗";
-  $("#salon-info").textContent=n===4?"4 / 4 · Tout le monde est là !":n+" / 4 · Invite tes amis avec le code.";
-  $("#aide-arbitre").textContent=p.arbitre===jeu.moi.id?"Tu arbitres : les identités seront visibles sur ton écran.":"Ton personnage reste secret. Les points te serviront d’indices.";
- }
- $("#vue-salon").addEventListener("click",e=>{
-  const b=e.target.closest("[data-reglage],[data-mode],[data-famille]");if(!b||b.disabled||configEnCours)return;
-  const r={...jeu.partie.reglages};
-  if(b.dataset.mode)r.mode=b.dataset.mode;
-  else if(b.dataset.reglage)r[b.dataset.reglage]=Number(b.dataset.valeur);
-  else{const f=b.dataset.famille;r.familles=f==="tout"?[]:r.familles.includes(f)?r.familles.filter(x=>x!==f):[...r.familles,f];}
-  configurer(r);
- });
- $("#choix-arbitre").addEventListener("change",e=>{if(e.target.id==="select-arbitre")configurer({arbitre:e.target.value});});
- async function configurer(r){if(configEnCours)return;configEnCours=true;renduSalon(jeu.partie);$("#erreur-salon").textContent="";try{jeu.recevoir(await jeu.appel("configurer",r));}catch(e){$("#erreur-salon").textContent=e.message;}finally{configEnCours=false;jeu.rendu();}}
- async function chargerPrive(p){
-  const k=[p.id,p.numero,p.manche,p.arbitre].join(":");if(k===priveCle)return;priveCle=k;
-  try{const {data,error}=await BG.sb.rpc("triple_jeu_arbitre",{p_id:p.id});if(k!==priveCle)return;if(error)throw Error();prive=data;jeu.rendu();}
-  catch{if(k===priveCle){priveCle=null;$("#erreur-jeu").textContent="Les cartes de l’arbitre ne se chargent pas. Elles vont être rechargées.";} }
- }
- function cartes(p){
-  jeu.poser("#cartes-joueurs",p.plateau.map((j,i)=>{
-   const gain=p.statut==="verdict"&&p.dernier_verdict?.gagnants?.includes(j.id),actif=p.statut==="tour"&&i===p.tour;
-   return '<article class="carte-joueur'+(actif?' actif':'')+(gain?' gagne-point':'')+'"><div class="joueur-entete" '+(!j.bot?'data-joueur="'+j.id+'"':"")+'><span class="initiale">'+initiale(j.pseudo)+'</span><b>'+echapper(j.pseudo)+'</b><small>'+(actif?(j.id===jeu.moi.id?"À TOI":"SON TOUR"):j.bot?"VIRTUEL":j.id===jeu.moi.id?"TOI":"JOUEUR")+'</small></div><div class="identite-secrete"><div class="masque-mini">?</div><span class="identite-texte">Identité<br>sous scellés</span></div><div class="score-joueur"><strong>'+j.score+'</strong><span>POINTS</span>'+(gain?'<b class="gain">+1</b>':"")+'</div></article>';
-  }).join(""));
- }
- function renduJeu(p){
-  $("#manche-label").textContent="Manche "+p.manche+" / "+p.reglages.manches;$("#theme-label").textContent=p.theme?.titre||"";$("#code-en-jeu").textContent=p.code;
-  const titres={presentation:"Un nouveau trio !",tour:p.plateau[p.tour]?.id===jeu.moi.id?"À toi de jouer.":"Au tour de "+(p.plateau[p.tour]?.pseudo||"jouer")+".",arbitrage:"À qui va le point ?",verdict:"Et le point va à…",deviner:"Place à la déduction.",revelation:"Fin du mystère.",incident:"Une petite pause."};
-  $("#titre-phase").textContent=titres[p.statut]||"Point Barre";
-  $("#etape-label").textContent=p.statut==="deviner"||p.statut==="revelation"?"LA RÉVÉLATION":"TOUR "+p.compteur+" / "+(p.reglages.tours*3);
-  $("#chrono-label").textContent=p.statut==="tour"?"pour proposer":p.statut==="arbitrage"?"pour trancher":p.statut==="deviner"?"pour deviner":"avant la suite";
-  cartes(p);
-  const moi=p.plateau[p.tour]?.id===jeu.moi.id,arbitre=p.arbitre===jeu.moi.id;
-  montrer("#presentation",p.statut==="presentation");montrer("#form-proposition",p.statut==="tour"&&moi);
-  montrer("#attente-tour",(p.statut==="tour"&&!moi)||(p.statut==="arbitrage"&&!arbitre));
-  montrer("#affirmation-en-cours",["arbitrage","verdict","incident"].includes(p.statut));
-  montrer("#regie-arbitre",p.statut==="arbitrage"&&arbitre);montrer("#verdict",p.statut==="verdict");
-  montrer("#deviner",p.statut==="deviner");montrer("#revelation",p.statut==="revelation");montrer("#incident",p.statut==="incident");
-  montrer("#actions-phase",["presentation","verdict","revelation"].includes(p.statut));
-  $("#attente-titre").textContent=p.statut==="arbitrage"?"L’arbitre choisit.":(p.plateau[p.tour]?.pseudo||"Un joueur")+" prépare son affirmation.";
-  $("#attente-detail").textContent="Le prochain point peut être pour toi.";
-  $("#auteur-affirmation").textContent=(p.proposition?"L’AFFIRMATION DE "+nom(p.proposition.auteur):"LA PROPOSITION").toUpperCase();
-  $("#texte-affirmation").textContent=p.proposition?.texte||"";
-  if(p.statut==="tour"&&moi){
-   const k=cle(p);if(saisieCle!==k){saisieCle=k;try{$("#proposition").value=sessionStorage.getItem("tj:phrase:"+k)||"";}catch{$("#proposition").value="";}}
-   $("#envoyer-proposition").disabled=enCours;$("#envoyer-proposition").textContent=enCours?"Envoi…":"Envoyer ↗";$("#passer-tour").disabled=enCours;compteurSaisie();
+  const avatar = (id, cls = "") => `<span class="initiale ${cls}">${initiale(pseudo(id))}</span>`;
+
+  async function chargerSecret(p) {
+    const cle = `${p.id}:${p.numero}:${p.manche}:${p.arbitre === moiId() ? "a" : "j"}`;
+    if (cle === cleSecret || chargementSecret === cle) return;
+    chargementSecret = cle;
+    try {
+      const { data } = await BG.sb.rpc("point_barre_secret", { p_code: p.code });
+      if (chargementSecret !== cle) return;
+      secret = data; cleSecret = cle;
+      if (data?.choix && !Object.keys(devinettes).length) devinettes = { ...data.choix };
+      jeu.rendu();
+    } catch { /* on réessaiera au prochain rendu */ } finally { if (chargementSecret === cle) chargementSecret = null; }
   }
-  if(p.statut==="arbitrage"&&arbitre)renduRegie(p);
-  if(p.statut==="verdict")renduVerdict(p);
-  if(p.statut==="deviner")renduDeviner(p);
-  if(p.statut==="revelation")renduRevelation(p);
-  $("#pret").disabled=enCours||p.prets.includes(jeu.moi.id);$("#pret").textContent=p.prets.includes(jeu.moi.id)?"Prêt ✓":p.statut==="presentation"?"C’est parti":"Prêt pour la suite";
-  $("#avancer").hidden=p.hote!==jeu.moi.id;$("#avancer").disabled=enCours;$("#avancer").textContent=p.statut==="revelation"?(p.manche>=p.reglages.manches?"Voir le podium →":"Manche suivante →"):"Accélérer →";
-  $("#incident-detail").textContent=p.dernier_evenement?.includes("quota gratuit")?p.dernier_evenement:p.hote===jeu.moi.id?"Le service n’a pas rendu de verdict. Tu peux réessayer ou annuler cette proposition ; aucun point ne sera perdu.":"L’hôte peut relancer l’arbitre ou passer cette proposition. Vos points sont conservés.";
-  $("#reessayer").hidden=p.hote!==jeu.moi.id;$("#passer-incident").hidden=p.hote!==jeu.moi.id;$("#reessayer").disabled=enCours;$("#passer-incident").disabled=enCours;
-  renduHistorique(p);
- }
- function renduRegie(p){
-  const k=cle(p);if(regieCle!==k){regieCle=k;choisis=new Set();$("#motif").value="";visible=true;}
-  $("#masquer-regie").textContent=visible?"Masquer les rôles":"Afficher les rôles";$("#identites-arbitre").hidden=!visible;
-  const cartes=prive?.identites||{};
-  jeu.poser("#identites-arbitre",p.plateau.map(j=>{const c=cartes[j.id];return '<button type="button" class="carte-arbitre'+(choisis.has(j.id)?' selectionnee':'')+'" data-point="'+j.id+'" aria-pressed="'+choisis.has(j.id)+'" '+(enCours||!c?"disabled":"")+'><small>'+echapper(j.pseudo)+'</small><b>'+echapper(c?.nom||"Chargement…")+'</b><p>'+echapper(c?.univers||"")+'</p><div class="version">'+echapper(c?.version||"")+'</div><span class="case-point">'+(choisis.has(j.id)?"✓":"○")+'</span></button>';}).join(""));
-  $("#valider-verdict").disabled=enCours||!choisis.size||!prive;$("#aucun-point").disabled=enCours||!prive;
- }
- function renduVerdict(p){
-  const v=p.dernier_verdict,ids=v?.gagnants||[];
-  $("#verdict-titre").textContent=ids.length===0?"Pas de point, cette fois.":ids.length===1?nom(ids[0])+" marque un point.":"Égalité. Des points à partager.";
-  $("#verdict-detail").textContent=v?.source==="passe"?"Cette proposition a été passée. La manche continue.":"Garde cet indice pour retrouver ton personnage.";
-  jeu.poser("#verdict-points",ids.map(id=>'<div class="point-attribue"><strong>+1</strong>'+echapper(nom(id))+'</div>').join(""));
- }
- function renduDeviner(p){
-  const arbitre=p.arbitre===jeu.moi.id,fait=p.devines.includes(jeu.moi.id);
-  $("#deviner-aide").textContent=arbitre?"Les joueurs choisissent leur identité.":"Choisis ton personnage. Bonne réponse : +2 points.";
-  jeu.poser("#candidats",p.candidats.map(c=>'<button type="button" class="candidat'+(choixPerso===c.id?' selectionnee':'')+'" data-deviner="'+echapper(c.id)+'" '+(arbitre||fait||enCours?"disabled":"")+'><span class="embleme">'+embleme(c.nom)+'</span><b>'+echapper(c.nom)+'</b><small>'+echapper(c.univers)+'</small></button>').join(""));
-  $("#retour-devinette").textContent=arbitre?p.devines.length+"/3 joueurs ont proposé une identité.":fait?"C’est enregistré ! On attend les autres.":"Tu as jusqu’à la fin du chrono pour choisir.";
- }
- function identitesHTML(r){return (r?.identites||[]).map(x=>'<article class="identite-revelee"><small>'+echapper(x.pseudo)+'</small><div class="embleme">'+embleme(x.personnage.nom)+'</div><b>'+echapper(x.personnage.nom)+'</b><p>'+echapper(x.personnage.univers)+'<br>'+echapper(x.personnage.version)+'</p><span class="bonus">'+(x.bonus?"+2 POINTS · BIEN DEVINÉ":"PAS DE BONUS")+'</span></article>').join("");}
- function explicationsHTML(r){return (r?.questions||[]).map(x=>'<article class="explication"><b>'+String(x.numero).padStart(2,"0")+' · '+echapper(x.texte)+'</b><p>'+echapper(x.motif)+'</p><small>'+((x.gagnants||[]).length?"Point pour "+x.gagnants.map(nom).map(echapper).join(", "):"Aucun point")+' · '+(x.source==="ia"?"Verdict IA":x.source==="humain"?"Verdict de l’arbitre":"Proposition passée")+'</small></article>').join("");}
- function renduRevelation(p){jeu.poser("#revelation-cartes",identitesHTML(p.revelation));jeu.poser("#explications",explicationsHTML(p.revelation));}
- function renduHistorique(p){
-  $("#nombre-indices").textContent=p.historique.length;
-  $("#historique-aide").textContent="Qui a marqué, et pourquoi ? À toi de déduire.";
-  jeu.poser("#historique",p.historique.length?[...p.historique].reverse().map(x=>'<article class="indice"><small>'+String(x.numero).padStart(2,"0")+' · '+echapper(nom(x.auteur))+'</small><p>'+echapper(x.texte)+'</p><span>'+((x.gagnants||[]).length?"+1 · "+x.gagnants.map(nom).map(echapper).join(", "):"Aucun point")+'</span></article>').join(""):'<div class="indice vide">Les premières affirmations apparaîtront ici.</div>');
- }
- function renduFin(p){
-  const scores=[...p.plateau].sort((a,b)=>b.score-a.score),vainqueurs=scores.filter(j=>j.score===scores[0].score);
-  $("#fin-titre").textContent=vainqueurs.length>1?"La victoire se partage.":vainqueurs[0].id===jeu.moi.id?"Tu as mené le jeu.":vainqueurs[0].pseudo+" a mené le jeu.";
-  $("#fin-detail").textContent=p.reglages.manches+" manche"+(p.reglages.manches>1?"s":"")+" · "+p.archives.reduce((n,x)=>n+x.questions.length,0)+" affirmations · Tous les masques sont tombés.";
-  jeu.poser("#fin-classement",'<div class="classement-fin">'+scores.map(j=>'<div class="ligne-fin"><span class="rang">'+(1+scores.filter(x=>x.score>j.score).length)+'</span><span class="initiale">'+initiale(j.pseudo)+'</span><span class="nom">'+echapper(j.pseudo)+(j.id===jeu.moi.id?"<small>TOI</small>":j.bot?"<small>VIRTUEL</small>":"")+'</span><strong>'+j.score+'<span>POINTS</span></strong></div>').join("")+'</div>');
-  jeu.poser("#archives",p.archives.map(r=>'<details class="archive"><summary><small>MANCHE '+r.manche+'</small><b>'+echapper(r.theme.titre)+'</b></summary><div class="mini-identites">'+r.identites.map(x=>'<span><b>'+echapper(x.pseudo)+'</b>'+echapper(x.personnage.nom)+(x.bonus?" · bonus +2":"")+'</span>').join("")+'</div>'+explicationsHTML(r)+'</details>').join(""));
- }
- function compteurSaisie(){$("#taille-proposition").textContent=$("#proposition").value.length+" / 180";}
- $("#proposition").addEventListener("input",()=>{compteurSaisie();if(jeu.partie)try{sessionStorage.setItem("tj:phrase:"+cle(jeu.partie),$("#proposition").value);}catch{}});
- $("#form-proposition").addEventListener("submit",e=>{e.preventDefault();proposer(false);});
- async function proposer(auto){const p=jeu.partie;if(!p||p.statut!=="tour"||p.plateau[p.tour]?.id!==jeu.moi.id||enCours)return;const texte=$("#proposition").value.trim();if(texte.length<4){if(!auto)$("#erreur-jeu").textContent="Écris une affirmation complète avant d’envoyer.";return;}await action("proposer",{texte});}
- async function action(a,options={}){
-  const p=jeu.partie;if(!p||enCours)return;enCours=true;$("#erreur-jeu").textContent="";renduJeu(p);
-  try{const r=await jeu.appel(a,{...identite(p),...options});if(a==="deviner")choixPerso=options.personnage;jeu.recevoir(r);}
-  catch(e){$("#erreur-jeu").textContent=e.message;if(a==="proposer")essaiAuto=null;}
-  finally{enCours=false;jeu.rendu();}
- }
- $("#identites-arbitre").addEventListener("click",e=>{const b=e.target.closest("[data-point]");if(!b||b.disabled)return;choisis.has(b.dataset.point)?choisis.delete(b.dataset.point):choisis.add(b.dataset.point);renduRegie(jeu.partie);});
- $("#masquer-regie").addEventListener("click",()=>{visible=!visible;renduRegie(jeu.partie);});
- window.addEventListener("blur",()=>{visible=false;if(jeu.partie?.statut==="arbitrage"&&jeu.partie.arbitre===jeu.moi?.id)renduRegie(jeu.partie);});
- $("#aucun-point").addEventListener("click",()=>action("juger",{gagnants:[],motif:$("#motif").value}));
- $("#valider-verdict").addEventListener("click",()=>action("juger",{gagnants:[...choisis],motif:$("#motif").value}));
- $("#candidats").addEventListener("click",e=>{const b=e.target.closest("[data-deviner]");if(b&&!b.disabled)action("deviner",{personnage:b.dataset.deviner});});
- $("#pret").addEventListener("click",()=>action("pret"));$("#avancer").addEventListener("click",()=>action("avancer"));
- $("#passer-tour").addEventListener("click",()=>action("passer"));$("#passer-incident").addEventListener("click",()=>action("passer"));$("#reessayer").addEventListener("click",()=>action("reessayer"));
- // Les indices restent accessibles sans encombrer le plateau sur téléphone.
- const grandEcran=window.matchMedia("(min-width:1100px)");
- const indices=$("#panneau-indices");
- indices.open=grandEcran.matches;
- grandEcran.addEventListener("change",e=>{indices.open=e.matches;});
+
+  // ------------------------------------------------------------ Salon
+
+  function reglage(nom, cle, valeurs, actuel, hote) {
+    return `<div class="reglage"><span>${nom}</span><div class="pastilles">` + valeurs.map(([v, t]) =>
+      `<button type="button" class="pastille${String(actuel) === String(v) ? " actif" : ""}" data-cle="${cle}" data-valeur="${v}"${hote ? "" : " disabled"}>${t}</button>`).join("") + `</div></div>`;
+  }
+
+  function renduSalon(p) {
+    const hote = p.hote === moiId(), r = p.reglages || {};
+    jeu.poser("#salon-joueurs", p.joueurs.map((j) => `<button type="button" class="puce-joueur pb-puce${j.id === p.arbitre ? " arbitre" : ""}" data-joueur="${j.id}" data-choisir="${j.id}"${hote ? "" : " disabled"}>` +
+      `<span class="initiale">${initiale(j.pseudo)}</span>${echapper(j.pseudo)}` +
+      (j.id === p.arbitre ? `<span class="pb-role">arbitre</span>` : j.id === p.hote ? `<span class="hote">hôte</span>` : "") + `</button>`).join(""));
+    $("#aide-arbitre").textContent = hote ? "Touche un joueur pour le nommer arbitre." : `${pseudo(p.arbitre)} sera l'arbitre.`;
+    jeu.poser("#reglages",
+      reglage("Thème", "theme", THEMES, r.theme || "mix", hote) +
+      reglage("Manches", "manches", [[1, "1"], [2, "2"], [3, "3"]], r.manches || 2, hote) +
+      reglage("Affirmations par joueur", "tours", [[1, "1"], [2, "2"], [3, "3"]], r.tours || 2, hote) +
+      reglage("Temps pour affirmer", "temps", [[30, "30 s"], [45, "45 s"], [60, "60 s"]], r.temps || 45, hote));
+    const n = p.joueurs.length - 1;
+    $("#salon-info").textContent = n < 2 ? "Il faut 2 joueurs minimum en plus de l'arbitre." : n > 5 ? "5 joueurs maximum en plus de l'arbitre."
+      : !hote ? "En attente de l'hôte…" : `${n} joueurs + 1 arbitre`;
+    $("#lancer").disabled = n < 2 || n > 5;
+  }
+
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("#reglages [data-cle]");
+    if (b && !b.disabled) {
+      const p = jeu.partie, val = b.dataset.cle === "theme" ? b.dataset.valeur : Number(b.dataset.valeur);
+      try { jeu.recevoir(await jeu.appel("configurer", { ...p.reglages, [b.dataset.cle]: val })); } catch (err) { $("#erreur-salon").textContent = err.message; }
+      return;
+    }
+    const a = e.target.closest("#salon-joueurs [data-choisir]");
+    if (a && !a.disabled && jeu.partie?.arbitre !== a.dataset.choisir) {
+      try { jeu.recevoir(await jeu.appel("arbitre", { id: a.dataset.choisir })); } catch (err) { $("#erreur-salon").textContent = err.message; }
+    }
+  });
+
+  // ------------------------------------------------------------ Partie
+
+  function renduJeu(p) {
+    const n = (p.ordre || []).length, total = n * (p.reglages.tours || 2);
+    jeu.poser("#reperes",
+      `<span class="pb-repere fort">Manche ${p.manche}/${p.reglages.manches || 2}</span>` +
+      (["affirmation", "verdict", "resultat"].includes(p.phase) ? `<span class="pb-repere">Affirmation ${Math.min(p.tour + 1, total)}/${total}</span>` : "") +
+      `<span class="pb-repere">${echapper(NOM_THEME[p.reglages.theme] || "Mélange")}</span>`);
+    renduScene(p);
+    renduPerso(p);
+    renduScores(p);
+    renduPool(p);
+    renduHistorique(p);
+  }
+
+  function renduScene(p) {
+    const scene = $("#scene");
+    const cle = `${p.numero}:${p.manche}:${p.phase}:${p.tour}`;
+    if (cle !== derniereCleScene) { scene.dataset.html = ""; derniereCleScene = cle; }
+    scene.dataset.phase = p.phase;
+    const html = ({ decouverte: sceneDecouverte, affirmation: sceneAffirmation, verdict: sceneVerdict, resultat: sceneResultat,
+      devinettes: sceneDevinettes, revelation: sceneRevelation })[p.phase]?.(p) || "";
+    const avant = scene.dataset.html;
+    jeu.poser(scene, html);
+    jeu.poser("#scene-pied", piedScene(p));
+    syncChoix(p);
+    if (avant !== html) apresScene(p);
+  }
+
+  // Bas de scène : compteurs et boutons qui changent souvent (sans relancer les animations de la scène)
+  function piedScene(p) {
+    if (p.phase === "devinettes") {
+      const fait = (p.devines || []).length, n = (p.ordre || []).length;
+      const jeDevine = suisJoueur(p) && !(p.devines || []).includes(moiId());
+      return (jeDevine ? `<button class="bouton plein grand" id="envoyer-devinettes" type="button">Valider mes devinettes</button>` : "") +
+        `<p class="pb-progression"><b>${fait}/${n}</b> joueur${n > 1 ? "s ont" : " a"} répondu</p>`;
+    }
+    if (p.phase === "revelation") {
+      const prets = (p.pret || []).length, n = (p.ordre || []).length + 1;
+      const peutPret = suisJoueur(p) || suisArbitre(p), dejaPret = (p.pret || []).includes(moiId());
+      return (peutPret ? `<button class="bouton plein grand" id="pret" type="button"${dejaPret ? " disabled" : ""}>${dejaPret ? "En attente des autres" : p.manche >= (p.reglages.manches || 2) ? "Voir le classement" : "Manche suivante"}</button>` : "") +
+        `<p class="pb-progression"><b>${prets}/${n}</b> prêts</p>`;
+    }
+    if (p.phase === "verdict" && suisArbitre(p)) {
+      return `<div class="pb-actions"><button class="bouton leger" id="personne" type="button">Personne</button><button class="bouton plein" id="donner" type="button">Donner le point</button></div>`;
+    }
+    return "";
+  }
+
+  // Sélections locales (arbitre, devinettes) : on met à jour les classes sans réécrire la scène
+  function syncChoix(p) {
+    if (p.phase === "verdict") {
+      document.querySelectorAll("[data-candidat]").forEach((c) => c.classList.toggle("choisi", choisis.has(c.dataset.candidat)));
+      const d = $("#donner"); if (d) d.disabled = !choisis.size;
+    }
+    if (p.phase === "devinettes") {
+      const pris = new Set(Object.values(devinettes));
+      document.querySelectorAll("[data-perso][data-cible]").forEach((b) => {
+        const mien = devinettes[b.dataset.cible] === b.dataset.perso;
+        b.classList.toggle("choisi", mien); b.classList.toggle("pris", !mien && pris.has(b.dataset.perso));
+      });
+      const autres = (p.ordre || []).filter((id) => id !== moiId());
+      const e = $("#envoyer-devinettes"); if (e) e.disabled = !autres.every((id) => devinettes[id]);
+    }
+  }
+
+  // Découverte : chacun retourne sa carte
+  function sceneDecouverte(p) {
+    if (suisJoueur(p)) {
+      return `<div class="pb-titre-scene"><small>Manche ${p.manche}</small><h2>Ton perso secret</h2></div>` +
+        `<div class="pb-retourne">${secret?.moi ? carte(secret.moi, "grande") : `<div class="pb-perso grande dos"></div>`}</div>` +
+        `<p class="pb-consigne">Garde-le pour toi. Les autres joueurs ne le connaissent pas.</p>`;
+    }
+    if (suisArbitre(p)) {
+      return `<div class="pb-titre-scene"><small>Manche ${p.manche}</small><h2>Tu es l'arbitre</h2></div>` +
+        `<div class="pb-tableau-arbitre">${(p.ordre || []).map((id, i) => `<div class="pb-qui" style="--i:${i}" data-joueur="${id}">${avatar(id)}<span>${echapper(pseudo(id))}</span>${carte(secret?.tous?.[id], "mini")}</div>`).join("")}</div>` +
+        `<p class="pb-consigne">Toi seul vois qui a quel perso. Donne le point à celui qui dit vrai.</p>`;
+    }
+    return `<div class="pb-titre-scene"><small>Manche ${p.manche}</small><h2>Distribution des persos…</h2></div>`;
+  }
+
+  // Affirmation : le joueur dont c'est le tour écrit sa phrase
+  function sceneAffirmation(p) {
+    const parle = p.courant;
+    if (parle === moiId()) {
+      const idees = melange(IDEES, p.numero * 100 + p.manche * 10 + p.tour).slice(0, 5);
+      return `<div class="pb-titre-scene"><small>C'est à toi</small><h2>Affirme quelque chose sur ton perso</h2></div>` +
+        `<form class="pb-saisie" id="form-affirmer" autocomplete="off">` +
+        `<div class="pb-bulle moi"><textarea id="affirmation" maxlength="140" rows="2" placeholder="Je suis le plus…"></textarea></div>` +
+        `<div class="pb-idees">${idees.map((t) => `<button type="button" class="pb-idee" data-idee="${echapper(t)}">${echapper(t)}</button>`).join("")}</div>` +
+        `<button class="bouton plein grand" type="submit">Affirmer, point barre.</button></form>`;
+    }
+    return `<div class="pb-orateur" data-joueur="${parle}">${avatar(parle, "grand")}<b>${echapper(pseudo(parle))}</b><small>prépare son affirmation</small></div>` +
+      `<div class="pb-bulle attente"><span class="pb-points"><i></i><i></i><i></i></span></div>`;
+  }
+
+  const citation = (p) => `<div class="pb-orateur" data-joueur="${p.courant}">${avatar(p.courant, "grand")}<b>${echapper(pseudo(p.courant))}</b><small>affirme</small></div>` +
+    `<blockquote class="pb-bulle citation">${phrase(p.affirmation)}</blockquote>`;
+  // La phrase se termine par un point violet (« point barre ») sauf si elle finit par ! ou ?
+  const phrase = (t) => { t = String(t || "").trim(); return /[!?…]$/.test(t) ? echapper(t) : echapper(t.replace(/\.+$/, "")) + "<i>.</i>"; };
+
+  // Verdict : l'arbitre choisit qui marque
+  function sceneVerdict(p) {
+    if (suisArbitre(p)) {
+      return citation(p) + `<p class="pb-consigne">Qui mérite le point ? Tu peux en choisir plusieurs.</p>` +
+        `<div class="pb-choix-arbitre">${(p.ordre || []).map((id, i) => `<button type="button" class="pb-candidat" style="--i:${i}" data-candidat="${id}" data-joueur="${id}">` +
+          `${avatar(id)}<span class="pb-candidat-nom">${echapper(pseudo(id))}${id === p.courant ? "<em>a parlé</em>" : ""}</span>${carte(secret?.tous?.[id], "mini")}<span class="pb-coche" aria-hidden="true"></span></button>`).join("")}</div>`;
+    }
+    return citation(p) + `<div class="pb-attente-arbitre"><span class="pb-balance" aria-hidden="true"><i></i><i></i></span>${echapper(pseudo(p.arbitre))} tranche…</div>`;
+  }
+
+  function sceneResultat(p) {
+    const g = p.gagnants || [], passe = !p.affirmation;
+    const verdict = passe ? `<div class="pb-verdict vide">${echapper(pseudo(p.courant))} n'a rien dit à temps.</div>`
+      : !g.length ? `<div class="pb-verdict vide">Personne ne marque</div>`
+      : `<div class="pb-verdict"><span>Point pour</span><div class="pb-gagnants">${g.map((id, i) => `<span class="pb-gagnant${id === p.courant ? " lui" : ""}" style="--i:${i}" data-joueur="${id}">${avatar(id)}${echapper(pseudo(id))}<b>+1</b></span>`).join("")}</div>` +
+        `<small>${g.includes(p.courant) ? (g.length > 1 ? "Égalité avec un autre perso." : "C'était vrai.") : "Un autre perso correspond mieux."}</small></div>`;
+    return (passe ? `<div class="pb-orateur" data-joueur="${p.courant}">${avatar(p.courant, "grand")}<b>${echapper(pseudo(p.courant))}</b><small>passe son tour</small></div>` : citation(p)) + verdict;
+  }
+
+  // Devinettes : chaque joueur associe un perso à chaque autre joueur
+  function sceneDevinettes(p) {
+    if (!suisJoueur(p) || (p.devines || []).includes(moiId())) {
+      return `<div class="pb-titre-scene"><small>Fin de la manche ${p.manche}</small><h2>Qui était qui ?</h2></div>` +
+        `<p class="pb-consigne">${suisJoueur(p) ? "C'est envoyé. On attend les autres…" : "Les joueurs essaient de deviner les persos des autres."}</p>` +
+        `<div class="pb-points grand"><i></i><i></i><i></i></div>`;
+    }
+    const autres = (p.ordre || []).filter((id) => id !== moiId());
+    const mien = secret?.moi?.id;
+    const options = (p.en_jeu || []).filter((x) => x.id !== mien);
+    return `<div class="pb-titre-scene"><small>Fin de la manche ${p.manche}</small><h2>Qui était qui ?</h2></div>` +
+      `<p class="pb-consigne">Associe un perso à chaque joueur. +1 point par bonne réponse. Attention, 2 persos sont des leurres.</p>` +
+      `<div class="pb-devinettes">${autres.map((id) => `<div class="pb-ligne-dev" data-joueur="${id}"><div class="pb-dev-qui">${avatar(id)}<b>${echapper(pseudo(id))}</b></div>` +
+        `<div class="pb-dev-choix">${options.map((x) => `<button type="button" class="pb-jeton" style="--t:${teinte(x.id)}" data-cible="${id}" data-perso="${x.id}">${echapper(x.nom)}</button>`).join("")}</div></div>`).join("")}</div>`;
+  }
+
+  function sceneRevelation(p) {
+    const rev = p.revelation || [];
+    const mesChoix = rev.find((r) => r.joueur === moiId())?.choix || {};
+    return `<div class="pb-titre-scene"><small>Manche ${p.manche}</small><h2>Révélation</h2></div>` +
+      `<div class="pb-revelations">${rev.map((r, i) => {
+        const devine = r.joueur !== moiId() && mesChoix[r.joueur];
+        const bon = devine && devine === r.perso?.id;
+        return `<div class="pb-revele" style="--i:${i}" data-joueur="${r.joueur}"><div class="pb-revele-qui">${avatar(r.joueur)}<b>${echapper(pseudo(r.joueur))}</b></div>` +
+          `<div class="pb-flip"><div class="pb-flip-in"><div class="pb-perso moyenne dos"></div>${carte(r.perso, "moyenne")}</div></div>` +
+          `<div class="pb-revele-bas">${r.bonnes ? `<span class="pb-bonus">+${r.bonnes} devinette${r.bonnes > 1 ? "s" : ""}</span>` : `<span class="pb-bonus nul">0 devinette</span>`}` +
+          (devine ? `<span class="pb-mon-avis ${bon ? "bon" : "faux"}">${bon ? "Tu avais vu juste" : "Tu disais " + echapper(persoDe(devine)?.nom || "?")}</span>` : "") + `</div></div>`;
+      }).join("")}</div>`;
+  }
+
+  // Après chaque nouvelle scène : focus, sons, petites animations
+  function apresScene(p) {
+    if (p.phase === "affirmation" && p.courant === moiId()) {
+      const t = $("#affirmation");
+      if (t && !t.value) { t.value = "Je suis le plus "; }
+      if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
+    }
+    if (p.phase === "resultat") {
+      const cle = `${p.numero}:${p.manche}:${p.tour}`;
+      if (dernierVerdict !== cle) {
+        dernierVerdict = cle;
+        (p.gagnants || []).forEach((id) => {
+          const l = document.querySelector(`#scores [data-ligne="${id}"]`);
+          if (l) { l.classList.remove("marque"); void l.offsetWidth; l.classList.add("marque"); }
+        });
+      }
+    }
+    if (p.phase === "revelation") requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll(".pb-revele").forEach((r) => r.classList.add("ouvert"))));
+  }
+
+  function renduPerso(p) {
+    let html;
+    if (suisJoueur(p)) {
+      html = `<div class="pb-bloc-tete"><span class="petit-titre">Ton perso</span><button type="button" class="pb-oeil" id="cacher" aria-pressed="${persoCache}">${persoCache ? "Afficher" : "Masquer"}</button></div>` +
+        `<div class="pb-mon-perso${persoCache ? " cache" : ""}">${secret?.moi ? carte(secret.moi, "moyenne") : `<div class="pb-perso moyenne dos"></div>`}</div>`;
+    } else if (suisArbitre(p)) {
+      html = `<div class="pb-bloc-tete"><span class="petit-titre">Qui est qui</span><span class="pb-role">arbitre</span></div>` +
+        `<div class="pb-liste-arbitre">${(p.ordre || []).map((id) => `<div class="pb-qui petit" data-joueur="${id}">${avatar(id)}<span>${echapper(pseudo(id))}</span>${carte(secret?.tous?.[id], "mini")}</div>`).join("")}</div>`;
+    } else {
+      html = `<div class="petit-titre">Spectateur</div><p class="pb-consigne gauche">Tu regardes la partie. ${echapper(pseudo(p.arbitre))} est l'arbitre.</p>`;
+    }
+    jeu.poser("#bloc-perso", html);
+  }
+
+  function renduScores(p) {
+    const lignes = [...(p.ordre || [])].map((id) => p.joueurs.find((j) => j.id === id)).filter(Boolean)
+      .sort((a, b) => (b.score || 0) - (a.score || 0));
+    const arb = p.joueurs.find((j) => j.id === p.arbitre);
+    const html = lignes.map((j) => `<div class="ligne-score${j.id === moiId() ? " moi" : ""}${j.id === p.courant && ["affirmation", "verdict", "resultat"].includes(p.phase) ? " parle" : ""}" data-ligne="${j.id}" data-joueur="${j.id}">` +
+      `<span class="initiale">${initiale(j.pseudo)}</span><span class="nom">${echapper(j.pseudo)}${j.id === moiId() ? " <small>toi</small>" : ""}</span>` +
+      (p.phase === "devinettes" ? `<span class="etat${(p.devines || []).includes(j.id) ? " vert" : ""}">${(p.devines || []).includes(j.id) ? "a deviné" : "réfléchit"}</span>` : "") +
+      `<b>${j.score || 0}</b></div>`).join("") +
+      (arb ? `<div class="ligne-score pb-ligne-arbitre" data-joueur="${arb.id}"><span class="initiale">${initiale(arb.pseudo)}</span><span class="nom">${echapper(arb.pseudo)}${arb.id === moiId() ? " <small>toi</small>" : ""}</span><span class="pb-role">arbitre</span></div>` : "");
+    jeu.poser("#scores", html);
+  }
+
+  function renduPool(p) {
+    const mien = secret?.moi?.id;
+    jeu.poser("#pool", (p.en_jeu || []).map((x) => `<span class="pb-pastille-perso${x.id === mien ? " mien" : ""}" style="--t:${teinte(x.id)}" title="${echapper(x.univers)}"><i>${monogramme(x.nom)}</i>${echapper(x.nom)}</span>`).join(""));
+    $("#leurres").textContent = (p.en_jeu || []).length ? "· dont 2 leurres" : "";
+  }
+
+  function renduHistorique(p) {
+    const h = (p.historique || []).filter((x) => x.manche === p.manche).slice().reverse();
+    $("#bloc-historique").hidden = !h.length;
+    jeu.poser("#historique", h.map((x) => `<li><span class="pb-h-qui">${echapper(pseudo(x.joueur))}</span>` +
+      `<span class="pb-h-texte">${x.passe ? "<em>a passé son tour</em>" : "« " + echapper(x.texte) + " »"}</span>` +
+      `<span class="pb-h-point">${(x.gagnants || []).length ? "+1 " + x.gagnants.map((id) => echapper(pseudo(id))).join(", ") : "—"}</span></li>`).join(""));
+  }
+
+  // Mélange déterministe (pour que les idées ne bougent pas à chaque rendu)
+  function melange(liste, graine) {
+    const a = liste.slice(); let s = graine || 1;
+    for (let i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor((s / 233280) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  // ------------------------------------------------------------ Actions
+
+  async function action(nom, options = {}) {
+    $("#erreur-jeu").textContent = "";
+    try { jeu.recevoir(await jeu.appel(nom, options)); } catch (err) { $("#erreur-jeu").textContent = err.message; }
+  }
+
+  document.addEventListener("submit", (e) => {
+    if (e.target.id !== "form-affirmer") return;
+    e.preventDefault();
+    const texte = $("#affirmation").value.trim();
+    if (texte.length < 4 || /^je suis le plus$/i.test(texte)) { $("#erreur-jeu").textContent = "Termine ta phrase avant d'affirmer."; return; }
+    e.target.querySelector("button[type=submit]").disabled = true;
+    action("affirmer", { texte });
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.target.id === "affirmation" && e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.target.form.requestSubmit(); }
+  });
+
+  document.addEventListener("click", (e) => {
+    const idee = e.target.closest("[data-idee]");
+    if (idee) { const t = $("#affirmation"); t.value = idee.dataset.idee; t.focus(); return; }
+
+    const c = e.target.closest("[data-candidat]");
+    if (c) {
+      const id = c.dataset.candidat;
+      choisis.has(id) ? choisis.delete(id) : choisis.add(id);
+      syncChoix(jeu.partie);
+      BG.son(choisis.has(id) ? 660 : 440, 0.07, "sine", 0.05);
+      return;
+    }
+    if (e.target.closest("#donner")) { e.target.closest("#donner").disabled = true; return action("juger", { gagnants: [...choisis] }); }
+    if (e.target.closest("#personne")) return action("juger", { gagnants: [] });
+
+    const j = e.target.closest("[data-perso][data-cible]");
+    if (j) {
+      const cible = j.dataset.cible, perso = j.dataset.perso;
+      // un perso ne peut aller qu'à un seul joueur : on le retire ailleurs
+      for (const k of Object.keys(devinettes)) if (devinettes[k] === perso && k !== cible) delete devinettes[k];
+      devinettes[cible] = devinettes[cible] === perso ? undefined : perso;
+      if (!devinettes[cible]) delete devinettes[cible];
+      syncChoix(jeu.partie); BG.son(620, 0.06, "sine", 0.04);
+      return;
+    }
+    if (e.target.closest("#envoyer-devinettes")) { e.target.closest("#envoyer-devinettes").disabled = true; return action("deviner", { choix: devinettes }); }
+    if (e.target.closest("#pret")) { e.target.closest("#pret").disabled = true; return action("pret"); }
+    if (e.target.closest("#cacher")) {
+      persoCache = !persoCache;
+      try { localStorage.setItem("bg_pb_cache", persoCache ? "1" : "0"); } catch {}
+      renduPerso(jeu.partie);
+    }
+  });
+
+  // ------------------------------------------------------------ Fin
+
+  function renduFin(p) {
+    const ids = p.ordre || [];
+    const gagnants = p.joueurs.filter((j) => j.gagne);
+    $("#fin-titre").textContent = gagnants.some((j) => j.id === moiId()) ? (gagnants.length > 1 ? "Égalité, tu gagnes !" : "Tu as gagné !")
+      : gagnants.length ? gagnants.map((j) => j.pseudo).join(" et ") + (gagnants.length > 1 ? " gagnent !" : " gagne !") : "Partie terminée";
+    $("#fin-detail").textContent = `${p.manche} manche${p.manche > 1 ? "s" : ""} · arbitre : ${pseudo(p.arbitre)}`;
+    BG.classementFin($("#fin-scores"), p.joueurs.filter((j) => ids.includes(j.id)).map((j) => ({ id: j.id, nom: j.pseudo, score: j.score || 0, moi: j.id === moiId() })), { unite: "pt" });
+    const rev = p.revelation || [];
+    jeu.poser("#fin-persos", rev.length ? `<div class="petit-titre">Dernière manche</div><div class="pb-fin-liste">` +
+      rev.map((r) => `<div class="pb-qui petit" data-joueur="${r.joueur}">${avatar(r.joueur)}<span>${echapper(pseudo(r.joueur))}</span>${carte(r.perso, "mini")}</div>`).join("") + `</div>` : "");
+  }
 })();
