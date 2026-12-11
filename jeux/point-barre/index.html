@@ -13,7 +13,7 @@
 <script>try{var t=localStorage.getItem("bg_theme");if(/^(dark|minuit|neon|arcade|foret|volcan)$/.test(t)){var d=document.documentElement;d.dataset.theme="dark";d.dataset.sombre="";var c=localStorage.getItem("bg_sombre_css:"+location.pathname);if(c){var s=document.createElement("style");s.id="bg-sombre";s.textContent=c;document.head.appendChild(s)}}}catch(e){}</script>
 <link rel="stylesheet" href="../../css/chaine.css?v=202612040135">
 <link rel="stylesheet" href="../../css/jeux-commun.css?v=chef-1">
-<link rel="stylesheet" href="point-barre.css?v=3">
+<link rel="stylesheet" href="point-barre.css?v=4">
 </head>
 <body data-compte-requis data-ambiance="point-barre">
 
@@ -43,12 +43,12 @@
       <div class="etiquette noire"><i></i>Bluff &amp; déduction</div>
       <div class="pb-logo" aria-hidden="true"><span class="pb-carte c1"></span><span class="pb-carte c2"></span><span class="pb-carte c3"></span><b>.</b></div>
       <h1>Point Barre</h1>
-      <p class="sous-titre">Chacun reçoit un perso secret. À ton tour, affirme « Je suis le plus… », point barre. L'arbitre, qui connaît tous les persos, donne le point au plus crédible. À la fin, devine qui était qui.</p>
+      <p class="sous-titre">Chacun reçoit un perso secret du même thème. Annonce à l'oral « Je suis le plus… », point barre. L'arbitre, le seul à connaître tous les persos, donne le point à celui qui dit vrai.</p>
       <ol class="pb-etapes">
         <li><b>1</b><span>Un perso secret<small>tiré au sort dans un thème</small></span></li>
-        <li><b>2</b><span>Une affirmation<small>« Je suis le plus rapide »</small></span></li>
-        <li><b>3</b><span>L'arbitre tranche<small>+1 au bon perso</small></span></li>
-        <li><b>4</b><span>Qui était qui ?<small>+1 par bonne devinette</small></span></li>
+        <li><b>2</b><span>« Je suis le plus… »<small>à l'oral, en vocal</small></span></li>
+        <li><b>3</b><span>L'arbitre tranche<small>il voit tous les persos</small></span></li>
+        <li><b>4</b><span>Révélation<small>à la fin de chaque manche</small></span></li>
       </ol>
       <button class="bouton plein grand" id="creer">Créer une partie</button>
       <div class="ou"><span>ou rejoins avec un code</span></div>
@@ -67,7 +67,6 @@
       <div class="code" id="salon-code"></div>
       <button class="bouton leger petit" id="copier-lien">Copier le lien d'invitation</button>
       <div class="liste-joueurs" id="salon-joueurs"></div>
-      <p class="pb-aide" id="aide-arbitre"></p>
       <div class="inviter-amis" id="inviter-amis"></div>
       <div class="reglages" id="reglages"></div>
       <p class="sous-titre" id="salon-info"></p>
@@ -79,32 +78,12 @@
 
   <!-- ---------- Partie ---------- -->
   <section class="vue" id="vue-jeu">
-    <div class="grille-jeu pb-grille">
-      <div class="panneau pb-plateau">
-        <div class="pb-haut">
-          <div class="pb-reperes" id="reperes"></div>
-          <span class="pb-secondes" id="secondes"></span>
-        </div>
-        <div class="minuteur"><div class="barre" id="barre"></div></div>
-        <div class="pb-scene" id="scene"></div>
-        <div class="pb-scene-pied" id="scene-pied"></div>
-        <div class="erreur" id="erreur-jeu"></div>
-      </div>
-      <aside class="pb-cote">
-        <div class="panneau pb-bloc" id="bloc-perso"></div>
-        <div class="panneau pb-bloc">
-          <div class="petit-titre">Scores</div>
-          <div class="scores" id="scores"></div>
-        </div>
-        <div class="panneau pb-bloc">
-          <div class="petit-titre">Persos en jeu <small id="leurres"></small></div>
-          <div class="pb-pool" id="pool"></div>
-        </div>
-        <div class="panneau pb-bloc" id="bloc-historique">
-          <div class="petit-titre">Affirmations</div>
-          <ol class="pb-historique" id="historique"></ol>
-        </div>
-      </aside>
+    <div class="panneau pb-plateau">
+      <div class="pb-reperes" id="reperes"></div>
+      <div class="pb-tete" id="tete-jeu"></div>
+      <div class="pb-colonnes" id="colonnes"></div>
+      <div class="pb-bas" id="bas-jeu"></div>
+      <div class="erreur" id="erreur-jeu"></div>
     </div>
   </section>
 
@@ -144,6 +123,6 @@
 <script src="../../js/bandeau-session.js?v=textes-1"></script>
 <script src="../../js/podium.js?v=3"></script>
 <script src="../../js/partie-commune.js?v=1"></script>
-<script src="point-barre.js?v=3"></script>
+<script src="point-barre.js?v=4"></script>
 </body>
 </html>
