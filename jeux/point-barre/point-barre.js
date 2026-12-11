@@ -1,9 +1,8 @@
-// Point Barre : le serveur garde les identités et attribue tous les points.
+// Point Barre : l’arbitre humain choisit ; le serveur garde les identités et les scores.
 (function(){
  const FAMILLES={crossovers:"Crossovers",anime:"Animés & mangas",heros:"Super-héros",gaming:"Gaming",cinema:"Cinéma & séries",animation:"Animation"};
  let prive=null,priveCle=null,visible=true,enCours=false,configEnCours=false,choisis=new Set(),saisieCle=null,regieCle=null,essaiAuto=null,choixPerso=null;
- let disponibilite={charge:false,ia:false},iaEnCours=false,iaCle="",iaProchain=0;
- const jeu=BG.partieCommune({rpc:"triple_jeu",table:"tj_parties",minJoueurs:1,salonJoueursPerso:true,graceMs:1100,
+ const jeu=BG.partieCommune({rpc:"triple_jeu",table:"tj_parties",minJoueurs:4,salonJoueursPerso:true,graceMs:1100,
   rendu:{salon:renduSalon,jeu:renduJeu,fin:renduFin},
   avantRendu(p,avant){
    if(!avant||p.numero!==avant.numero||p.manche!==avant.manche){prive=null;priveCle=null;visible=true;choixPerso=null;}
@@ -15,7 +14,6 @@
    const reste=jeu.chrono(p,t,total);
    $("#suite-compte").textContent=reste>0?"Suite automatique dans "+Math.ceil(reste/1000)+" s":"Le plateau se prépare…";
    if(p.statut==="tour"&&p.plateau[p.tour]?.id===jeu.moi?.id&&reste<1300&&essaiAuto!==cle(p)&&!enCours&&$("#proposition").value.trim()){essaiAuto=cle(p);proposer(true);}
-   if(p.statut==="arbitrage"&&p.reglages.mode==="ia"&&(p.hote===jeu.moi?.id||reste<52000))jugerIA(p);
   }
  });
  const {$,echapper,initiale}=jeu;
@@ -24,30 +22,19 @@
  const nom=id=>jeu.partie?.plateau?.find(j=>j.id===id)?.pseudo||jeu.pseudo(id);
  const montrer=(sel,oui)=>{$(sel).hidden=!oui;};
  const embleme=nom=>echapper(String(nom||"?").replace(/^(Le |La |Les |L’)/,"").slice(0,1).toUpperCase());
- async function disponibiliteIA(){
-  try{
-   const r=await fetch(BG_CONFIG.supabaseUrl+"/functions/v1/triple-jeu?statut=1",{signal:AbortSignal.timeout(8000)});
-   if(!r.ok)throw Error();const x=await r.json();disponibilite={charge:true,ia:x.ia===true};
-  }catch{disponibilite={charge:true,ia:false};}
-  const el=$("#disponibilite-ia");el.textContent=disponibilite.ia?"Prêt · solo ou jusqu’à 3 amis":"Arbitre IA en attente d’activation";el.classList.toggle("pret",disponibilite.ia);
-  if(jeu.partie?.statut==="salon")jeu.rendu();
- }
- disponibiliteIA();
  function reglage(id,valeurs,actuel,cleReg,hote,suffixe=""){
   jeu.poser(id,valeurs.map(v=>'<button type="button" class="reglage-bouton'+(v===actuel?' active':'')+'" data-reglage="'+cleReg+'" data-valeur="'+v+'" aria-pressed="'+(v===actuel)+'" '+(!hote?"disabled":"")+'>'+v+suffixe+'</button>').join(""));
  }
  function renduSalon(p){
-  const h=p.hote===jeu.moi.id&&!configEnCours,r=p.reglages,humain=r.mode==="humain",n=p.joueurs.length;
-  jeu.poser("#salon-joueurs",p.joueurs.map(j=>'<div class="joueur-salon" data-joueur="'+j.id+'"><span class="initiale">'+initiale(j.pseudo)+'</span><b>'+echapper(j.pseudo)+'</b><small>'+(j.id===p.arbitre?"ARBITRE":j.id===p.hote?"HÔTE · JOUEUR":"JOUEUR")+'</small></div>').join(""));
-  jeu.poser("#reglage-mode",["humain","ia"].map(m=>'<button type="button" class="mode-choix'+(r.mode===m?' active':'')+'" data-mode="'+m+'" aria-pressed="'+(r.mode===m)+'" '+(!h||(m==="ia"&&!disponibilite.ia)?"disabled":"")+'><b>'+(m==="ia"?"✳ Arbitre IA":"↗ Un ami arbitre")+'</b><span>'+(m==="ia"?"Solo à 3 joueurs":"3 joueurs + 1 arbitre")+'</span></button>').join(""));
-  $("#aide-ia").textContent=disponibilite.ia?"L’IA est disponible. Les personnages et leurs versions sont comparés côté serveur.":!disponibilite.charge?"Vérification de la disponibilité de l’IA…":"L’arbitre IA attend son activation. Le mode entre amis est disponible.";
-  jeu.poser("#choix-arbitre",humain?'<label for="select-arbitre">Le maître du jeu</label><select id="select-arbitre" '+(!h?"disabled":"")+'>'+p.joueurs.map(j=>'<option value="'+j.id+'" '+(j.id===p.arbitre?"selected":"")+'>'+echapper(j.pseudo)+(j.id===jeu.moi.id?" (toi)":"")+'</option>').join("")+'</select>':"");
+  const h=p.hote===jeu.moi.id&&!configEnCours,r=p.reglages,n=p.joueurs.length;
+  jeu.poser("#salon-joueurs",p.joueurs.map(j=>'<div class="joueur-salon" data-joueur="'+j.id+'"><span class="initiale">'+initiale(j.pseudo)+'</span><b>'+echapper(j.pseudo)+'</b><small>'+(j.id===p.arbitre?"ARBITRE":j.id===p.hote?"HÔTE":"JOUEUR")+'</small></div>').join("")+Array.from({length:Math.max(0,4-n)},()=>'<div class="joueur-salon place-vide"><span class="initiale">+</span><span>On attend un ami…</span></div>').join(""));
+  jeu.poser("#choix-arbitre",'<label class="sr-only" for="select-arbitre">L’arbitre de la partie</label><select id="select-arbitre" '+(!h?"disabled":"")+'>'+p.joueurs.map(j=>'<option value="'+j.id+'" '+(j.id===p.arbitre?"selected":"")+'>'+echapper(j.pseudo)+(j.id===jeu.moi.id?" (toi)":"")+'</option>').join("")+'</select>');
   reglage("#reglage-manches",[1,3,5],r.manches,"manches",h);reglage("#reglage-tours",[2,3,4],r.tours,"tours",h);reglage("#reglage-secondes",[30,45,60],r.secondes,"secondes",h," s");
   jeu.poser("#reglage-familles",[['tout',"Tout mélanger"],...Object.entries(FAMILLES)].map(([f,t])=>'<button type="button" class="reglage-bouton'+((f==="tout"?!r.familles.length:r.familles.includes(f))?' active':'')+'" data-famille="'+f+'" aria-pressed="'+(f==="tout"?!r.familles.length:r.familles.includes(f))+'" '+(!h?"disabled":"")+'>'+t+'</button>').join(""));
-  const ok=humain?n===4:n>=1&&n<=3&&disponibilite.ia;
-  $("#lancer").disabled=!ok||configEnCours;$("#lancer").textContent=humain?"Lever le rideau ↗":n===1?"Entrer dans l’arène solo ↗":"Distribuer les identités ↗";
-  $("#salon-info").textContent=humain?n+"/4 amis dans le salon":n+"/3 joueurs";
-  $("#aide-arbitre").textContent=humain?(p.arbitre===jeu.moi.id?"Tu seras l’arbitre : tu verras les personnages et décideras à qui va chaque point.":"L’arbitre voit les identités. Ton personnage reste secret jusqu’à la fin de la manche."):(n<3?(3-n)+" adversaire"+(n===1?"s virtuels complètent":" virtuel complète")+" le trio.":"Les trois joueurs sont prêts. L’IA s’occupe des points.");
+  $("#resume-reglages").textContent=r.manches+" manche"+(r.manches>1?"s":"")+" · "+r.tours+" tours par joueur · "+r.secondes+" s";
+  $("#lancer").disabled=n!==4||configEnCours;$("#lancer").textContent="C’est parti ↗";
+  $("#salon-info").textContent=n===4?"4 / 4 · Tout le monde est là !":n+" / 4 · Invite tes amis avec le code.";
+  $("#aide-arbitre").textContent=p.arbitre===jeu.moi.id?"Tu arbitres : les identités seront visibles sur ton écran.":"Ton personnage reste secret. Les points te serviront d’indices.";
  }
  $("#vue-salon").addEventListener("click",e=>{
   const b=e.target.closest("[data-reglage],[data-mode],[data-famille]");if(!b||b.disabled||configEnCours)return;
@@ -67,14 +54,14 @@
  function cartes(p){
   jeu.poser("#cartes-joueurs",p.plateau.map((j,i)=>{
    const gain=p.statut==="verdict"&&p.dernier_verdict?.gagnants?.includes(j.id),actif=p.statut==="tour"&&i===p.tour;
-   return '<article class="carte-joueur'+(actif?' actif':'')+(gain?' gagne-point':'')+'"><div class="joueur-entete" '+(!j.bot?'data-joueur="'+j.id+'"':"")+'><span class="initiale">'+initiale(j.pseudo)+'</span><b>'+echapper(j.pseudo)+'</b><small>'+(j.bot?"VIRTUEL":j.id===jeu.moi.id?"TOI":"JOUEUR")+'</small></div><div class="identite-secrete"><div class="masque-mini">?</div><span class="identite-texte">Identité<br>sous scellés</span></div><div class="score-joueur"><strong>'+j.score+'</strong><span>POINTS AU TOTAL</span>'+(gain?'<b class="gain">+1</b>':"")+'</div></article>';
+   return '<article class="carte-joueur'+(actif?' actif':'')+(gain?' gagne-point':'')+'"><div class="joueur-entete" '+(!j.bot?'data-joueur="'+j.id+'"':"")+'><span class="initiale">'+initiale(j.pseudo)+'</span><b>'+echapper(j.pseudo)+'</b><small>'+(actif?(j.id===jeu.moi.id?"À TOI":"SON TOUR"):j.bot?"VIRTUEL":j.id===jeu.moi.id?"TOI":"JOUEUR")+'</small></div><div class="identite-secrete"><div class="masque-mini">?</div><span class="identite-texte">Identité<br>sous scellés</span></div><div class="score-joueur"><strong>'+j.score+'</strong><span>POINTS</span>'+(gain?'<b class="gain">+1</b>':"")+'</div></article>';
   }).join(""));
  }
  function renduJeu(p){
   $("#manche-label").textContent="Manche "+p.manche+" / "+p.reglages.manches;$("#theme-label").textContent=p.theme?.titre||"";$("#code-en-jeu").textContent=p.code;
-  const titres={presentation:"Un nouveau trio entre en scène.",tour:"Fais parler ton personnage.",arbitrage:"À qui va le point ?",verdict:"Les points ont parlé.",deviner:"Recoupe les indices.",revelation:"Les masques tombent.",incident:"Une petite pause en régie."};
+  const titres={presentation:"Un nouveau trio !",tour:p.plateau[p.tour]?.id===jeu.moi.id?"À toi de jouer.":"Au tour de "+(p.plateau[p.tour]?.pseudo||"jouer")+".",arbitrage:"À qui va le point ?",verdict:"Et le point va à…",deviner:"Place à la déduction.",revelation:"Fin du mystère.",incident:"Une petite pause."};
   $("#titre-phase").textContent=titres[p.statut]||"Point Barre";
-  $("#etape-label").textContent=p.statut==="deviner"||p.statut==="revelation"?"LA RÉVÉLATION":"PROPOSITION "+p.compteur+" / "+(p.reglages.tours*3);
+  $("#etape-label").textContent=p.statut==="deviner"||p.statut==="revelation"?"LA RÉVÉLATION":"TOUR "+p.compteur+" / "+(p.reglages.tours*3);
   $("#chrono-label").textContent=p.statut==="tour"?"pour proposer":p.statut==="arbitrage"?"pour trancher":p.statut==="deviner"?"pour deviner":"avant la suite";
   cartes(p);
   const moi=p.plateau[p.tour]?.id===jeu.moi.id,arbitre=p.arbitre===jeu.moi.id;
@@ -84,13 +71,13 @@
   montrer("#regie-arbitre",p.statut==="arbitrage"&&arbitre);montrer("#verdict",p.statut==="verdict");
   montrer("#deviner",p.statut==="deviner");montrer("#revelation",p.statut==="revelation");montrer("#incident",p.statut==="incident");
   montrer("#actions-phase",["presentation","verdict","revelation"].includes(p.statut));
-  $("#attente-titre").textContent=p.statut==="arbitrage"?(p.reglages.mode==="ia"?"L’IA fait les comptes.":"L’arbitre réfléchit."):(p.plateau[p.tour]?.pseudo||"Un joueur")+" cherche son affirmation.";
-  $("#attente-detail").textContent=p.statut==="arbitrage"?"Le point ira au personnage qui correspond le mieux. Les noms et les explications restent secrets jusqu’à la révélation.":"Écoute son idée : le point pourrait très bien te revenir.";
+  $("#attente-titre").textContent=p.statut==="arbitrage"?"L’arbitre choisit.":(p.plateau[p.tour]?.pseudo||"Un joueur")+" prépare son affirmation.";
+  $("#attente-detail").textContent="Le prochain point peut être pour toi.";
   $("#auteur-affirmation").textContent=(p.proposition?"L’AFFIRMATION DE "+nom(p.proposition.auteur):"LA PROPOSITION").toUpperCase();
   $("#texte-affirmation").textContent=p.proposition?.texte||"";
   if(p.statut==="tour"&&moi){
    const k=cle(p);if(saisieCle!==k){saisieCle=k;try{$("#proposition").value=sessionStorage.getItem("tj:phrase:"+k)||"";}catch{$("#proposition").value="";}}
-   $("#envoyer-proposition").disabled=enCours;$("#envoyer-proposition").textContent=enCours?"Envoi…":"Soumettre ↗";$("#passer-tour").disabled=enCours;compteurSaisie();
+   $("#envoyer-proposition").disabled=enCours;$("#envoyer-proposition").textContent=enCours?"Envoi…":"Envoyer ↗";$("#passer-tour").disabled=enCours;compteurSaisie();
   }
   if(p.statut==="arbitrage"&&arbitre)renduRegie(p);
   if(p.statut==="verdict")renduVerdict(p);
@@ -112,21 +99,22 @@
  function renduVerdict(p){
   const v=p.dernier_verdict,ids=v?.gagnants||[];
   $("#verdict-titre").textContent=ids.length===0?"Pas de point, cette fois.":ids.length===1?nom(ids[0])+" marque un point.":"Égalité. Des points à partager.";
-  $("#verdict-detail").textContent=v?.source==="passe"?"Cette proposition a été passée. La manche continue.":"L’arbitre a tranché. L’explication sera dévoilée après la devinette pour garder les identités secrètes.";
+  $("#verdict-detail").textContent=v?.source==="passe"?"Cette proposition a été passée. La manche continue.":"Garde cet indice pour retrouver ton personnage.";
   jeu.poser("#verdict-points",ids.map(id=>'<div class="point-attribue"><strong>+1</strong>'+echapper(nom(id))+'</div>').join(""));
  }
  function renduDeviner(p){
   const arbitre=p.arbitre===jeu.moi.id,fait=p.devines.includes(jeu.moi.id);
-  $("#deviner-aide").textContent=arbitre?"Les joueurs essaient de retrouver leur personnage. Tu peux suivre leurs réponses envoyées, sans les influencer.":"Laquelle de ces trois identités était la tienne ? Une bonne réponse rapporte deux points.";
+  $("#deviner-aide").textContent=arbitre?"Les joueurs choisissent leur identité.":"Choisis ton personnage. Bonne réponse : +2 points.";
   jeu.poser("#candidats",p.candidats.map(c=>'<button type="button" class="candidat'+(choixPerso===c.id?' selectionnee':'')+'" data-deviner="'+echapper(c.id)+'" '+(arbitre||fait||enCours?"disabled":"")+'><span class="embleme">'+embleme(c.nom)+'</span><b>'+echapper(c.nom)+'</b><small>'+echapper(c.univers)+'</small></button>').join(""));
-  $("#retour-devinette").textContent=arbitre?p.devines.length+"/3 joueurs ont proposé une identité.":fait?"Choix enregistré. Le masque tombera quand tout le monde aura répondu.":"Tu as jusqu’à la fin du chrono pour choisir.";
+  $("#retour-devinette").textContent=arbitre?p.devines.length+"/3 joueurs ont proposé une identité.":fait?"C’est enregistré ! On attend les autres.":"Tu as jusqu’à la fin du chrono pour choisir.";
  }
- function identitesHTML(r){return (r?.identites||[]).map(x=>'<article class="identite-revelee"><small>'+echapper(x.pseudo)+'</small><div class="embleme">'+embleme(x.personnage.nom)+'</div><b>'+echapper(x.personnage.nom)+'</b><p>'+echapper(x.personnage.univers)+'<br>'+echapper(x.personnage.version)+'</p><span class="bonus">'+(x.bonus?"+2 POINTS · IDENTITÉ RETROUVÉE":"PAS DE BONUS CETTE FOIS")+'</span></article>').join("");}
+ function identitesHTML(r){return (r?.identites||[]).map(x=>'<article class="identite-revelee"><small>'+echapper(x.pseudo)+'</small><div class="embleme">'+embleme(x.personnage.nom)+'</div><b>'+echapper(x.personnage.nom)+'</b><p>'+echapper(x.personnage.univers)+'<br>'+echapper(x.personnage.version)+'</p><span class="bonus">'+(x.bonus?"+2 POINTS · BIEN DEVINÉ":"PAS DE BONUS")+'</span></article>').join("");}
  function explicationsHTML(r){return (r?.questions||[]).map(x=>'<article class="explication"><b>'+String(x.numero).padStart(2,"0")+' · '+echapper(x.texte)+'</b><p>'+echapper(x.motif)+'</p><small>'+((x.gagnants||[]).length?"Point pour "+x.gagnants.map(nom).map(echapper).join(", "):"Aucun point")+' · '+(x.source==="ia"?"Verdict IA":x.source==="humain"?"Verdict de l’arbitre":"Proposition passée")+'</small></article>').join("");}
  function renduRevelation(p){jeu.poser("#revelation-cartes",identitesHTML(p.revelation));jeu.poser("#explications",explicationsHTML(p.revelation));}
  function renduHistorique(p){
-  $("#historique-aide").textContent=p.arbitre===jeu.moi.id?"Ton rôle : comparer, trancher, garder le mystère.":"Les points sont tes seuls indices. Compare les affirmations.";
-  jeu.poser("#historique",p.historique.length?[...p.historique].reverse().map(x=>'<article class="indice"><small>'+String(x.numero).padStart(2,"0")+' · '+echapper(nom(x.auteur))+'</small><p>'+echapper(x.texte)+'</p><span>'+((x.gagnants||[]).length?"+1 · "+x.gagnants.map(nom).map(echapper).join(", "):"Aucun point")+'</span></article>').join(""):'<div class="indice vide">Le fil des affirmations apparaîtra ici. Chaque point vous rapproche des identités.</div>');
+  $("#nombre-indices").textContent=p.historique.length;
+  $("#historique-aide").textContent="Qui a marqué, et pourquoi ? À toi de déduire.";
+  jeu.poser("#historique",p.historique.length?[...p.historique].reverse().map(x=>'<article class="indice"><small>'+String(x.numero).padStart(2,"0")+' · '+echapper(nom(x.auteur))+'</small><p>'+echapper(x.texte)+'</p><span>'+((x.gagnants||[]).length?"+1 · "+x.gagnants.map(nom).map(echapper).join(", "):"Aucun point")+'</span></article>').join(""):'<div class="indice vide">Les premières affirmations apparaîtront ici.</div>');
  }
  function renduFin(p){
   const scores=[...p.plateau].sort((a,b)=>b.score-a.score),vainqueurs=scores.filter(j=>j.score===scores[0].score);
@@ -153,13 +141,9 @@
  $("#candidats").addEventListener("click",e=>{const b=e.target.closest("[data-deviner]");if(b&&!b.disabled)action("deviner",{personnage:b.dataset.deviner});});
  $("#pret").addEventListener("click",()=>action("pret"));$("#avancer").addEventListener("click",()=>action("avancer"));
  $("#passer-tour").addEventListener("click",()=>action("passer"));$("#passer-incident").addEventListener("click",()=>action("passer"));$("#reessayer").addEventListener("click",()=>action("reessayer"));
- async function jugerIA(p){
-  const k=cle(p);if(iaEnCours||(iaCle===k&&Date.now()<iaProchain))return;iaEnCours=true;iaCle=k;iaProchain=Date.now()+6500;
-  try{const {data,error}=await BG.sb.functions.invoke("triple-jeu",{body:{id:p.id,numero:p.numero,manche:p.manche,compteur:p.compteur}});
-   if(error)throw Error("La connexion à l’arbitre est interrompue.");
-   if(data?.partie)jeu.recevoir(data.partie);
-   if(data?.erreur&&jeu.partie?.statut==="arbitrage")$("#erreur-jeu").textContent=data.erreur;
-  }catch(e){if(jeu.partie?.statut==="arbitrage")$("#erreur-jeu").textContent=e.message;}
-  finally{iaEnCours=false;}
- }
+ // Les indices restent accessibles sans encombrer le plateau sur téléphone.
+ const grandEcran=window.matchMedia("(min-width:1100px)");
+ const indices=$("#panneau-indices");
+ indices.open=grandEcran.matches;
+ grandEcran.addEventListener("change",e=>{indices.open=e.matches;});
 })();
