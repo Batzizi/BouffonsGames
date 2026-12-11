@@ -41,13 +41,6 @@
   const suisJoueur = (p) => (p.ordre || []).includes(moiId());
   const joueur = (p, id) => p.joueurs.find((j) => j.id === id) || { id, pseudo: "?", score: 0 };
 
-  // Carte d'un perso : son image si elle existe, sinon son initiale sur une pastille de couleur.
-  function carte(perso, taille = "moyenne") {
-    if (!perso) return `<div class="pb-perso ${taille} dos"></div>`;
-    return `<div class="pb-perso ${taille}" style="--t:${teinte(perso.id)}">` +
-      `<span class="pb-mono">${monogramme(perso.nom)}${PHOTOS.has(perso.id) ? `<img src="../../img/persos/${encodeURIComponent(perso.id)}.webp" alt="" loading="lazy">` : ""}</span>` +
-      `<span class="pb-perso-texte"><b>${echapper(perso.nom)}</b><small>${echapper(perso.univers)}</small></span></div>`;
-  }
   const avatar = (id, cls = "") => `<span class="initiale ${cls}">${initiale(pseudo(id))}</span>`;
 
   async function chargerSecret(p) {
@@ -91,92 +84,144 @@
   }
   document.addEventListener("change", (e) => { if (e.target.id === "choix-arbitre") configurer({ arbitre: e.target.value }); });
 
+  // ------------------------------------------------------------ Composants partagés
+
+  const ICONE_PLUS = `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2.5v9M2.5 7h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+  const ICONE_OK = `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.8 7.4l2.7 2.7 5.7-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const ICONE_SECRET = `<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="6.2" width="9" height="6" rx="1.8" fill="currentColor"/><path d="M4.6 6.2V4.6a2.4 2.4 0 0 1 4.8 0v1.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+
+  // Identité du perso dans une carte joueur : pastille (avec halo), nom, univers
+  const identitePerso = (perso) => perso
+    ? `<div class="pb-ident" style="--t:${teinte(perso.id)}"><span class="pb-mono">${monogramme(perso.nom)}${PHOTOS.has(perso.id) ? `<img src="../../img/persos/${encodeURIComponent(perso.id)}.webp" alt="" loading="lazy">` : ""}</span>` +
+      `<b>${echapper(perso.nom)}</b><span class="pb-univers">${echapper(perso.univers)}</span></div>`
+    : `<div class="pb-ident cache"><span class="pb-mono">?</span><b>Perso secret</b><span class="pb-univers">caché</span></div>`;
+
+  // Ligne « joueur → perso » (pop-up de l'arbitre et fin de partie)
+  const ligneJoueurPerso = (id, perso, i = 0) => `<div class="pb-lien" style="--i:${i};--t:${perso ? teinte(perso.id) : "#8E4EC6"}" data-joueur="${id}">` +
+    `<span class="pb-lien-joueur">${avatar(id)}<b>${echapper(pseudo(id))}</b></span><span class="pb-lien-fleche" aria-hidden="true"></span>` +
+    `<span class="pb-lien-perso"><span class="pb-mono">${perso ? monogramme(perso.nom) : "?"}</span><span><b>${echapper(perso?.nom || "?")}</b><small>${echapper(perso?.univers || "")}</small></span></span></div>`;
+
+  // Points gagnés dans la manche en cours (pour la révélation)
+  const pointsManche = (p, id) => (p.historique || []).filter((h) => h.manche === p.manche && h.joueur === id).reduce((t, h) => t + (h.delta || 0), 0);
+
   // ------------------------------------------------------------ Partie
 
   function renduJeu(p) {
+    const total = p.reglages.manches || 2;
     jeu.poser("#reperes",
-      `<span class="pb-repere fort">Manche ${p.manche}/${p.reglages.manches || 2}</span>` +
-      `<span class="pb-repere">${echapper(NOM_THEME[p.reglages.theme] || "Mélange")}</span>` +
-      `<span class="pb-repere">Arbitre : ${echapper(pseudo(p.arbitre))}</span>`);
+      `<div class="pb-manche"><small>Manche</small><b>${p.manche}<span>/${total}</span></b>` +
+        `<span class="pb-etapes-manche">${Array.from({ length: total }, (_, i) => `<i class="${i + 1 < p.manche ? "fait" : i + 1 === p.manche ? "en-cours" : ""}"></i>`).join("")}</span></div>` +
+      `<div class="pb-theme"><small>Thème</small><b>${echapper(NOM_THEME[p.reglages.theme] || "Mélange")}</b></div>` +
+      `<div class="pb-qui-arbitre" data-joueur="${p.arbitre}">${avatar(p.arbitre)}<span><small>Arbitre</small><b>${echapper(pseudo(p.arbitre))}</b></span></div>`);
     const cols = $("#colonnes");
     const arbitre = suisArbitre(p), revele = p.phase === "revelation";
+    const plateau = $(".pb-plateau");
+    plateau.dataset.vue = revele ? "revelation" : arbitre ? "arbitre" : suisJoueur(p) ? "joueur" : "spectateur";
 
-    // En-tête : rôle et consigne
+    // En-tête selon le rôle
     jeu.poser("#tete-jeu", revele
-      ? `<small>Fin de la manche ${p.manche}</small><h2>Révélation des persos</h2>`
-      : arbitre ? `<small>Tu es l'arbitre</small><h2>Donne les points</h2><p>Écoutez les affirmations à l'oral (« Je suis le plus… »). Donne le point au joueur dont le perso correspond le mieux.</p>`
-      : suisJoueur(p) ? `<small>Manche ${p.manche} · ton perso secret</small><div class="pb-moi">${carte(secret?.moi, "grande")}</div><p>Dis à l'oral « Je suis le plus… ». ${echapper(pseudo(p.arbitre))} donne les points.</p>`
-      : `<small>Spectateur</small><h2>${echapper(pseudo(p.arbitre))} arbitre</h2>`);
+      ? `<span class="pb-surtitre">Fin de la manche ${p.manche}</span><h2>Révélation des persos</h2>`
+      : arbitre ? `<span class="pb-surtitre">Tu es l'arbitre</span><h2>Donne les points</h2><p>Écoutez les affirmations à l'oral. Donne le point au perso qui correspond le mieux.</p>`
+      : suisJoueur(p) ? `<div class="pb-secret">${carteSecrete(secret?.moi)}</div>` +
+        `<p class="pb-chut">${ICONE_SECRET}<span>Ne le dis à personne</span></p><p class="pb-orale">Annonce à l'oral «&nbsp;Je suis le plus…&nbsp;»</p>`
+      : `<span class="pb-surtitre">Spectateur</span><h2>${echapper(pseudo(p.arbitre))} arbitre</h2>`);
 
-    // Colonnes : une par joueur (J1, J2, J3…)
+    // Une carte par joueur
     const ordre = p.ordre || [];
+    let meilleur = 0;
+    if (revele) ordre.forEach((id) => { meilleur = Math.max(meilleur, pointsManche(p, id)); });
     cols.style.setProperty("--n", ordre.length);
     jeu.poser(cols, ordre.map((id, i) => {
       const j = joueur(p, id);
       const perso = revele ? p.revelation?.find((r) => r.joueur === id)?.perso : arbitre ? secret?.tous?.[id] : null;
-      return `<div class="pb-colonne${id === moiId() ? " moi" : ""}" style="--i:${i}" data-col="${id}">` +
-        `<div class="pb-col-tete" data-joueur="${id}">${avatar(id)}<b>${echapper(j.pseudo)}</b>${id === moiId() ? "<em>toi</em>" : ""}</div>` +
-        (revele || arbitre ? `<div class="pb-col-perso${revele ? " revele" : ""}">${revele ? `<div class="pb-flip">${carte(null, "colonne")}${carte(perso, "colonne")}</div>` : carte(perso, "colonne")}</div>` : "") +
-        `<div class="pb-col-score"><span class="pb-score" data-score="${id}"></span><small></small></div>` +
-        (arbitre && !revele ? `<button type="button" class="bouton plein pb-donner" data-point="${id}">Donner le point</button>` +
-          `<button type="button" class="pb-retirer" data-retirer="${id}">Retirer un point</button>` : "") +
+      const gagneManche = revele && meilleur > 0 && pointsManche(p, id) === meilleur;
+      const avecPerso = revele || arbitre;
+      return `<div class="pb-carte-joueur${id === moiId() ? " moi" : ""}${gagneManche ? " gagne" : ""}${avecPerso ? "" : " sans-perso"}" style="--i:${i};${perso ? `--t:${teinte(perso.id)}` : ""}" data-col="${id}">` +
+        (gagneManche ? `<span class="pb-badge-manche">Meilleur de la manche</span>` : "") +
+        `<div class="pb-cj-joueur" data-joueur="${id}">${avatar(id)}<b>${echapper(j.pseudo)}</b>${id === moiId() ? "<em>toi</em>" : ""}</div>` +
+        (avecPerso ? (revele ? `<div class="pb-retourne-perso">${identitePerso(null)}${identitePerso(perso)}</div>` : identitePerso(perso)) : "") +
+        `<div class="pb-cj-score"><span class="pb-score" data-score="${id}"></span><small data-unite="${id}"></small>` +
+          (revele ? `<span class="pb-gain${pointsManche(p, id) > 0 ? "" : " nul"}">+${Math.max(0, pointsManche(p, id))} cette manche</span>` : "") +
+          (arbitre && !revele ? `<button type="button" class="pb-moins" data-retirer="${id}" title="Retirer un point" aria-label="Retirer un point à ${echapper(j.pseudo)}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>` : "") + `</div>` +
+        (arbitre && !revele ? `<button type="button" class="pb-donner" data-point="${id}"><span class="pb-donner-txt">${ICONE_PLUS}Donner le point</span><span class="pb-donner-ok">${ICONE_OK}Point donné</span></button>` : "") +
         `</div>`;
     }).join(""));
-    // scores et boutons « retirer » mis à jour sans réécrire les colonnes (les animations ne se relancent pas)
+    // Scores mis à jour sur place : l'ancien chiffre glisse vers le haut, le nouveau arrive
     ordre.forEach((id) => {
-      const s = joueur(p, id).score || 0;
-      const el = cols.querySelector(`[data-score="${id}"]`);
-      if (el && el.textContent !== String(s)) { el.textContent = s; el.nextElementSibling.textContent = s > 1 ? "points" : "point"; }
-      const r = cols.querySelector(`[data-retirer="${id}"]`); if (r) r.disabled = s <= 0;
+      const s = joueur(p, id).score || 0, el = cols.querySelector(`[data-score="${id}"]`);
+      if (el && el.dataset.v !== String(s)) {
+        const avant = el.dataset.v;
+        el.dataset.v = s;
+        if (avant !== undefined && gains.has(id)) {
+          el.innerHTML = `<span class="sort">${avant}</span><span class="entre${gains.get(id) < 0 ? " baisse" : ""}">${s}</span>`;
+        } else el.innerHTML = `<span>${s}</span>`;
+        cols.querySelector(`[data-unite="${id}"]`).textContent = s > 1 ? "points" : "point";
+      }
+      const r = cols.querySelector(`[data-retirer="${id}"]`); if (r && r.disabled !== (s <= 0)) r.disabled = s <= 0;
     });
     gains.forEach((d, id) => animerPoint(id, d)); gains.clear();
 
     // Bas : actions
     let html = "";
-    if (arbitre && !revele) html = `<button type="button" class="bouton leger${confirmerFin ? " confirmer" : ""}" id="terminer">${confirmerFin ? "Sûr ? Révéler les persos" : "Terminer la manche"}</button>`;
+    if (arbitre && !revele) html = `<button type="button" class="bouton leger pb-terminer${confirmerFin ? " confirmer" : ""}" id="terminer">${confirmerFin ? "Sûr ? Révéler les persos" : "Terminer la manche"}</button>`;
     else if (revele && (arbitre || p.hote === moiId())) html = `<button type="button" class="bouton plein grand" id="suivante">${p.manche >= (p.reglages.manches || 2) ? "Voir le classement" : "Manche suivante"}</button>`;
     else if (revele) html = `<p class="pb-attente">${echapper(pseudo(p.arbitre))} lance la suite…</p>`;
     else html = `<p class="pb-attente">L'arbitre termine la manche quand tout le monde a parlé.</p>`;
     jeu.poser("#bas-jeu", html);
-    if (revele) requestAnimationFrame(() => requestAnimationFrame(() => cols.querySelectorAll(".pb-col-perso.revele").forEach((c) => c.classList.add("ouvert"))));
+    if (revele) requestAnimationFrame(() => requestAnimationFrame(() => cols.querySelectorAll(".pb-retourne-perso").forEach((c) => c.classList.add("ouvert"))));
+  }
+
+  // Grande carte du perso secret (écran du joueur et pop-up)
+  function carteSecrete(perso) {
+    if (!perso) return `<div class="pb-carte-secrete dos"><span class="pb-dos-motif"></span></div>`;
+    return `<div class="pb-carte-secrete" style="--t:${teinte(perso.id)}">` +
+      `<div class="pb-cs-face"><span class="pb-cs-etiquette">Ton perso secret</span>` +
+      `<span class="pb-cs-halo" aria-hidden="true"></span><span class="pb-mono">${monogramme(perso.nom)}${PHOTOS.has(perso.id) ? `<img src="../../img/persos/${encodeURIComponent(perso.id)}.webp" alt="" loading="lazy">` : ""}</span>` +
+      `<b class="pb-cs-nom">${echapper(perso.nom)}</b><span class="pb-univers">${echapper(perso.univers)}</span><span class="pb-cs-trait" aria-hidden="true"></span></div>` +
+      `<div class="pb-cs-dos" aria-hidden="true"><span class="pb-dos-motif"></span></div></div>`;
   }
 
   function animerPoint(id, d) {
     const col = document.querySelector(`[data-col="${id}"]`);
     if (!col) return;
-    const bulle = document.createElement("span");
-    bulle.className = "pb-plus" + (d < 0 ? " moins" : "");
-    bulle.textContent = (d > 0 ? "+" : "") + d;
-    col.appendChild(bulle);
-    bulle.addEventListener("animationend", () => bulle.remove());
     col.classList.remove("marque", "perd"); void col.offsetWidth; col.classList.add(d > 0 ? "marque" : "perd");
-    if (d > 0) { BG.son(784, 0.12, "triangle", 0.06); setTimeout(() => BG.son(1047, 0.16, "triangle", 0.05), 90); }
+    clearTimeout(col._fin); col._fin = setTimeout(() => col.classList.remove("marque", "perd"), 1600);
+    if (d > 0) {
+      const bulle = document.createElement("span");
+      bulle.className = "pb-plus"; bulle.textContent = "+" + d;
+      col.appendChild(bulle);
+      bulle.addEventListener("animationend", () => bulle.remove());
+      BG.son(784, 0.1, "triangle", 0.05); setTimeout(() => BG.son(1047, 0.14, "triangle", 0.045), 80);
+    }
   }
 
   // ------------------------------------------------------------ Pop-up de début de manche
 
   function popupManche(p) {
     if (!p || p.statut !== "jeu" || p.phase !== "manche") return;
-    let contenu;
+    let contenu, cls;
     if (suisJoueur(p) && secret?.moi) {
-      contenu = `<small>Manche ${p.manche} · ton perso secret</small>${carte(secret.moi, "grande")}<p>Ne le dis à personne.<br>Dis « Je suis le plus… » à l'oral.</p>`;
+      cls = "joueur";
+      contenu = `<span class="pb-pop-manche">Manche ${p.manche}</span>${carteSecrete(secret.moi)}` +
+        `<p class="pb-chut">${ICONE_SECRET}<span>Ne le dis à personne</span></p><p class="pb-orale">Annonce à l'oral «&nbsp;Je suis le plus…&nbsp;»</p>`;
     } else if (suisArbitre(p) && secret?.tous) {
-      contenu = `<small>Manche ${p.manche}</small><h2>Tu es l'arbitre</h2><div class="pb-pop-liste">` +
-        (p.ordre || []).map((id) => `<div class="pb-pop-ligne" data-joueur="${id}">${avatar(id)}<b>${echapper(pseudo(id))}</b>${carte(secret.tous[id], "mini")}</div>`).join("") +
-        `</div><p>Toi seul vois les persos. Donne les points au fil des affirmations.</p>`;
+      cls = "arbitre";
+      contenu = `<span class="pb-pop-manche">Manche ${p.manche}</span><h2>Tu es l'arbitre</h2><p class="pb-pop-sous">Toi seul connais les persos. Donne les points au fil des affirmations.</p>` +
+        `<div class="pb-pop-liste">${(p.ordre || []).map((id, i) => ligneJoueurPerso(id, secret.tous[id], i)).join("")}</div>`;
     } else return;
     const cle = `pb_vu:${p.id}:${p.numero}:${p.manche}`;
     try { if (sessionStorage.getItem(cle)) return; sessionStorage.setItem(cle, "1"); } catch {}
     document.querySelector(".pb-pop")?.remove();
     const fond = document.createElement("div");
-    fond.className = "pb-pop";
+    fond.className = "pb-pop " + cls;
     fond.style.setProperty("--t", secret?.moi ? teinte(secret.moi.id) : "#8E4EC6");
-    fond.innerHTML = `<div class="pb-pop-boite"><span class="pb-pop-halo" aria-hidden="true"></span>${contenu}<button type="button" class="bouton plein grand">C'est parti</button></div>`;
+    fond.innerHTML = `<div class="pb-pop-boite" role="dialog" aria-modal="true"><span class="pb-pop-halo" aria-hidden="true"></span>${contenu}<button type="button" class="bouton plein grand pb-cest-parti">C'est parti</button></div>`;
     document.body.appendChild(fond);
     requestAnimationFrame(() => requestAnimationFrame(() => fond.classList.add("visible")));
-    const fermer = () => { fond.classList.remove("visible"); setTimeout(() => fond.remove(), 350); };
-    fond.addEventListener("click", (e) => { if (e.target === fond || e.target.closest("button")) fermer(); });
-    [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => BG.son(f, 0.2, "triangle", 0.05), 150 + i * 85));
+    const fermer = () => { fond.classList.remove("visible"); fond.classList.add("sortie"); setTimeout(() => fond.remove(), 300); };
+    fond.addEventListener("click", (e) => { if (e.target === fond || e.target.closest(".pb-cest-parti")) fermer(); });
+    fond.querySelector(".pb-cest-parti").focus({ preventScroll: true });
+    [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => BG.son(f, 0.18, "triangle", 0.045), 260 + i * 80));
   }
 
   // ------------------------------------------------------------ Actions
@@ -193,7 +238,11 @@
     if (b && !b.disabled) return configurer({ [b.dataset.cle]: b.dataset.cle === "theme" ? b.dataset.valeur : Number(b.dataset.valeur) });
 
     const pt = e.target.closest("[data-point]");
-    if (pt) { pt.classList.remove("tape"); void pt.offsetWidth; pt.classList.add("tape"); return action("point", { id: pt.dataset.point }); }
+    if (pt) {
+      pt.classList.remove("ok"); void pt.offsetWidth; pt.classList.add("ok");
+      clearTimeout(pt._ok); pt._ok = setTimeout(() => pt.classList.remove("ok"), 1100);
+      return action("point", { id: pt.dataset.point });
+    }
     const rt = e.target.closest("[data-retirer]");
     if (rt && !rt.disabled) return action("point", { id: rt.dataset.retirer, delta: -1 });
 
@@ -222,6 +271,6 @@
     BG.classementFin($("#fin-scores"), p.joueurs.filter((j) => ids.includes(j.id)).map((j) => ({ id: j.id, nom: j.pseudo, score: j.score || 0, moi: j.id === moiId() })), { unite: "pt" });
     const rev = p.revelation || [];
     jeu.poser("#fin-persos", rev.length ? `<div class="petit-titre">Dernière manche</div><div class="pb-fin-liste">` +
-      rev.map((r) => `<div class="pb-pop-ligne" data-joueur="${r.joueur}">${avatar(r.joueur)}<b>${echapper(pseudo(r.joueur))}</b>${carte(r.perso, "mini")}</div>`).join("") + `</div>` : "");
+      rev.map((r, i) => ligneJoueurPerso(r.joueur, r.perso, i)).join("") + `</div>` : "");
   }
 })();
