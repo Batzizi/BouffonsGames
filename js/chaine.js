@@ -26,6 +26,7 @@
   let sondage = null;      // relecture de secours
   let tempsEnvoye = null;  // version pour laquelle on a déjà signalé la fin du temps
   let tourVu = null;       // pour mettre le curseur dans le champ quand c'est notre tour
+  let revelationVue = null;
 
   // ------------------------------------------------------------ Serveur
 
@@ -102,6 +103,11 @@
   }
 
   function rendu() {
+    if (partie?.statut !== "finie") {
+      revelationVue = null;
+      const boite = $("#fin-revelation");
+      if (boite) { boite.hidden = true; boite.removeAttribute("aria-busy"); boite.replaceChildren(); }
+    }
     if (!partie) return montrer("accueil");
     if (!partie.joueurs.some((j) => j.id === moi.id)) return quitterVue();
     if (partie.statut === "salon") return renduSalon();
@@ -195,6 +201,7 @@
     $("#fin-titre").textContent = !gagnant ? "Partie terminée" : gagnant.id === moi.id ? "Tu as gagné !" : `${gagnant.pseudo} gagne !`;
     const feats = Math.max(0, partie.chaine.length - 1);
     $("#fin-detail").textContent = `${cfg().bilan(feats)} ${partie.dernier_evenement || ""}`;
+    rendreRevelation();
     BG.classementFin?.($("#fin-classement"), partie.joueurs.map((j) => ({
       id: j.id, nom: j.pseudo, moi: j.id === moi.id, rang: j.id === partie.gagnant ? 1 : 2,
       statut: j.id === partie.gagnant ? "Vainqueur" : "Éliminé",
@@ -203,6 +210,48 @@
     $("#rejouer").style.display = hote ? "" : "none";
     $("#erreur-fin").textContent = hote ? "" : "En attente de l'hôte…";
     $("#erreur-fin").style.color = hote ? "" : "var(--gris-texte)";
+  }
+
+  // This card lives only on the final screen. The server independently checks the
+  // winner, membership and final timeout before looking up any unused feature.
+  async function rendreRevelation() {
+    const boite = $("#fin-revelation");
+    if (!boite) return;
+    const restants = partie?.joueurs?.filter(j => !j.elimine) || [];
+    if (!cfg().revelationFin || partie?.jeu !== "rap" || partie.statut !== "finie" ||
+        restants.length !== 1 || restants[0].id !== partie.gagnant ||
+        !partie.chaine.length || !String(partie.dernier_evenement || "").includes("(temps écoulé)")) {
+      boite.hidden = true; revelationVue = null; return;
+    }
+    const cle = partie.id + ":" + partie.version;
+    if (revelationVue === cle) return;
+    revelationVue = cle; boite.hidden = false; boite.setAttribute("aria-busy", "true");
+    boite.innerHTML = '<div class="revelation-etiquette">LE FEAT MANQUÉ</div><p class="revelation-attente">On retrouve une réponse que vous aviez sous les yeux…</p>';
+    try {
+      const resultat = await appel("revelation", { id: partie.id });
+      if (revelationVue !== cle || partie?.statut !== "finie") return;
+      if (resultat.indisponible) throw new Error("Source momentanément indisponible");
+      const r = resultat.revelation;
+      if (!r) {
+        boite.innerHTML = '<div class="revelation-etiquette">LE FEAT MANQUÉ</div><p class="revelation-attente">Aucun autre feat vérifié trouvé parmi les artistes encore disponibles dans cette chaîne.</p>';
+      } else {
+        const titre = r.oeuvres?.[0] || "";
+        const lien = /^https:\/\/www\.deezer\.com\/(track|search)\//.test(r.lien || "") ? r.lien : "";
+        boite.innerHTML = '<div class="revelation-etiquette">MAIS OUI, IL Y AVAIT…</div>' +
+          '<div class="revelation-artiste"><div class="revelation-portrait"><span>' + initiale(r.artiste.nom) + '</span>' + vignette(r.artiste.image) + '</div>' +
+          '<div><p>Tu pouvais jouer</p><h2>' + echapper(r.artiste.nom) + '</h2><div class="revelation-duo">avec ' + echapper(r.avec.nom) + '</div></div></div>' +
+          '<div class="revelation-morceau"><span>LE FEAT</span><strong>' + echapper(titre) + '</strong></div>' +
+          (lien ? '<a class="revelation-ecouter" href="' + echapper(lien) + '" target="_blank" rel="noopener noreferrer">Écouter sur Deezer ↗</a>' : '');
+        const image = boite.querySelector("img");
+        if (image) image.addEventListener("error", () => image.remove(), { once:true });
+      }
+    } catch {
+      if (revelationVue !== cle || partie?.statut !== "finie") return;
+      boite.innerHTML = '<div class="revelation-etiquette">LE FEAT MANQUÉ</div><p class="revelation-attente">La réponse ne charge pas pour le moment.</p><button type="button" class="bouton leger petit" data-revelation-reessayer>Réessayer</button>';
+      boite.querySelector("[data-revelation-reessayer]").addEventListener("click", () => { revelationVue = null; rendreRevelation(); });
+    } finally {
+      if (revelationVue === cle) boite.removeAttribute("aria-busy");
+    }
   }
 
   // ------------------------------------------------------------ Minuteur
