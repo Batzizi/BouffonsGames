@@ -8,13 +8,24 @@ function proche(a,b){
  while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue;}if(++erreurs>1)return false;if(a.length>=b.length)i++;if(b.length>=a.length)j++;}
  return erreurs+(i<a.length||j<b.length?1:0)<=1;
 }
-export function chercherJoueurs(joueurs,texte,limite=8){
+const indexRecherche=new WeakMap();
+export function preparerRecherche(joueurs){
+ let index=indexRecherche.get(joueurs);
+ if(!index){index=joueurs.map(j=>{const nom=normaliser(j.nom),alias=normaliser(j.alias);return {j,nom,alias,tokens:(nom+" "+alias).split(" "),popularite:Number(j.popularite)||0};});indexRecherche.set(joueurs,index);}
+ return index;
+}
+export function chercherJoueurs(joueurs,texte,limite=10){
  const q=normaliser(texte);if(q.length<2)return [];
- const mots=q.split(" ");
- return joueurs.map(j=>{const nom=normaliser(j.nom),alias=normaliser(j.alias),tokens=nom.split(" ");let score=99;
-  if(nom===q||alias===q)score=0;else if(nom.startsWith(q))score=1;else if(tokens.some(t=>t.startsWith(q)))score=2;else if(mots.every(m=>(nom+" "+alias).includes(m)))score=3;else if(q.length>=4&&tokens.some(t=>proche(t,q)))score=5;
-  return {j,score,nom};
- }).filter(x=>x.score<99).sort((a,b)=>a.score-b.score||a.nom.localeCompare(b.nom,"fr")).slice(0,limite).map(x=>x.j);
+ const mots=q.split(" "),trouves=[];
+ for(const x of preparerRecherche(joueurs)){let score=99;
+  if(x.nom===q||x.alias===q)score=0;
+  else if(x.nom.startsWith(q)||x.tokens.some(t=>t.startsWith(q)))score=1;
+  else if(mots.every(m=>x.tokens.some(t=>t.startsWith(m))))score=2;
+  else if(mots.every(m=>(x.nom+" "+x.alias).includes(m)))score=3;
+  else if(q.length>=4&&x.tokens.some(t=>proche(t,q)))score=5;
+  if(score<99)trouves.push({...x,score});
+ }
+ return trouves.sort((a,b)=>a.score-b.score||b.popularite-a.popularite||a.nom.localeCompare(b.nom,"fr")||a.j.id.localeCompare(b.j.id)).slice(0,limite).map(x=>x.j);
 }
 function melanger(elements){
  const out=[...elements];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;

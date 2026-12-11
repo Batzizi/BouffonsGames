@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {chargerRepertoire} from '../repertoire.js';
 import {LIGNES,nouvellePartie,jouer,passer,chercherJoueurs,normaliser,correspond,remplitCritere} from '../moteur.js';
 
 const root=path.dirname(fileURLToPath(new URL('../catalogue.json',import.meta.url)));
-const catalogue=JSON.parse(fs.readFileSync(path.join(root,'catalogue.json'),'utf8'));
+const catalogue=await chargerRepertoire(JSON.parse(fs.readFileSync(path.join(root,'catalogue.json'),'utf8')),async fichier=>JSON.parse(fs.readFileSync(path.join(root,fichier),'utf8')));
 const joueurs=[{id:'a',pseudo:'Vert'},{id:'b',pseudo:'Bleu'}];
 const factice={grilles:[{id:1,clubs:['a','b','c'],pays:['fr','fr','fr'],mode:'mix'},{id:2,clubs:['a','b','c'],pays:['fr','fr','fr'],mode:'mix'}]};
 const foot=i=>({id:'j'+i,nom:'Footballeur '+i,pays:'fr',clubs:['a','b','c'],criteres:[]});
@@ -66,6 +67,34 @@ test('chaque tirage peut remplir ses neuf cases avec neuf joueurs différents',(
 });
 test('les médias référencés existent et les identifiants sont uniques',()=>{
  for(const collection of [catalogue.joueurs,catalogue.criteres,catalogue.clubs,catalogue.grilles])assert.equal(new Set(collection.map(j=>j.id)).size,collection.length);
- for(const c of [...catalogue.joueurs,...catalogue.criteres,...catalogue.clubs,...catalogue.pays])if(c.photo||c.image)assert(fs.existsSync(path.join(root,c.photo||c.image)),c.id);
+ for(const c of [...catalogue.joueurs,...catalogue.criteres,...catalogue.clubs,...catalogue.pays])if(c.photo||c.image){const fichier=c.photo||c.image;if(fichier.startsWith('https://'))assert(['thumb.wikimedia.org','upload.wikimedia.org','img.a.transfermarkt.technology','flagcdn.com'].includes(new URL(fichier).hostname),c.id);else assert(fs.existsSync(path.join(root,fichier)),c.id);}
  assert(catalogue.grilles.some(g=>g.mode==='mix'));assert(catalogue.grilles.some(g=>g.mode==='classique'));
+});
+test('le répertoire dépasse 10 000 joueurs et couvre les exemples Atlético / Espagne',()=>{
+ assert(catalogue.joueurs.length>=10000);
+ for(const nom of ['Koke','Marcos Llorente']){const j=catalogue.joueurs.find(j=>j.nom===nom&&j.pays==='es');assert(j,nom);assert(correspond(j,{clubs:['atletico'],pays:['es']},0),nom);}
+ const marcos=catalogue.joueurs.find(j=>j.nom==='Marcos Llorente');assert(correspond(marcos,{clubs:['real'],pays:['coach:zidane']},0));
+ assert(chercherJoueurs(catalogue.joueurs,'ko',16).some(j=>j.nom==='Koke'));
+ assert(chercherJoueurs(catalogue.joueurs,'llo',16).some(j=>j.nom==='Marcos Llorente'));
+});
+test('les anciennes carrières et homonymes restent distincts',()=>{
+ const pele=catalogue.joueurs.find(j=>j.nom==='Pelé'&&j.naissance==='1940');assert(pele);assert.equal(pele.pays,'br');
+ const jota=catalogue.joueurs.find(j=>j.id==='diogo-jota');assert(!jota.clubs.includes('atletico'));
+ const vanDerVaart=catalogue.joueurs.find(j=>j.nom==='Rafael van der Vaart');assert(vanDerVaart.clubs.includes('real'));
+ assert(catalogue.joueurs.some(j=>j.nom==='Carles Puyol'&&j.criteres.includes('coach:guardiola')));
+});
+test('un fichier manquant ou un total incohérent bloque un chargement incomplet',async()=>{
+ const source={joueurs:[],repertoire:{version:'test',total:1,fichiers:['repertoire/joueurs-01.json']}};
+ await assert.rejects(()=>chargerRepertoire(source,async()=>[]));
+ await assert.rejects(()=>chargerRepertoire(source,async()=>{throw Error('Indisponible');}));
+});
+
+test('les identités fusionnent les anciens noms sans confondre les homonymes',()=>{
+ const tm=catalogue.joueurs.filter(p=>p.tm).map(p=>p.tm);assert.equal(new Set(tm).size,tm.length);
+ for(const [id,tmId]of [['alisson-becker',105470],['dani-carvajal',138927],['julio-cesar',22412],['jose-gimenez',250845],['john-obi-mikel',30739]]){
+  const j=catalogue.joueurs.find(p=>p.id===id);assert.equal(j.tm,tmId);assert(!catalogue.joueurs.some(p=>p.id==='tm-'+tmId));
+ }
+ assert.equal(catalogue.joueurs.filter(p=>p.nom==='Hugo Lloris').length,1);
+ for(const p of catalogue.joueurs)if(/^[a-z]{2}$/.test(p.pays))assert.equal(new Intl.Locale('und-'+p.pays.toUpperCase()).region,p.pays.toUpperCase(),p.pays);
+ const vitinhaOM=catalogue.joueurs.find(p=>p.id==='tm-586853');assert(vitinhaOM.clubs.includes('om'));assert(!vitinhaOM.clubs.includes('psg'));
 });
