@@ -1,0 +1,2992 @@
+[
+  {
+    "id": "psg",
+    "kind": "clubs",
+    "image": "media/clubs/psg.webp",
+    "title": "Paris Saint-Germain",
+    "source": "https://crests.football-data.org/524.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "real",
+    "kind": "clubs",
+    "image": "media/clubs/real.webp",
+    "title": "Real Madrid",
+    "source": "https://crests.football-data.org/86.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "barca",
+    "kind": "clubs",
+    "image": "media/clubs/barca.webp",
+    "title": "FC Barcelone",
+    "source": "https://crests.football-data.org/81.svg",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "arsenal",
+    "kind": "clubs",
+    "image": "media/clubs/arsenal.webp",
+    "title": "Arsenal",
+    "source": "https://crests.football-data.org/57.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "chelsea",
+    "kind": "clubs",
+    "image": "media/clubs/chelsea.webp",
+    "title": "Chelsea",
+    "source": "https://crests.football-data.org/61.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "liverpool",
+    "kind": "clubs",
+    "image": "media/clubs/liverpool.webp",
+    "title": "Liverpool",
+    "source": "https://crests.football-data.org/64.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "city",
+    "kind": "clubs",
+    "image": "media/clubs/city.webp",
+    "title": "Manchester City",
+    "source": "https://crests.football-data.org/65.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "united",
+    "kind": "clubs",
+    "image": "media/clubs/united.webp",
+    "title": "Manchester United",
+    "source": "https://crests.football-data.org/66.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "bayern",
+    "kind": "clubs",
+    "image": "media/clubs/bayern.webp",
+    "title": "Bayern Munich",
+    "source": "https://crests.football-data.org/5.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "juve",
+    "kind": "clubs",
+    "image": "media/clubs/juve.webp",
+    "title": "Juventus",
+    "source": "https://crests.football-data.org/109.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "inter",
+    "kind": "clubs",
+    "image": "media/clubs/inter.webp",
+    "title": "Inter Milan",
+    "source": "https://crests.football-data.org/108.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "milan",
+    "kind": "clubs",
+    "image": "media/clubs/milan.webp",
+    "title": "AC Milan",
+    "source": "https://crests.football-data.org/98.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "atletico",
+    "kind": "clubs",
+    "image": "media/clubs/atletico.webp",
+    "title": "Atlético Madrid",
+    "source": "https://crests.football-data.org/78.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "monaco",
+    "kind": "clubs",
+    "image": "media/clubs/monaco.webp",
+    "title": "AS Monaco",
+    "source": "https://crests.football-data.org/548.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "lyon",
+    "kind": "clubs",
+    "image": "media/clubs/lyon.webp",
+    "title": "Olympique Lyonnais",
+    "source": "https://crests.football-data.org/523.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "om",
+    "kind": "clubs",
+    "image": "media/clubs/om.webp",
+    "title": "Olympique de Marseille",
+    "source": "https://crests.football-data.org/516.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "fr",
+    "kind": "pays",
+    "image": "media/pays/fr.webp",
+    "title": "France",
+    "source": "https://flagcdn.com/w160/fr.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "br",
+    "kind": "pays",
+    "image": "media/pays/br.webp",
+    "title": "Brésil",
+    "source": "https://flagcdn.com/w160/br.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "ar",
+    "kind": "pays",
+    "image": "media/pays/ar.webp",
+    "title": "Argentine",
+    "source": "https://flagcdn.com/w160/ar.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "es",
+    "kind": "pays",
+    "image": "media/pays/es.webp",
+    "title": "Espagne",
+    "source": "https://flagcdn.com/w160/es.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "pt",
+    "kind": "pays",
+    "image": "media/pays/pt.webp",
+    "title": "Portugal",
+    "source": "https://flagcdn.com/w160/pt.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "de",
+    "kind": "pays",
+    "image": "media/pays/de.webp",
+    "title": "Allemagne",
+    "source": "https://flagcdn.com/w160/de.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "nl",
+    "kind": "pays",
+    "image": "media/pays/nl.webp",
+    "title": "Pays-Bas",
+    "source": "https://flagcdn.com/w160/nl.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "en",
+    "kind": "pays",
+    "image": "media/pays/en.webp",
+    "title": "Angleterre",
+    "source": "https://flagcdn.com/w160/gb-eng.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "it",
+    "kind": "pays",
+    "image": "media/pays/it.webp",
+    "title": "Italie",
+    "source": "https://flagcdn.com/w160/it.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "be",
+    "kind": "pays",
+    "image": "media/pays/be.webp",
+    "title": "Belgique",
+    "source": "https://flagcdn.com/w160/be.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "hr",
+    "kind": "pays",
+    "image": "media/pays/hr.webp",
+    "title": "Croatie",
+    "source": "https://flagcdn.com/w160/hr.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "uy",
+    "kind": "pays",
+    "image": "media/pays/uy.webp",
+    "title": "Uruguay",
+    "source": "https://flagcdn.com/w160/uy.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "sn",
+    "kind": "pays",
+    "image": "media/pays/sn.webp",
+    "title": "Sénégal",
+    "source": "https://flagcdn.com/w160/sn.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "ma",
+    "kind": "pays",
+    "image": "media/pays/ma.webp",
+    "title": "Maroc",
+    "source": "https://flagcdn.com/w160/ma.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "cm",
+    "kind": "pays",
+    "image": "media/pays/cm.webp",
+    "title": "Cameroun",
+    "source": "https://flagcdn.com/w160/cm.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "dz",
+    "kind": "pays",
+    "image": "media/pays/dz.webp",
+    "title": "Algérie",
+    "source": "https://flagcdn.com/w160/dz.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "eg",
+    "kind": "pays",
+    "image": "media/pays/eg.webp",
+    "title": "Égypte",
+    "source": "https://flagcdn.com/w160/eg.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "no",
+    "kind": "pays",
+    "image": "media/pays/no.webp",
+    "title": "Norvège",
+    "source": "https://flagcdn.com/w160/no.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "pl",
+    "kind": "pays",
+    "image": "media/pays/pl.webp",
+    "title": "Pologne",
+    "source": "https://flagcdn.com/w160/pl.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "se",
+    "kind": "pays",
+    "image": "media/pays/se.webp",
+    "title": "Suède",
+    "source": "https://flagcdn.com/w160/se.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "ci",
+    "kind": "pays",
+    "image": "media/pays/ci.webp",
+    "title": "Côte d’Ivoire",
+    "source": "https://flagcdn.com/w160/ci.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "gh",
+    "kind": "pays",
+    "image": "media/pays/gh.webp",
+    "title": "Ghana",
+    "source": "https://flagcdn.com/w160/gh.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "ng",
+    "kind": "pays",
+    "image": "media/pays/ng.webp",
+    "title": "Nigeria",
+    "source": "https://flagcdn.com/w160/ng.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "dk",
+    "kind": "pays",
+    "image": "media/pays/dk.webp",
+    "title": "Danemark",
+    "source": "https://flagcdn.com/w160/dk.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "rs",
+    "kind": "pays",
+    "image": "media/pays/rs.webp",
+    "title": "Serbie",
+    "source": "https://flagcdn.com/w160/rs.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "pl",
+    "kind": "competitions",
+    "image": "media/competitions/pl.webp",
+    "title": "pl",
+    "source": "https://crests.football-data.org/PL.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "liga",
+    "kind": "competitions",
+    "image": "media/competitions/liga.webp",
+    "title": "liga",
+    "source": "https://crests.football-data.org/PD.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "seriea",
+    "kind": "competitions",
+    "image": "media/competitions/seriea.webp",
+    "title": "seriea",
+    "source": "https://crests.football-data.org/SA.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "bundesliga",
+    "kind": "competitions",
+    "image": "media/competitions/bundesliga.webp",
+    "title": "bundesliga",
+    "source": "https://crests.football-data.org/BL1.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "ligue1",
+    "kind": "competitions",
+    "image": "media/competitions/ligue1.webp",
+    "title": "ligue1",
+    "source": "https://crests.football-data.org/FL1.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "ucl",
+    "kind": "competitions",
+    "image": "media/competitions/ucl.webp",
+    "title": "ucl",
+    "source": "https://crests.football-data.org/CL.png",
+    "author": "",
+    "license": "Marque / visuel d’identification",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "zidane",
+    "kind": "coaches",
+    "image": "media/coaches/zidane.webp",
+    "title": "Zinedine Zidane",
+    "source": "https://commons.wikimedia.org/wiki/File:Zinedine_Zidane_by_Tasnim_03.jpg",
+    "author": "Hadi Abyar",
+    "license": "CC BY 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "guardiola",
+    "kind": "coaches",
+    "image": "media/coaches/guardiola.webp",
+    "title": "Pep Guardiola",
+    "source": "https://commons.wikimedia.org/wiki/File:Josep_Guardiola_2023-10-04_Fu%C3%9Fball,_M%C3%A4nner,_UEFA_Champions_League,_RB_Leipzig_-_Manchester_City_FC_1DX_2797_(cropped).jpg",
+    "author": "Steffen Prößdorf",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "klopp",
+    "kind": "coaches",
+    "image": "media/coaches/klopp.webp",
+    "title": "Jürgen Klopp",
+    "source": "https://commons.wikimedia.org/wiki/File:2022-07-21_Fu%C3%9Fball,_M%C3%A4nner,Freundschaftsspiel,_RB_Leipzig_-_FC_Liverpool_1DX_2243_by_Stepro_(cropped)_(cropped).jpg",
+    "author": "Derivative work:  EndzoneEnthusiast",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "kylian-mbappe",
+    "kind": "joueurs",
+    "image": "media/joueurs/kylian-mbappe.webp",
+    "title": "Kylian Mbappé",
+    "source": "https://commons.wikimedia.org/wiki/File:Kylian_Mbappe_France_v_Senegal_16_June_2026-391_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "karim-benzema",
+    "kind": "joueurs",
+    "image": "media/joueurs/karim-benzema.webp",
+    "title": "Karim Benzema",
+    "source": "https://commons.wikimedia.org/wiki/File:Karim_Benzema_vs._FC_Schalke_04_(16647992937).jpg",
+    "author": "Chris Deahr",
+    "license": "CC BY 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "zinedine-zidane",
+    "kind": "joueurs",
+    "image": "media/joueurs/zinedine-zidane.webp",
+    "title": "Zinedine Zidane",
+    "source": "https://commons.wikimedia.org/wiki/File:Zinedine_Zidane_by_Tasnim_03.jpg",
+    "author": "Hadi Abyar",
+    "license": "CC BY 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "thierry-henry",
+    "kind": "joueurs",
+    "image": "media/joueurs/thierry-henry.webp",
+    "title": "Thierry Henry",
+    "source": "https://commons.wikimedia.org/wiki/File:Thierry_Henry_(51649035951)_(cropped).jpg",
+    "author": "Web Summit",
+    "license": "CC BY 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "patrick-vieira",
+    "kind": "joueurs",
+    "image": "media/joueurs/patrick-vieira.webp",
+    "title": "Patrick Vieira",
+    "source": "https://commons.wikimedia.org/wiki/File:Patrick_Vieira_NYCFC_(cropped).JPG",
+    "author": "Simon Heseltine",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "nicolas-anelka",
+    "kind": "joueurs",
+    "image": "media/joueurs/nicolas-anelka.webp",
+    "title": "Nicolas Anelka",
+    "source": "https://commons.wikimedia.org/wiki/File:Nicolas_Anelka_4720.jpg",
+    "author": "Amarhgil",
+    "license": "Attribution",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "samir-nasri",
+    "kind": "joueurs",
+    "image": "media/joueurs/samir-nasri.webp",
+    "title": "Samir Nasri",
+    "source": "https://commons.wikimedia.org/wiki/File:Samir_Nasri_Euro_2012.jpg",
+    "author": "Станислав Ведмидь/Stanislav Vedmid'/Stanisław Wiedmid'",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "gael-clichy",
+    "kind": "joueurs",
+    "image": "media/joueurs/gael-clichy.webp",
+    "title": "Gaël Clichy",
+    "source": "https://commons.wikimedia.org/wiki/File:Gael_Clichy,_Premier_League_parade_11-12_(cropped).jpg",
+    "author": "Stuart Grout from Manchester, UK",
+    "license": "CC BY 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "olivier-giroud",
+    "kind": "joueurs",
+    "image": "media/joueurs/olivier-giroud.webp",
+    "title": "Olivier Giroud",
+    "source": "https://commons.wikimedia.org/wiki/File:Olivier_Giroud_December_2024.png",
+    "author": "MHSC TV - Montpellier Hérault Sport Club",
+    "license": "CC BY 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "antoine-griezmann",
+    "kind": "joueurs",
+    "image": "media/joueurs/antoine-griezmann.webp",
+    "title": "Antoine Griezmann",
+    "source": "https://commons.wikimedia.org/wiki/File:FRA-ARG_(10)_(cropped).jpg",
+    "author": "Антон Зайцев",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "n-golo-kante",
+    "kind": "joueurs",
+    "image": "media/joueurs/n-golo-kante.webp",
+    "title": "N'Golo Kanté",
+    "source": "https://commons.wikimedia.org/wiki/File:N%27Golo_Kante_France_v_Senegal_16_June_2026-397.jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "paul-pogba",
+    "kind": "joueurs",
+    "image": "media/joueurs/paul-pogba.webp",
+    "title": "Paul Pogba",
+    "source": "https://commons.wikimedia.org/wiki/File:Paul_Pogba_Cannes_2025.jpg",
+    "author": "Gilzetbase",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "blaise-matuidi",
+    "kind": "joueurs",
+    "image": "media/joueurs/blaise-matuidi.webp",
+    "title": "Blaise Matuidi",
+    "source": "https://commons.wikimedia.org/wiki/File:Matuidi_PSG.jpg",
+    "author": "Илья Хохлов",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "kingsley-coman",
+    "kind": "joueurs",
+    "image": "media/joueurs/kingsley-coman.webp",
+    "title": "Kingsley Coman",
+    "source": "https://commons.wikimedia.org/wiki/File:Kingsley_Coman_(2019)_(cropped).jpg",
+    "author": "Sven Mandel",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "franck-ribery",
+    "kind": "joueurs",
+    "image": "media/joueurs/franck-ribery.webp",
+    "title": "Franck Ribéry",
+    "source": "https://commons.wikimedia.org/wiki/File:Franck_Ribery_2019_(cropped).jpg",
+    "author": "Sven Mandel",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "corentin-tolisso",
+    "kind": "joueurs",
+    "image": "media/joueurs/corentin-tolisso.webp",
+    "title": "Corentin Tolisso",
+    "source": "https://commons.wikimedia.org/wiki/File:Tolisso_asse_ol_2425.png",
+    "author": "Paté kroute",
+    "license": "CC0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "lucas-hernandez",
+    "kind": "joueurs",
+    "image": "media/joueurs/lucas-hernandez.webp",
+    "title": "Lucas Hernandez",
+    "source": "https://commons.wikimedia.org/wiki/File:Lucas_Hernandez_France_v_Senegal_16_June_2026-281.jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "theo-hernandez",
+    "kind": "joueurs",
+    "image": "media/joueurs/theo-hernandez.webp",
+    "title": "Theo Hernandez",
+    "source": "https://commons.wikimedia.org/wiki/File:Theo_Hernandez_France_v_Sweden_6.30.26-245.jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "raphael-varane",
+    "kind": "joueurs",
+    "image": "media/joueurs/raphael-varane.webp",
+    "title": "Raphaël Varane",
+    "source": "https://commons.wikimedia.org/wiki/File:Liver-RM_(8)_(Varane).jpg",
+    "author": "Антон Зайцев",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "laurent-blanc",
+    "kind": "joueurs",
+    "image": "media/joueurs/laurent-blanc.webp",
+    "title": "Laurent Blanc",
+    "source": "https://commons.wikimedia.org/wiki/File:Laurent_blanc_11_11_2013_reves_de_Clara.jpg",
+    "author": "Julien Manceau",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "david-trezeguet",
+    "kind": "joueurs",
+    "image": "media/joueurs/david-trezeguet.webp",
+    "title": "David Trezeguet",
+    "source": "https://commons.wikimedia.org/wiki/File:David_Trezeguet_became_Save_the_Dream_Ambassador,_2017_(cropped).jpg",
+    "author": "Save the Dream from Doha, Qatar",
+    "license": "CC BY 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "ludovic-giuly",
+    "kind": "joueurs",
+    "image": "media/joueurs/ludovic-giuly.webp",
+    "title": "Ludovic Giuly",
+    "source": "https://commons.wikimedia.org/wiki/File:Ludovic_GIULY_-_AS_Monaco_(cropped).jpg",
+    "author": "Ludovic GIULY",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "youri-djorkaeff",
+    "kind": "joueurs",
+    "image": "media/joueurs/youri-djorkaeff.webp",
+    "title": "Youri Djorkaeff",
+    "source": "https://commons.wikimedia.org/wiki/File:Youri_Djorkaeff_2011.jpg",
+    "author": "Илья Хохлов",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "marcel-desailly",
+    "kind": "joueurs",
+    "image": "media/joueurs/marcel-desailly.webp",
+    "title": "Marcel Desailly",
+    "source": "https://commons.wikimedia.org/wiki/File:25th_Laureus_World_Sports_Awards_-_Red_Carpet_-_Marcel_Desailly_-_240422_192752-3_(cropped).jpg",
+    "author": "Barcex",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "didier-deschamps",
+    "kind": "joueurs",
+    "image": "media/joueurs/didier-deschamps.webp",
+    "title": "Didier Deschamps",
+    "source": "https://commons.wikimedia.org/wiki/File:Didier_Deschamps_France_v_Senegal_16_June_2026-519_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "hugo-lloris",
+    "kind": "joueurs",
+    "image": "media/joueurs/hugo-lloris.webp",
+    "title": "Hugo Lloris",
+    "source": "https://commons.wikimedia.org/wiki/File:Hugo_Lloris_NYCFC_v_LAFC_17_October_2026-053_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "william-saliba",
+    "kind": "joueurs",
+    "image": "media/joueurs/william-saliba.webp",
+    "title": "William Saliba",
+    "source": "https://commons.wikimedia.org/wiki/File:William_Saliba_France_v_Paraguay_4_July_2026-183.jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "adrien-rabiot",
+    "kind": "joueurs",
+    "image": "media/joueurs/adrien-rabiot.webp",
+    "title": "Adrien Rabiot",
+    "source": "https://commons.wikimedia.org/wiki/File:Adrien_Rabiot_France_v_Senegal_16_June_2026-253.jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "bradley-barcola",
+    "kind": "joueurs",
+    "image": "media/joueurs/bradley-barcola.webp",
+    "title": "Bradley Barcola",
+    "source": "https://commons.wikimedia.org/wiki/File:Bradley_Barcola_France_v_Spain_7.24.26-112_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "ousmane-dembele",
+    "kind": "joueurs",
+    "image": "media/joueurs/ousmane-dembele.webp",
+    "title": "Ousmane Dembélé",
+    "source": "https://commons.wikimedia.org/wiki/File:Ousmane_Dembele_France_v_Senegal_16_June_2026-341_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "neymar",
+    "kind": "joueurs",
+    "image": "media/joueurs/neymar.webp",
+    "title": "Neymar",
+    "source": "https://commons.wikimedia.org/wiki/File:Neymar_Junior_Brazil_V_Morocco_13_June_2026-40.jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "ronaldinho",
+    "kind": "joueurs",
+    "image": "media/joueurs/ronaldinho.webp",
+    "title": "Ronaldinho",
+    "source": "https://commons.wikimedia.org/wiki/File:2019_-_Press_conferences_-_Day_1_ENX_6950_(49019873887)_(cropped).jpg",
+    "author": "Web Summit",
+    "license": "CC BY 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "ronaldo-nazario",
+    "kind": "joueurs",
+    "image": "media/joueurs/ronaldo-nazario.webp",
+    "title": "Ronaldo (Brazilian footballer)",
+    "source": "https://commons.wikimedia.org/wiki/File:12.12.2025_%E2%80%93_Cerim%C3%B4nia_de_lan%C3%A7amento_do_SBT_News_-_54980664160_(cropped2).jpg",
+    "author": "Lula Oficial",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "rivaldo",
+    "kind": "joueurs",
+    "image": "media/joueurs/rivaldo.webp",
+    "title": "Rivaldo",
+    "source": "https://commons.wikimedia.org/wiki/File:Rivaldo.jpg",
+    "author": "Laura Cortizo/Portal da Copa",
+    "license": "CC BY 3.0 br",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "kaka",
+    "kind": "joueurs",
+    "image": "media/joueurs/kaka.webp",
+    "title": "Kaká",
+    "source": "https://commons.wikimedia.org/wiki/File:Kak%C3%A1_visited_Stadium_St._Petersburg.jpg",
+    "author": "Евгений Асмолов",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "roberto-carlos",
+    "kind": "joueurs",
+    "image": "media/joueurs/roberto-carlos.webp",
+    "title": "Roberto Carlos",
+    "source": "https://commons.wikimedia.org/wiki/File:LS3_1288_(53332367864)_(cropped).jpg",
+    "author": "Web Summit",
+    "license": "CC BY 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "cafu",
+    "kind": "joueurs",
+    "image": "media/joueurs/cafu.webp",
+    "title": "Cafu",
+    "source": "https://commons.wikimedia.org/wiki/File:Cafu_-_26.02.2026_-_Cerim%C3%B4nia_de_apresenta%C3%A7%C3%A3o_das_ta%C3%A7as_da_Copa_do_Mundo_de_2026.jpg",
+    "author": "Lula Oficial",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "dani-alves",
+    "kind": "joueurs",
+    "image": "media/joueurs/dani-alves.webp",
+    "title": "Dani Alves",
+    "source": "https://commons.wikimedia.org/wiki/File:07_07_2019_Final_da_Copa_Am%C3%A9rica_2019_(48226649586)_(cropped).jpg",
+    "author": "Palácio do Planalto from Brasilia, Brasil",
+    "license": "CC BY 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "thiago-silva",
+    "kind": "joueurs",
+    "image": "media/joueurs/thiago-silva.webp",
+    "title": "Thiago Silva",
+    "source": "https://commons.wikimedia.org/wiki/File:20180610_FIFA_Friendly_Match_Austria_vs._Brazil_Thiago_Silva_850_1582.jpg",
+    "author": "Granada",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "david-luiz",
+    "kind": "joueurs",
+    "image": "media/joueurs/david-luiz.webp",
+    "title": "David Luiz",
+    "source": "https://commons.wikimedia.org/wiki/File:David_Luiz_at_Baku_before_2019_UEFA_Europe_League_Final.jpg",
+    "author": "Amir Hosseini",
+    "license": "CC BY 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "marquinhos",
+    "kind": "joueurs",
+    "image": "media/joueurs/marquinhos.webp",
+    "title": "Marquinhos",
+    "source": "https://commons.wikimedia.org/wiki/File:Marquinhos_Brazil_V_Morocco_13_June_2026-153_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "marcelo",
+    "kind": "joueurs",
+    "image": "media/joueurs/marcelo.webp",
+    "title": "Marcelo (footballer, born 1988)",
+    "source": "https://commons.wikimedia.org/wiki/File:Marcelo_Vieira_in_2022.jpg",
+    "author": "Fotografías Archimadrid.es",
+    "license": "CC BY 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "casemiro",
+    "kind": "joueurs",
+    "image": "media/joueurs/casemiro.webp",
+    "title": "Casemiro",
+    "source": "https://commons.wikimedia.org/wiki/File:Casemiro_Brazil_V_Morocco_13_June_2026-76_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "alisson-becker",
+    "kind": "joueurs",
+    "image": "media/joueurs/alisson-becker.webp",
+    "title": "Alisson Becker",
+    "source": "https://commons.wikimedia.org/wiki/File:Alisson_Becker_Brazil_V_Morocco_13_June_2026-117_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "ederson",
+    "kind": "joueurs",
+    "image": "media/joueurs/ederson.webp",
+    "title": "Ederson (footballer, born 1993)",
+    "source": "https://commons.wikimedia.org/wiki/File:Ederson_Brazil_V_Morocco_13_June_2026-14_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "gabriel-jesus",
+    "kind": "joueurs",
+    "image": "media/joueurs/gabriel-jesus.webp",
+    "title": "Gabriel Jesus",
+    "source": "https://commons.wikimedia.org/wiki/File:20180610_FIFA_Friendly_Match_Austria_vs._Brazil_Gabriel_Jesus_850_1688.jpg",
+    "author": "Granada",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "roberto-firmino",
+    "kind": "joueurs",
+    "image": "media/joueurs/roberto-firmino.webp",
+    "title": "Roberto Firmino",
+    "source": "https://commons.wikimedia.org/wiki/File:20180610_FIFA_Friendly_Match_Austria_vs._Brazil_Roberto_Firmino_850_1557.jpg",
+    "author": "Granada",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "philippe-coutinho",
+    "kind": "joueurs",
+    "image": "media/joueurs/philippe-coutinho.webp",
+    "title": "Philippe Coutinho",
+    "source": "https://commons.wikimedia.org/wiki/File:20180610_FIFA_Friendly_Match_Austria_vs._Brazil_Philippe_Coutinho_850_1692.jpg",
+    "author": "Granada",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "willian",
+    "kind": "joueurs",
+    "image": "media/joueurs/willian.webp",
+    "title": "Willian (footballer, born 1988)",
+    "source": "https://commons.wikimedia.org/wiki/File:Willian_20042025_(2).jpg",
+    "author": "Timmy96",
+    "license": "CC0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "ramires",
+    "kind": "joueurs",
+    "image": "media/joueurs/ramires.webp",
+    "title": "Ramires",
+    "source": "https://commons.wikimedia.org/wiki/File:Chelsea_1_Man_City_1_(16413207122).jpg",
+    "author": "CFCUnofficial (Chelsea Debs)",
+    "license": "CC BY-SA 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "douglas-costa",
+    "kind": "joueurs",
+    "image": "media/joueurs/douglas-costa.webp",
+    "title": "Douglas Costa",
+    "source": "https://commons.wikimedia.org/wiki/File:20180610_FIFA_Friendly_Match_Austria_vs._Brazil_Douglas_Costa_(BRA)_850_1486_(cropped).jpg",
+    "author": "Granada",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "alex-sandro",
+    "kind": "joueurs",
+    "image": "media/joueurs/alex-sandro.webp",
+    "title": "Alex Sandro",
+    "source": "https://commons.wikimedia.org/wiki/File:Alex_Sandro_Brazil_V_Morocco_13_June_2026-68.jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "vinicius-junior",
+    "kind": "joueurs",
+    "image": "media/joueurs/vinicius-junior.webp",
+    "title": "Vinícius Júnior",
+    "source": "https://commons.wikimedia.org/wiki/File:Vin%C3%ADcius_J%C3%BAnior_Brazil_V_Morocco_13_June_2026-207_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "rodrygo",
+    "kind": "joueurs",
+    "image": "media/joueurs/rodrygo.webp",
+    "title": "Rodrygo",
+    "source": "https://commons.wikimedia.org/wiki/File:Rodrygo_2023_(cropped).jpg",
+    "author": "Junta de Andalucía",
+    "license": "CC BY-SA 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "raphinha",
+    "kind": "joueurs",
+    "image": "media/joueurs/raphinha.webp",
+    "title": "Raphinha",
+    "source": "https://commons.wikimedia.org/wiki/File:Raphinha_Brazil_V_Morocco_13_June_2026-133_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "lucas-moura",
+    "kind": "joueurs",
+    "image": "media/joueurs/lucas-moura.webp",
+    "title": "Lucas Moura",
+    "source": "https://commons.wikimedia.org/wiki/File:2020-03-10_Fu%C3%9Fball,_M%C3%A4nner,_UEFA_Champions_League_Achtelfinale,_RB_Leipzig_-_Tottenham_Hotspur_1DX_3703_by_Stepro.jpg",
+    "author": "Steffen Prößdorf",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "dante",
+    "kind": "joueurs",
+    "image": "media/joueurs/dante.webp",
+    "title": "Dante (footballer)",
+    "source": "https://commons.wikimedia.org/wiki/File:Dante_asse_ogcn_2425.png",
+    "author": "Paté kroute",
+    "license": "CC0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "julio-cesar",
+    "kind": "joueurs",
+    "image": "media/joueurs/julio-cesar.webp",
+    "title": "Júlio César (football goalkeeper, born 1979)",
+    "source": "https://commons.wikimedia.org/wiki/File:J%C3%BAlio_C%C3%A9sar_FC_Internazionale.jpg",
+    "author": "Майоров Владимир",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "lionel-messi",
+    "kind": "joueurs",
+    "image": "media/joueurs/lionel-messi.webp",
+    "title": "Lionel Messi",
+    "source": "https://commons.wikimedia.org/wiki/File:Leo_Messi_Argentina_v_Egypt_7_July_2026-1.jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "angel-di-maria",
+    "kind": "joueurs",
+    "image": "media/joueurs/angel-di-maria.webp",
+    "title": "Ángel Di María",
+    "source": "https://commons.wikimedia.org/wiki/File:NIG-ARG_(5).jpg",
+    "author": "Кирилл Венедиктов",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "gonzalo-higuain",
+    "kind": "joueurs",
+    "image": "media/joueurs/gonzalo-higuain.webp",
+    "title": "Gonzalo Higuaín",
+    "source": "https://commons.wikimedia.org/wiki/File:NIG-ARG_(22).jpg",
+    "author": "Кирилл Венедиктов",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "carlos-tevez",
+    "kind": "joueurs",
+    "image": "media/joueurs/carlos-tevez.webp",
+    "title": "Carlos Tévez",
+    "source": "https://commons.wikimedia.org/wiki/File:Carlos_Tevez_with_Argentina_November_2014_(cropped).jpg",
+    "author": "Egghead06",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "sergio-aguero",
+    "kind": "joueurs",
+    "image": "media/joueurs/sergio-aguero.webp",
+    "title": "Sergio Agüero",
+    "source": "https://commons.wikimedia.org/wiki/File:Ag%C3%BCero_in_2018.jpg",
+    "author": "Кирилл Венедиктов",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "javier-mascherano",
+    "kind": "joueurs",
+    "image": "media/joueurs/javier-mascherano.webp",
+    "title": "Javier Mascherano",
+    "source": "https://commons.wikimedia.org/wiki/File:Javier_Mascherano_NE_Revolution_Inter_Miami_7.9.25-040_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "javier-saviola",
+    "kind": "joueurs",
+    "image": "media/joueurs/javier-saviola.webp",
+    "title": "Javier Saviola",
+    "source": "https://commons.wikimedia.org/wiki/File:Javier_Saviola_-_S.L._Benfica_player.jpg",
+    "author": "José Goulão/LUSA",
+    "license": "CC BY-SA 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "hernan-crespo",
+    "kind": "joueurs",
+    "image": "media/joueurs/hernan-crespo.webp",
+    "title": "Hernán Crespo",
+    "source": "https://commons.wikimedia.org/wiki/File:Chelsea_Legends_1_Inter_Forever_4_(27457022797).jpg",
+    "author": "@cfcunofficial (Chelsea Debs) London from London, UK",
+    "license": "CC BY-SA 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "juan-sebastian-veron",
+    "kind": "joueurs",
+    "image": "media/joueurs/juan-sebastian-veron.webp",
+    "title": "Juan Sebastián Verón",
+    "source": "https://commons.wikimedia.org/wiki/File:Juan_Sebastian_Veron_2017.jpg",
+    "author": "Agencia de Noticias ANDES",
+    "license": "CC BY-SA 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "diego-maradona",
+    "kind": "joueurs",
+    "image": "media/joueurs/diego-maradona.webp",
+    "title": "Diego Maradona",
+    "source": "https://commons.wikimedia.org/wiki/File:Argentina_celebrando_copa_(cropped).jpg",
+    "author": "Unknown authorUnknown author",
+    "license": "Public domain",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "paulo-dybala",
+    "kind": "joueurs",
+    "image": "media/joueurs/paulo-dybala.webp",
+    "title": "Paulo Dybala",
+    "source": "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B0%D1%82%D1%87_%C2%AB%D0%94%D0%B8%D0%BD%D0%B0%D0%BC%D0%BE%C2%BB_-_%C2%AB%D0%AE%D0%B2%D0%B5%D0%BD%D1%82%D1%83%D1%81%C2%BB_0-2._20_%D0%BE%D0%BA%D1%82%D1%8F%D0%B1%D1%80%D1%8F_2020_%D0%B3%D0%BE%D0%B4%D0%B0_%E2%80%94_1153905_(cropped).jpg",
+    "author": "Olga Shcherbytska",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "lautaro-martinez",
+    "kind": "joueurs",
+    "image": "media/joueurs/lautaro-martinez.webp",
+    "title": "Lautaro Martínez",
+    "source": "https://commons.wikimedia.org/wiki/File:Lautaro_Martinez_Argentina_v_Spain_19_July_2026-049_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "javier-zanetti",
+    "kind": "joueurs",
+    "image": "media/joueurs/javier-zanetti.webp",
+    "title": "Javier Zanetti",
+    "source": "https://commons.wikimedia.org/wiki/File:Metalist-Inter_(2).jpg",
+    "author": "Илья Хохлов",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "esteban-cambiasso",
+    "kind": "joueurs",
+    "image": "media/joueurs/esteban-cambiasso.webp",
+    "title": "Esteban Cambiasso",
+    "source": "https://commons.wikimedia.org/wiki/File:Esteban_Cambiasso_FC_Internazionale.jpg",
+    "author": "Майоров Владимир",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "diego-milito",
+    "kind": "joueurs",
+    "image": "media/joueurs/diego-milito.webp",
+    "title": "Diego Milito",
+    "source": "https://commons.wikimedia.org/wiki/File:Diego_Milito_(22677058983)_(cropped).jpg",
+    "author": "Prensa TV Pública from Buenos Aires, Argentina",
+    "license": "CC BY 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "gabriel-milito",
+    "kind": "joueurs",
+    "image": "media/joueurs/gabriel-milito.webp",
+    "title": "Gabriel Milito",
+    "source": "https://commons.wikimedia.org/wiki/File:Milito-Estudiantes-2015.JPG",
+    "author": "Carlos A. Cermele",
+    "license": "Public domain",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "lisandro-martinez",
+    "kind": "joueurs",
+    "image": "media/joueurs/lisandro-martinez.webp",
+    "title": "Lisandro Martínez",
+    "source": "https://commons.wikimedia.org/wiki/File:Lisandro_Martinez_Argentina_v_Egypt_7_July_2026-343_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "enzo-fernandez",
+    "kind": "joueurs",
+    "image": "media/joueurs/enzo-fernandez.webp",
+    "title": "Enzo Fernández",
+    "source": "https://commons.wikimedia.org/wiki/File:Enzo_Fernandez_Argentina_v_Spain_19_July_2026-050_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "julian-alvarez",
+    "kind": "joueurs",
+    "image": "media/joueurs/julian-alvarez.webp",
+    "title": "Julián Álvarez",
+    "source": "https://commons.wikimedia.org/wiki/File:Julian_Alvarez_Argentina_v_Spain_19_July_2026-052_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "leandro-paredes",
+    "kind": "joueurs",
+    "image": "media/joueurs/leandro-paredes.webp",
+    "title": "Leandro Paredes",
+    "source": "https://commons.wikimedia.org/wiki/File:Leandro_Paredes_Argentina_v_Egypt_7_July_2026-048.jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "mauro-icardi",
+    "kind": "joueurs",
+    "image": "media/joueurs/mauro-icardi.webp",
+    "title": "Mauro Icardi",
+    "source": "https://commons.wikimedia.org/wiki/File:Mauro_Icardi_en_2025.jpg",
+    "author": "Telefe",
+    "license": "CC BY 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "nicolas-otamendi",
+    "kind": "joueurs",
+    "image": "media/joueurs/nicolas-otamendi.webp",
+    "title": "Nicolás Otamendi",
+    "source": "https://commons.wikimedia.org/wiki/File:Nicolas_Otamendi_Argentina_v_Spain_19_July_2026-059_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "walter-samuel",
+    "kind": "joueurs",
+    "image": "media/joueurs/walter-samuel.webp",
+    "title": "Walter Samuel",
+    "source": "https://commons.wikimedia.org/wiki/File:Walter_Samuel_FC_Internazionale.jpg",
+    "author": "http://www.soccer.ru/gallery/45191",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "willy-caballero",
+    "kind": "joueurs",
+    "image": "media/joueurs/willy-caballero.webp",
+    "title": "Willy Caballero",
+    "source": "https://commons.wikimedia.org/wiki/File:Willy_Caballero_20042025_(1).jpg",
+    "author": "Timmy96",
+    "license": "CC0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "andres-iniesta",
+    "kind": "joueurs",
+    "image": "media/joueurs/andres-iniesta.webp",
+    "title": "Andrés Iniesta",
+    "source": "https://commons.wikimedia.org/wiki/File:Andr%C3%A9s_Iniesta_Argentina_v_Spain_19_July_2026-034_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "sergio-busquets",
+    "kind": "joueurs",
+    "image": "media/joueurs/sergio-busquets.webp",
+    "title": "Sergio Busquets",
+    "source": "https://commons.wikimedia.org/wiki/File:Sergio_Busquets_NYCFC_Miami_24_Sep_2025-020_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "gerard-pique",
+    "kind": "joueurs",
+    "image": "media/joueurs/gerard-pique.webp",
+    "title": "Gerard Piqué",
+    "source": "https://commons.wikimedia.org/wiki/File:Gerard_Piqu%C3%A9_Euro_2012_vs_France_01.jpg",
+    "author": "Дмитрий Неймырок",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "cesc-fabregas",
+    "kind": "joueurs",
+    "image": "media/joueurs/cesc-fabregas.webp",
+    "title": "Cesc Fàbregas",
+    "source": "https://commons.wikimedia.org/wiki/File:2023_-_Cesc_Fabregas_(cropped).jpg",
+    "author": "Web Summit",
+    "license": "CC BY 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "cesar-azpilicueta",
+    "kind": "joueurs",
+    "image": "media/joueurs/cesar-azpilicueta.webp",
+    "title": "César Azpilicueta",
+    "source": "https://commons.wikimedia.org/wiki/File:C%C3%A9sar_Azpilicueta,_Al_Hilal_SFC_vs_Chelsea_F.C.,_9_February_2022.jpg",
+    "author": "محمد امین انصاری",
+    "license": "CC BY 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "fernando-torres",
+    "kind": "joueurs",
+    "image": "media/joueurs/fernando-torres.webp",
+    "title": "Fernando Torres",
+    "source": "https://commons.wikimedia.org/wiki/File:Fernando_Torres_2017.jpg",
+    "author": "cristina cifuentes",
+    "license": "CC BY 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "xabi-alonso",
+    "kind": "joueurs",
+    "image": "media/joueurs/xabi-alonso.webp",
+    "title": "Xabi Alonso",
+    "source": "https://commons.wikimedia.org/wiki/File:Los_Caminos_del_f%C3%BAtbol._Xabi_Alonso_(39666778464)_(cropped).jpg",
+    "author": "DONOSTIA KULTURA",
+    "license": "CC BY-SA 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "pepe-reina",
+    "kind": "joueurs",
+    "image": "media/joueurs/pepe-reina.webp",
+    "title": "Pepe Reina",
+    "source": "https://commons.wikimedia.org/wiki/File:Pepe_Reina_2017.jpg",
+    "author": "Кирилл Венедиктов",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "sergio-ramos",
+    "kind": "joueurs",
+    "image": "media/joueurs/sergio-ramos.webp",
+    "title": "Sergio Ramos",
+    "source": "https://commons.wikimedia.org/wiki/File:Sergio_Ramos_Interview_2021_(cropped).jpg",
+    "author": "Real Madrid",
+    "license": "CC BY 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "iker-casillas",
+    "kind": "joueurs",
+    "image": "media/joueurs/iker-casillas.webp",
+    "title": "Iker Casillas",
+    "source": "https://commons.wikimedia.org/wiki/File:Iker-Casillas-SportsTrade-2021-cropped.jpg",
+    "author": "Web Summit",
+    "license": "CC BY 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "david-de-gea",
+    "kind": "joueurs",
+    "image": "media/joueurs/david-de-gea.webp",
+    "title": "David de Gea",
+    "source": "https://commons.wikimedia.org/wiki/File:David_de_Gea_2017.jpg",
+    "author": "Кирилл Венедиктов",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "juan-mata",
+    "kind": "joueurs",
+    "image": "media/joueurs/juan-mata.webp",
+    "title": "Juan Mata",
+    "source": "https://commons.wikimedia.org/wiki/File:Juan_Mata_Melbourne_Victory_Signing_Press_Conference_(cropped).png",
+    "author": "Paladisious",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "david-silva",
+    "kind": "joueurs",
+    "image": "media/joueurs/david-silva.webp",
+    "title": "David Silva",
+    "source": "https://commons.wikimedia.org/wiki/File:David_Silva_2017.jpg",
+    "author": "Кирилл Венедиктов",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "david-villa",
+    "kind": "joueurs",
+    "image": "media/joueurs/david-villa.webp",
+    "title": "David Villa",
+    "source": "https://commons.wikimedia.org/wiki/File:Spain-Tahiti,_Confederations_Cup_2013_(02)_(Villa_crop).jpg",
+    "author": "Tânia Rêgo/ABr",
+    "license": "CC BY 3.0 br",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "alvaro-morata",
+    "kind": "joueurs",
+    "image": "media/joueurs/alvaro-morata.webp",
+    "title": "Álvaro Morata",
+    "source": "https://commons.wikimedia.org/wiki/File:%C3%81lvaro_Morata_in_2025.jpg",
+    "author": "Biso",
+    "license": "CC BY 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "pedro",
+    "kind": "joueurs",
+    "image": "media/joueurs/pedro.webp",
+    "title": "Pedro (footballer, born 1987)",
+    "source": "https://commons.wikimedia.org/wiki/File:Bar%C3%A7a_-_Napoli_-_20140806_-_Pedro_Rodriguez_(cropped).jpg",
+    "author": "Clément Bucco-Lechat",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "bojan-krkic",
+    "kind": "joueurs",
+    "image": "media/joueurs/bojan-krkic.webp",
+    "title": "Bojan Krkić",
+    "source": "https://commons.wikimedia.org/wiki/File:Photo_of_Bojan_Krkic.jpg",
+    "author": "Jordan Beard",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "hector-bellerin",
+    "kind": "joueurs",
+    "image": "media/joueurs/hector-bellerin.webp",
+    "title": "Héctor Bellerín",
+    "source": "https://commons.wikimedia.org/wiki/File:1_hector_bellerin_2015.jpg",
+    "author": "Chensiyuan",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "brahim-diaz",
+    "kind": "joueurs",
+    "image": "media/joueurs/brahim-diaz.webp",
+    "title": "Brahim Díaz",
+    "source": "https://commons.wikimedia.org/wiki/File:Brahim_Diaz_Morocco_v_Norway_7_June_2026-36_(cropped_3-4).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "santi-cazorla",
+    "kind": "joueurs",
+    "image": "media/joueurs/santi-cazorla.webp",
+    "title": "Santi Cazorla",
+    "source": "https://commons.wikimedia.org/wiki/File:Santi_Cazorla,_2012-08-18_(cropped).jpg",
+    "author": "Ronnie Macdonald",
+    "license": "CC BY 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "rodri",
+    "kind": "joueurs",
+    "image": "media/joueurs/rodri.webp",
+    "title": "Rodri (footballer, born 1996)",
+    "source": "https://commons.wikimedia.org/wiki/File:Rodri_Argentina_v_Spain_19_July_2026-187_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "thiago-alcantara",
+    "kind": "joueurs",
+    "image": "media/joueurs/thiago-alcantara.webp",
+    "title": "Thiago Alcântara",
+    "source": "https://commons.wikimedia.org/wiki/File:UEFA_EURO_qualifiers_Sweden_vs_Spain_20191015_Thiago_Alcantara_13_(cropped).jpg",
+    "author": "Rolandhino1",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "dani-olmo",
+    "kind": "joueurs",
+    "image": "media/joueurs/dani-olmo.webp",
+    "title": "Dani Olmo",
+    "source": "https://commons.wikimedia.org/wiki/File:Dani_Olmo_France_v_Spain_7.24.26-176_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "isco",
+    "kind": "joueurs",
+    "image": "media/joueurs/isco.webp",
+    "title": "Isco",
+    "source": "https://commons.wikimedia.org/wiki/File:Liver-RM_(5)_(cropped).jpg",
+    "author": "Антон Зайцев",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "dani-carvajal",
+    "kind": "joueurs",
+    "image": "media/joueurs/dani-carvajal.webp",
+    "title": "Dani Carvajal",
+    "source": "https://commons.wikimedia.org/wiki/File:UEFA_EURO_qualifiers_Sweden_vs_Spain_20191015_Dani_Carvajal_10_(cropped).jpg",
+    "author": "Rolandhino1",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "guti",
+    "kind": "joueurs",
+    "image": "media/joueurs/guti.webp",
+    "title": "Guti",
+    "source": "https://commons.wikimedia.org/wiki/File:JM_Guti.jpg",
+    "author": "Juan Fernández",
+    "license": "CC BY-SA 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "raul",
+    "kind": "joueurs",
+    "image": "media/joueurs/raul.webp",
+    "title": "Raúl (footballer)",
+    "source": "https://commons.wikimedia.org/wiki/File:25th_Laureus_World_Sports_Awards_-_Ra%C3%BAl_-_240422_132916-2_(cropped).jpg",
+    "author": "Barcex",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "cristiano-ronaldo",
+    "kind": "joueurs",
+    "image": "media/joueurs/cristiano-ronaldo.webp",
+    "title": "Cristiano Ronaldo",
+    "source": "https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-075_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "luis-figo",
+    "kind": "joueurs",
+    "image": "media/joueurs/luis-figo.webp",
+    "title": "Luís Figo",
+    "source": "https://commons.wikimedia.org/wiki/File:Luis_Figo_2023.jpg",
+    "author": "Žan Kolman",
+    "license": "Public domain",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "rui-costa",
+    "kind": "joueurs",
+    "image": "media/joueurs/rui-costa.webp",
+    "title": "Rui Costa",
+    "source": "https://commons.wikimedia.org/wiki/File:Rui_Costa_2026.jpg",
+    "author": "Ser!",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "deco",
+    "kind": "joueurs",
+    "image": "media/joueurs/deco.webp",
+    "title": "Deco",
+    "source": "https://commons.wikimedia.org/wiki/File:Deco_com_o_Fluminense_em_2013_(cropped).jpg",
+    "author": "Fotos Flu",
+    "license": "CC BY 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "pepe",
+    "kind": "joueurs",
+    "image": "media/joueurs/pepe.webp",
+    "title": "Pepe (footballer, born 1983)",
+    "source": "https://commons.wikimedia.org/wiki/File:Pepe_2018.jpg",
+    "author": "Анна Нэсси",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "ricardo-carvalho",
+    "kind": "joueurs",
+    "image": "media/joueurs/ricardo-carvalho.webp",
+    "title": "Ricardo Carvalho",
+    "source": "https://commons.wikimedia.org/wiki/File:Ricardo_Carvalho.jpg",
+    "author": "Майоров Владимир",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "bernardo-silva",
+    "kind": "joueurs",
+    "image": "media/joueurs/bernardo-silva.webp",
+    "title": "Bernardo Silva",
+    "source": "https://commons.wikimedia.org/wiki/File:Bernardo_Silva_Croatia_v_Portugal_2_July_2026-238.jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "joao-cancelo",
+    "kind": "joueurs",
+    "image": "media/joueurs/joao-cancelo.webp",
+    "title": "João Cancelo",
+    "source": "https://commons.wikimedia.org/wiki/File:Joao_Cancelo_Croatia_v_Portugal_2_July_2026-220.jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "joao-felix",
+    "kind": "joueurs",
+    "image": "media/joueurs/joao-felix.webp",
+    "title": "João Félix",
+    "source": "https://commons.wikimedia.org/wiki/File:Joao_Felix_Croatia_v_Portugal_2_July_2026-007.jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "bruno-fernandes",
+    "kind": "joueurs",
+    "image": "media/joueurs/bruno-fernandes.webp",
+    "title": "Bruno Fernandes",
+    "source": "https://commons.wikimedia.org/wiki/File:Bruno_Fernandes_USMNT_v_Portugal_Mar_31_2026-27_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "diogo-jota",
+    "kind": "joueurs",
+    "image": "media/joueurs/diogo-jota.webp",
+    "title": "Diogo Jota",
+    "source": "https://commons.wikimedia.org/wiki/File:Diogo_Jota_2025_Cropped.jpg",
+    "author": "Timmy96",
+    "license": "CC0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "ricardo-quaresma",
+    "kind": "joueurs",
+    "image": "media/joueurs/ricardo-quaresma.webp",
+    "title": "Ricardo Quaresma",
+    "source": "https://commons.wikimedia.org/wiki/File:Ricardo_Quaresma_(cropped)_2.jpg",
+    "author": "Анна Нэсси",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "renato-sanches",
+    "kind": "joueurs",
+    "image": "media/joueurs/renato-sanches.webp",
+    "title": "Renato Sanches",
+    "source": "https://commons.wikimedia.org/wiki/File:2019-03-09_Fu%C3%9Fball,_M%C3%A4nner,_1._Bundesliga,_FC_Bayern_M%C3%BCnchen_-_VfL_Wolfsburg_StP_2722_by_Stepro_(cropped).jpg",
+    "author": "Original:  Steffen Prößdorf; Derivative work:  FMSky",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "vitinha",
+    "kind": "joueurs",
+    "image": "media/joueurs/vitinha.webp",
+    "title": "Vitinha (footballer, born February 2000)",
+    "source": "https://commons.wikimedia.org/wiki/File:Vitinha_Croatia_v_Portugal_2_July_2026-183.jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "danilo-pereira",
+    "kind": "joueurs",
+    "image": "media/joueurs/danilo-pereira.webp",
+    "title": "Danilo Pereira",
+    "source": "https://commons.wikimedia.org/wiki/File:Danilo_Pereira_PSG.jpg",
+    "author": "Bigmatbasket",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "ruben-dias",
+    "kind": "joueurs",
+    "image": "media/joueurs/ruben-dias.webp",
+    "title": "Rúben Dias",
+    "source": "https://commons.wikimedia.org/wiki/File:Ruben_Dias_Croatia_v_Portugal_2_July_2026-228_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "mesut-ozil",
+    "kind": "joueurs",
+    "image": "media/joueurs/mesut-ozil.webp",
+    "title": "Mesut Özil",
+    "source": "https://commons.wikimedia.org/wiki/File:Mesut_%C3%96zil_at_Baku_before_2019_UEFA_Europe_League_Final.jpg",
+    "author": "Amir Hosseini",
+    "license": "CC BY 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "toni-kroos",
+    "kind": "joueurs",
+    "image": "media/joueurs/toni-kroos.webp",
+    "title": "Toni Kroos",
+    "source": "https://commons.wikimedia.org/wiki/File:Toni_Kroos_Real_Madrid_2021.jpg",
+    "author": "https://www.youtube.com/@realmadrid",
+    "license": "CC BY 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "sami-khedira",
+    "kind": "joueurs",
+    "image": "media/joueurs/sami-khedira.webp",
+    "title": "Sami Khedira",
+    "source": "https://commons.wikimedia.org/wiki/File:Sami_Khedira_-_Juventus_(cropped).jpg",
+    "author": "Soccer.ru",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "michael-ballack",
+    "kind": "joueurs",
+    "image": "media/joueurs/michael-ballack.webp",
+    "title": "Michael Ballack",
+    "source": "https://commons.wikimedia.org/wiki/File:10._Tag_der_Legenden_2014_69.jpg",
+    "author": "Die Bildermacherei Cuxhaven, Kerstin Tietje",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "bastian-schweinsteiger",
+    "kind": "joueurs",
+    "image": "media/joueurs/bastian-schweinsteiger.webp",
+    "title": "Bastian Schweinsteiger",
+    "source": "https://commons.wikimedia.org/wiki/File:Re-publica_23_-_Tag_3_(52957826298)_(cropped).jpg",
+    "author": "Anne Barth  /  re:publica",
+    "license": "CC BY-SA 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "lukas-podolski",
+    "kind": "joueurs",
+    "image": "media/joueurs/lukas-podolski.webp",
+    "title": "Lukas Podolski",
+    "source": "https://commons.wikimedia.org/wiki/File:Lukas_Podolski_2023.jpg",
+    "author": "Jacek Stanislawek",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "miroslav-klose",
+    "kind": "joueurs",
+    "image": "media/joueurs/miroslav-klose.webp",
+    "title": "Miroslav Klose",
+    "source": "https://commons.wikimedia.org/wiki/File:2016209185719_2016-07-27_Champions_for_Charity_-_Sven_-_1D_X_-_0149_-_DV3P4742_mod.jpg",
+    "author": "Sven Mandel",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "thomas-muller",
+    "kind": "joueurs",
+    "image": "media/joueurs/thomas-muller.webp",
+    "title": "Thomas Müller",
+    "source": "https://commons.wikimedia.org/wiki/File:FC_Red_Bull_Salzburg_gegen_Bayern_M%C3%BCnchen_(2025-01-06_Testspiel)_19.jpg",
+    "author": "Werner100359",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "manuel-neuer",
+    "kind": "joueurs",
+    "image": "media/joueurs/manuel-neuer.webp",
+    "title": "Manuel Neuer",
+    "source": "https://commons.wikimedia.org/wiki/File:Manuel_Neuer_Ecuador_v_Germany_25_June_2026-148.jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "ilkay-gundogan",
+    "kind": "joueurs",
+    "image": "media/joueurs/ilkay-gundogan.webp",
+    "title": "İlkay Gündoğan",
+    "source": "https://commons.wikimedia.org/wiki/File:20180602_FIFA_Friendly_Match_Austria_vs._Germany_%C4%B0lkay_G%C3%BCndo%C4%9Fan_850_0728_(cropped).jpg",
+    "author": "Granada",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "antonio-rudiger",
+    "kind": "joueurs",
+    "image": "media/joueurs/antonio-rudiger.webp",
+    "title": "Antonio Rüdiger",
+    "source": "https://commons.wikimedia.org/wiki/File:Antonio_Rudiger_Ecuador_v_Germany_25_June_2026-002.jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "leroy-sane",
+    "kind": "joueurs",
+    "image": "media/joueurs/leroy-sane.webp",
+    "title": "Leroy Sané",
+    "source": "https://commons.wikimedia.org/wiki/File:Leroy_Sane_Ecuador_v_Germany_25_June_2026-119_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "kai-havertz",
+    "kind": "joueurs",
+    "image": "media/joueurs/kai-havertz.webp",
+    "title": "Kai Havertz",
+    "source": "https://commons.wikimedia.org/wiki/File:Kai_Havertz_Ecuador_v_Germany_25_June_2026-118.jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "jerome-boateng",
+    "kind": "joueurs",
+    "image": "media/joueurs/jerome-boateng.webp",
+    "title": "Jérôme Boateng",
+    "source": "https://commons.wikimedia.org/wiki/File:Jerome_Boateng_Training_2019-04-10_FC_Bayern_Muenchen-2_(cropped).jpg",
+    "author": "Rufus46",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "julian-draxler",
+    "kind": "joueurs",
+    "image": "media/joueurs/julian-draxler.webp",
+    "title": "Julian Draxler",
+    "source": "https://commons.wikimedia.org/wiki/File:2019-07-17_SG_Dynamo_Dresden_vs._Paris_Saint-Germain_by_Sandro_Halank%E2%80%93106_(cropped).jpg",
+    "author": "Sandro Halank, Wikimedia Commons",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "jurgen-klinsmann",
+    "kind": "joueurs",
+    "image": "media/joueurs/jurgen-klinsmann.webp",
+    "title": "Jürgen Klinsmann",
+    "source": "https://commons.wikimedia.org/wiki/File:J%C3%BCrgen_Klinsmann_14021113000678638425063004371092_64131.jpg",
+    "author": "M. Sadegh Nikgostar",
+    "license": "CC BY 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "lothar-matthaus",
+    "kind": "joueurs",
+    "image": "media/joueurs/lothar-matthaus.webp",
+    "title": "Lothar Matthäus",
+    "source": "https://commons.wikimedia.org/wiki/File:2019_Lothar_Matth%C3%A4us.jpg",
+    "author": "Steffen Prößdorf",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "jamal-musiala",
+    "kind": "joueurs",
+    "image": "media/joueurs/jamal-musiala.webp",
+    "title": "Jamal Musiala",
+    "source": "https://commons.wikimedia.org/wiki/File:Jamal_Musiala_Ecuador_v_Germany_25_June_2026-174_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "dennis-bergkamp",
+    "kind": "joueurs",
+    "image": "media/joueurs/dennis-bergkamp.webp",
+    "title": "Dennis Bergkamp",
+    "source": "https://commons.wikimedia.org/wiki/File:Dennis_Bergkamp_2014_(cropped).jpg",
+    "author": "Kieran Clarke",
+    "license": "CC BY 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "robin-van-persie",
+    "kind": "joueurs",
+    "image": "media/joueurs/robin-van-persie.webp",
+    "title": "Robin van Persie",
+    "source": "https://commons.wikimedia.org/wiki/File:Loco-Fener_(10).jpg",
+    "author": "Елена Рыбакова",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "arjen-robben",
+    "kind": "joueurs",
+    "image": "media/joueurs/arjen-robben.webp",
+    "title": "Arjen Robben",
+    "source": "https://commons.wikimedia.org/wiki/File:2019147183036_2019-05-27_Fussball_1.FC_Kaiserslautern_vs_FC_Bayern_M%C3%BCnchen_-_Sven_-_1D_X_MK_II_-_0196_-_B70I8495_(cropped).jpg",
+    "author": "Sven Mandel",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "wesley-sneijder",
+    "kind": "joueurs",
+    "image": "media/joueurs/wesley-sneijder.webp",
+    "title": "Wesley Sneijder",
+    "source": "https://commons.wikimedia.org/wiki/File:Wesley_Sneijder_at_Sports_Festival_2025.jpg",
+    "author": "Nuță Lucian",
+    "license": "CC BY-SA 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "clarence-seedorf",
+    "kind": "joueurs",
+    "image": "media/joueurs/clarence-seedorf.webp",
+    "title": "Clarence Seedorf",
+    "source": "https://commons.wikimedia.org/wiki/File:Clarence_Seedorf_Introductory_Press_Conferences,_2_June_2025_-_40_(cropped).jpg",
+    "author": "فاطمه عموزاد",
+    "license": "CC BY 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "edgar-davids",
+    "kind": "joueurs",
+    "image": "media/joueurs/edgar-davids.webp",
+    "title": "Edgar Davids",
+    "source": "https://commons.wikimedia.org/wiki/File:Edgar_Davids_(cropped).jpg",
+    "author": "Paul Blank",
+    "license": "CC BY 2.5",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "patrick-kluivert",
+    "kind": "joueurs",
+    "image": "media/joueurs/patrick-kluivert.webp",
+    "title": "Patrick Kluivert",
+    "source": "https://commons.wikimedia.org/wiki/File:Patrick_Kluivert_at_Web_Summit_2024_(cropped_2).jpg",
+    "author": "Web Summit",
+    "license": "CC BY 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "ruud-gullit",
+    "kind": "joueurs",
+    "image": "media/joueurs/ruud-gullit.webp",
+    "title": "Ruud Gullit",
+    "source": "https://commons.wikimedia.org/wiki/File:25th_Laureus_World_Sports_Awards_-_Ruud_Gullit_-_240422_131911_(cropped).jpg",
+    "author": "Barcex",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "frank-rijkaard",
+    "kind": "joueurs",
+    "image": "media/joueurs/frank-rijkaard.webp",
+    "title": "Frank Rijkaard",
+    "source": "https://commons.wikimedia.org/wiki/File:FrankRijkaard2.jpg",
+    "author": "",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "marc-overmars",
+    "kind": "joueurs",
+    "image": "media/joueurs/marc-overmars.webp",
+    "title": "Marc Overmars",
+    "source": "https://commons.wikimedia.org/wiki/File:Marc_Overmars.jpg",
+    "author": "David Holt",
+    "license": "CC BY-SA 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "ruud-van-nistelrooy",
+    "kind": "joueurs",
+    "image": "media/joueurs/ruud-van-nistelrooy.webp",
+    "title": "Ruud van Nistelrooy",
+    "source": "https://commons.wikimedia.org/wiki/File:Ruud_van_Nistelrooy_2017.jpg",
+    "author": "Ardfern",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "memphis-depay",
+    "kind": "joueurs",
+    "image": "media/joueurs/memphis-depay.webp",
+    "title": "Memphis Depay",
+    "source": "https://commons.wikimedia.org/wiki/File:Memphis_Depay_2019.jpg",
+    "author": "Derivative work:  Joe Sins",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "georginio-wijnaldum",
+    "kind": "joueurs",
+    "image": "media/joueurs/georginio-wijnaldum.webp",
+    "title": "Georginio Wijnaldum",
+    "source": "https://commons.wikimedia.org/wiki/File:20160604_AUT_NED_8884_(cropped).jpg",
+    "author": "Ailura, Derivative work by Eliasrexofficial",
+    "license": "CC BY-SA 3.0 at",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "virgil-van-dijk",
+    "kind": "joueurs",
+    "image": "media/joueurs/virgil-van-dijk.webp",
+    "title": "Virgil van Dijk",
+    "source": "https://commons.wikimedia.org/wiki/File:20160604_AUT_NED_8876_(cropped).jpg",
+    "author": "Ailura",
+    "license": "CC BY-SA 3.0 at",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "frenkie-de-jong",
+    "kind": "joueurs",
+    "image": "media/joueurs/frenkie-de-jong.webp",
+    "title": "Frenkie de Jong",
+    "source": "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B0%D1%82%D1%87_%C2%AB%D0%94%D0%B8%D0%BD%D0%B0%D0%BC%D0%BE%C2%BB_-_%C2%AB%D0%91%D0%B0%D1%80%D1%81%D0%B5%D0%BB%D0%BE%D0%BD%D0%B0%C2%BB_0-1._2_%D0%BD%D0%BE%D1%8F%D0%B1%D1%80%D1%8F_2021_%D0%B3%D0%BE%D0%B4%D0%B0._II_%E2%80%94_1289671_(cropped).jpg",
+    "author": "Yuliia Perekopaiko",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "matthijs-de-ligt",
+    "kind": "joueurs",
+    "image": "media/joueurs/matthijs-de-ligt.webp",
+    "title": "Matthijs de Ligt",
+    "source": "https://commons.wikimedia.org/wiki/File:2022-07-30_Fu%C3%9Fball,_M%C3%A4nner,_DFL-Supercup,_RB_Leipzig_-_FC_Bayern_M%C3%BCnchen_Matthijs_de_Ligt_(cropped).jpg",
+    "author": "Derivative work:  MajorPrince",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "mark-van-bommel",
+    "kind": "joueurs",
+    "image": "media/joueurs/mark-van-bommel.webp",
+    "title": "Mark van Bommel",
+    "source": "https://commons.wikimedia.org/wiki/File:2010_Mark_van_Bommel.jpg_(cropped).jpg",
+    "author": "Original:  TBWABusted\nDerivative work:  Kochel86",
+    "license": "CC BY 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "klaas-jan-huntelaar",
+    "kind": "joueurs",
+    "image": "media/joueurs/klaas-jan-huntelaar.webp",
+    "title": "Klaas-Jan Huntelaar",
+    "source": "https://commons.wikimedia.org/wiki/File:Klaas-Jan_Huntelaar_in_2015_(crop).png",
+    "author": "Der Auslöser",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "nigel-de-jong",
+    "kind": "joueurs",
+    "image": "media/joueurs/nigel-de-jong.webp",
+    "title": "Nigel de Jong",
+    "source": "https://commons.wikimedia.org/wiki/File:Nigel_de_Jong_2011_(2).jpg",
+    "author": "ING Nederland",
+    "license": "CC BY-SA 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "johan-cruyff",
+    "kind": "joueurs",
+    "image": "media/joueurs/johan-cruyff.webp",
+    "title": "Johan Cruyff",
+    "source": "https://commons.wikimedia.org/wiki/File:Johan_Cruijff_(1974).jpg",
+    "author": "Rob Mieremet / Anefo",
+    "license": "CC0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "david-beckham",
+    "kind": "joueurs",
+    "image": "media/joueurs/david-beckham.webp",
+    "title": "David Beckham",
+    "source": "https://commons.wikimedia.org/wiki/File:David_Beckham_UNICEF_(cropped2).jpg",
+    "author": "Soccer Aid for Unicef",
+    "license": "CC BY 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "michael-owen",
+    "kind": "joueurs",
+    "image": "media/joueurs/michael-owen.webp",
+    "title": "Michael Owen",
+    "source": "https://commons.wikimedia.org/wiki/File:Michael_Owen.jpg",
+    "author": "David Seow",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "wayne-rooney",
+    "kind": "joueurs",
+    "image": "media/joueurs/wayne-rooney.webp",
+    "title": "Wayne Rooney",
+    "source": "https://commons.wikimedia.org/wiki/File:Wayne_Rooney_(50121495731)_(cropped).jpg",
+    "author": "All-Pro Reels from District of Columbia, USA",
+    "license": "CC BY-SA 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "frank-lampard",
+    "kind": "joueurs",
+    "image": "media/joueurs/frank-lampard.webp",
+    "title": "Frank Lampard",
+    "source": "https://commons.wikimedia.org/wiki/File:Frank_Lampard_2019.jpg",
+    "author": "Mehdi Bolourian",
+    "license": "CC BY 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "steven-gerrard",
+    "kind": "joueurs",
+    "image": "media/joueurs/steven-gerrard.webp",
+    "title": "Steven Gerrard",
+    "source": "https://commons.wikimedia.org/wiki/File:Steven_Gerrard_2018.jpg",
+    "author": "Эдгар Брещанов",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "ashley-cole",
+    "kind": "joueurs",
+    "image": "media/joueurs/ashley-cole.webp",
+    "title": "Ashley Cole",
+    "source": "https://commons.wikimedia.org/wiki/File:ACole.JPG",
+    "author": "Stanislav Vedmid",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "joe-cole",
+    "kind": "joueurs",
+    "image": "media/joueurs/joe-cole.webp",
+    "title": "Joe Cole",
+    "source": "https://commons.wikimedia.org/wiki/File:Joe_Cole2023.jpeg",
+    "author": "Egghead06",
+    "license": "CC BY 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "raheem-sterling",
+    "kind": "joueurs",
+    "image": "media/joueurs/raheem-sterling.webp",
+    "title": "Raheem Sterling",
+    "source": "https://commons.wikimedia.org/wiki/File:Raheem_Sterling_2018.jpg",
+    "author": "Антон Зайцев",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "harry-kane",
+    "kind": "joueurs",
+    "image": "media/joueurs/harry-kane.webp",
+    "title": "Harry Kane",
+    "source": "https://commons.wikimedia.org/wiki/File:Harry_Kane_England_v_Ghana_23_June_2026-219_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "jude-bellingham",
+    "kind": "joueurs",
+    "image": "media/joueurs/jude-bellingham.webp",
+    "title": "Jude Bellingham",
+    "source": "https://commons.wikimedia.org/wiki/File:Jude_Bellingham_England_v_Ghana_23_June_2026-061_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "cole-palmer",
+    "kind": "joueurs",
+    "image": "media/joueurs/cole-palmer.webp",
+    "title": "Cole Palmer",
+    "source": "https://commons.wikimedia.org/wiki/File:Cole_Palmer_2025_FIFA_Club_World_Cup_Final.jpg",
+    "author": "The White House",
+    "license": "Public domain",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "bukayo-saka",
+    "kind": "joueurs",
+    "image": "media/joueurs/bukayo-saka.webp",
+    "title": "Bukayo Saka",
+    "source": "https://commons.wikimedia.org/wiki/File:Bukayo_Saka_England_v_Ghana_23_June_2026-057_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "phil-foden",
+    "kind": "joueurs",
+    "image": "media/joueurs/phil-foden.webp",
+    "title": "Phil Foden",
+    "source": "https://commons.wikimedia.org/wiki/File:2023-10-04_Fu%C3%9Fball,_M%C3%A4nner,_UEFA_Champions_League,_RB_Leipzig_-_Manchester_City_FC_1DX_2613,_Phil_Foden.jpg",
+    "author": "Steffen Prößdorf",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "jack-grealish",
+    "kind": "joueurs",
+    "image": "media/joueurs/jack-grealish.webp",
+    "title": "Jack Grealish",
+    "source": "https://commons.wikimedia.org/wiki/File:ManCity20240722-017_(cropped).jpg",
+    "author": "Hameltion",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "daniel-sturridge",
+    "kind": "joueurs",
+    "image": "media/joueurs/daniel-sturridge.webp",
+    "title": "Daniel Sturridge",
+    "source": "https://commons.wikimedia.org/wiki/File:LFC_Parade_2019_01_Daniel_Sturridge.jpg",
+    "author": "Eric The Fish from UK",
+    "license": "CC BY 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "owen-hargreaves",
+    "kind": "joueurs",
+    "image": "media/joueurs/owen-hargreaves.webp",
+    "title": "Owen Hargreaves",
+    "source": "https://commons.wikimedia.org/wiki/File:O_Hargreaves.jpg",
+    "author": "Gordon Flood from Trim, Ireland",
+    "license": "CC BY 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "sol-campbell",
+    "kind": "joueurs",
+    "image": "media/joueurs/sol-campbell.webp",
+    "title": "Sol Campbell",
+    "source": "https://commons.wikimedia.org/wiki/File:Sol_Campbell_(54921202604)_(cropped).jpg",
+    "author": "Web Summit",
+    "license": "CC BY 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "rio-ferdinand",
+    "kind": "joueurs",
+    "image": "media/joueurs/rio-ferdinand.webp",
+    "title": "Rio Ferdinand",
+    "source": "https://commons.wikimedia.org/wiki/File:Web_Summit_2015_-_Dublin,_Ireland_-_22183056474_(cropped).jpg",
+    "author": "Web Summit",
+    "license": "CC BY 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "john-terry",
+    "kind": "joueurs",
+    "image": "media/joueurs/john-terry.webp",
+    "title": "John Terry",
+    "source": "https://commons.wikimedia.org/wiki/File:John_Terry_at_pro-am_Wentworth_golf_course_September_2023_(cropped).jpg",
+    "author": "ChristopherJClarke",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "jamie-carragher",
+    "kind": "joueurs",
+    "image": "media/joueurs/jamie-carragher.webp",
+    "title": "Jamie Carragher",
+    "source": "https://commons.wikimedia.org/wiki/File:Football_against_poverty_2014_-_Jamie_Carragher_(cropped).jpg",
+    "author": "Ludovic Péron",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "paul-scholes",
+    "kind": "joueurs",
+    "image": "media/joueurs/paul-scholes.webp",
+    "title": "Paul Scholes",
+    "source": "https://commons.wikimedia.org/wiki/File:P_Scholes.jpg",
+    "author": "James Adams",
+    "license": "CC BY 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "gianluigi-buffon",
+    "kind": "joueurs",
+    "image": "media/joueurs/gianluigi-buffon.webp",
+    "title": "Gianluigi Buffon",
+    "source": "https://commons.wikimedia.org/wiki/File:Norway_Italy_-_June_2025_A_44_(Gianluigi_Buffon).jpg",
+    "author": "MichaelEmilio",
+    "license": "CC BY 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "gianluigi-donnarumma",
+    "kind": "joueurs",
+    "image": "media/joueurs/gianluigi-donnarumma.webp",
+    "title": "Gianluigi Donnarumma",
+    "source": "https://commons.wikimedia.org/wiki/File:Norway_Italy_-_June_2025_A_17_(Gianluigi_Donnarumma).jpg",
+    "author": "MichaelEmilio",
+    "license": "CC BY 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "marco-verratti",
+    "kind": "joueurs",
+    "image": "media/joueurs/marco-verratti.webp",
+    "title": "Marco Verratti",
+    "source": "https://commons.wikimedia.org/wiki/File:Verratti-2019-07-17_SG_Dynamo_Dresden_vs._Paris_Saint-Germain_by_Sandro_Halank%E2%80%93126.jpg",
+    "author": "Sandro Halank, Wikimedia Commons",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "andrea-pirlo",
+    "kind": "joueurs",
+    "image": "media/joueurs/andrea-pirlo.webp",
+    "title": "Andrea Pirlo",
+    "source": "https://commons.wikimedia.org/wiki/File:20150616_-_Portugal_-_Italie_-_Gen%C3%A8ve_-_Andrea_Pirlo_(cropped).jpg",
+    "author": "Clément Bucco-Lechat",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "gennaro-gattuso",
+    "kind": "joueurs",
+    "image": "media/joueurs/gennaro-gattuso.webp",
+    "title": "Gennaro Gattuso",
+    "source": "https://commons.wikimedia.org/wiki/File:Lausanne_vs_Sion_27_february_2013_-_Gennaro_Gattuso.jpg",
+    "author": "Ludovic Péron",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "paolo-maldini",
+    "kind": "joueurs",
+    "image": "media/joueurs/paolo-maldini.webp",
+    "title": "Paolo Maldini",
+    "source": "https://commons.wikimedia.org/wiki/File:Paolo_Maldini_AC_Milan_Technical_director_2018.jpg",
+    "author": "GOAL TV",
+    "license": "CC BY 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "alessandro-nesta",
+    "kind": "joueurs",
+    "image": "media/joueurs/alessandro-nesta.webp",
+    "title": "Alessandro Nesta",
+    "source": "https://commons.wikimedia.org/wiki/File:Alessandro_Nesta_as_Miami_FC_Manager.jpg",
+    "author": "Joerudi",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "leonardo-bonucci",
+    "kind": "joueurs",
+    "image": "media/joueurs/leonardo-bonucci.webp",
+    "title": "Leonardo Bonucci",
+    "source": "https://commons.wikimedia.org/wiki/File:20150616_-_Portugal_-_Italie_-_Gen%C3%A8ve_-_Leonardo_Bonucci_(cropped_2).jpg",
+    "author": "Clément Bucco-Lechat",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "fabio-cannavaro",
+    "kind": "joueurs",
+    "image": "media/joueurs/fabio-cannavaro.webp",
+    "title": "Fabio Cannavaro",
+    "source": "https://commons.wikimedia.org/wiki/File:Fabio_Cannavaro_2011.jpg",
+    "author": "Doha Stadium Plus Qatar",
+    "license": "CC BY 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "gianluca-zambrotta",
+    "kind": "joueurs",
+    "image": "media/joueurs/gianluca-zambrotta.webp",
+    "title": "Gianluca Zambrotta",
+    "source": "https://commons.wikimedia.org/wiki/File:Gianluca_Zambrotta_2019_(cropped).jpg",
+    "author": "Кирилл Венедиктов",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "alessandro-del-piero",
+    "kind": "joueurs",
+    "image": "media/joueurs/alessandro-del-piero.webp",
+    "title": "Alessandro Del Piero",
+    "source": "https://commons.wikimedia.org/wiki/File:25th_Laureus_World_Sports_Awards_-_Alessandro_Del_Piero_-_240421_155220_(cropped)_(cropped).jpg",
+    "author": "Barcex",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "filippo-inzaghi",
+    "kind": "joueurs",
+    "image": "media/joueurs/filippo-inzaghi.webp",
+    "title": "Filippo Inzaghi",
+    "source": "https://commons.wikimedia.org/wiki/File:Filippo_Inzaghi_2011.jpg",
+    "author": "Delfort",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "gianluca-vialli",
+    "kind": "joueurs",
+    "image": "media/joueurs/gianluca-vialli.webp",
+    "title": "Gianluca Vialli",
+    "source": "https://commons.wikimedia.org/wiki/File:Gianluca_Vialli.jpg",
+    "author": "RISE",
+    "license": "CC BY 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "mario-balotelli",
+    "kind": "joueurs",
+    "image": "media/joueurs/mario-balotelli.webp",
+    "title": "Mario Balotelli",
+    "source": "https://commons.wikimedia.org/wiki/File:Mario-Balotelli-Al-Ittifaq-2026.jpg",
+    "author": "Amirhosseinnakhaeii",
+    "license": "CC0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "moise-kean",
+    "kind": "joueurs",
+    "image": "media/joueurs/moise-kean.webp",
+    "title": "Moise Kean",
+    "source": "https://commons.wikimedia.org/wiki/File:FC_Zenit_Saint_Petersburg_vs._Juventus,_20_October_2021_64_-_Moise_Kean_(cropped).jpg",
+    "author": "Original:  Kirill Venediktov / Derivative work:  Danyele / FMSky",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "federico-chiesa",
+    "kind": "joueurs",
+    "image": "media/joueurs/federico-chiesa.webp",
+    "title": "Federico Chiesa",
+    "source": "https://commons.wikimedia.org/wiki/File:Federico_Chiesa_vs_Zenit_2021-10-20_(cropped2).jpg",
+    "author": "Kirill Venediktov",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "eden-hazard",
+    "kind": "joueurs",
+    "image": "media/joueurs/eden-hazard.webp",
+    "title": "Eden Hazard",
+    "source": "https://commons.wikimedia.org/wiki/File:Eden_Hazard_at_Baku_before_2019_UEFA_Europe_League_Final.jpg",
+    "author": "Amir Hosseini",
+    "license": "CC BY 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "kevin-de-bruyne",
+    "kind": "joueurs",
+    "image": "media/joueurs/kevin-de-bruyne.webp",
+    "title": "Kevin De Bruyne",
+    "source": "https://commons.wikimedia.org/wiki/File:Kevin_De_Bruyne_USMNT_v_Belgium_Mar_28_2026-64_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "romelu-lukaku",
+    "kind": "joueurs",
+    "image": "media/joueurs/romelu-lukaku.webp",
+    "title": "Romelu Lukaku",
+    "source": "https://commons.wikimedia.org/wiki/File:Romelu_Lukaku_Belgium_v_USA_6_July_2026-038.jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "thibaut-courtois",
+    "kind": "joueurs",
+    "image": "media/joueurs/thibaut-courtois.webp",
+    "title": "Thibaut Courtois",
+    "source": "https://commons.wikimedia.org/wiki/File:Thibaut_Courtois_Belgium_v_USA_6_July_2026-076_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "vincent-kompany",
+    "kind": "joueurs",
+    "image": "media/joueurs/vincent-kompany.webp",
+    "title": "Vincent Kompany",
+    "source": "https://commons.wikimedia.org/wiki/File:Vincent_Kompany_Bayern_Munich_(cropped).jpg",
+    "author": "ManuluxWiki",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "marouane-fellaini",
+    "kind": "joueurs",
+    "image": "media/joueurs/marouane-fellaini.webp",
+    "title": "Marouane Fellaini",
+    "source": "https://commons.wikimedia.org/wiki/File:Marouane_Fellaini_2018.jpg",
+    "author": "Кирилл Венедиктов",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "thomas-vermaelen",
+    "kind": "joueurs",
+    "image": "media/joueurs/thomas-vermaelen.webp",
+    "title": "Thomas Vermaelen",
+    "source": "https://commons.wikimedia.org/wiki/File:Thomas_Vermaelen_2018.jpg",
+    "author": "Кирилл Венедиктов",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "luka-modric",
+    "kind": "joueurs",
+    "image": "media/joueurs/luka-modric.webp",
+    "title": "Luka Modrić",
+    "source": "https://commons.wikimedia.org/wiki/File:Luka_Modric_Croatia_v_Portugal_2_July_2026-055.jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "ivan-rakitic",
+    "kind": "joueurs",
+    "image": "media/joueurs/ivan-rakitic.webp",
+    "title": "Ivan Rakitić",
+    "source": "https://commons.wikimedia.org/wiki/File:Ivan_Rakiti%C4%87_2020_(cropped).jpg",
+    "author": "Дмитрий Пукалик",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "ivan-perisic",
+    "kind": "joueurs",
+    "image": "media/joueurs/ivan-perisic.webp",
+    "title": "Ivan Perišić",
+    "source": "https://commons.wikimedia.org/wiki/File:Ivan_Perisic_Croatia_v_Portugal_2_July_2026-033.jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "mario-mandzukic",
+    "kind": "joueurs",
+    "image": "media/joueurs/mario-mandzukic.webp",
+    "title": "Mario Mandžukić",
+    "source": "https://commons.wikimedia.org/wiki/File:Mario_Mand%C5%BEuki%C4%87_in_2018.jpg",
+    "author": "Антон Зайцев",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "mateo-kovacic",
+    "kind": "joueurs",
+    "image": "media/joueurs/mateo-kovacic.webp",
+    "title": "Mateo Kovačić",
+    "source": "https://commons.wikimedia.org/wiki/File:Mateo_Kovacic_Croatia_v_Portugal_2_July_2026-132.jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "dejan-lovren",
+    "kind": "joueurs",
+    "image": "media/joueurs/dejan-lovren.webp",
+    "title": "Dejan Lovren",
+    "source": "https://commons.wikimedia.org/wiki/File:Lovren_in_Zenit_(cropped).jpg",
+    "author": "Vyacheslav Yevdokimov",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "davor-suker",
+    "kind": "joueurs",
+    "image": "media/joueurs/davor-suker.webp",
+    "title": "Davor Šuker",
+    "source": "https://commons.wikimedia.org/wiki/File:Football_against_poverty_2014_-_Davor_%C5%A0uker_(cropped).jpg",
+    "author": "Ludovic Péron",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "zvonimir-boban",
+    "kind": "joueurs",
+    "image": "media/joueurs/zvonimir-boban.webp",
+    "title": "Zvonimir Boban",
+    "source": "https://commons.wikimedia.org/wiki/File:Zvonimir_Boban_in_2018.jpg",
+    "author": "Russian Presidential Press and Information Office",
+    "license": "CC BY 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "edinson-cavani",
+    "kind": "joueurs",
+    "image": "media/joueurs/edinson-cavani.webp",
+    "title": "Edinson Cavani",
+    "source": "https://commons.wikimedia.org/wiki/File:PALMEIRAS_X_BOCA_JUNIORS_-_COPA_LIBERTADORES_2023_-_53286889335_(cropped_2).jpg",
+    "author": "soccerdigital",
+    "license": "Public domain",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "diego-forlan",
+    "kind": "joueurs",
+    "image": "media/joueurs/diego-forlan.webp",
+    "title": "Diego Forlán",
+    "source": "https://commons.wikimedia.org/wiki/File:U10_Diego_Forl%C3%A1n_7524.jpg",
+    "author": "Ailura",
+    "license": "CC BY-SA 3.0 at",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "diego-godin",
+    "kind": "joueurs",
+    "image": "media/joueurs/diego-godin.webp",
+    "title": "Diego Godín",
+    "source": "https://commons.wikimedia.org/wiki/File:Diego_God%C3%ADn_2018_(cropped).jpg",
+    "author": "Анна Нэсси",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "federico-valverde",
+    "kind": "joueurs",
+    "image": "media/joueurs/federico-valverde.webp",
+    "title": "Federico Valverde",
+    "source": "https://commons.wikimedia.org/wiki/File:Federico_Valverde_2021_(cropped).jpg",
+    "author": "Real Madrid",
+    "license": "CC BY 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "darwin-nunez",
+    "kind": "joueurs",
+    "image": "media/joueurs/darwin-nunez.webp",
+    "title": "Darwin Núñez",
+    "source": "https://commons.wikimedia.org/wiki/File:Darwin_N%C3%BA%C3%B1ez_(cropped).jpg",
+    "author": "Steffen Prößdorf",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "rodrigo-bentancur",
+    "kind": "joueurs",
+    "image": "media/joueurs/rodrigo-bentancur.webp",
+    "title": "Rodrigo Bentancur",
+    "source": "https://commons.wikimedia.org/wiki/File:20171114_AUT_URU_4518_-_Rodrigo_Bentancur_(cropped)_2.jpg",
+    "author": "Original:  Ailura / Derivative work:  Danyele",
+    "license": "CC BY-SA 3.0 at",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "jose-gimenez",
+    "kind": "joueurs",
+    "image": "media/joueurs/jose-gimenez.webp",
+    "title": "José Giménez",
+    "source": "https://commons.wikimedia.org/wiki/File:Jos%C3%A9_Mar%C3%ADa_Gim%C3%A9nez.jpg",
+    "author": "Анна Нэсси",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "sadio-mane",
+    "kind": "joueurs",
+    "image": "media/joueurs/sadio-mane.webp",
+    "title": "Sadio Mané",
+    "source": "https://commons.wikimedia.org/wiki/File:Sadio_Mane_France_v_Senegal_16_June_2026-450.jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "demba-ba",
+    "kind": "joueurs",
+    "image": "media/joueurs/demba-ba.webp",
+    "title": "Demba Ba",
+    "source": "https://commons.wikimedia.org/wiki/File:Demba_Ba_BJK%2714.JPG",
+    "author": "Ultraslansi",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "kalidou-koulibaly",
+    "kind": "joueurs",
+    "image": "media/joueurs/kalidou-koulibaly.webp",
+    "title": "Kalidou Koulibaly",
+    "source": "https://commons.wikimedia.org/wiki/File:Kalidou_Koulibaly_France_v_Senegal_16_June_2026-370_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "achraf-hakimi",
+    "kind": "joueurs",
+    "image": "media/joueurs/achraf-hakimi.webp",
+    "title": "Achraf Hakimi",
+    "source": "https://commons.wikimedia.org/wiki/File:Achraf_Hakimi_Morocco_v_Norway_7_June_2026-32.jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "hakim-ziyech",
+    "kind": "joueurs",
+    "image": "media/joueurs/hakim-ziyech.webp",
+    "title": "Hakim Ziyech",
+    "source": "https://commons.wikimedia.org/wiki/File:Hakim_Ziyech_2021.jpg",
+    "author": "Кирилл Венедиктов",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "medhi-benatia",
+    "kind": "joueurs",
+    "image": "media/joueurs/medhi-benatia.webp",
+    "title": "Medhi Benatia",
+    "source": "https://commons.wikimedia.org/wiki/File:Medhi_Benatia.jpg",
+    "author": "Антон Зайцев",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "noussair-mazraoui",
+    "kind": "joueurs",
+    "image": "media/joueurs/noussair-mazraoui.webp",
+    "title": "Noussair Mazraoui",
+    "source": "https://commons.wikimedia.org/wiki/File:Noussair_Mazraoui_France_v_Morocco_9_July_2026-125_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "samuel-eto-o",
+    "kind": "joueurs",
+    "image": "media/joueurs/samuel-eto-o.webp",
+    "title": "Samuel Eto'o",
+    "source": "https://commons.wikimedia.org/wiki/File:Sammuel_Eto%27o_Fils_02.jpg",
+    "author": "BACHELOR45",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "alex-song",
+    "kind": "joueurs",
+    "image": "media/joueurs/alex-song.webp",
+    "title": "Alex Song",
+    "source": "https://commons.wikimedia.org/wiki/File:Zenit_-_Rubin,_2016_(4)_(cropped)_-_Song.jpg",
+    "author": "Вячеслав Евдокимов",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "andre-onana",
+    "kind": "joueurs",
+    "image": "media/joueurs/andre-onana.webp",
+    "title": "André Onana",
+    "source": "https://commons.wikimedia.org/wiki/File:Andr%C3%A9_Onana.jpg",
+    "author": "Franco237",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "riyad-mahrez",
+    "kind": "joueurs",
+    "image": "media/joueurs/riyad-mahrez.webp",
+    "title": "Riyad Mahrez",
+    "source": "https://commons.wikimedia.org/wiki/File:Mahrez_2021.jpg",
+    "author": "Jeanpierrekepseu",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "mohamed-salah",
+    "kind": "joueurs",
+    "image": "media/joueurs/mohamed-salah.webp",
+    "title": "Mohamed Salah",
+    "source": "https://commons.wikimedia.org/wiki/File:Mohamed_Salah_Argentina_v_Egypt_7_July_2026-163_(cropped).jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "erling-haaland",
+    "kind": "joueurs",
+    "image": "media/joueurs/erling-haaland.webp",
+    "title": "Erling Haaland",
+    "source": "https://commons.wikimedia.org/wiki/File:Erling_Braut_Haaland_Norway.jpg",
+    "author": "Jahrenvisuals",
+    "license": "CC BY 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "ole-gunnar-solskj-r",
+    "kind": "joueurs",
+    "image": "media/joueurs/ole-gunnar-solskj-r.webp",
+    "title": "Ole Gunnar Solskjær",
+    "source": "https://commons.wikimedia.org/wiki/File:Ole_Gunnar_Solskjaer_Trondheim2011-1_crop.jpg",
+    "author": "Tor Atle Kleven",
+    "license": "CC BY-SA 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "robert-lewandowski",
+    "kind": "joueurs",
+    "image": "media/joueurs/robert-lewandowski.webp",
+    "title": "Robert Lewandowski",
+    "source": "https://commons.wikimedia.org/wiki/File:Robert_Lewandowski_NYCFC_v_Chicago_25_July_2026-383.jpg",
+    "author": "Bryan Berlin",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "zlatan-ibrahimovic",
+    "kind": "joueurs",
+    "image": "media/joueurs/zlatan-ibrahimovic.webp",
+    "title": "Zlatan Ibrahimović",
+    "source": "https://commons.wikimedia.org/wiki/File:Zlatan_Ibrahimovi%C4%87_nyc.jpg",
+    "author": "Colleen Sturtevant",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "didier-drogba",
+    "kind": "joueurs",
+    "image": "media/joueurs/didier-drogba.webp",
+    "title": "Didier Drogba",
+    "source": "https://commons.wikimedia.org/wiki/File:Didier_Drogba_(2019)_(cropped2).jpg",
+    "author": "Y.Leclercq©",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "yaya-toure",
+    "kind": "joueurs",
+    "image": "media/joueurs/yaya-toure.webp",
+    "title": "Yaya Touré",
+    "source": "https://commons.wikimedia.org/wiki/File:Yaya_Tour%C3%A9_(cropped).jpg",
+    "author": "Puma",
+    "license": "CC BY 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "kolo-toure",
+    "kind": "joueurs",
+    "image": "media/joueurs/kolo-toure.webp",
+    "title": "Kolo Touré",
+    "source": "https://commons.wikimedia.org/wiki/File:Kolo_Toure_8932.JPG",
+    "author": "Ailura",
+    "license": "CC BY-SA 3.0 at",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "michael-essien",
+    "kind": "joueurs",
+    "image": "media/joueurs/michael-essien.webp",
+    "title": "Michael Essien",
+    "source": "https://commons.wikimedia.org/wiki/File:Chelsea_Legends_1_Inter_Forever_4_(28453496098)_(cropped).jpg",
+    "author": "@cfcunofficial (Chelsea Debs) London from London, UK",
+    "license": "CC BY-SA 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "john-obi-mikel",
+    "kind": "joueurs",
+    "image": "media/joueurs/john-obi-mikel.webp",
+    "title": "John Obi Mikel",
+    "source": "https://commons.wikimedia.org/wiki/File:Mikel_John_Obi_(53557649520)_(cropped).jpg",
+    "author": "Web Summit Qatar",
+    "license": "CC BY 2.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "victor-moses",
+    "kind": "joueurs",
+    "image": "media/joueurs/victor-moses.webp",
+    "title": "Victor Moses",
+    "source": "https://commons.wikimedia.org/wiki/File:Victor_Moses_(SPA-AKH).jpg",
+    "author": "Анна Нэсси",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "nwankwo-kanu",
+    "kind": "joueurs",
+    "image": "media/joueurs/nwankwo-kanu.webp",
+    "title": "Nwankwo Kanu",
+    "source": "https://commons.wikimedia.org/wiki/File:1_nwankwo_kanu_2017_(edited).jpg",
+    "author": "Original:  Chensiyuan / Derivative work:  Danyele",
+    "license": "CC BY-SA 4.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "christian-eriksen",
+    "kind": "joueurs",
+    "image": "media/joueurs/christian-eriksen.webp",
+    "title": "Christian Eriksen",
+    "source": "https://commons.wikimedia.org/wiki/File:EriksenTottenham2016(cropped)_2.jpg",
+    "author": "Дмитрий Голубович",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "peter-schmeichel",
+    "kind": "joueurs",
+    "image": "media/joueurs/peter-schmeichel.webp",
+    "title": "Peter Schmeichel",
+    "source": "https://commons.wikimedia.org/wiki/File:Peter_Schmeichel_2012-01-25_001.jpg",
+    "author": "Carlsberg",
+    "license": "CC BY 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "nemanja-vidic",
+    "kind": "joueurs",
+    "image": "media/joueurs/nemanja-vidic.webp",
+    "title": "Nemanja Vidić",
+    "source": "https://commons.wikimedia.org/wiki/File:Vidi%C4%87_(cropped).jpg",
+    "author": "user:Biso",
+    "license": "CC BY 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  },
+  {
+    "id": "nemanja-matic",
+    "kind": "joueurs",
+    "image": "media/joueurs/nemanja-matic.webp",
+    "title": "Nemanja Matić",
+    "source": "https://commons.wikimedia.org/wiki/File:Nemanja_Mati%C4%87_2018_(cropped).jpg",
+    "author": "Екатерина Лаут",
+    "license": "CC BY-SA 3.0",
+    "changes": "Conversion WebP et redimensionnement. Le cadrage varie selon l’affichage."
+  }
+]

@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {LIGNES,nouvellePartie,jouer,passer,chercherJoueurs,normaliser,correspond,remplitCritere} from '../moteur.js';
+
+const root=path.dirname(fileURLToPath(new URL('../catalogue.json',import.meta.url)));
+const catalogue=JSON.parse(fs.readFileSync(path.join(root,'catalogue.json'),'utf8'));
+const joueurs=[{id:'a',pseudo:'Vert'},{id:'b',pseudo:'Bleu'}];
+const factice={grilles:[{id:1,clubs:['a','b','c'],pays:['fr','fr','fr'],mode:'mix'},{id:2,clubs:['a','b','c'],pays:['fr','fr','fr'],mode:'mix'}]};
+const foot=i=>({id:'j'+i,nom:'Footballeur '+i,pays:'fr',clubs:['a','b','c'],criteres:[]});
+
+test('les huit alignements gagnent, pour les deux équipes, une seule fois',()=>{
+ for(const ligne of LIGNES)for(const equipe of [0,1]){
+  let p=nouvellePartie(factice,joueurs);p.tour=equipe;
+  for(let k=0;k<3;k++){p=jouer(p,ligne[k],foot(k));if(k<2)p=passer(p);}
+  assert.equal(p.statut,'finie');assert.equal(p.gagnant,equipe);assert.deepEqual(p.ligne,ligne);
+  assert.equal(p.scores[equipe],1);assert.equal(p.scores[1-equipe],0);
+  assert.throws(()=>jouer(p,8,foot(9)));assert.throws(()=>passer(p));
+ }
+});
+test('une erreur passe la main, sans modifier la case ni l’état précédent',()=>{
+ const p=nouvellePartie(factice,joueurs),avant=structuredClone(p);
+ const q=jouer(p,0,{...foot(0),pays:'de'});
+ assert.deepEqual(p,avant);assert.equal(q.tour,1);assert.equal(q.cases[0],null);
+ assert.equal(q.historique[0].valide,false);assert.equal(q.coups,1);
+});
+test('une case prise, un doublon ou un indice invalide ne consomment pas de tour',()=>{
+ const p=jouer(nouvellePartie(factice,joueurs),0,foot(0)),avant=structuredClone(p);
+ for(const action of [()=>jouer(p,0,foot(1)),()=>jouer(p,1,foot(0)),()=>jouer(p,-1,foot(1)),()=>jouer(p,9,foot(1)),()=>jouer(p,1,null)])assert.throws(action);
+ assert.deepEqual(p,avant);
+ const ancien={...p,reglages:{unique:false}};assert.equal(jouer(ancien,1,foot(0)).cases[1].id,'j0');
+});
+test('deux passes consécutives font match nul, la revanche alterne le départ et conserve les scores',()=>{
+ let p=passer(passer(nouvellePartie(factice,joueurs)));assert.equal(p.statut,'finie');assert.equal(p.gagnant,null);
+ p.scores=[2,1];const q=nouvellePartie(factice,joueurs,p);
+ assert.deepEqual(q.scores,[2,1]);assert.equal(q.numero,2);assert.equal(q.tour,1);
+ assert.notEqual(q.grille,p.grille);assert.equal(q.historique.length,0);assert(q.cases.every(c=>c===null));
+});
+test('les critères sélection, club, entraîneur, championnat et C1 se croisent avec le club de colonne',()=>{
+ const j=catalogue.joueurs.find(j=>j.id==='thiago-alcantara');
+ for(const c of ['es','club:barca','coach:guardiola','coach:klopp','competition:pl','palmares:ucl'])assert(remplitCritere(j,c),c);
+ assert(!remplitCritere(j,'fr'));assert(!remplitCritere(j,'coach:zidane'));
+ assert(correspond(j,{clubs:['liverpool'],pays:['coach:guardiola']},0));
+ assert(!correspond(j,{clubs:['om'],pays:['coach:guardiola']},0));
+});
+test('la recherche comprend accents, alias, ligatures et une faute de frappe',()=>{
+ assert.equal(normaliser('Ødegaard – œuvre'),'odegaard oeuvre');
+ for(const [q,id]of [['mbappe','kylian-mbappe'],['thiagp','thiago-alcantara'],['Zidane','zinedine-zidane']])assert(chercherJoueurs(catalogue.joueurs,q).some(j=>j.id===id),q);
+ assert.deepEqual(chercherJoueurs(catalogue.joueurs,'x'),[]);
+});
+test('les championnats comptent aussi les carrières hors des seize clubs proposés',()=>{
+ for(const [id,c]of [['kevin-de-bruyne','competition:seriea'],['olivier-giroud','competition:ligue1'],['n-golo-kante','competition:ligue1'],['patrick-kluivert','competition:pl'],['diego-maradona','competition:seriea'],['jude-bellingham','palmares:ucl']])assert(remplitCritere(catalogue.joueurs.find(j=>j.id===id),c),id);
+});
+function solvable(lists){
+ lists=[...lists].sort((a,b)=>a.length-b.length);const pris=new Set();
+ function visite(i){if(i===lists.length)return true;for(const j of lists[i])if(!pris.has(j.id)){pris.add(j.id);if(visite(i+1))return true;pris.delete(j.id);}return false;}
+ return visite(0);
+}
+test('chaque tirage peut remplir ses neuf cases avec neuf joueurs différents',()=>{
+ for(const g of catalogue.grilles){
+  const lignes=g.pays.map(r=>g.clubs.map(c=>catalogue.joueurs.filter(j=>correspond(j,{clubs:[c],pays:[r]},0))));
+  for(let a=0;a<lignes.length-2;a++)for(let b=a+1;b<lignes.length-1;b++)for(let c=b+1;c<lignes.length;c++)assert(solvable([...lignes[a],...lignes[b],...lignes[c]]),'Grille '+g.id);
+ }
+});
+test('les médias référencés existent et les identifiants sont uniques',()=>{
+ for(const collection of [catalogue.joueurs,catalogue.criteres,catalogue.clubs,catalogue.grilles])assert.equal(new Set(collection.map(j=>j.id)).size,collection.length);
+ for(const c of [...catalogue.joueurs,...catalogue.criteres,...catalogue.clubs,...catalogue.pays])if(c.photo||c.image)assert(fs.existsSync(path.join(root,c.photo||c.image)),c.id);
+ assert(catalogue.grilles.some(g=>g.mode==='mix'));assert(catalogue.grilles.some(g=>g.mode==='classique'));
+});

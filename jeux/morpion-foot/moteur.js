@@ -1,79 +1,67 @@
-export const LIGNES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-
-export function normaliser(texte) {
-  return String(texte).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+export const LIGNES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+export function normaliser(texte){
+ return String(texte??"").toLowerCase().normalize("NFD").replace(/\p{M}/gu,"").replace(/[œæøłđðß]/g,c=>({"œ":"oe","æ":"ae","ø":"o","ł":"l","đ":"d","ð":"d","ß":"ss"}[c])).replace(/[^a-z0-9]+/g," ").trim();
+}
+function proche(a,b){
+ if(Math.abs(a.length-b.length)>1)return false;
+ let i=0,j=0,erreurs=0;
+ while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue;}if(++erreurs>1)return false;if(a.length>=b.length)i++;if(b.length>=a.length)j++;}
+ return erreurs+(i<a.length||j<b.length?1:0)<=1;
+}
+export function chercherJoueurs(joueurs,texte,limite=8){
+ const q=normaliser(texte);if(q.length<2)return [];
+ const mots=q.split(" ");
+ return joueurs.map(j=>{const nom=normaliser(j.nom),alias=normaliser(j.alias),tokens=nom.split(" ");let score=99;
+  if(nom===q||alias===q)score=0;else if(nom.startsWith(q))score=1;else if(tokens.some(t=>t.startsWith(q)))score=2;else if(mots.every(m=>(nom+" "+alias).includes(m)))score=3;else if(q.length>=4&&tokens.some(t=>proche(t,q)))score=5;
+  return {j,score,nom};
+ }).filter(x=>x.score<99).sort((a,b)=>a.score-b.score||a.nom.localeCompare(b.nom,"fr")).slice(0,limite).map(x=>x.j);
+}
+function melanger(elements){
+ const out=[...elements];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;
+}
+export function nouvellePartie(catalogue,joueurs,precedent=null,reglages={}){
+ const config={variante:"mix",unique:true,...precedent?.reglages,...reglages};
+ const disponibles=catalogue.grilles.filter(g=>g.id!==precedent?.grille&&(g.mode||"classique")===config.variante);
+ const grille=disponibles[Math.floor(Math.random()*disponibles.length)];
+ if(!grille)throw Error("Aucune grille disponible pour ce mode.");
+ const numero=(precedent?.numero||0)+1;
+ return {id:precedent?.id||"local",code:null,statut:"jeu",joueurs,clubs:melanger(grille.clubs),pays:melanger(grille.pays).slice(0,3),reglages:config,
+ grille:grille.id,cases:Array(9).fill(null),tour:(numero-1)%2,coups:0,passes:0,gagnant:null,ligne:[],numero,version:(precedent?.version||0)+1,
+ scores:[...(precedent?.scores||[0,0])],historique:[],dernier_evenement:"Le match commence !"};
+}
+export function remplitCritere(joueur,critere){
+ if(!joueur)return false;
+ if(joueur.pays===critere)return true;
+ if(critere.startsWith("club:"))return joueur.clubs.includes(critere.slice(5));
+ return (joueur.criteres||[]).includes(critere);
+}
+export function correspond(joueur,p,cellule){
+ return !!joueur&&joueur.clubs.includes(p.clubs[cellule%3])&&remplitCritere(joueur,p.pays[Math.floor(cellule/3)]);
+}
+export function jouer(p,cellule,joueur){
+ if(p.statut!=="jeu")throw Error("Le match est terminé.");
+ if(!Number.isInteger(cellule)||cellule<0||cellule>8)throw Error("Choisis une case de la grille.");
+ if(p.cases[cellule])throw Error("Cette case est déjà prise.");
+ if(!joueur)throw Error("Choisis un joueur du répertoire.");
+ if(p.reglages?.unique!==false&&p.cases.some(c=>c?.id===joueur.id))throw Error("Ce joueur a déjà sa case. Choisis un autre nom.");
+ const out=structuredClone(p),valide=correspond(joueur,p,cellule),pseudo=p.joueurs[p.tour].pseudo;
+ out.coups++;out.version++;out.passes=0;
+ out.historique=[{type:"jouer",equipe:p.tour,joueur:joueur.id,nom:joueur.nom,case:cellule,valide,tour:out.coups},...(p.historique||[])].slice(0,20);
+ if(!valide){out.tour=1-p.tour;out.dernier_evenement=pseudo+" propose "+joueur.nom+" : les deux critères ne sont pas remplis. Tour suivant.";return out;}
+ out.cases[cellule]={equipe:p.tour,id:joueur.id,nom:joueur.nom};
+ out.dernier_evenement=pseudo+" prend une case avec "+joueur.nom+".";
+ const ligne=LIGNES.find(indices=>indices.every(i=>out.cases[i]?.equipe===p.tour));
+ if(ligne){out.statut="finie";out.gagnant=p.tour;out.ligne=ligne;out.scores[p.tour]++;out.dernier_evenement=pseudo+" aligne trois cases !";}
+ else if(out.cases.every(Boolean)){out.statut="finie";out.dernier_evenement="Match nul, la grille est complète.";}
+ else out.tour=1-p.tour;
+ return out;
+}
+export function passer(p){
+ if(p.statut!=="jeu")throw Error("Le match est terminé.");
+ const out=structuredClone(p);out.coups++;out.version++;out.passes++;
+ out.historique=[{type:"passer",equipe:p.tour,valide:false,tour:out.coups},...(p.historique||[])].slice(0,20);
+ out.dernier_evenement=p.joueurs[p.tour].pseudo+" passe son tour.";out.tour=1-p.tour;
+ if(out.passes>=2){out.statut="finie";out.dernier_evenement="Match nul, vous avez passé tous les deux.";}
+ return out;
 }
 
-function melanger(elements) {
-  const resultat = [...elements];
-  for (let i = resultat.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [resultat[i], resultat[j]] = [resultat[j], resultat[i]];
-  }
-  return resultat;
-}
-
-export function nouvellePartie(catalogue, joueurs, precedent = null) {
-  const disponibles = catalogue.grilles.filter(g => g.id !== precedent?.grille);
-  const grille = disponibles[Math.floor(Math.random() * disponibles.length)];
-  if (!grille) throw new Error("Aucune grille disponible.");
-  const numero = (precedent?.numero || 0) + 1;
-  return {
-    id: precedent?.id || "local", code: null, statut: "jeu",
-    joueurs, clubs: melanger(grille.clubs), pays: melanger(grille.pays).slice(0, 3),
-    grille: grille.id, cases: Array(9).fill(null), tour: (numero - 1) % 2, coups: 0,
-    passes: 0, gagnant: null, ligne: [], numero, version: (precedent?.version || 0) + 1,
-    scores: precedent?.scores || [0, 0], dernier_evenement: "Le match commence !"
-  };
-}
-
-export function correspond(joueur, p, cellule) {
-  return joueur.pays === p.pays[Math.floor(cellule / 3)] && joueur.clubs.includes(p.clubs[cellule % 3]);
-}
-
-export function jouer(p, cellule, joueur) {
-  if (p.statut !== "jeu") throw new Error("Le match est terminé.");
-  if (!Number.isInteger(cellule) || cellule < 0 || cellule > 8 || p.cases[cellule]) throw new Error("Cette case est déjà prise.");
-  const resultat = structuredClone(p);
-  const pseudo = p.joueurs[p.tour].pseudo;
-  resultat.coups++;
-  resultat.version++;
-  if (!correspond(joueur, p, cellule)) {
-    resultat.tour = 1 - p.tour;
-    resultat.passes = 0;
-    resultat.dernier_evenement = pseudo + " propose " + joueur.nom + " : les deux critères ne sont pas remplis. Tour suivant.";
-    return resultat;
-  }
-  resultat.cases[cellule] = { equipe: p.tour, id: joueur.id, nom: joueur.nom };
-  resultat.passes = 0;
-  resultat.dernier_evenement = pseudo + " prend une case avec " + joueur.nom + ".";
-  const ligne = LIGNES.find(indices => indices.every(i => resultat.cases[i]?.equipe === p.tour));
-  if (ligne) {
-    resultat.statut = "finie";
-    resultat.gagnant = p.tour;
-    resultat.ligne = ligne;
-    resultat.scores[p.tour]++;
-    resultat.dernier_evenement = pseudo + " aligne trois cases !";
-  } else if (resultat.cases.every(Boolean)) {
-    resultat.statut = "finie";
-    resultat.dernier_evenement = "Match nul, la grille est complète.";
-  } else {
-    resultat.tour = 1 - p.tour;
-  }
-  return resultat;
-}
-
-export function passer(p) {
-  if (p.statut !== "jeu") throw new Error("Le match est terminé.");
-  const resultat = structuredClone(p);
-  resultat.coups++;
-  resultat.version++;
-  resultat.passes++;
-  resultat.dernier_evenement = p.joueurs[p.tour].pseudo + " passe son tour.";
-  resultat.tour = 1 - p.tour;
-  if (resultat.passes >= 2) {
-    resultat.statut = "finie";
-    resultat.dernier_evenement = "Match nul, vous avez passé tous les deux.";
-  }
-  return resultat;
-}
