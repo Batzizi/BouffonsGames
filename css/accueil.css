@@ -320,3 +320,5 @@
 [data-jeu="ile-de-fortune"] { --illu: url(../img/jeux/ile-de-fortune.webp?v=5); }
 
 [data-jeu="fausse-note"] { --illu:url(../img/jeux/fausse-note.webp?v=2); }
+
+[data-jeu="point-barre"] { --illu:url(../img/jeux/point-barre.svg?v=1); }
