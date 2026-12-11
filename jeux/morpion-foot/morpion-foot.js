@@ -1,4 +1,5 @@
-import {normaliser,chercherJoueurs,nouvellePartie,jouer,passer,correspond,remplitCritere} from "./moteur.js?v=stade-3";
+import {normaliser,chercherJoueurs,preparerRecherche,nouvellePartie,jouer,passer,correspond,remplitCritere} from "./moteur.js?v=repertoire-1";
+import {chargerRepertoire} from "./repertoire.js?v=repertoire-1";
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dialog=$("#dialog-joueur"),champ=$("#champ-joueur"),dialogCritere=$("#dialog-critere");
 let catalogue,jeu,partieLocale=null,envoi=false,configEnCours=false,demandeCreation=false;
@@ -7,7 +8,7 @@ let matchAffiche=null,renduCle=null,dernierEtat=null,poseAnimee=null,toastTimer=
 const clubs=new Map(),criteres=new Map(),joueurs=new Map();
 const etat=()=>partieLocale||jeu?.partie;
 const monTour=p=>!!partieLocale||p.joueurs[p.tour]?.id===jeu?.moi?.id;
-const types={club:"CLUB",pays:"SÉLECTION",coach:"ENTRAÎNÉ PAR",competition:"A JOUÉ EN",palmares:"PALMARÈS"};
+const types={club:"CLUB",pays:"NATIONALITÉ",coach:"ENTRAÎNÉ PAR",competition:"A JOUÉ EN",palmares:"PALMARÈS"};
 try{varianteChoisie=localStorage.getItem("bg_mf_variante")==="classique"?"classique":"mix";sonActif=localStorage.getItem("bg_mf_sons")==="on";}catch{}
 function poser(sel,html){const e=typeof sel==="string"?$(sel):sel;if(e&&e.dataset.rendu!==html){e.innerHTML=html;e.dataset.rendu=html;}return e;}
 function visuel(c){return '<span class="visuel-critere '+esc(c.type)+(c.image?'':' image-indisponible')+'">'+(c.image?'<img src="'+esc(c.image)+'" alt="" decoding="async">':'<span>'+esc(c.court?.slice(0,3)||"?")+'</span>')+'</span>';}
@@ -110,9 +111,9 @@ $("#reglages-variante").addEventListener("click",e=>{const b=e.target.closest("[
 function dejaJoue(j,p=etat()){return p?.reglages?.unique!==false&&p?.cases.some(c=>c?.id===j.id);}
 function afficherSuggestions(){
  selection=null;indexSuggestion=-1;champ.removeAttribute("aria-activedescendant");$("#selection-joueur").hidden=true;
- propositions=chercherJoueurs(catalogue.joueurs,champ.value,8);
+ propositions=chercherJoueurs(catalogue.joueurs,champ.value,16);
  const zone=$("#suggestions");zone.hidden=!propositions.length;champ.setAttribute("aria-expanded",String(!zone.hidden));
- zone.innerHTML=propositions.map((j,i)=>'<button class="suggestion-foot'+(dejaJoue(j)?' deja-joue':'')+'" id="suggestion-'+i+'" type="button" role="option" aria-selected="false" tabindex="-1" data-suggestion="'+i+'"'+(dejaJoue(j)?' disabled':"")+'><span class="avatar-suggestion">'+photo(j)+'</span><span class="suggestion-nom">'+esc(j.nom)+'</span>'+(dejaJoue(j)?'<small>Déjà joué</small>':'<span class="fleche" aria-hidden="true">↗</span>')+'</button>').join("");
+ zone.innerHTML=propositions.map((j,i)=>'<button class="suggestion-foot'+(dejaJoue(j)?' deja-joue':'')+'" id="suggestion-'+i+'" type="button" role="option" aria-selected="false" tabindex="-1" data-suggestion="'+i+'"'+(dejaJoue(j)?' disabled':"")+'><span class="avatar-suggestion">'+photo(j)+'</span><span class="suggestion-nom">'+esc(j.nom)+(propositions.some(autre=>autre.id!==j.id&&normaliser(autre.nom)===normaliser(j.nom))?'<small> · '+esc(j.naissance||critere(j.pays).nom)+'</small>':'')+'</span>'+(dejaJoue(j)?'<small>Déjà joué</small>':'<span class="fleche" aria-hidden="true">↗</span>')+'</button>').join("");
  $("#aide-recherche").textContent=normaliser(champ.value).length<2?"Tape au moins deux lettres.":propositions.length?"Choisis ton joueur dans la liste.":"Aucun joueur trouvé. Essaie son nom de famille.";
  $("#erreur-reponse").textContent="";$("#valider-joueur").disabled=!normaliser(champ.value).length||envoi;
 }
@@ -176,8 +177,8 @@ new ResizeObserver(()=>requestAnimationFrame(placerLigne)).observe($("#grille"))
 document.addEventListener("bg:joueur",()=>{if(partieLocale)queueMicrotask(()=>rendrePartie(partieLocale));});
 async function demarrer(){
  try{
-  const response=await fetch(new URL("catalogue.json?v=stade-3",import.meta.url));if(!response.ok)throw Error("Le répertoire ne charge pas. Recharge la page.");
-  catalogue=await response.json();catalogue.clubs.forEach(c=>{clubs.set(c.id,c);criteres.set(c.id,{...c,type:"club",court:({psg:"PSG",real:"Real Madrid",barca:"Barça",arsenal:"Arsenal",chelsea:"Chelsea",liverpool:"Liverpool",city:"Man. City",united:"Man. United",bayern:"Bayern",juve:"Juventus",inter:"Inter",milan:"AC Milan",atletico:"Atlético",monaco:"Monaco",lyon:"Lyon",om:"Marseille"})[c.id]||c.court,aide:"A joué au moins un match officiel en équipe première à "+c.nom+"."});});
+  const response=await fetch(new URL("catalogue.json?v=repertoire-1",import.meta.url));if(!response.ok)throw Error("Le répertoire ne charge pas. Recharge la page.");
+  catalogue=await chargerRepertoire(await response.json());preparerRecherche(catalogue.joueurs);catalogue.clubs.forEach(c=>{clubs.set(c.id,c);criteres.set(c.id,{...c,type:"club",court:({psg:"PSG",real:"Real Madrid",barca:"Barça",arsenal:"Arsenal",chelsea:"Chelsea",liverpool:"Liverpool",city:"Man. City",united:"Man. United",bayern:"Bayern",juve:"Juventus",inter:"Inter",milan:"AC Milan",atletico:"Atlético",monaco:"Monaco",lyon:"Lyon",om:"Marseille"})[c.id]||c.court,aide:"A joué au moins un match officiel en équipe première à "+c.nom+"."});});
   catalogue.criteres.forEach(c=>criteres.set(c.id,c));catalogue.joueurs.forEach(j=>joueurs.set(j.id,j));
   $("#taille-catalogue").textContent=catalogue.joueurs.length+" footballeurs dans le répertoire.";$("#nombre-grilles").textContent=new Intl.NumberFormat("fr-FR").format(catalogue.grilles.length);
   rendreDemo();
