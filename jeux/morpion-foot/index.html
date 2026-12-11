@@ -1,19 +1,17 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme-jeu="morpion-foot">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0d211d">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#eaf0e3">
 <title>Morpion Foot · Bouffons Games</title>
 <link rel="preload" href="../../fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://khepekzyzomkglswfnky.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="../../css/commun.css?v=2themes">
-<script>try{var t=localStorage.getItem("bg_theme");if(/^(dark|minuit|neon|arcade|foret|volcan)$/.test(t)){var d=document.documentElement;d.dataset.theme="dark";d.dataset.sombre="";var c=localStorage.getItem("bg_sombre_css:"+location.pathname);if(c){var s=document.createElement("style");s.id="bg-sombre";s.textContent=c;document.head.appendChild(s)}}}catch(e){}</script>
-<link rel="stylesheet" href="../../css/chaine.css?v=202612040135">
-<link rel="stylesheet" href="morpion-foot.css?v=2">
+<link rel="stylesheet" href="morpion-foot.css?v=stade-3">
 </head>
 <body data-ambiance="morpion-foot">
 <header>
@@ -34,106 +32,41 @@
 </script>
 
 
+<div class="ambiance-foot" aria-hidden="true"><div class="lumiere-stade gauche"></div><div class="lumiere-stade droite"></div><div class="pelouse-fond"></div></div>
 <main class="scene">
-  <a class="retour-jeux" href="../../">← Tous les jeux</a>
-
-  <section class="vue active" id="vue-accueil" aria-labelledby="titre-accueil">
-    <div class="accueil-foot">
-      <div class="introduction">
-        <p class="genre">Football · Duel de connaissances</p>
-        <h1 id="titre-accueil">Morpion<br><span>Foot.</span></h1>
-        <p class="description">Un club, un pays. Trouve le joueur qui fait le lien et aligne trois cases pour gagner.</p>
-        <div class="actions-accueil">
-          <button class="bouton plein grand" id="creer" disabled>Créer un salon en ligne <span aria-hidden="true">↗</span></button>
-          <form id="form-rejoindre" class="rejoindre" autocomplete="off">
-            <label class="sr-only" for="champ-code">Code du salon</label>
-            <input id="champ-code" maxlength="4" placeholder="CODE" spellcheck="false">
-            <button type="submit" class="bouton leger" id="rejoindre" disabled>Rejoindre</button>
-          </form>
-          <div class="erreur" id="erreur-accueil" role="alert"></div>
-          <div class="ou"><span>vous êtes côte à côte ?</span></div>
-          <button class="bouton leger grand" id="meme-ecran" type="button" disabled aria-expanded="false" aria-controls="form-local">Jouer sur le même écran</button>
-          <form id="form-local" class="form-local" hidden>
-            <div class="noms-locaux">
-              <label><span class="repere croix" aria-hidden="true">×</span> Joueur 1<input id="nom-croix" maxlength="20" value="Joueur 1" required autocomplete="off"></label>
-              <label><span class="repere rond" aria-hidden="true">○</span> Joueur 2<input id="nom-rond" maxlength="20" value="Joueur 2" required autocomplete="off"></label>
-            </div>
-            <button class="bouton plein grand" type="submit" id="lancer-local" disabled>Coup d’envoi</button>
-          </form>
-        </div>
-      </div>
-      <div class="visuel-foot" role="img" aria-label="Un ballon et un morpion sur la pelouse d’un stade éclairé de nuit"></div>
-    </div>
-  </section>
-
-  <section class="vue" id="vue-salon" aria-labelledby="titre-salon">
-    <div class="panneau centre">
-      <p class="genre">Morpion Foot</p>
-      <h1 id="titre-salon">Le vestiaire</h1>
-      <p class="sous-titre">Partage le code avec ton adversaire.</p>
-      <div class="code" id="salon-code"></div>
-      <button class="bouton leger petit" id="copier-lien">Copier le lien d’invitation</button>
-      <div class="liste-joueurs" id="salon-joueurs"></div>
-      <div class="inviter-amis" id="inviter-amis"></div>
-      <p id="salon-info" class="sous-titre" role="status"></p>
-      <button class="bouton plein grand" id="lancer">Lancer le match</button>
-      <button class="bouton lien" id="quitter">Quitter le salon</button>
-      <div class="erreur" id="erreur-salon" role="alert"></div>
-    </div>
-  </section>
-
-  <section class="vue" id="vue-jeu" aria-labelledby="titre-partie">
-    <div class="entete-match">
-      <div><p class="genre" id="mode-partie"></p><h1 id="titre-partie">Morpion Foot</h1></div>
-      <span class="code-match" id="code-match"></span>
-    </div>
-    <div class="disposition-match">
-      <div class="terrain">
-        <div class="tableau-score" id="tableau-score"></div>
-        <p class="tour" id="tour" role="status"></p>
-        <div class="grille-foot" id="grille" role="group" aria-label="Grille de morpion, pays en lignes et clubs en colonnes"></div>
-        <p class="evenement-foot" id="evenement" role="status"></p>
-        <div id="actions-match" class="actions-match">
-          <button class="bouton leger petit" type="button" id="passer">Passer mon tour</button>
-          <button class="bouton plein" type="button" id="revanche" hidden>Nouvelle grille</button>
-          <button class="bouton lien" type="button" id="sortir-local" hidden>Retour au menu</button>
-          <a class="bouton lien" id="retour-en-ligne" href="./" hidden>Retour au menu</a>
-        </div>
-        <div class="erreur" id="erreur-jeu" role="alert"></div>
-      </div>
-      <aside class="consignes">
-        <p class="genre">Comment jouer</p>
-        <h2>Fais le lien.</h2>
-        <p>Choisis une case et cite un joueur qui a joué dans ce club et pour cette sélection nationale.</p>
-        <div class="exemple"><span>Real Madrid</span><span>🇫🇷 France</span><strong>Zinédine Zidane <span aria-hidden="true">↗</span></strong></div>
-        <p>Trois croix ou trois ronds alignés : c’est gagné. Un joueur peut servir plusieurs fois.</p>
-        <details class="regles-detail">
-          <summary>Les petits détails</summary>
-          <p>Les passages en équipe première comptent, y compris les prêts. Les centres de formation et les équipes réserves sont exclus.</p>
-          <p>Une mauvaise réponse passe la main. Si un nom manque au répertoire, tu peux en essayer un autre. Deux tours passés d’affilée terminent le match par un nul.</p>
-          <p id="taille-catalogue"></p>
-        </details>
-      </aside>
-    </div>
-  </section>
-  <!-- Le résultat reste affiché sur la grille. -->
-  <section class="vue" id="vue-fin"></section>
+<section id="vue-accueil" class="vue active" aria-labelledby="titre-accueil">
+ <div class="accueil-foot">
+  <div class="introduction"><a class="retour-jeux" href="../../">← Les jeux</a><p class="genre"><i></i> LE DUEL DES CRACKS DU FOOT</p><h1 id="titre-accueil">Morpion<br><span>Foot<span class="point-titre">.</span></span></h1><p class="description">Le bon joueur. La bonne case.<br><strong>Trois alignés, c’est gagné.</strong></p>
+   <div class="modes-choix" aria-label="Choisir les critères de la grille"><button type="button" class="mode-bouton" data-variante="classique" aria-pressed="false"><span>Classique</span><small>Clubs × pays</small></button><button type="button" class="mode-bouton selectionne" data-variante="mix" aria-pressed="true"><span>Mix Foot <b>NOUVEAU</b></span><small>Clubs, pays, coachs & compétitions</small></button></div>
+   <div class="actions-accueil"><button class="bouton plein grand" id="creer" disabled>Défier un ami en ligne <span aria-hidden="true">↗</span></button><form id="form-rejoindre" class="rejoindre" autocomplete="off"><label class="sr-only" for="champ-code">Code du salon</label><input id="champ-code" maxlength="4" placeholder="CODE DU SALON" spellcheck="false" autocapitalize="characters" required><button type="submit" class="bouton leger" id="rejoindre" disabled>Rejoindre</button></form>
+    <button class="bouton local grand" id="meme-ecran" type="button" disabled aria-expanded="false" aria-controls="form-local"><span aria-hidden="true">▦</span> Jouer sur le même écran</button>
+    <form id="form-local" class="form-local" hidden><div class="noms-locaux"><label><span class="repere croix">×</span> Joueur 1<input id="nom-croix" maxlength="20" value="Joueur 1" required autocomplete="off"></label><label><span class="repere rond">○</span> Joueur 2<input id="nom-rond" maxlength="20" value="Joueur 2" required autocomplete="off"></label></div><button class="bouton plein grand" type="submit" id="lancer-local" disabled>Coup d’envoi ↗</button></form>
+    <button id="reprendre-local" class="bouton discret" type="button" hidden>↶ Reprendre le match en cours</button><div class="erreur" id="erreur-accueil" role="alert"></div>
+   </div><div class="chiffres-accueil"><span><strong>1 contre 1</strong>Local ou en ligne</span><span><strong id="nombre-grilles">1 000+</strong>Grilles à défier</span><span><strong>100 % foot</strong>Des légendes aux cracks</span></div>
+  </div>
+  <div class="hero-arene" aria-label="Aperçu du plateau de Morpion Foot"><div class="halo-ballon" aria-hidden="true"></div><span class="badge-live"><i></i> COUP D’ENVOI</span><div class="carte-coach-hero"><img src="media/coaches/zidane.webp" alt="Zinédine Zidane" width="72" height="80"><span>Entraîné par<strong>Zidane</strong></span></div><div class="socle-demo"><div id="demo-grille" class="grille-foot demo-grille" aria-hidden="true"></div></div><div class="badge-c1-hero"><img src="media/competitions/ucl.webp" width="54" height="54" alt="Ligue des champions"><span>À toi de faire<strong>le lien.</strong></span></div><span class="sticker-victoire">3 cases. Une victoire. <b>↗</b></span></div>
+ </div>
+ <div class="comment-jouer"><article><b>01</b><div><h2>Choisis ta case.</h2><p>Croise les deux critères.</p></div></article><article><b>02</b><div><h2>Trouve ton joueur.</h2><p>Un nom juste, une case pour toi.</p></div></article><article><b>03</b><div><h2>Aligne les trois.</h2><p>Et réclame ta revanche.</p></div></article></div>
+</section>
+<section id="vue-salon" class="vue" aria-labelledby="titre-salon"><div class="vestiaire-entete"><div><p class="genre">AVANT LE COUP D’ENVOI</p><h1 id="titre-salon">Le vestiaire.</h1><p>Invite ton adversaire et prépare le match.</p></div><a class="retour-jeux" href="../../">← Les jeux</a></div><div class="vestiaire-grille"><div class="panneau centre"><span class="genre">CODE DU SALON</span><div class="code" id="salon-code"></div><button class="bouton leger" id="copier-lien">Copier le lien d’invitation</button><div class="liste-joueurs" id="salon-joueurs"></div><div class="inviter-amis" id="inviter-amis"></div><p id="salon-info" class="sous-titre" role="status"></p><button class="bouton plein grand" id="lancer">Lancer le match ↗</button><button class="bouton discret" id="quitter">Quitter le salon</button><div class="erreur" id="erreur-salon" role="alert"></div></div><div class="panneau reglages-salon"><p class="genre">VOTRE AFFICHE</p><h2>Quel terrain de jeu ?</h2><div id="reglages-variante" class="choix-salon"></div><p class="regle-unique"><span aria-hidden="true">↗</span><b>Un joueur, une case.</b> Un même nom ne peut être utilisé qu’une fois par grille.</p><div class="regle-mini"><b>×</b><span>Le bon joueur prend la case.<br>Une erreur passe la main.</span></div><p id="reglages-info" role="status"></p></div></div></section>
+<section id="vue-jeu" class="vue" aria-labelledby="titre-partie">
+ <div class="entete-match"><div><a class="retour-jeux" href="../../">← Les jeux</a><p class="genre" id="mode-partie"></p><h1 id="titre-partie">Morpion Foot<span>.</span></h1></div><div class="outils-match"><span class="code-match" id="code-match"></span><button class="outil-son" id="sons" type="button" aria-pressed="false" aria-label="Activer les sons">♪ <span>Sons</span></button></div></div>
+ <div id="tableau-score" class="tableau-score" aria-label="Score du match"></div>
+ <div class="disposition-match"><div class="terrain">
+  <div class="bande-tour"><span class="tour-pastille" aria-hidden="true"></span><p class="tour" id="tour" role="status"></p><span id="compteur-cases"></span></div>
+  <div class="cadre-grille"><div class="marquage-terrain" aria-hidden="true"><i></i></div><div id="grille" class="grille-foot" role="group" aria-label="Grille de morpion, critères en lignes et clubs en colonnes"></div><svg id="ligne-victoire" class="ligne-victoire" aria-hidden="true"><line /></svg><div id="confettis" class="confettis" aria-hidden="true"></div></div>
+  <div id="apercu-case" class="apercu-case"><span aria-hidden="true">↖</span> Choisis une case et fais le lien.</div>
+  <div id="resultat-match" class="resultat-match" hidden><span id="resultat-icone" aria-hidden="true">★</span><div><h2 id="resultat-titre"></h2><p id="resultat-detail"></p></div></div>
+  <div class="actions-match" id="actions-match"><button class="bouton leger" type="button" id="passer">Passer mon tour</button><button class="bouton plein" type="button" id="revanche" hidden>La revanche ↗</button><button class="bouton leger" type="button" id="voir-solutions" hidden>Voir les réponses possibles</button><button class="bouton discret" type="button" id="sortir-local" hidden>Retour au menu</button><a class="bouton discret" id="retour-en-ligne" href="./" hidden>Retour au menu</a></div>
+  <div class="erreur" id="erreur-jeu" role="alert"></div><p id="evenement" class="sr-only" role="status"></p>
+ </div>
+ <aside class="banc-touche"><section class="panneau dernier-coup"><p class="genre">DERNIÈRE ACTION</p><div id="dernier-coup"><div class="aucun-coup"><span aria-hidden="true">⚽</span><h2>Le match est lancé.</h2><p>Qui va ouvrir le score ?</p></div></div></section><details class="panneau feuille-match" open><summary>La feuille de match <span id="nombre-coups">0</span></summary><div id="historique-coups"></div></details><details class="aide-match"><summary>Un petit rappel ?</summary><p>Cite un joueur qui remplit les deux critères. Les passages en équipe première comptent, prêts inclus. Les équipes réserves sont exclues.</p><p>Un joueur par case. Une erreur passe la main. Deux passes d’affilée terminent la manche sur un nul.</p><p id="taille-catalogue"></p></details></aside></div>
+</section><section id="vue-fin" class="vue"></section>
+<footer class="pied-jeu"><span>Bouffons Games · Morpion Foot</span><a href="credits.html" target="_blank" rel="noopener">Crédits des visuels ↗</a></footer>
 </main>
-
-<dialog id="dialog-joueur" aria-labelledby="titre-case" aria-describedby="critere-case">
-  <form id="form-joueur" autocomplete="off">
-    <button class="fermer-case" type="button" id="fermer-case" aria-label="Fermer">×</button>
-    <p class="genre">À toi de jouer</p>
-    <h2 id="titre-case">Qui fait le lien ?</h2>
-    <p id="critere-case" class="critere-case"></p>
-    <label class="sr-only" for="champ-joueur">Nom du footballeur</label>
-    <input id="champ-joueur" role="combobox" aria-controls="suggestions" aria-expanded="false" aria-autocomplete="list" placeholder="Cherche un footballeur…" maxlength="60" spellcheck="false" autofocus>
-    <div class="suggestions-foot" id="suggestions" role="listbox" aria-label="Footballeurs" hidden></div>
-    <p class="aide-recherche" id="aide-recherche">Cherche parmi les joueurs du répertoire.</p>
-    <div class="erreur" id="erreur-reponse" role="alert"></div>
-    <button class="bouton plein grand" id="valider-joueur" type="submit">Prendre cette case</button>
-  </form>
-</dialog>
+<dialog id="dialog-joueur" aria-labelledby="titre-case" aria-describedby="critere-case"><form id="form-joueur" autocomplete="off"><button class="fermer-case" type="button" id="fermer-case" aria-label="Fermer">×</button><p class="genre" id="dialog-genre">LE JOUEUR QUI FAIT LE LIEN</p><div id="criteres-dialog" class="criteres-dialog"></div><h2 id="titre-case">Qui prends-tu ?</h2><p id="critere-case" class="sr-only"></p><div id="recherche-joueur"><label class="sr-only" for="champ-joueur">Nom du footballeur</label><div class="champ-recherche"><span aria-hidden="true">⌕</span><input id="champ-joueur" role="combobox" aria-controls="suggestions" aria-expanded="false" aria-autocomplete="list" placeholder="Un nom, une légende…" maxlength="60" spellcheck="false" autofocus></div><div class="suggestions-foot" id="suggestions" role="listbox" aria-label="Footballeurs" hidden></div><div id="selection-joueur" class="selection-joueur" hidden></div><p id="aide-recherche" class="aide-recherche">Tape au moins deux lettres.</p><div class="erreur" id="erreur-reponse" role="alert"></div><button class="bouton plein grand" id="valider-joueur" type="submit">Prendre cette case ↗</button></div><div id="fiche-joueur" class="fiche-joueur" hidden></div></form></dialog>
+<dialog id="dialog-critere" aria-labelledby="titre-critere"><button id="fermer-critere" class="fermer-case" type="button" aria-label="Fermer les détails">×</button><div id="image-critere"></div><p class="genre" id="type-critere"></p><h2 id="titre-critere"></h2><p id="detail-critere"></p><button id="compris" class="bouton plein grand" type="button">C’est compris</button></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
 <div class="fenetre" id="fenetre-pseudo">
   <form class="boite" id="form-pseudo" autocomplete="off">
     <button type="button" class="fermer" id="fermer-pseudo" aria-label="Fermer">×</button>
@@ -152,6 +85,7 @@
 <script src="../../js/perso.js?v=2themes"></script>
 <script src="../../js/amis.js?v=jslp-2"></script>
 <script src="../../js/partie-commune.js?v=1"></script>
-<script type="module" src="morpion-foot.js?v=1"></script>
+<script type="module" src="morpion-foot.js?v=stade-3"></script>
 </body>
 </html>
+
