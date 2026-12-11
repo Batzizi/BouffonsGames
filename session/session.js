@@ -4,7 +4,7 @@
 // À la fin de chaque partie, la base ajoute les points de session (déclencheur session_noter).
 (function () {
   const JEUX = {
-    "point-barre": { nom: "Je suis le plus…", detail: "Bluff en vocal · Un perso secret, un ami arbitre", page: "point-barre", rpc: "point_barre", illu: "point-barre.webp?v=3" },
+    "point-barre": { nom: "Qui est le plus ?", detail: "Bluff en vocal · Un perso secret, un ami arbitre", page: "point-barre", rpc: "point_barre", illu: "point-barre.webp?v=3" },
     "fausse-note": { nom: "Fausse Note", detail: "Une note secrète et un imposteur", page: "fausse-note", rpc: "fausse_note", illu: "fausse-note.webp?v=2" },
     "roland-gamos":    { nom: "Roland Gamos", detail: "Feats de rap", page: "roland-gamos", fn: "chaine", jeu: "rap", jeux: ["rap"], illu: "roland-gamos.webp?v=1" },
     "casting-acteurs": { nom: "Casting · Acteurs", detail: "Acteurs qui ont joué ensemble", page: "casting", fn: "chaine", jeu: "cinema", jeux: ["cinema", "films"], illu: "casting.webp?v=2" },
