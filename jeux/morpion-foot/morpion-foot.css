@@ -201,3 +201,26 @@ dialog[open]{animation:ouvrir-fiche .22s ease both}dialog h2{font-size:38px;lett
 @media(max-width:359px){.grille-foot{grid-template-columns:46px repeat(3,minmax(0,1fr));gap:7px}.case-foot{min-height:92px}.critere-entete .nom-critere{font-size:9px}.critere-entete .type-critere{font-size:6.5px}.critere-ligne .visuel-critere{width:36px;height:38px}.critere-ligne .visuel-critere img{width:28px;height:29px}.equipe .pseudo{font-size:15px}.equipe .symbole{display:none}.entete-match h1{font-size:25px}.nom-footballeur{font-size:11px}.introduction h1{font-size:78px}.hero-arene .demo-grille .case-foot{min-height:77px}.demo-grille.grille-foot{grid-template-columns:42px repeat(3,minmax(0,1fr))}.mode-bouton b{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.confettis{display:none}.socle-demo{transform:rotate(1deg)}}
 
+
+/* La forme de jeu reste prioritaire sur le portrait. */
+.forme-equipe{display:block;width:72%;height:72%;flex-shrink:0;overflow:visible}
+#grille .case-foot.prise{--fond-case:#e6f4c8;--encre-case:#1c603b;--relief-case:#97b568;--accent-case:#d8f383;border-color:var(--accent-case);background:var(--fond-case);box-shadow:inset 0 1px 0 #ffffffc9,0 6px 0 var(--relief-case),0 10px 13px #153d2a35}
+#grille .case-foot.prise[data-equipe="1"]{--fond-case:#e0efff;--encre-case:#205e9e;--relief-case:#7fa8cc;--accent-case:#a5daff}
+#grille .case-foot.prise::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--accent-case);z-index:2;pointer-events:none}
+#grille .case-foot.prise:hover:not(:disabled){border-color:var(--encre-case);box-shadow:inset 0 1px 0 #fff,0 10px 0 var(--relief-case),0 14px 16px #153d2a29}
+#grille .case-foot.prise:active:not(:disabled){box-shadow:0 3px 0 var(--relief-case)}
+@media(min-width:600px){
+ #grille .prise .photo-footballeur{inset:0 0 0 auto;width:55%;height:100%;object-position:center 18%;opacity:.48;filter:saturate(.7)}
+ #grille .prise .silhouette-foot{left:45%;opacity:.22}
+ #grille .case-foot.prise::after{background:linear-gradient(90deg,var(--fond-case) 0%,var(--fond-case) 35%,transparent 100%)}
+ #grille .case-foot .marque-equipe{top:43%;left:30%;transform:translate(-50%,-50%);width:clamp(64px,6.6vw,92px);height:clamp(64px,6.6vw,92px);background:none;border:0;border-radius:0;box-shadow:none;color:var(--encre-case);z-index:1;filter:drop-shadow(0 3px 0 #ffffffc9) drop-shadow(0 6px 3px #264e302e);pointer-events:none}
+ #grille .marque-equipe .forme-equipe{width:100%;height:100%}
+ #grille .prise .nom-footballeur{position:absolute;inset:auto 10px 9px;width:auto;max-height:40px;margin:0;padding:4px 8px;border-radius:7px;background:#ffffffa8;color:var(--encre-case);font-size:clamp(12px,1.05vw,16px);line-height:1.15;text-shadow:none;text-align:left;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;z-index:1}
+}
+@media(max-width:599px){
+ #grille .case-foot.prise{border-width:2px;box-shadow:0 5px 0 var(--relief-case)}
+ #grille .case-foot.prise::before{width:4px}
+ #grille .case-foot .marque-equipe{width:38px;height:38px;top:5px;left:5px;border:2px solid #fffdf0;border-radius:11px;background:var(--fond-case);color:var(--encre-case);box-shadow:0 3px 0 #173b2c99;z-index:1}
+ #grille .marque-equipe .forme-equipe{width:84%;height:84%}
+}
+@media(max-width:359px){#grille .case-foot .marque-equipe{width:34px;height:34px;top:4px;left:4px;border-radius:10px}}

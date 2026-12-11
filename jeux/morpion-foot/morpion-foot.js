@@ -14,7 +14,8 @@ function visuel(c){return '<span class="visuel-critere '+esc(c.type)+(c.image?''
 function critere(id){return criteres.get(id)||{id,nom:id,court:id,type:"club",image:null,aide:"Un passage en équipe première est nécessaire."};}
 function photo(j,classe="",lazy=true){return j?.photo?'<img class="'+classe+'" src="'+esc(j.photo)+'" alt="" decoding="async"'+(lazy?' loading="lazy"':'')+'>':"";}
 function entete(c,ligne=false,demo=false){const tag=demo?"div":"button";return '<'+tag+' class="critere-entete'+(ligne?' critere-ligne':'')+'"'+(!demo?' type="button" data-critere="'+esc(c.id)+'" aria-label="'+esc(c.nom+". "+c.aide)+'"':'')+'>'+visuel(c)+'<span class="type-critere">'+types[c.type]+'</span><span class="nom-critere">'+esc(c.court||c.nom)+'</span></'+tag+'>';}
-function contenuCase(prise){const j=joueurs.get(prise.id);return '<span class="silhouette-foot" aria-hidden="true"></span>'+photo(j,"photo-footballeur")+'<span class="marque-equipe" aria-hidden="true">'+(prise.equipe?"○":"×")+'</span><span class="nom-footballeur">'+esc(prise.nom)+'</span>';}
+function symbole(equipe){return '<svg class="forme-equipe" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" aria-hidden="true" focusable="false">'+(equipe?'<circle cx="32" cy="32" r="21"/>':'<path d="M14 14 50 50M50 14 14 50"/>')+'</svg>';}
+function contenuCase(prise){const j=joueurs.get(prise.id);return '<span class="silhouette-foot" aria-hidden="true"></span>'+photo(j,"photo-footballeur")+'<span class="marque-equipe" aria-hidden="true">'+symbole(prise.equipe)+'</span><span class="nom-footballeur">'+esc(prise.nom)+'</span>';}
 function grilleHTML(p,demo=false){
  const active=p.statut==="jeu"&&monTour(p)&&!envoi;let html='<div class="coin-grille" aria-hidden="true"><b>↘</b><span>FAIS LE LIEN</span></div>';
  for(const id of p.clubs)html+=entete(critere(id),false,demo);
@@ -51,7 +52,7 @@ function rendrePartie(p){
  $("#tour").textContent=fini?(p.gagnant===null?"Coup de sifflet final.":p.joueurs[p.gagnant].pseudo+" a trouvé l’alignement !"):active?(partieLocale?p.joueurs[p.tour].pseudo+", à toi de jouer.":"À toi de jouer. Choisis une case."):envoi?"L’arbitre vérifie ta réponse…":"Au tour de "+p.joueurs[p.tour].pseudo+".";
  $(".terrain").dataset.tour=p.tour;
  $("#compteur-cases").textContent=p.cases.filter(Boolean).length+" / 9 CASES";
- const scores=p.joueurs.map((j,i)=>'<div class="equipe equipe-'+i+(!fini&&p.tour===i?' active':'')+'"><span class="symbole" aria-label="'+(i?"Ronds":"Croix")+'">'+(i?"○":"×")+'</span><span class="identite"><span class="pseudo">'+esc(j.pseudo)+'</span><small>'+(!partieLocale&&j.id===jeu.moi?.id?"Toi · ":"")+(i?"Équipe bleue":"Équipe verte")+'</small></span><strong class="score" aria-label="'+(p.scores[i]||0)+' victoire(s)">'+(p.scores[i]||0)+'</strong></div>');
+ const scores=p.joueurs.map((j,i)=>'<div class="equipe equipe-'+i+(!fini&&p.tour===i?' active':'')+'"><span class="symbole" aria-label="'+(i?"Ronds":"Croix")+'">'+symbole(i)+'</span><span class="identite"><span class="pseudo">'+esc(j.pseudo)+'</span><small>'+(!partieLocale&&j.id===jeu.moi?.id?"Toi · ":"")+(i?"Les ronds":"Les croix")+'</small></span><strong class="score" aria-label="'+(p.scores[i]||0)+' victoire(s)">'+(p.scores[i]||0)+'</strong></div>');
  poser("#tableau-score",scores[0]+'<div class="score-centre"><strong>VS</strong><small>Manche '+p.numero+'</small></div>'+scores[1]);
  poser("#grille",grilleHTML(p));
  $("#evenement").textContent=p.dernier_evenement||"";
@@ -71,7 +72,7 @@ function rendrePartie(p){
 }
 function rendreHistorique(p){
  const h=p.historique||[];$("#nombre-coups").textContent=p.coups||0;
- poser("#historique-coups",h.length?h.slice(0,7).map(c=>'<div class="ligne-coup'+(!c.valide?' rate':'')+'" data-equipe="'+c.equipe+'"><span class="mini-marque">'+(c.equipe?"○":"×")+'</span><span class="texte-coup"><b>'+esc(c.type==="passer"?"Tour passé":c.nom)+'</b><small>'+esc(p.joueurs[c.equipe]?.pseudo)+" · Tour "+c.tour+'</small></span><span class="statut-coup" aria-label="'+(c.valide?"Bonne réponse":"Tour passé ou réponse incorrecte")+'">'+(c.valide?"✓":c.type==="passer"?"↷":"×")+'</span></div>').join(""):'<p class="historique-vide">Les premières actions apparaîtront ici.</p>');
+ poser("#historique-coups",h.length?h.slice(0,7).map(c=>'<div class="ligne-coup'+(!c.valide?' rate':'')+'" data-equipe="'+c.equipe+'"><span class="mini-marque">'+symbole(c.equipe)+'</span><span class="texte-coup"><b>'+esc(c.type==="passer"?"Tour passé":c.nom)+'</b><small>'+esc(p.joueurs[c.equipe]?.pseudo)+" · Tour "+c.tour+'</small></span><span class="statut-coup" aria-label="'+(c.valide?"Bonne réponse":"Tour passé ou réponse incorrecte")+'">'+(c.valide?"✓":c.type==="passer"?"↷":"×")+'</span></div>').join(""):'<p class="historique-vide">Les premières actions apparaîtront ici.</p>');
  const c=h[0];
  if(!c){poser("#dernier-coup",'<div class="aucun-coup"><span aria-hidden="true">⚽</span><h2>Le match est lancé.</h2><p>Qui va ouvrir le score ?</p></div>');return;}
  const j=joueurs.get(c.joueur),nom=p.joueurs[c.equipe]?.pseudo||"Un joueur";
