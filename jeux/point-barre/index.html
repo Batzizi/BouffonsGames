@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr" data-theme-jeu="point-barre"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light">
+<title>Point Barre · Le jeu du mentaliste · Bouffons Games</title>
+<meta name="description" content="Trois personnages secrets, des affirmations et un arbitre. Gagne des points, recoupe les indices et découvre qui tu es. Seul avec une IA ou entre amis.">
+<link rel="preload" href="../../fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../css/commun.css?v=theme-1"><link rel="stylesheet" href="point-barre.css?v=1">
+</head><body data-compte-requis data-ambiance="point-barre">
+<header>
+  <a href="../../" class="logo"><span class="pastille">B</span><span class="logo-nom">Bouffons<span> Games</span></span></a>
+  <nav>
+    <span class="nav-onglets"><a href="../../" aria-current="page"><svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx="1.6" stroke="currentColor" stroke-width="1.6"/><rect x="9" y="2" width="5" height="5" rx="1.6" stroke="currentColor" stroke-width="1.6"/><rect x="2" y="9" width="5" height="5" rx="1.6" stroke="currentColor" stroke-width="1.6"/><rect x="9" y="9" width="5" height="5" rx="1.6" stroke="currentColor" stroke-width="1.6"/></svg><span>Jeux</span></a>
+    <a href="../../classement/"><svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M5 2.5h6v3.2a3 3 0 0 1-6 0zM5 3.6H2.8c0 2 .9 3 2.4 3.2M11 3.6h2.2c0 2-.9 3-2.4 3.2M8 8.7v2.6M5.5 13.5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Classement</span></a>
+    <a href="../../amis/" data-nav="amis"><svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="2.6" stroke="currentColor" stroke-width="1.6"/><path d="M1.5 13.5c.5-2.6 2.3-4 4.5-4s4 1.4 4.5 4M11 2.8a2.4 2.4 0 0 1 0 4.6M12.5 9.7c1.2.6 1.9 1.9 2.1 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Amis</span></a></span>
+    <a href="#" class="connexion" id="bouton-connexion">Connexion</a>
+    <span class="badge" id="badge-joueur"><span class="initiale"></span><span class="pseudo"></span></span>
+  </nav>
+</header>
+<div class="fond-studio" aria-hidden="true"><div class="halo h1"></div><div class="halo h2"></div><div class="grille-sol"></div><i class="etoile e1">✳</i><i class="etoile e2">✦</i><i class="etoile e3">+</i></div>
+<main class="scene">
+<section id="vue-accueil" class="vue active">
+ <div class="hero">
+  <div class="hero-texte"><span class="sur-titre"><i></i> LE JEU DU MENTALISTE</span><h1>Point<br><em>Barre.</em></h1>
+   <h2>Trois persos. Qui marque ?</h2><p class="intro">Tu as un personnage. Tu ignores lequel.<br>Lance une affirmation, récolte les points…<br>et recolle les morceaux.</p>
+   <div class="porte"><button id="creer" type="button" class="bouton plein grand">Créer un salon <span>↗</span></button><div class="ou">Tu as déjà un code ?</div>
+    <form id="form-rejoindre" class="rejoindre"><label class="sr-only" for="champ-code">Code du salon</label><input id="champ-code" maxlength="4" placeholder="CODE" autocomplete="off" required><button class="bouton contour" type="submit">Rejoindre</button></form>
+   </div><div class="erreur" id="erreur-accueil" role="alert"></div><div class="meta"><span>48 trios</span><span>6 univers</span><span>Solo ou entre amis</span></div>
+  </div>
+  <div class="hero-studio" aria-label="Trois cartes de personnages inconnus, un point à attribuer">
+   <div class="anneau anneau-a"></div><div class="anneau anneau-b"></div><span class="studio-etiquette">IDENTITÉS SOUS SCELLÉS</span>
+   <div class="socle"><span>BOUFFONS STUDIO · VOL. 03</span></div>
+   <div class="carte3d c1"><div class="haut-carte"><span>01</span><i>●</i></div><div class="figurine"><div class="tete"><b>?</b></div><div class="torse"></div><div class="ombre"></div></div><span class="carte-nom">TOI, PEUT-ÊTRE.</span><span class="carte-filet"></span></div>
+   <div class="carte3d c2"><div class="haut-carte"><span>02</span><i>●</i></div><div class="figurine"><div class="tete"><b>?</b></div><div class="torse"></div><div class="ombre"></div></div><span class="carte-nom">OU ALORS TOI.</span><span class="carte-filet"></span></div>
+   <div class="carte3d c3"><div class="haut-carte"><span>03</span><i>●</i></div><div class="figurine"><div class="tete"><b>?</b></div><div class="torse"></div><div class="ombre"></div></div><span class="carte-nom">À TOI DE VOIR.</span><span class="carte-filet"></span></div>
+   <div class="bulle-phrase"><span>“</span>C’est moi le plus rapide.</div><div class="jeton-point">+1<span>BIEN VU.</span></div>
+  </div>
+ </div>
+ <div class="mode-presentation"><span class="section-label">DEUX FAÇONS D’ENTRER DANS LE JEU</span><div class="deux-modes"><article><div class="icone-mode">✳</div><div><h3>L’arbitre IA</h3><p>De 1 à 3 joueurs. Deux adversaires virtuels complètent le trio si tu joues seul. L’IA compare les personnages et tranche.</p><span id="disponibilite-ia" class="etat-ia">Vérification de l’arbitre…</span></div></article><article><div class="icone-mode vert">↗</div><div><h3>Le pote qui sait tout</h3><p>Trois joueurs et un arbitre humain. Lui voit les personnages ; les autres font parler leurs points. Mauvaise foi autorisée.</p><span class="etat-ia pret">4 amis · aucune IA nécessaire</span></div></article></div></div>
+ <div class="regles"><div><b>01</b><h3>Balance une affirmation.</h3><p>« Je suis le plus rapide », « Je suis le plus riche »… Tu parles de ton personnage secret.</p></div><div><b>02</b><h3>Suis les points.</h3><p>L’arbitre donne 1 point au personnage qui correspond le mieux, même si ce n’est pas toi qui as parlé.</p></div><div><b>03</b><h3>Fais tomber le masque.</h3><p>À la fin de la manche, retrouve ton personnage parmi les trois candidats. Bonne réponse : +2 points.</p></div></div>
+</section>
+<section id="vue-salon" class="vue">
+ <div class="salon-entete"><div><span class="sur-titre">LES COULISSES</span><h1>Installez la bande.</h1><p class="intro petite">L’arbitre est prêt. Reste à distribuer les rôles.</p></div><div class="code-bloc"><span>CODE DU SALON</span><strong id="salon-code"></strong><button id="copier-lien" type="button">Copier le lien d’invitation</button></div></div>
+ <div class="salon-grille"><div class="surface bande"><span class="section-label">LES PRÉSENTS</span><div id="salon-joueurs"></div><div id="inviter-amis"></div><p id="salon-info"></p><div id="aide-arbitre"></div><button id="lancer" class="bouton plein large" type="button">Lever le rideau <span>↗</span></button><button id="quitter" class="bouton discret" type="button">Quitter le salon</button><div class="erreur" id="erreur-salon" role="alert"></div></div>
+ <div class="surface reglages"><span class="section-label">LA RÉGIE</span><div class="reglage-vertical"><label>Qui distribue les points ?</label><div id="reglage-mode" class="choix-modes"></div><p id="aide-ia"></p></div><div id="choix-arbitre"></div><div class="reglage"><label>Manches</label><div id="reglage-manches" class="choix"></div></div><div class="reglage"><label>Tours par joueur <small>3 personnages par manche</small></label><div id="reglage-tours" class="choix"></div></div><div class="reglage"><label>Temps pour proposer</label><div id="reglage-secondes" class="choix"></div></div><div class="reglage-vertical"><label>Vos univers</label><div id="reglage-familles" class="univers"></div></div><div class="note-regles"><b>Un point peut aller à n’importe qui.</b><p>À chaque manche, de nouvelles identités. Les points des manches précédentes restent au classement. Les égalités peuvent rapporter un point à plusieurs personnages.</p></div></div></div>
+</section>
+<section id="vue-jeu" class="vue">
+ <div class="ruban"><a href="../../" class="retour-jeux" aria-label="Tous les jeux">← <span>Les jeux</span></a><span id="manche-label" class="pastille-manche"></span><span id="theme-label"></span><div class="code-min">SALON <b id="code-en-jeu"></b></div></div>
+ <div class="entete-plateau"><div><span id="etape-label" class="sur-titre"></span><h1 id="titre-phase"></h1></div><div class="chrono"><b id="secondes"></b><span id="chrono-label">avant la suite</span><div class="piste-chrono"><i id="barre"></i></div></div></div>
+ <div class="plateau-grille"><div class="plateau-principal">
+  <div id="cartes-joueurs" class="cartes-joueurs"></div>
+  <section id="zone-action" class="zone-action">
+   <div id="presentation" class="presentation"><div class="sceau">?</div><h2>Les rôles sont distribués.</h2><p>Vous savez qui vous êtes… sauf quel personnage.<br>Chaque point est un indice. À vous de jouer.</p></div>
+   <div id="attente-tour" class="attente-tour"><div class="pulsation"><i></i><i></i><i></i></div><h2 id="attente-titre"></h2><p id="attente-detail"></p></div>
+   <form id="form-proposition" class="form-proposition"><span class="section-label">À TOI D’ENTRER EN SCÈNE</span><label for="proposition">“Je suis…”</label><p>Compare ton personnage aux deux autres. Trouve un critère qui pourrait te faire marquer.</p><div class="saisie-phrase"><textarea id="proposition" rows="2" maxlength="180" placeholder="C’est moi le plus rapide." required></textarea><button type="submit" id="envoyer-proposition" class="bouton plein">Soumettre ↗</button></div><div class="bas-saisie"><button id="passer-tour" class="bouton discret" type="button">Passer mon tour</button><span id="taille-proposition">0 / 180</span></div></form>
+   <div id="affirmation-en-cours" class="affirmation-en-cours"><span class="section-label" id="auteur-affirmation"></span><blockquote id="texte-affirmation"></blockquote></div>
+   <div id="regie-arbitre" class="regie-arbitre"><div class="titre-regie"><span>✳</span><div><h2>À qui va le point ?</h2><p>Toi seul vois les personnages. Choisis un ou plusieurs gagnants, ou n’attribue aucun point.</p></div><button id="masquer-regie" type="button" class="bouton discret">Masquer les rôles</button></div><div id="identites-arbitre" class="identites-arbitre"></div><label class="motif-label" for="motif">Ton explication <span>facultatif · dévoilé après la manche</span></label><input id="motif" maxlength="450" placeholder="Pourquoi ce personnage correspond-il le mieux ?"><div class="regie-actions"><button id="aucun-point" type="button" class="bouton contour">Aucun point</button><button id="valider-verdict" type="button" class="bouton plein">Attribuer les points ↗</button></div></div>
+   <div id="verdict" class="verdict"><span class="tampon">VERDICT</span><h2 id="verdict-titre"></h2><p id="verdict-detail"></p><div id="verdict-points"></div></div>
+   <div id="deviner" class="deviner"><span class="section-label">LES POINTS ONT PARLÉ</span><h2>Alors, tu es qui ?</h2><p id="deviner-aide"></p><div id="candidats" class="candidats"></div><p id="retour-devinette" role="status"></p></div>
+   <div id="revelation" class="revelation"><span class="section-label">FIN DE MANCHE · LES MASQUES TOMBENT</span><h2>On te reconnaît, maintenant.</h2><div id="revelation-cartes"></div><details><summary>Comprendre les verdicts de cette manche</summary><div id="explications"></div></details></div>
+   <div id="incident" class="incident"><span>✳</span><h2>L’arbitre reprend son souffle.</h2><p id="incident-detail"></p><div><button id="reessayer" class="bouton plein" type="button">Réessayer</button><button id="passer-incident" class="bouton contour" type="button">Passer la proposition</button></div></div>
+   <div id="actions-phase" class="actions-phase"><span id="suite-compte"></span><div><button id="pret" class="bouton plein" type="button">Prêt pour la suite</button><button id="avancer" class="bouton discret" type="button">Accélérer →</button></div></div>
+   <div id="erreur-jeu" class="erreur" role="alert"></div>
+  </section>
+ </div><aside class="cote-studio"><div class="surface historique"><span class="section-label">LE FIL DE LA MANCHE</span><h2>Les indices.</h2><p id="historique-aide">Observe qui prend les points.</p><div id="historique"></div></div><details class="aide"><summary>Un petit rappel ?</summary><p>Tu ne connais pas ton personnage. Pose une affirmation qui compare les trois. Le point va au meilleur candidat, pas forcément à toi. Les explications arrivent après la devinette pour garder le mystère.</p><p>1 point par verdict gagné · 2 points par personnage retrouvé.</p></details></aside></div>
+</section>
+<section id="vue-fin" class="vue"><div class="fin-hero"><span class="sur-titre">LA DERNIÈRE RÉVÉLATION</span><h1 id="fin-titre"></h1><p id="fin-detail"></p></div><div id="fin-classement"></div><div class="fin-actions"><button id="rejouer" class="bouton plein" type="button">Remettre les masques ↗</button><a href="../../" class="bouton contour">Tous les jeux</a></div><div id="erreur-fin" class="erreur" role="alert"></div><div id="archives" class="archives"></div></section>
+</main>
+<div id="controle-musique" class="controle-musique"><button id="musique" type="button" aria-pressed="false"><span class="barres-son"><i></i><i></i><i></i></span><span id="texte-musique">Studio radio</span></button><label class="sr-only" for="volume-musique">Volume de la musique</label><input id="volume-musique" type="range" min="0" max="35" value="12"><span id="niveau-musique">12 %</span></div>
+<div class="fenetre" id="fenetre-pseudo">
+  <form class="boite" id="form-pseudo" autocomplete="off">
+    <button type="button" class="fermer" id="fermer-pseudo" aria-label="Fermer">×</button>
+    <h2>Choisis ton pseudo</h2>
+    <p>Lié à cet appareil, modifiable dans ton profil.</p>
+    <input id="champ-pseudo" maxlength="20" placeholder="Ton pseudo" required>
+    <div class="erreur" id="erreur-pseudo"></div>
+    <button type="submit" id="valider-pseudo">C'est parti</button>
+  </form>
+</div>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="../../js/config.js"></script><script src="../../js/compte.js?v=perso-1"></script><script src="../../js/perso.js?v=8"></script><script src="../../js/amis.js?v=triple-jeu-1"></script><script src="../../js/bandeau-session.js?v=textes-1"></script><script src="../../js/podium.js?v=3"></script><script src="../../js/partie-commune.js?v=studio-1"></script><script src="point-barre.js?v=1"></script><script type="module" src="musique.js?v=1"></script>
+</body></html>
