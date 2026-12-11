@@ -2,6 +2,7 @@
 // C'est elle seule qui modifie les parties. Le site l'appelle avec { action, ... } ;
 // elle répond toujours en 200 avec { ok, ... } ou { erreur }.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { revelationAutorisee, chercherRevelation } from "./revelation.mjs";
 
 const TOUR_SECONDES = 30;   // temps pour trouver un lien
 const VOTE_SECONDES = 20;   // temps pour voter quand la source ne trouve rien
@@ -349,6 +350,33 @@ async function tirerDepart(nomJeu: string): Promise<Maillon> {
 }
 const jeuDe = (partie: any) => JEUX[partie.jeu] ?? RAP;
 
+// Completed games only. Cache promises so simultaneous spectators share the lookup.
+const revelations = new Map<string, {expiration: number; resultat: Promise<any>}>();
+async function revelationFinale(partie: any, moi: Joueur) {
+  if (!revelationAutorisee(partie, moi.id)) refuser("La révélation attend la fin du duel final.");
+  const cle = partie.id + ":" + partie.version;
+  const existante = revelations.get(cle);
+  if (existante && existante.expiration > Date.now()) return existante.resultat;
+  for (const [k,v] of revelations) if (v.expiration <= Date.now()) revelations.delete(k);
+  if (revelations.size >= 100) revelations.delete(revelations.keys().next().value!);
+  const resultat = chercherRevelation(partie, moi.id, {
+    nomsConnus: RAP.departs, deezer,
+    liens: async (id: string) => {
+      const {data,error} = await admin.from("chaine_liens").select("jeu,a,b,nom_a,nom_b,source,exemple,oeuvres")
+        .eq("jeu","rap").neq("source","vote").or(`a.eq.${id},b.eq.${id}`).limit(1000);
+      if (error) throw error; return data ?? [];
+    },
+    elements: async (ids: string[]) => {
+      const {data,error} = await admin.from("chaine_elements").select("id,nom,image,popularite")
+        .eq("jeu","rap").in("id",ids);
+      if (error) throw error; return data ?? [];
+    },
+  });
+  revelations.set(cle, {expiration:Date.now()+30*60*1000,resultat});
+  try { const r = await resultat; if (r.indisponible) revelations.delete(cle); return r; }
+  catch(e) { revelations.delete(cle); throw e; }
+}
+
 // ---------------------------------------------------------------- Parties
 
 async function charger(id: string) {
@@ -437,6 +465,10 @@ function melanger<T>(t: T[]) {
 
 async function traiter(action: string, corps: any, moi: Joueur) {
   switch (action) {
+    case "revelation": {
+      const partie = await charger(corps.id);
+      return revelationFinale(partie, moi);
+    }
     // source "base" : notre base seulement (instantané) ; sinon Deezer / Wikidata, et on garde ce qu'on trouve.
     case "chercher": {
       const nomJeu = String(corps.jeu);
