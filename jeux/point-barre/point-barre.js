@@ -25,6 +25,7 @@
         });
       }
       if (avant && avant.phase !== "revelation" && p.phase === "revelation") BG.son(523, 0.25, "sine", 0.06);
+      if (avant && p.phase === "manche" && avant.courant && p.courant && avant.courant !== p.courant && p.courant === jeu.moi?.id) setTimeout(() => BG.son(660, 0.12, "sine", 0.05), 250);
     },
   });
   const { $, echapper, initiale, pseudo } = jeu;
@@ -71,6 +72,7 @@
     jeu.poser("#reglages",
       pastilles("Thème", "theme", THEMES, r.theme || "mix", hote) +
       pastilles("Manches", "manches", [[1, "1"], [2, "2"], [3, "3"]], r.manches || 2, hote) +
+      pastilles("Affirmations par joueur", "affirmations", [[2, "2"], [3, "3"]], r.affirmations || 2, hote) +
       `<label class="reglage"><span>Arbitre</span><span class="pb-select"><select id="choix-arbitre"${hote ? "" : " disabled"}>${options}</select></span></label>`);
     const sel = $("#choix-arbitre"); if (sel && document.activeElement !== sel) sel.value = arb;
     const n = p.joueurs.length - 1;
@@ -121,13 +123,19 @@
     // En-tête selon le rôle
     jeu.poser("#tete-jeu", revele
       ? `<span class="pb-surtitre">Fin de la manche ${p.manche}</span><h2>Révélation des persos</h2>`
-      : arbitre ? `<span class="pb-surtitre">Tu es l'arbitre</span><h2>Donne les points</h2><p>Écoutez les affirmations à l'oral. Donne le point au perso qui correspond le mieux.</p>`
+      : arbitre ? `<span class="pb-surtitre">Tu es l'arbitre</span><h2>Donne les points</h2><p>Après chaque affirmation, donne le point au perso qui correspond le mieux. La parole passe ensuite au joueur suivant.</p>`
       : suisJoueur(p) ? `<div class="pb-secret">${carteSecrete(secret?.moi)}</div>` +
         `<p class="pb-chut">${ICONE_SECRET}<span>Ne le dis à personne</span></p><p class="pb-orale">Annonce à l'oral «&nbsp;Je suis le plus…&nbsp;»</p>`
       : `<span class="pb-surtitre">Spectateur</span><h2>${echapper(pseudo(p.arbitre))} arbitre</h2>`);
 
+    // Tour de parole, affiché en grand
+    const ordre = p.ordre || [], totalTours = ordre.length * (p.reglages.affirmations || 2);
+    jeu.poser("#parole", !revele && p.courant ? `<div class="pb-parole${p.courant === moiId() ? " moi" : ""}" data-joueur="${p.courant}">` +
+      `<span class="pb-parole-avatar">${avatar(p.courant)}<i class="pb-ondes" aria-hidden="true"></i></span>` +
+      `<span class="pb-parole-texte"><small>${p.courant === moiId() ? "À toi de parler" : "C'est au tour de"}</small><b>${p.courant === moiId() ? "Fais ton affirmation !" : echapper(pseudo(p.courant))}</b></span>` +
+      `<span class="pb-parole-compte"><span><b>${Math.min(p.tour + 1, totalTours)}</b>/${totalTours}</span><small>affirmation${totalTours > 1 ? "s" : ""}</small></span></div>` : "");
+
     // Une carte par joueur
-    const ordre = p.ordre || [];
     let meilleur = 0;
     if (revele) ordre.forEach((id) => { meilleur = Math.max(meilleur, pointsManche(p, id)); });
     cols.style.setProperty("--n", ordre.length);
@@ -136,9 +144,9 @@
       const perso = revele ? p.revelation?.find((r) => r.joueur === id)?.perso : arbitre ? secret?.tous?.[id] : null;
       const gagneManche = revele && meilleur > 0 && pointsManche(p, id) === meilleur;
       const avecPerso = revele || arbitre;
-      return `<div class="pb-carte-joueur${id === moiId() ? " moi" : ""}${gagneManche ? " gagne" : ""}${avecPerso ? "" : " sans-perso"}" style="--i:${i};${perso ? `--t:${teinte(perso.id)}` : ""}" data-col="${id}">` +
+      return `<div class="pb-carte-joueur${id === moiId() ? " moi" : ""}${gagneManche ? " gagne" : ""}${!revele && id === p.courant ? " parle" : ""}${avecPerso ? "" : " sans-perso"}" style="--i:${i};${perso ? `--t:${teinte(perso.id)}` : ""}" data-col="${id}">` +
         (gagneManche ? `<span class="pb-badge-manche">Meilleur de la manche</span>` : "") +
-        `<div class="pb-cj-joueur" data-joueur="${id}">${avatar(id)}<b>${echapper(j.pseudo)}</b>${id === moiId() ? "<em>toi</em>" : ""}</div>` +
+        `<div class="pb-cj-joueur" data-joueur="${id}">${avatar(id)}<b>${echapper(j.pseudo)}</b>${!revele && id === p.courant ? `<em class="pb-parle">parle</em>` : id === moiId() ? "<em>toi</em>" : ""}</div>` +
         (avecPerso ? (revele ? `<div class="pb-retourne-perso">${identitePerso(null)}${identitePerso(perso)}</div>` : identitePerso(perso)) : "") +
         `<div class="pb-cj-score"><span class="pb-score" data-score="${id}"></span><small data-unite="${id}"></small>` +
           (revele ? `<span class="pb-gain${pointsManche(p, id) > 0 ? "" : " nul"}">+${Math.max(0, pointsManche(p, id))} cette manche</span>` : "") +
@@ -163,10 +171,10 @@
 
     // Bas : actions
     let html = "";
-    if (arbitre && !revele) html = `<button type="button" class="bouton leger pb-terminer${confirmerFin ? " confirmer" : ""}" id="terminer">${confirmerFin ? "Sûr ? Révéler les persos" : "Terminer la manche"}</button>`;
+    if (arbitre && !revele) html = `<button type="button" class="bouton leger pb-terminer" id="passer">Personne ne marque · passer le tour</button>`;
     else if (revele && (arbitre || p.hote === moiId())) html = `<button type="button" class="bouton plein grand" id="suivante">${p.manche >= (p.reglages.manches || 2) ? "Voir le classement" : "Manche suivante"}</button>`;
     else if (revele) html = `<p class="pb-attente">${echapper(pseudo(p.arbitre))} lance la suite…</p>`;
-    else html = `<p class="pb-attente">L'arbitre termine la manche quand tout le monde a parlé.</p>`;
+    else html = `<p class="pb-attente">À chaque point donné par l'arbitre, la parole passe au joueur suivant.</p>`;
     jeu.poser("#bas-jeu", html);
     if (revele) requestAnimationFrame(() => requestAnimationFrame(() => cols.querySelectorAll(".pb-retourne-perso").forEach((c) => c.classList.add("ouvert"))));
   }
@@ -256,6 +264,8 @@
       confirmerFin = false; clearTimeout(minuteurConfirmer);
       return action("terminer", {}, t);
     }
+    const ps = e.target.closest("#passer");
+    if (ps) return action("passer", {}, ps);
     const s = e.target.closest("#suivante");
     if (s) return action("suivante", {}, s);
   });
