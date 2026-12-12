@@ -360,7 +360,7 @@
   // ------------------------------------------------------------ Chat d'équipe (2 contre 2)
   // Les messages sont dans mo_chat : la base ne renvoie à chacun que ceux de sa propre équipe.
 
-  let chatCanal = null, chatPartie = null, chatOuvert = false, nonLus = 0;
+  let chatCanal = null, chatPartie = null;
   const chatIds = new Set();
   function chatSuivre(p) {
     if (chatPartie === p.id) return;
@@ -373,7 +373,7 @@
   }
   function chatArreter() {
     if (chatCanal) BG.sb.removeChannel(chatCanal);
-    chatCanal = null; chatPartie = null; chatIds.clear(); nonLus = 0;
+    chatCanal = null; chatPartie = null; chatIds.clear();
     const l = $("#chat-liste"); if (l) l.innerHTML = "";
   }
   async function chatCharger() {
@@ -388,20 +388,10 @@
       if (chatIds.has(m.id)) continue;
       chatIds.add(m.id); ajoutes++;
       const moiAuteur = m.joueur === moi?.id;
-      const prec = liste.lastElementChild;
-      const suite = prec && prec.dataset.auteur === m.joueur;
-      liste.insertAdjacentHTML("beforeend", `<div class="chat-msg${moiAuteur ? " moi" : ""}${suite ? " suite" : ""}" data-auteur="${echapper(m.joueur)}">` +
-        (suite || moiAuteur ? "" : `<span class="chat-auteur">${echapper(m.pseudo)}</span>`) + `<span class="chat-bulle">${echapper(m.texte)}</span></div>`);
-      if (nouveaux && !moiAuteur && !chatOuvert) nonLus++;
+      liste.insertAdjacentHTML("beforeend", `<div class="chat-msg${moiAuteur ? " moi" : ""}"><b>${echapper(moiAuteur ? "Toi" : m.pseudo)}</b> ${echapper(m.texte)}</div>`);
       if (nouveaux && !moiAuteur) BG.son?.(880, 0.06, "sine", 0.03);
     }
     if (ajoutes) liste.scrollTop = liste.scrollHeight;
-    chatBadge();
-  }
-  function chatBadge() {
-    const b = $("#chat-badge");
-    b.textContent = nonLus > 9 ? "9+" : nonLus || "";
-    b.classList.toggle("visible", nonLus > 0);
   }
   function renduChat() {
     const p = partie;
@@ -410,16 +400,8 @@
     if (!actif) return;
     const eq = p.equipes[monEquipe()];
     const co = (eq?.joueurs || []).filter((id) => id !== moi.id).map((id) => p.joueurs.find((j) => j.id === id)?.pseudo).filter(Boolean);
-    $("#chat-avec").textContent = co.length ? "avec " + co.join(", ") : "";
+    $("#chat-avec").textContent = co.length ? "· avec " + co.join(", ") : "";
   }
-  function chatBasculer(ouvrir = !chatOuvert) {
-    chatOuvert = ouvrir;
-    $("#chat-equipe").classList.toggle("ouvert", ouvrir);
-    $("#chat-bouton").setAttribute("aria-expanded", ouvrir);
-    if (ouvrir) { nonLus = 0; chatBadge(); const l = $("#chat-liste"); l.scrollTop = l.scrollHeight; setTimeout(() => $("#chat-champ").focus(), 60); }
-  }
-  $("#chat-bouton").addEventListener("click", () => chatBasculer());
-  $("#chat-fermer").addEventListener("click", () => chatBasculer(false));
   $("#chat-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const champ = $("#chat-champ"), texte = champ.value.trim();
@@ -429,7 +411,7 @@
     if (error) { champ.value = texte; $("#chat-erreur").textContent = (error.message || "").replace(/^.*?: /, "") || "Message non envoyé."; setTimeout(() => { $("#chat-erreur").textContent = ""; }, 2500); }
     else chatCharger();   // au cas où le direct serait en retard
   });
-  $("#chat-champ").addEventListener("keydown", (e) => { if (e.key === "Escape") { chatBasculer(false); e.target.blur(); } });
+  $("#chat-champ").addEventListener("keydown", (e) => { if (e.key === "Escape") e.target.blur(); });
 
   // ------------------------------------------------------------ Chrono
 
