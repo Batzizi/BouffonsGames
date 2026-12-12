@@ -110,19 +110,17 @@ const MORCEAUX_BANNIS: [string, string][] = [
 const estBanni = (t: any) => MORCEAUX_BANNIS.some(([artiste, titre]) =>
   normaliser(String(t?.title_short || t?.title || "")).includes(normaliser(titre))
   && [t?.artist?.name, ...(t?.contributors ?? []).map((c: any) => c.name)].some((n) => n && normaliser(String(n)) === normaliser(artiste)));
-const PARTIES_SANS_REPETITION = 2;   // un morceau sorti ne peut pas ressortir dans les 2 parties suivantes
+const PARTIES_SANS_REPETITION = 3;   // un morceau sorti ne peut pas ressortir dans les 3 parties suivantes
 
-// Morceaux sortis dans les 2 dernières parties de l'hôte (y compris la précédente de ce même salon, via « Rejouer »).
+// Morceaux sortis dans les 3 dernières parties de Blind Test du site, quels que soient les joueurs, le salon et la date.
+// Chaque lancement est noté dans bt_lancements (un salon qui fait « Rejouer » compte une partie de plus).
 let dejaJoues = new Set<string>();
-async function chargerDejaJoues(hote: string) {
-  const { data: parties } = await admin.from("bt_parties").select("id, maj_le")
-    .contains("joueurs", [{ id: hote }]).gt("numero", 0).order("maj_le", { ascending: false }).limit(PARTIES_SANS_REPETITION + 2);
-  const ids = (parties ?? []).map((p: any) => p.id);
-  if (!ids.length) return new Set<string>();
-  const { data } = await admin.from("bt_secrets").select("partie_id, pistes").in("partie_id", ids);
-  const parId = new Map((data ?? []).map((s: any) => [s.partie_id, s.pistes ?? []]));
-  const recentes = ids.map((id: string) => parId.get(id) ?? []).filter((p: any[]) => p.length).slice(0, PARTIES_SANS_REPETITION);
-  return new Set<string>(recentes.flat().map((t: any) => String(t.id)));
+async function chargerDejaJoues(_hote: string) {
+  const { data } = await admin.from("bt_lancements").select("pistes").order("id", { ascending: false }).limit(PARTIES_SANS_REPETITION);
+  return new Set<string>((data ?? []).flatMap((l: any) => (l.pistes ?? []).map(String)));
+}
+async function noterLancement(partieId: string, pistes: Piste[]) {
+  await admin.from("bt_lancements").insert({ partie_id: partieId, pistes: pistes.map((p) => p.id) });
 }
 
 const CORS = {
@@ -585,6 +583,7 @@ async function traiter(action: string, corps: any, moi: Joueur) {
       try { pistes = await choisirPistes(avant.reglages.theme, avant.reglages.manches, avant.hote); } catch (e) { console.error(e); }
       if (pistes.length < 3) refuser("Deezer ne répond pas pour le moment. Réessaie dans un instant.");
       await admin.from("bt_secrets").update({ pistes }).eq("partie_id", avant.id);
+      await noterLancement(avant.id, pistes).catch(() => {});
       return {
         partie: await modifier(avant.id, async (x) => {
           if (x.statut !== "salon") refuser("La partie est déjà lancée.");
