@@ -309,7 +309,10 @@
 
     // Temps écoulé : on demande la suite au serveur. S'il répond que c'est trop tôt (horloges un peu décalées)
     // ou si la demande échoue, on redemande une seconde plus tard, jusqu'à ce que la partie avance.
-    if (t > fin + 400 && tempsEnvoye !== p.version) {
+    // L'hôte demande la suite en premier ; les autres attendent un peu (la mise à jour arrive en direct entre-temps),
+    // pour ne pas envoyer tous la même demande au même instant.
+    const delaiSuite = p.hote === moi?.id ? 300 : 1100 + ((moi?.id || "").charCodeAt(0) % 5) * 150;
+    if (t > fin + delaiSuite && tempsEnvoye !== p.version) {
       const version = p.version;
       tempsEnvoye = version;
       appel("temps", { id: p.id })

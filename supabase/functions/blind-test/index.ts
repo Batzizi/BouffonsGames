@@ -178,7 +178,31 @@ function expireBientot(url: string) {
 }
 async function extraitFrais(p: Piste) {
   if (!expireBientot(p.extrait)) return p.extrait;
-  try { return (await deezer(`/track/${p.id}`)).preview || p.extrait; } catch { return p.extrait; }
+  // Normalement déjà rafraîchi en avance (voir rafraichirSuivants) ; sinon on ne bloque pas la partie plus de 2,5 s.
+  try { return (await deezer(`/track/${p.id}`, 2500)).preview || p.extrait; } catch { return p.extrait; }
+}
+
+// Pendant la révélation (5 s), on renouvelle en arrière-plan les adresses d'extrait des prochains morceaux
+// qui vont expirer : le passage au morceau suivant n'attend plus Deezer.
+const DIX_MINUTES = 10 * 60_000;
+const expireAvant = (url: string, ms: number) => { const m = /exp=(\d+)/.exec(url); return !!m && Number(m[1]) * 1000 < Date.now() + ms; };
+async function rafraichirSuivants(partieId: string, mancheActuelle: number) {
+  try {
+    const pistes = await pistesDe(partieId);
+    const a_faire = pistes.map((p, i) => ({ p, i })).filter(({ p, i }) => i >= mancheActuelle && i <= mancheActuelle + 1 && expireAvant(p.extrait, DIX_MINUTES));
+    if (!a_faire.length) return;
+    const frais = await Promise.allSettled(a_faire.map(({ p }) => deezer(`/track/${p.id}`, 5000)));
+    let change = false;
+    frais.forEach((r, k) => {
+      const url = r.status === "fulfilled" ? r.value?.preview : null;
+      if (url) { pistes[a_faire[k].i] = { ...pistes[a_faire[k].i], extrait: url }; change = true; }
+    });
+    if (change) await admin.from("bt_secrets").update({ pistes }).eq("partie_id", partieId);
+  } catch { /* au pire, extraitFrais s'en chargera au moment voulu */ }
+}
+function enArrierePlan(promesse: Promise<unknown>) {
+  // @ts-ignore EdgeRuntime existe dans les fonctions Supabase
+  if (typeof EdgeRuntime !== "undefined" && EdgeRuntime?.waitUntil) EdgeRuntime.waitUntil(promesse); else promesse.catch(() => {});
 }
 
 // Tire `combien` artistes au hasard dans la liste ; ceux qui ne sont pas encore dans la base sont cherchés sur Deezer.
@@ -676,16 +700,27 @@ async function traiter(action: string, corps: any, moi: Joueur) {
   refuser("Action inconnue.");
 }
 
+function idDuJeton(jeton: string): { id: string } | null {
+  try {
+    const charge = JSON.parse(atob(jeton.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    if (!charge?.sub || charge.role !== "authenticated" || (charge.exp && charge.exp * 1000 < Date.now())) return null;
+    return { id: String(charge.sub) };
+  } catch { return null; }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     const jeton = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
-    const { data: { user } } = await admin.auth.getUser(jeton);
+    // La passerelle Supabase a déjà vérifié la signature du jeton (verify_jwt) : on lit juste l'identifiant,
+    // sans refaire un aller-retour vers le serveur d'authentification à chaque coup.
+    const user = idDuJeton(jeton);
     if (!user) return reponse({ erreur: "Connecte-toi d'abord." });
     const { data: profil } = await admin.from("joueurs").select("id, pseudo").eq("id", user.id).maybeSingle();
     if (!profil) return reponse({ erreur: "Choisis d'abord un pseudo." });
     const corps = await req.json().catch(() => ({}));
-    const resultat = await traiter(String(corps.action ?? ""), corps, { id: profil.id, pseudo: profil.pseudo, score: 0 });
+    const resultat: any = await traiter(String(corps.action ?? ""), corps, { id: profil.id, pseudo: profil.pseudo, score: 0 });
+    if (resultat?.partie?.statut === "revelation") enArrierePlan(rafraichirSuivants(resultat.partie.id, resultat.partie.manche));
     return reponse({ ok: true, ...resultat });
   } catch (e) {
     if (e instanceof ErreurJeu) return reponse({ erreur: e.message });
