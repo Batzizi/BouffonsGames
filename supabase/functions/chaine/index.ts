@@ -9,7 +9,7 @@ const VOTE_SECONDES = 20;   // temps pour voter quand la source ne trouve rien
 const MARGE_MS = 2500;      // tolérance réseau pour une réponse envoyée juste avant la fin
 const GRACE_MS = 1000;      // on attend 1 s après la fin affichée avant d'éliminer
 const MAX_JOUEURS = 8;
-const AGENT = "BouffonsGames/1.0 (https://github.com/Batzizi/BouffonsGames)";
+const AGENT = "BouffonsGames/1.0 (https://bouffonsgames.github.io/)";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -59,7 +59,7 @@ const normaliser = (s: string) =>
 
 async function dejaConnu(jeu: string, a: Maillon, b: Maillon): Promise<string[] | null> {
   const [lo, hi] = a.id < b.id ? [a, b] : [b, a];
-  // Seuls les liens vérifiés par une source (Deezer / Wikidata) comptent : un lien accepté au vote n'est jamais réutilisé.
+  // Seuls les liens vérifiés par une source (Deezer, Apple Music, MusicBrainz, Wikidata) comptent : un lien accepté au vote n'est jamais réutilisé.
   const { data } = await admin.from("chaine_liens").select("exemple, oeuvres").eq("jeu", jeu).eq("a", lo.id).eq("b", hi.id)
     .neq("source", "vote").maybeSingle();
   if (!data) return null;
@@ -151,7 +151,78 @@ async function verifierFeat(a: Maillon, b: Maillon): Promise<Verdict> {
     if (ids.has(a.id) && ids.has(b.id)) ajouter(d.value.title);
   }
   if (titres.size) return { ok: true, source: "deezer", oeuvres: [...titres.values()] };
-  return { ok: false, panne: pannes >= requetes.length };
+  // Rien sur Deezer : on cherche dans d'autres bases gratuites et fiables (sans clé ni compte).
+  const [apple, mb] = await Promise.allSettled([featAppleMusic(a, b), featMusicBrainz(a, b)]);
+  for (const [r, source] of [[apple, "apple-music"], [mb, "musicbrainz"]] as const) {
+    if (r.status === "fulfilled" && r.value.length) return { ok: true, source, oeuvres: r.value };
+  }
+  const toutesEnPanne = pannes >= requetes.length && apple.status === "rejected" && mb.status === "rejected";
+  return { ok: false, panne: toutesEnPanne };
+}
+
+// ---------------------------------------------------------------- Autres bases (sans clé)
+
+// Noms crédités sur un morceau : « Ninho & Niska », « Jul, SCH », « Titre (feat. Naps) », « A x B »…
+const SEPARATEURS = /\s*(?:,|&|\+|\/|\bx\b|\bfeat\.?|\bft\.?|\bfeaturing\b|\bwith\b|\bavec\b|\bet\b|\band\b)\s*/i;
+function nomsCredites(...textes: string[]) {
+  const noms = new Set<string>();
+  for (const texte of textes) {
+    if (!texte) continue;
+    noms.add(normaliser(texte));
+    for (const morceau of texte.split(SEPARATEURS)) { const n = normaliser(morceau); if (n) noms.add(n); }
+  }
+  return noms;
+}
+// Les artistes invités cités dans le titre : « Titre (feat. X & Y) », « Titre [ft. X] », « Titre - feat. X ».
+function invitesDuTitre(titre: string) {
+  const m = /(?:\(|\[|-)\s*(?:feat\.?|ft\.?|featuring|with|avec)\s+([^)\]]+)/i.exec(titre);
+  return m ? m[1] : "";
+}
+const titreSansInvites = (titre: string) => titre.replace(/\s*[([][^)\]]*\b(feat|ft|featuring|with|avec)\b[^)\]]*[)\]]/gi, "").replace(/\s+-\s+(feat|ft)\.?\s.*$/i, "").trim();
+// Un nom crédité correspond à l'artiste (accents, majuscules et ponctuation ignorés ; « Gims » = « Maître Gims »).
+function credite(noms: Set<string>, nom: string) {
+  const n = normaliser(nom);
+  if (!n) return false;
+  if (noms.has(n)) return true;
+  for (const c of noms) if (n.length >= 4 && c.length >= 4 && (` ${c} `.endsWith(` ${n} `) || ` ${n} `.endsWith(` ${c} `)) && Math.abs(c.length - n.length) <= 7) return true;
+  return false;
+}
+function ajouterTitre(titres: Map<string, string>, titre: string) {
+  const propre = titreSansInvites(titre) || titre;
+  const cle = normaliser(propre);
+  if (cle && !titres.has(cle)) titres.set(cle, propre);
+}
+
+// Apple Music (catalogue iTunes) : recherche publique, sans clé.
+async function featAppleMusic(a: Maillon, b: Maillon): Promise<string[]> {
+  const titres = new Map<string, string>();
+  const requetes = [`${a.nom} ${b.nom}`, `${b.nom} ${a.nom}`];
+  const reponses = await Promise.allSettled(requetes.map((q) =>
+    lireJson(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=50&country=FR`, 5000)));
+  if (reponses.every((r) => r.status === "rejected")) throw new Error("Apple Music injoignable");
+  for (const r of reponses) {
+    if (r.status !== "fulfilled") continue;
+    for (const t of r.value?.results ?? []) {
+      const titre = String(t.trackName ?? ""), artistes = String(t.artistName ?? "");
+      const noms = nomsCredites(artistes, invitesDuTitre(titre));
+      if (credite(noms, a.nom) && credite(noms, b.nom)) ajouterTitre(titres, titre);
+    }
+  }
+  return [...titres.values()].slice(0, 8);
+}
+
+// MusicBrainz : base musicale collaborative, sans clé (on s'identifie avec un User-Agent).
+async function featMusicBrainz(a: Maillon, b: Maillon): Promise<string[]> {
+  const guillemets = (n: string) => `"${n.replace(/["\\]/g, " ")}"`;
+  const q = `artistname:${guillemets(a.nom)} AND artistname:${guillemets(b.nom)}`;
+  const json = await lireJson(`https://musicbrainz.org/ws/2/recording?fmt=json&limit=40&query=${encodeURIComponent(q)}`, 5000);
+  const titres = new Map<string, string>();
+  for (const r of json?.recordings ?? []) {
+    const credits = (r["artist-credit"] ?? []).flatMap((c: any) => [c?.name, c?.artist?.name, ...(c?.artist?.aliases ?? []).map((x: any) => x?.name)]).filter(Boolean);
+    const noms = nomsCredites(...credits.map(String), invitesDuTitre(String(r.title ?? "")));
+    if (credite(noms, a.nom) && credite(noms, b.nom)) ajouterTitre(titres, String(r.title ?? ""));
+  }
+  return [...titres.values()].slice(0, 8);
 }
 
 const RAP: Jeu = {
