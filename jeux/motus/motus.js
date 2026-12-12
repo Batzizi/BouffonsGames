@@ -52,6 +52,7 @@
         recevoir(e.new);
       })
       .subscribe();
+    chatSuivre(p);
     sondage = setInterval(async () => {
       if (!partie) return;
       const { data } = await BG.sb.from("mo_parties").select("*").eq("id", partie.id).maybeSingle();
@@ -59,6 +60,7 @@
     }, 4000);
   }
   function arreterSuivi() {
+    chatArreter();
     if (canal) BG.sb.removeChannel(canal);
     if (sondage) clearInterval(sondage);
     canal = sondage = null;
@@ -66,6 +68,7 @@
   function quitterVue() {
     arreterSuivi();
     partie = null;
+    $("#chat-equipe").hidden = true;
     history.replaceState(null, "", location.pathname);
     montrer("accueil");
   }
@@ -114,6 +117,7 @@
   function rendu() {
     if (!partie) return montrer("accueil");
     if (!partie.joueurs.some((j) => j.id === moi.id)) return quitterVue();
+    renduChat();
     if (partie.statut === "salon") return renduSalon();
     if (partie.statut === "finie") return renduFin();
     renduJeu();
@@ -353,6 +357,80 @@
     $("#rejouer").style.display = p.hote === moi.id ? "" : "none";
   }
 
+  // ------------------------------------------------------------ Chat d'équipe (2 contre 2)
+  // Les messages sont dans mo_chat : la base ne renvoie à chacun que ceux de sa propre équipe.
+
+  let chatCanal = null, chatPartie = null, chatOuvert = false, nonLus = 0;
+  const chatIds = new Set();
+  function chatSuivre(p) {
+    if (chatPartie === p.id) return;
+    chatArreter();
+    chatPartie = p.id;
+    chatCanal = BG.sb.channel("mo-chat-" + p.id)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "mo_chat", filter: "partie_id=eq." + p.id }, (e) => chatAjouter([e.new], true))
+      .subscribe();
+    chatCharger();
+  }
+  function chatArreter() {
+    if (chatCanal) BG.sb.removeChannel(chatCanal);
+    chatCanal = null; chatPartie = null; chatIds.clear(); nonLus = 0;
+    const l = $("#chat-liste"); if (l) l.innerHTML = "";
+  }
+  async function chatCharger() {
+    const id = chatPartie;
+    const { data } = await BG.sb.from("mo_chat").select("*").eq("partie_id", id).order("id", { ascending: false }).limit(60);
+    if (id === chatPartie && data) chatAjouter(data.reverse(), false);
+  }
+  function chatAjouter(messages, nouveaux) {
+    const liste = $("#chat-liste");
+    let ajoutes = 0;
+    for (const m of messages) {
+      if (chatIds.has(m.id)) continue;
+      chatIds.add(m.id); ajoutes++;
+      const moiAuteur = m.joueur === moi?.id;
+      const prec = liste.lastElementChild;
+      const suite = prec && prec.dataset.auteur === m.joueur;
+      liste.insertAdjacentHTML("beforeend", `<div class="chat-msg${moiAuteur ? " moi" : ""}${suite ? " suite" : ""}" data-auteur="${echapper(m.joueur)}">` +
+        (suite || moiAuteur ? "" : `<span class="chat-auteur">${echapper(m.pseudo)}</span>`) + `<span class="chat-bulle">${echapper(m.texte)}</span></div>`);
+      if (nouveaux && !moiAuteur && !chatOuvert) nonLus++;
+      if (nouveaux && !moiAuteur) BG.son?.(880, 0.06, "sine", 0.03);
+    }
+    if (ajoutes) liste.scrollTop = liste.scrollHeight;
+    chatBadge();
+  }
+  function chatBadge() {
+    const b = $("#chat-badge");
+    b.textContent = nonLus > 9 ? "9+" : nonLus || "";
+    b.classList.toggle("visible", nonLus > 0);
+  }
+  function renduChat() {
+    const p = partie;
+    const actif = p && p.reglages?.mode === "duo" && ["jeu", "fin_manche"].includes(p.statut) && monEquipe() >= 0;
+    $("#chat-equipe").hidden = !actif;
+    if (!actif) return;
+    const eq = p.equipes[monEquipe()];
+    const co = (eq?.joueurs || []).filter((id) => id !== moi.id).map((id) => p.joueurs.find((j) => j.id === id)?.pseudo).filter(Boolean);
+    $("#chat-avec").textContent = co.length ? "avec " + co.join(", ") : "";
+  }
+  function chatBasculer(ouvrir = !chatOuvert) {
+    chatOuvert = ouvrir;
+    $("#chat-equipe").classList.toggle("ouvert", ouvrir);
+    $("#chat-bouton").setAttribute("aria-expanded", ouvrir);
+    if (ouvrir) { nonLus = 0; chatBadge(); const l = $("#chat-liste"); l.scrollTop = l.scrollHeight; setTimeout(() => $("#chat-champ").focus(), 60); }
+  }
+  $("#chat-bouton").addEventListener("click", () => chatBasculer());
+  $("#chat-fermer").addEventListener("click", () => chatBasculer(false));
+  $("#chat-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const champ = $("#chat-champ"), texte = champ.value.trim();
+    if (!texte || !partie) return;
+    champ.value = "";
+    const { error } = await BG.sb.rpc("motus_chat", { p_code: partie.code, p_texte: texte });
+    if (error) { champ.value = texte; $("#chat-erreur").textContent = (error.message || "").replace(/^.*?: /, "") || "Message non envoyé."; setTimeout(() => { $("#chat-erreur").textContent = ""; }, 2500); }
+    else chatCharger();   // au cas où le direct serait en retard
+  });
+  $("#chat-champ").addEventListener("keydown", (e) => { if (e.key === "Escape") { chatBasculer(false); e.target.blur(); } });
+
   // ------------------------------------------------------------ Chrono
 
   setInterval(() => {
@@ -360,6 +438,8 @@
     if (!p || !["jeu", "fin_manche"].includes(p.statut) || !p.fin_phase) return;
     const t = maintenant(), fin = new Date(p.fin_phase).getTime();
     const reste = Math.max(0, fin - t);
+    const illimite = p.statut === "jeu" && fin - t > 86400000;   // plus de limite de temps pour trouver le mot
+    document.querySelector("#vue-jeu .minuteur").classList.toggle("cache", illimite);
     if (p.statut === "jeu") {
       const debut = new Date(p.debut).getTime();
       const total = 180000;
@@ -367,7 +447,7 @@
       $("#barre").classList.toggle("urgent", reste < 20000);
       $("#phase").textContent = t < debut ? "Prêts ?" : "À vous !";
       const sec = Math.ceil(reste / 1000);
-      $("#secondes").textContent = t < debut ? "" : `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+      $("#secondes").textContent = t < debut || illimite ? "" : `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
       const actif = peuxJouer();
       if ($("#clavier").classList.contains("inactif") === actif) renduJeu();
     } else {

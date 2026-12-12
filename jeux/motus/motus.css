@@ -173,3 +173,51 @@
   .case.revele, .case.revele::after, .case.mal.revele b, .annonce-mot span, .annonce-titre, .annonce-detail { animation-duration: .01s !important; animation-delay: 0s !important; }
   .annonce.visible .annonce-mot span { opacity: 1; }
 }
+
+/* ---------- Temps illimité : plus de barre de temps pendant la manche ---------- */
+#vue-jeu .minuteur.cache { visibility: hidden; height: 0; margin: 0; }
+
+/* ---------- Chat d'équipe (2 contre 2) : discret, en bas à droite ---------- */
+.chat-equipe { position: fixed; right: 20px; bottom: 20px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.chat-equipe[hidden] { display: none; }
+.chat-bouton { position: relative; display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 15px 0 13px; border: 0; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 13.5px; font-weight: 650; color: var(--noir); background: rgba(255,255,255,.92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 0 0 1px rgba(16,16,20,.07), 0 10px 26px -14px rgba(16,16,20,.45); transition: transform .15s, box-shadow .2s, opacity .2s; }
+.chat-bouton:hover { box-shadow: 0 0 0 1px rgba(16,16,20,.12), 0 14px 30px -14px rgba(16,16,20,.5); }
+.chat-bouton:active { transform: scale(.96); }
+.chat-equipe.ouvert .chat-bouton { opacity: 0; pointer-events: none; transform: scale(.9); }
+.chat-badge { position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; display: grid; place-items: center;
+  font-size: 11px; font-weight: 750; color: #fff; background: var(--mo-rouge); box-shadow: 0 0 0 2px #fff; transform: scale(0); transition: transform .25s cubic-bezier(.2,1.3,.4,1); }
+.chat-badge.visible { transform: scale(1); }
+
+.chat-panneau { position: absolute; right: 0; bottom: 0; width: 300px; height: 380px; max-height: calc(100vh - 120px); display: flex; flex-direction: column;
+  background: rgba(255,255,255,.97); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-radius: 22px; overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(16,16,20,.07), 0 24px 60px -24px rgba(16,16,20,.55);
+  transform-origin: bottom right; transform: translateY(8px) scale(.96); opacity: 0; pointer-events: none; transition: transform .25s cubic-bezier(.2,.8,.2,1), opacity .2s; }
+.chat-equipe.ouvert .chat-panneau { transform: none; opacity: 1; pointer-events: auto; }
+.chat-tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 13px 12px 11px 16px; border-bottom: 1px solid rgba(16,16,20,.06); }
+.chat-tete b { display: block; font-size: 14px; }
+.chat-tete small { display: block; font-size: 12px; color: var(--gris-texte); margin-top: 1px; }
+.chat-fermer { width: 28px; height: 28px; border: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center; color: var(--gris-texte); background: transparent; transition: background .15s, color .15s; }
+.chat-fermer:hover { background: rgba(16,16,20,.06); color: var(--noir); }
+.chat-liste { flex: 1; overflow-y: auto; padding: 12px 12px 6px; display: flex; flex-direction: column; gap: 3px; scrollbar-width: thin; }
+.chat-liste:empty::before { content: "Parlez stratégie ici : seul ton coéquipier voit ces messages."; margin: auto; padding: 0 16px; text-align: center; font-size: 12.5px; line-height: 1.45; color: var(--gris-texte); }
+.chat-msg { display: flex; flex-direction: column; align-items: flex-start; max-width: 85%; animation: chat-entre .25s cubic-bezier(.2,.8,.2,1); }
+.chat-msg:not(.suite) { margin-top: 6px; }
+.chat-msg.moi { align-self: flex-end; align-items: flex-end; }
+.chat-auteur { font-size: 11px; font-weight: 650; color: var(--gris-texte); margin: 0 0 2px 10px; }
+.chat-bulle { padding: 7px 12px; border-radius: 16px; font-size: 13.5px; line-height: 1.35; background: #F0F0F3; color: var(--noir); overflow-wrap: anywhere; }
+.chat-msg.moi .chat-bulle { background: var(--mo-fond); color: #fff; }
+@keyframes chat-entre { from { opacity: 0; transform: translateY(6px); } }
+.chat-erreur { font-size: 12px; color: var(--mo-rouge); padding: 0 14px; min-height: 0; }
+.chat-erreur:empty { display: none; }
+.chat-form { display: flex; gap: 6px; padding: 8px 8px 10px; }
+.chat-form input { flex: 1; min-width: 0; height: 38px; padding: 0 14px; border: 0; border-radius: 999px; font: inherit; font-size: 13.5px; background: #F0F0F3; color: var(--noir); outline: 0; transition: box-shadow .15s; }
+.chat-form input:focus { box-shadow: inset 0 0 0 1.5px var(--noir); background: #fff; }
+.chat-form button { flex: none; width: 38px; height: 38px; border: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center; color: #fff; background: var(--noir); transition: transform .12s; }
+.chat-form button:active { transform: scale(.92); }
+@media (max-width: 640px) {
+  .chat-equipe { right: 12px; bottom: 12px; }
+  .chat-panneau { width: calc(100vw - 24px); height: 340px; }
+}
+#vue-jeu .minuteur.cache + .statut-tour { margin-top: 14px; }

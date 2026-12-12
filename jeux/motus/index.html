@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="../../css/commun.css?v=2themes">
 <script>try{var t=localStorage.getItem("bg_theme");if(/^(dark|minuit|neon|arcade|foret|volcan)$/.test(t)){var d=document.documentElement;d.dataset.theme="dark";d.dataset.sombre="";var c=localStorage.getItem("bg_sombre_css:"+location.pathname);if(c){var s=document.createElement("style");s.id="bg-sombre";s.textContent=c;document.head.appendChild(s)}}}catch(e){}</script>
 <link rel="stylesheet" href="../../css/chaine.css?v=202612040135">
-<link rel="stylesheet" href="motus.css?v=3">
+<link rel="stylesheet" href="motus.css?v=4">
 </head>
 <body data-compte-requis data-ambiance="motus">
 
@@ -104,6 +104,26 @@
       </aside>
     </div>
 
+    <!-- Chat d'équipe (2 contre 2 uniquement) -->
+    <div class="chat-equipe" id="chat-equipe" hidden>
+      <div class="chat-panneau" id="chat-panneau" role="dialog" aria-label="Chat d'équipe">
+        <div class="chat-tete">
+          <div><b>Chat d'équipe</b><small id="chat-avec"></small></div>
+          <button type="button" class="chat-fermer" id="chat-fermer" aria-label="Fermer le chat"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="chat-liste" id="chat-liste" aria-live="polite"></div>
+        <div class="chat-erreur" id="chat-erreur"></div>
+        <form class="chat-form" id="chat-form" autocomplete="off">
+          <input id="chat-champ" maxlength="200" placeholder="Message à ton équipe…" spellcheck="false">
+          <button type="submit" aria-label="Envoyer"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </form>
+      </div>
+      <button type="button" class="chat-bouton" id="chat-bouton" aria-expanded="false">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.5h10a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 13 11.5H7.5L4.5 14v-2.5H3A1.5 1.5 0 0 1 1.5 10V5A1.5 1.5 0 0 1 3 3.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <span>Équipe</span><span class="chat-badge" id="chat-badge"></span>
+      </button>
+    </div>
+
     <!-- Annonce de fin de manche -->
     <div class="annonce" id="annonce">
       <div class="annonce-boite">
@@ -148,6 +168,6 @@
 <script src="../../js/amis.js?v=jslp-2"></script>
 <script src="../../js/bandeau-session.js?v=jslp-2"></script>
 <script src="../../js/podium.js?v=3"></script>
-<script src="motus.js?v=3"></script>
+<script src="motus.js?v=4"></script>
 </body>
 </html>
